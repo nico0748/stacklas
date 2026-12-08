@@ -8,6 +8,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:typescript/typescript-original.svg
 summary:
   ja: JavaScriptに静的型を加えた言語。型チェック後にJavaScriptへ変換して実行する。フロントエンドからサーバーまで標準的に使われる。
   en: Typed superset of JavaScript.

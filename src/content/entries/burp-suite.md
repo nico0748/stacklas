@@ -10,6 +10,7 @@ tags:
   - gui
   - paid
   - freemium
+icon: devicon:burpsuite/burpsuite-original.svg
 summary:
   ja: PortSwigger製のWebアプリ診断ツール。プロキシでリクエストを捕まえ、Repeater・Intruderなどで手動診断する。無料のCommunity版と有料のProfessional版がある。
   en: Web application security testing toolkit.

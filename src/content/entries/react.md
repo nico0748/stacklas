@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:react/react-original.svg
 summary:
   ja: Metaが開発したUI構築ライブラリ。コンポーネントと宣言的な描画でWeb UIを組み立てる。エコシステムが最大級。
   en: Library for building component-based UIs.

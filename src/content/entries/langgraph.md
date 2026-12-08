@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: si:langgraph
 summary:
   ja: 状態を持つエージェントをグラフ（ノードとエッジ）として構築するフレームワーク。分岐・ループ・人の承認・永続化を扱える。
   en: Build stateful, multi-actor agents as graphs.

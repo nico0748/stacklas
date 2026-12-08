@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:pytorch/pytorch-original.svg
 summary:
   ja: Meta発の深層学習フレームワーク。動的な計算グラフで書きやすく、研究から本番まで最も広く使われている。
   en: Deep learning framework with dynamic computation graphs.
@@ -31,8 +32,6 @@ relations:
     - python
   alternatives:
     - tensorflow
-  pairs:
-    - transformers
 ---
 
 ### よく使うコード

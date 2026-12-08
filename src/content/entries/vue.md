@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:vuejs/vuejs-original.svg
 summary:
   ja: 段階的に導入できるUIフレームワーク。テンプレート構文とリアクティブなデータで直感的に書ける。
   en: Progressive framework for building UIs.

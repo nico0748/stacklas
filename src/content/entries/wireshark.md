@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - gui
+icon: si:wireshark
 summary:
   ja: 定番のGUIパケットアナライザ。キャプチャしたパケットをプロトコルごとに分解して表示し、フィルタやストリーム追跡で通信を解析する。CLI版はtshark。
   en: The world's most popular network protocol analyzer.

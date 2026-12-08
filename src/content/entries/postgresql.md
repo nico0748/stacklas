@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - server
+icon: devicon:postgresql/postgresql-original.svg
 summary:
   ja: 高機能なオープンソースのリレーショナルデータベース。JSON、全文検索、拡張機能（pgvectorなど）が充実している。
   en: Advanced open source relational database.

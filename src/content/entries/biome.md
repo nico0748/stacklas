@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:biome/biome-original.svg
 summary:
   ja: Rust製の高速なLinter兼Formatter。ESLintとPrettierの役割を1つのツールでこなす。
   en: Fast formatter and linter for web projects.

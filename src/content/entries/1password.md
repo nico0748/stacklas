@@ -9,6 +9,7 @@ tags:
   - saas
   - gui
   - cli
+icon: si:1password
 summary:
   ja: 商用のパスワードマネージャ。チーム共有、パスキー、SSH鍵管理、開発者向けCLI（op）によるシークレット注入が充実。
   en: Commercial password manager with developer tooling.

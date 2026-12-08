@@ -3,7 +3,10 @@
 //   npm run validate          … スキーマ・分類ID・関係先ID・重複
 //   npm run validate:links    … 上記 + リンク切れ（ネットワークアクセスあり）
 import { entrySchema } from '../src/lib/schema.mjs';
-import { loadEntries, loadTaxonomy } from './lib/load.mjs';
+import { loadEntries, loadTaxonomy, root } from './lib/load.mjs';
+import { checkIconRef, resolveIcon } from '../src/lib/icons.mjs';
+
+process.chdir(root); // icons.mjs は cwd 基準でパスを解決する
 
 const checkLinks = process.argv.includes('--links');
 const errors = [];
@@ -62,6 +65,14 @@ for (const e of entries) {
     if (new Set(list).size !== list.length) err(e.file, `relations.${kind} に重複があります`);
   }
 
+  // アイコン
+  if (d.icon) {
+    const problem = checkIconRef(d.icon);
+    if (problem) err(e.file, problem);
+  } else if (resolveIcon(e.id).kind === 'monogram') {
+    warn(e.file, `アイコンがありません（頭文字で代用）。icon を指定するか public/icons/${e.id}.png|svg を追加してください`);
+  }
+
   // 取得元の指定
   const s = d.sources;
   if (s.versionFrom && s.versionFrom !== 'none' && !s[s.versionFrom]) err(e.file, `sources.versionFrom が "${s.versionFrom}" ですが sources.${s.versionFrom} がありません`);
@@ -103,6 +114,18 @@ for (const e of parsed) {
       const key = relKey(e.id, t, k);
       if (relSeen.has(key)) warn(e.file, `関係 ${k}(${e.id}, ${t}) は ${relSeen.get(key)} にも書かれています（片方だけで両方に表示されます）`);
       else relSeen.set(key, e.file);
+    }
+  }
+}
+// 同じ組み合わせが別の種類の関係として二重に書かれていないか
+const pairKinds = new Map();
+for (const e of parsed) {
+  for (const [k, list] of Object.entries(e.d.relations)) {
+    for (const t of list) {
+      const key = [e.id, t].sort().join('|');
+      const prev = pairKinds.get(key);
+      if (prev && prev.kind !== k) err(e.file, `${e.id} と ${t} の関係が ${prev.file} の ${prev.kind} と ${k} で二重に書かれています（どちらか一方に）`);
+      else pairKinds.set(key, { kind: k, file: e.file });
     }
   }
 }

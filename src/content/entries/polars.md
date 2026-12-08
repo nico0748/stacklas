@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: si:polars
 summary:
   ja: Rust製の高速なDataFrameライブラリ。遅延評価とマルチスレッドで大きなデータを速く処理できる。
   en: Fast DataFrame library written in Rust.

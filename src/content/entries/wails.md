@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: si:wails
 summary:
   ja: GoのバックエンドとWebフロントエンドでデスクトップアプリを作るフレームワーク。Tauriに近い発想のGo版。
   en: Build desktop apps using Go and web technologies.

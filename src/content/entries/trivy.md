@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:trivy
 summary:
   ja: Aqua Security製の脆弱性・設定ミススキャナ。コンテナイメージ、ファイルシステム、Gitリポジトリ、IaC、Kubernetesをスキャンし、SBOMも生成できる。
   en: Scanner for vulnerabilities, misconfigurations and secrets.

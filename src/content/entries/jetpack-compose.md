@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:jetpackcompose/jetpackcompose-original.svg
 summary:
   ja: Androidの宣言的UIツールキット。KotlinでUIを関数として記述する。
   en: Android's modern declarative UI toolkit.

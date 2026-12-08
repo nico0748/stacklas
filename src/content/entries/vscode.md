@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - gui
+icon: devicon:vscode/vscode-original.svg
 summary:
   ja: Microsoft製の軽量で拡張性の高いコードエディタ。豊富な拡張機能、統合ターミナル、デバッガ、リモート開発を備える。
   en: Lightweight, extensible code editor.

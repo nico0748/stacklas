@@ -1,4 +1,5 @@
 ---
+import EntryIcon from './EntryIcon.astro';
 import {
   type Entry, displayName, categoryOf, subOf, label, tagLabel, getMeta, licenseOf,
   formatStars, href,
@@ -14,8 +15,11 @@ const sub = subOf(d.category.main, d.category.sub);
 ---
 <article class="card" data-cat={d.category.main} data-id={entry.id}>
   <div class="top">
-    <h3><a href={href(`/entries/${entry.id}/`)}>{displayName(entry)}</a></h3>
-    {meta.version?.value && <span class="ver mono" title="最新バージョン">{meta.version.value}</span>}
+    <EntryIcon entry={entry} size={36} />
+    <div class="title">
+      <h3><a href={href(`/entries/${entry.id}/`)}>{displayName(entry)}</a></h3>
+      {meta.version?.value && <span class="ver mono" title="最新バージョン">{meta.version.value}</span>}
+    </div>
   </div>
   {showCategory && (
     <p class="cat"><span class="chip chip-cat">{label(cat.name)} › {label(sub.name)}</span></p>
@@ -43,11 +47,12 @@ const sub = subOf(d.category.main, d.category.sub);
     transition: border-color .15s, transform .15s;
   }
   .card:hover { border-color: var(--accent); border-top-color: var(--cat); transform: translateY(-1px); }
-  .top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  h3 { margin: 0; font-size: 16px; }
+  .top { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .title { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
+  h3 { margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   h3 a { color: var(--text); text-decoration: none; }
   h3 a::after { content: ''; position: absolute; inset: 0; } /* カード全体をクリック可能に */
-  .ver { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+  .ver { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .cat { margin: 0; min-width: 0; }
   .cat .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 1.3; }
   .cat .chip::before { display: inline-block; margin-right: 4px; }

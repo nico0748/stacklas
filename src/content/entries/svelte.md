@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:svelte/svelte-original.svg
 summary:
   ja: コンパイル時にコンポーネントを最適化されたJavaScriptへ変換するUIフレームワーク。仮想DOMを使わず軽量。
   en: Compiler-based UI framework.

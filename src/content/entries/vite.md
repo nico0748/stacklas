@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:vite/vite-original.svg
 summary:
   ja: 高速な開発サーバーとビルドを提供するフロントエンドツール。ネイティブESMによる即時起動とHMRが特徴。
   en: Next generation frontend tooling.
@@ -26,8 +27,6 @@ languages:
 relations:
   depends:
     - nodejs
-  pairs:
-    - vitest
 ---
 
 ### よく使うコマンド

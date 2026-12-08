@@ -6,6 +6,7 @@ category:
   sub: nosql
 tags:
   - server
+icon: devicon:redis/redis-original.svg
 summary:
   ja: インメモリのキーバリューストア。キャッシュ、セッション、キュー、Pub/Subなどに使われる。
   en: In-memory data store.

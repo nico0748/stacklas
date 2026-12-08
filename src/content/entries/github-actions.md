@@ -7,6 +7,7 @@ category:
 tags:
   - saas
   - freemium
+icon: devicon:githubactions/githubactions-original.svg
 summary:
   ja: GitHubに組み込まれたCI/CDサービス。リポジトリ内のYAMLワークフローで、テスト・ビルド・デプロイ・定期実行を自動化する。このサイトの自動更新にも使用。
   en: CI/CD built into GitHub.

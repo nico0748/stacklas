@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:docker/docker-original.svg
 summary:
   ja: アプリと依存関係をコンテナイメージにまとめて、どこでも同じように動かすためのプラットフォーム。開発環境の再現やデプロイの基本。
   en: Platform for building and running containers.
@@ -25,8 +26,6 @@ languages:
 relations:
   alternatives:
     - podman
-  pairs:
-    - kubernetes
 ---
 
 ### イメージとコンテナ

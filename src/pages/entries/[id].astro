@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import EntryIcon from '../../components/EntryIcon.astro';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
   languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
@@ -46,7 +47,10 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
 
   <article class="detail" data-cat={cat.id}>
     <header class="head">
-      <h1 data-pagefind-meta="title">{displayName(entry)}{nameSub && <small>{nameSub}</small>}</h1>
+      <div class="titlebar">
+        <EntryIcon entry={entry} size={64} eager />
+        <h1 data-pagefind-meta="title">{displayName(entry)}{nameSub && <small>{nameSub}</small>}</h1>
+      </div>
       <p class="chips">
         <a class="chip chip-cat" href={href(`/c/${cat.id}/`)}>{label(cat.name)} › {label(sub.name)}</a>
         {d.tags.map((t) => <a class="chip" href={href(`/?tag=${t}`)}>{tagLabel(t)}</a>)}
@@ -111,7 +115,7 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
               <dt>{relationLabels[k]}</dt>
               <dd class="relchips">
                 {rel[k].map((r) => (
-                  <a class="chip chip-cat" data-cat={r.data.category.main} href={href(`/entries/${r.id}/`)}>{displayName(r)}</a>
+                  <a class="chip relchip" href={href(`/entries/${r.id}/`)}><EntryIcon entry={r} size={18} />{displayName(r)}</a>
                 ))}
               </dd>
             </>
@@ -162,9 +166,10 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
   .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
   .crumbs a { color: var(--muted); }
   .sep { margin: 0 6px; }
-  .head h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 36px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .titlebar { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
+  .head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
   .head h1 small { font-size: 16px; color: var(--muted); font-weight: 500; }
-  .head h1::before { content: ''; width: 6px; align-self: stretch; border-radius: 3px; background: var(--cat); }
+  .relchip { color: var(--text); padding: 3px 9px 3px 4px; gap: 6px; font-size: 12.5px; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
   .aliases { font-size: 13px; margin: 0; }
   .caution {
@@ -208,6 +213,7 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
   .md :global(th) { background: var(--surface-2); }
   .edit { margin-top: 32px; font-size: 12px; }
   @media (max-width: 640px) {
+    .titlebar { gap: 12px; }
     .cols { grid-template-columns: 1fr; }
     dl { grid-template-columns: 1fr; gap: 2px; }
     dd { margin-bottom: 8px; }

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:prettier
 summary:
   ja: 主張の強いコードフォーマッタ。JS/TS・CSS・HTML・Markdown・YAMLなどを一貫したスタイルに整形する。
   en: Opinionated code formatter.

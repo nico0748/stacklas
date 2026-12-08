@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:tailwindcss/tailwindcss-original.svg
 summary:
   ja: ユーティリティクラスを組み合わせてスタイリングするCSSフレームワーク。使ったクラスだけを出力するので軽量。
   en: Utility-first CSS framework.

@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:huggingface/huggingface-original.svg
 summary:
   ja: 事前学習済みモデル（テキスト・画像・音声）を数行で読み込み、推論やファインチューニングができるライブラリ。
   en: State-of-the-art pretrained models for PyTorch and more.

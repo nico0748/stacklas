@@ -43,6 +43,7 @@ name:
 aliases: [nmap]                # 検索用の別名
 category: { main: security, sub: recon }
 tags: [oss, cli]
+# icon: devicon:<dir>/<file>.svg | si:<slug> | file:<filename>   （nmap は public/icons/nmap.png を自動検出するので省略）
 summary:
   ja: ネットワーク探索・ポートスキャンの定番ツール。…
   en: Network discovery and security auditing tool.   # 省略可
@@ -76,6 +77,18 @@ nmap -sn 192.168.1.0/24
 
 本文（Markdown）がチートシートになります。コードブロックにはコピーボタンが自動で付きます。
 
+### アイコン
+
+すべてのエントリにアイコンを付けます。指定方法は次の3つで、上から順に優先されます。
+
+| 方法 | 書き方 | 例 |
+| --- | --- | --- |
+| [devicon](https://devicon.dev/)（カラーロゴ） | `icon: devicon:<dir>/<file>.svg` | `devicon:react/react-original.svg` |
+| [Simple Icons](https://simpleicons.org/)（ブランドカラーの単色ロゴ） | `icon: si:<slug>` | `si:bitwarden` |
+| 自前の画像 | `icon: file:<filename>`（`public/icons/` 内） | `file:nmap.png` |
+
+`icon` を省略すると `public/icons/<id>.png|svg|webp` を自動で使います。どれも無い場合はカテゴリ色の頭文字アイコンで代用し、`npm run validate` が警告を出します。自前の画像は公式リポジトリ・公式サイトのロゴを、透過背景の正方形（128px 程度）にして置いてください。devicon・Simple Icons の SVG はビルド時に `/icons/gen/<id>.svg` として書き出されます。
+
 カテゴリ・タグ・OS・言語の ID は [`src/data/taxonomy.yaml`](src/data/taxonomy.yaml) に定義されたものだけが使えます。新しく必要なら先にそちらへ追加してください。
 
 ## 構成
@@ -87,6 +100,8 @@ src/
   lib/schema.mjs         エントリのスキーマ（Astro と検証スクリプトで共有）
   data/taxonomy.yaml     分類体系（カテゴリ・タグ・OS・言語）
   data/meta.json         自動取得したメタ情報（手で編集しない）
+  lib/icons.mjs          アイコンの解決と SVG 生成
+public/icons/            公式ロゴを加工したアイコン画像
   pages/                 一覧・カテゴリ・詳細・全文検索
 scripts/
   validate.mjs           データ検証（F-10）
@@ -101,12 +116,13 @@ scripts/
 | データ | リポジトリ内の Markdown（YAML フロントマター） | PR で編集・レビューしやすい。手動データと自動データ（meta.json）をファイルで分離 |
 | 検索 | 一覧: 埋め込みインデックスでの部分一致 / 全文: Pagefind | 日本語の名前・別名は部分一致の方が確実なため一覧は自前で即時検索。チートシートまで含む全文検索はビルド時インデックスの Pagefind |
 | 自動更新 | GitHub Actions の定期実行 | 無料枠内。`GITHUB_TOKEN` で認証して API レート制限内に収める |
-| ホスティング | Cloudflare Pages | 下記参照 |
+| ホスティング | Vercel | GitHub 連携で main への push ごとに自動デプロイ。静的サイトなら Hobby プランの無料枠内 |
 
-## デプロイ（Cloudflare Pages）
+## デプロイ（Vercel）
 
-1. Cloudflare ダッシュボード → Workers & Pages → Create → Pages → リポジトリを接続
-2. ビルド設定: Framework preset `Astro`、Build command `npm run build`、Output directory `dist`
-3. 環境変数: `NODE_VERSION=22`、公開 URL が決まったら `SITE_URL=https://…`
+1. Vercel ダッシュボード → Add New… → Project → このリポジトリを Import
+2. ビルド設定は [`vercel.json`](vercel.json) で固定済み（Framework `Astro`、Build Command `npm run build`、Output Directory `dist`）。`npm run build` に Pagefind の索引生成が含まれるので、上書きしないでください
+3. Node.js は `package.json` の `engines`（22.x）が使われます
+4. 独自ドメインを使う場合は環境変数 `SITE_URL=https://…` を設定（未設定なら Vercel の本番ドメインを自動で使います）
 
-main への push（メタ情報の自動コミットを含む）で自動デプロイされます。
+main への push（メタ情報の毎日の自動コミットを含む）で本番デプロイ、PR ごとにプレビューデプロイが作られます。

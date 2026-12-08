@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:ruff
 summary:
   ja: Astral製のRustで書かれた超高速Python Linter兼Formatter。Flake8・isort・Blackなどの役割を1つで置き換える。
   en: Extremely fast Python linter and formatter.

@@ -8,6 +8,7 @@ tags:
   - oss
   - cli
   - framework
+icon: devicon:vitest/vitest-original.svg
 summary:
   ja: Viteベースの高速なJavaScript/TypeScriptテストフレームワーク。Jest互換のAPIで、Viteの設定をそのまま使える。
   en: Vite-native testing framework.

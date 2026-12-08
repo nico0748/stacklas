@@ -1,0 +1,26 @@
+---
+import { type Entry, iconOf } from '../lib/data';
+
+interface Props { entry: Entry; size?: number; eager?: boolean }
+const { entry, size = 36, eager = false } = Astro.props;
+const icon = iconOf(entry);
+const mono = icon.kind === 'monogram';
+const inner = mono ? size : Math.round(size * 0.72);
+---
+<span class:list={['icon-tile', { mono }]} style={`--tile:${size}px`} aria-hidden="true">
+  <img src={icon.src} width={inner} height={inner} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+</span>
+
+<style>
+  .icon-tile {
+    flex: none; display: inline-grid; place-items: center;
+    width: var(--tile); height: var(--tile);
+    border-radius: calc(var(--tile) * 0.24);
+    background: #fff; border: 1px solid rgba(27, 36, 51, 0.1);
+    box-shadow: 0 1px 2px rgba(27, 36, 51, 0.06);
+    overflow: hidden;
+  }
+  :global([data-theme='dark']) .icon-tile { border-color: rgba(255, 255, 255, 0.08); }
+  .icon-tile img { display: block; object-fit: contain; }
+  .icon-tile.mono { background: transparent; border: 0; box-shadow: none; }
+</style>

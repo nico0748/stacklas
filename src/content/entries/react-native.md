@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:reactnative/reactnative-original.svg
 summary:
   ja: Reactでネイティブモバイルアプリを作るフレームワーク。JavaScript/TypeScriptからネイティブUIを描画する。
   en: Build native apps using React.
@@ -27,6 +28,4 @@ languages:
 relations:
   depends:
     - react
-  pairs:
-    - expo
 ---

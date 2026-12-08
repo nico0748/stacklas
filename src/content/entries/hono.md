@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: si:hono
 summary:
   ja: Web標準APIの上に作られた小さく高速なWebフレームワーク。Cloudflare Workers、Deno、Bun、Node.jsなど多くのランタイムで動く。
   en: Small, fast web framework built on Web Standards.

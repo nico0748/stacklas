@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:git/git-original.svg
 summary:
   ja: 分散型バージョン管理システム。ほぼすべての開発プロジェクトで使われる。
   en: Distributed version control system.

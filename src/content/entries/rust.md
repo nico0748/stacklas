@@ -6,6 +6,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:rust/rust-original.svg
 summary:
   ja: 所有権と借用の仕組みでメモリ安全性を保証するシステムプログラミング言語。ガベージコレクションなしで高速に動作する。
   en: Memory-safe systems programming language.

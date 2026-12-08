@@ -1,5 +1,6 @@
 // エントリのスキーマ定義。Astro のコンテンツコレクションと scripts/validate.mjs の両方から使う。
 import { z } from 'astro/zod';
+import { iconPattern } from './icons.mjs';
 
 const slug = z.string().regex(/^[a-z0-9][a-z0-9-]*$/, 'ID は英小文字・数字・ハイフンのみ');
 const url = z.string().regex(/^https:\/\/[^\s]+$/, 'https:// で始まる URL');
@@ -39,6 +40,9 @@ export const entrySchema = z
         versionFrom: z.enum(versionSources).optional(),
       })
       .default({}),
+    // アイコン（devicon:<dir>/<file>.svg / si:<slug> / file:<filename>）。
+    // 省略時は public/icons/<id>.png|svg|webp を自動検出し、無ければ頭文字アイコン
+    icon: z.string().regex(iconPattern, 'devicon:<dir>/<file>.svg / si:<slug> / file:<filename> のいずれか').optional(),
     // 自動取得できない場合の手動値
     license: z.string().optional(),
     version: z.string().optional(),

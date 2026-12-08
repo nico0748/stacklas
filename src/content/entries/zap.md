@@ -11,6 +11,7 @@ tags:
   - oss
   - gui
   - cli
+icon: si:zap
 summary:
   ja: オープンソースのWebアプリ脆弱性診断ツール（旧OWASP ZAP、現在はCheckmarx支援）。プロキシ、スパイダー、自動スキャン、CIへの組み込みができる。
   en: Open source web app scanner.

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:podman/podman-original.svg
 summary:
   ja: デーモン不要・ルートレスで動くコンテナエンジン。Docker互換のCLIを持ち、Pod単位の管理もできる。
   en: Daemonless, rootless container engine.

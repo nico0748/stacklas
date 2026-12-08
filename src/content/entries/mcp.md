@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - spec
+icon: si:modelcontextprotocol
 summary:
   ja: LLMアプリと外部のツール・データソースをつなぐためのオープンプロトコル。サーバーを1つ作れば対応する多くのクライアントから使える。
   en: Open protocol connecting LLM apps to tools and data.

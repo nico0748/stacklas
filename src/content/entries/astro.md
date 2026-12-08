@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:astro/astro-original.svg
 summary:
   ja: コンテンツ中心のサイト向けWebフレームワーク。デフォルトでJavaScriptを送らず、必要な部分だけをインタラクティブにする（アイランド）。このサイトもAstro製。
   en: Content-focused web framework with islands architecture.

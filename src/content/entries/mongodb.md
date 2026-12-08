@@ -9,6 +9,7 @@ category:
 tags:
   - server
   - freemium
+icon: devicon:mongodb/mongodb-original.svg
 summary:
   ja: JSONライクなドキュメントを保存するNoSQLデータベース。スキーマが柔軟で、マネージド版のAtlasもある。
   en: Document-oriented NoSQL database.

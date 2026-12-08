@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - embedded
+icon: devicon:sqlite/sqlite-original.svg
 summary:
   ja: ファイル1つで動く組み込み型のリレーショナルデータベース。サーバー不要で、モバイルアプリやローカルツールで広く使われる。
   en: Self-contained, serverless SQL database engine.

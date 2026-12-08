@@ -10,6 +10,7 @@ tags:
   - server
   - self-hosted
   - freemium
+icon: devicon:vault/vault-original.svg
 summary:
   ja: シークレット（APIキー・DB認証情報・証明書）を一元管理するツール。動的シークレットやアクセスポリシー、監査ログを備える。BSLライセンス。
   en: Secrets management and data protection.

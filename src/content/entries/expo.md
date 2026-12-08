@@ -8,6 +8,7 @@ tags:
   - oss
   - framework
   - freemium
+icon: devicon:expo/expo-original.svg
 summary:
   ja: React Nativeアプリの開発・ビルド・配信を簡単にするフレームワークとサービス群。ネイティブ環境なしで始められる。
   en: Framework and platform for React Native apps.

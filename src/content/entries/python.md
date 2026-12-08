@@ -6,6 +6,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:python/python-original.svg
 summary:
   ja: 読みやすさを重視した汎用スクリプト言語。Web、データ分析、機械学習、自動化、セキュリティツールまで幅広く使われる。
   en: General-purpose language emphasizing readability.

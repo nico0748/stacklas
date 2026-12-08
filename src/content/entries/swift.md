@@ -6,6 +6,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:swift/swift-original.svg
 summary:
   ja: Appleが開発した型安全な言語。iOS・macOSアプリ開発の標準で、サーバーサイドやLinuxでも動作する。
   en: Apple's safe, fast language for Apple platforms.
@@ -22,9 +23,6 @@ platforms:
   - ios
 languages:
   - swift
-relations:
-  pairs:
-    - swiftui
 ---
 
 ### Swift Package Manager

@@ -8,6 +8,7 @@ tags:
   - oss
   - cli
   - framework
+icon: devicon:pytest/pytest-original.svg
 summary:
   ja: Pythonの定番テストフレームワーク。素のassertで書け、フィクスチャとプラグインが強力。
   en: Python testing framework.

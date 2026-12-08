@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - server
+icon: devicon:mysql/mysql-original.svg
 summary:
   ja: 世界で広く使われているオープンソースのリレーショナルデータベース。Webアプリの定番。Oracleが開発し、フォークにMariaDBがある。
   en: Popular open source relational database.

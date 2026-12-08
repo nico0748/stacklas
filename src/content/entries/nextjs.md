@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:nextjs/nextjs-original.svg
 summary:
   ja: Reactベースのフルスタックフレームワーク。SSR・SSG・App Router・Server Componentsなどを備える。
   en: Full-stack React framework.

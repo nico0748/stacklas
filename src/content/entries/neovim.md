@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:neovim/neovim-original.svg
 summary:
   ja: Vimを近代化したモーダルテキストエディタ。Luaによる設定、組み込みLSPクライアント、Tree-sitterを備える。
   en: Hyperextensible Vim-based text editor.

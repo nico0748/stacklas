@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:fastapi/fastapi-original.svg
 summary:
   ja: 型ヒントを活用したPythonの高速Web APIフレームワーク。OpenAPIドキュメントを自動生成し、非同期処理に対応する。
   en: Modern, fast Python web framework for APIs.

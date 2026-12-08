@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - gui
+icon: si:keepassxc
 summary:
   ja: ローカルの暗号化ファイル（KDBX）でパスワードを管理するオープンソースのパスワードマネージャ。クラウドに依存しない。
   en: Cross-platform, offline password manager.

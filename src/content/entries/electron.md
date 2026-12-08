@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:electron/electron-original.svg
 summary:
   ja: ChromiumとNode.jsを同梱してWeb技術でデスクトップアプリを作るフレームワーク。VS CodeやSlackなどが採用。
   en: Build cross-platform desktop apps with JavaScript, HTML and CSS.

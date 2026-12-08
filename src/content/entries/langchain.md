@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: si:langchain
 summary:
   ja: LLMアプリ開発のためのフレームワーク。モデル、プロンプト、ツール、検索などの部品を統一インターフェースでつなぐ。
   en: Framework for developing LLM-powered applications.
