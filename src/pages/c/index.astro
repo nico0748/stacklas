@@ -1,0 +1,37 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getEntries, taxonomy, label, href } from '../../lib/data';
+const entries = await getEntries();
+const n = (main: string, sub?: string) =>
+  entries.filter((e) => e.data.category.main === main && (!sub || e.data.category.sub === sub)).length;
+---
+<Base title="カテゴリ">
+  <h1>カテゴリ</h1>
+  <p class="muted">大カテゴリ › 中カテゴリの2階層と、タグの組み合わせで分類しています。</p>
+  <div class="cats">
+    {taxonomy.categories.map((c) => (
+      <section class="cat" data-cat={c.id}>
+        <h2><a href={href(`/c/${c.id}/`)}>{label(c.name)}</a> <span class="muted mono">{n(c.id)}</span></h2>
+        <p class="en muted" lang="en">{c.name.en}</p>
+        <ul>
+          {c.subs.map((s) => (
+            <li><a href={href(`/c/${c.id}/#${s.id}`)}>{label(s.name)}</a> <span class="muted mono">{n(c.id, s.id)}</span></li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
+<style>
+  h1 { margin: 0 0 4px; }
+  .cats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 20px; }
+  .cat {
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cat);
+    border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow);
+  }
+  h2 { font-size: 17px; margin: 0; }
+  h2 a { color: var(--text); text-decoration: none; }
+  .en { margin: 0 0 8px; font-size: 12px; }
+  ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .mono { font-size: 12px; }
+</style>

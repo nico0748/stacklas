@@ -1,0 +1,8 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/data';
+---
+<Base title="ページが見つかりません">
+  <h1>ページが見つかりません</h1>
+  <p><a href={href('/')}>一覧に戻る</a> か <a href={href('/search/')}>全文検索</a> をお試しください。</p>
+</Base>

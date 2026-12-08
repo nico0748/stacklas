@@ -1,0 +1,149 @@
+#!/usr/bin/env node
+// データの自動検証（F-10）
+//   npm run validate          … スキーマ・分類ID・関係先ID・重複
+//   npm run validate:links    … 上記 + リンク切れ（ネットワークアクセスあり）
+import { entrySchema } from '../src/lib/schema.mjs';
+import { loadEntries, loadTaxonomy } from './lib/load.mjs';
+
+const checkLinks = process.argv.includes('--links');
+const errors = [];
+const warnings = [];
+const err = (file, msg) => errors.push(`${file}: ${msg}`);
+const warn = (file, msg) => warnings.push(`${file}: ${msg}`);
+
+const tax = loadTaxonomy();
+const entries = loadEntries();
+const ids = new Set(entries.map((e) => e.id));
+const cats = new Map(tax.categories.map((c) => [c.id, new Set(c.subs.map((s) => s.id))]));
+const tagIds = new Set(tax.tags.map((t) => t.id));
+const osIds = new Set(tax.platforms.map((p) => p.id));
+const langIds = new Set(tax.languages.map((l) => l.id));
+
+// 分類体系そのものの重複チェック
+for (const [kind, list] of [['categories', tax.categories], ['tags', tax.tags], ['platforms', tax.platforms], ['languages', tax.languages]]) {
+  const seen = new Set();
+  for (const x of list) {
+    if (seen.has(x.id)) err('taxonomy.yaml', `${kind} の ID "${x.id}" が重複しています`);
+    seen.add(x.id);
+  }
+}
+
+const parsed = [];
+for (const e of entries) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(e.id)) err(e.file, 'ファイル名（ID）は英小文字・数字・ハイフンのみ');
+  const r = entrySchema.safeParse(e.data);
+  if (!r.success) {
+    for (const issue of r.error.issues) err(e.file, `スキーマ違反 ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+    continue;
+  }
+  const d = r.data;
+  parsed.push({ ...e, d });
+
+  // 分類 ID
+  if (!cats.has(d.category.main)) err(e.file, `未定義の大カテゴリ "${d.category.main}"`);
+  else if (!cats.get(d.category.main).has(d.category.sub)) err(e.file, `大カテゴリ "${d.category.main}" に中カテゴリ "${d.category.sub}" はありません`);
+  d.tags.forEach((t) => tagIds.has(t) || err(e.file, `未定義のタグ "${t}"（taxonomy.yaml に追加してください）`));
+  d.platforms.forEach((p) => osIds.has(p) || err(e.file, `未定義のOS "${p}"`));
+  d.languages.forEach((l) => langIds.has(l) || err(e.file, `未定義の言語 "${l}"`));
+  for (const k of ['tags', 'platforms', 'languages', 'aliases']) {
+    if (new Set(d[k]).size !== d[k].length) err(e.file, `${k} に重複があります`);
+  }
+
+  // セキュリティ
+  if (d.category.main === 'security' && !d.security) err(e.file, 'セキュリティカテゴリには security.caution（true/false）が必須です');
+  if (d.category.main !== 'security' && d.security) err(e.file, 'security はセキュリティカテゴリのエントリのみに書けます');
+
+  // 関係先の存在
+  for (const [kind, list] of Object.entries(d.relations)) {
+    for (const target of list) {
+      if (target === e.id) err(e.file, `relations.${kind} に自分自身が含まれています`);
+      else if (!ids.has(target)) err(e.file, `relations.${kind} の "${target}" は存在しないエントリです`);
+    }
+    if (new Set(list).size !== list.length) err(e.file, `relations.${kind} に重複があります`);
+  }
+
+  // 取得元の指定
+  const s = d.sources;
+  if (s.versionFrom && s.versionFrom !== 'none' && !s[s.versionFrom]) err(e.file, `sources.versionFrom が "${s.versionFrom}" ですが sources.${s.versionFrom} がありません`);
+  if (s.github && d.links.repo && !d.links.repo.toLowerCase().includes(s.github.toLowerCase()))
+    warn(e.file, `links.repo と sources.github が一致しません（${d.links.repo} / ${s.github}）`);
+  if (!e.body.trim() && d.tags.includes('cli')) warn(e.file, 'CLI ツールですがチートシートがありません');
+}
+
+// 重複チェック（名前・別名・リポジトリ・関係の双方記載）
+const seen = new Map();
+const claim = (key, file, what) => {
+  const k = key.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
+  if (seen.has(k) && seen.get(k) !== file) err(file, `${what} "${key}" が ${seen.get(k)} と重複しています`);
+  else seen.set(k, file);
+};
+for (const e of parsed) {
+  const names = new Set([e.d.name.en, e.d.name.ja].filter(Boolean));
+  names.forEach((n) => claim(n, e.file, '名前'));
+}
+for (const e of parsed) {
+  const own = new Set([e.d.name.en, e.d.name.ja].filter(Boolean).map((n) => n.toLowerCase()));
+  e.d.aliases.filter((a) => !own.has(a.toLowerCase())).forEach((a) => {
+    const k = a.normalize('NFKC').toLowerCase().trim();
+    if (seen.has(k) && seen.get(k) !== e.file) warn(e.file, `別名 "${a}" が ${seen.get(k)} の名前/別名と同じです`);
+  });
+}
+const repos = new Map();
+for (const e of parsed) {
+  const g = e.d.sources.github?.toLowerCase();
+  if (!g) continue;
+  if (repos.has(g)) err(e.file, `sources.github "${g}" が ${repos.get(g)} と重複しています`);
+  repos.set(g, e.file);
+}
+const relKey = (a, b, k) => (k === 'depends' ? `${k}:${a}>${b}` : `${k}:${[a, b].sort().join('|')}`);
+const relSeen = new Map();
+for (const e of parsed) {
+  for (const [k, list] of Object.entries(e.d.relations)) {
+    for (const t of list) {
+      const key = relKey(e.id, t, k);
+      if (relSeen.has(key)) warn(e.file, `関係 ${k}(${e.id}, ${t}) は ${relSeen.get(key)} にも書かれています（片方だけで両方に表示されます）`);
+      else relSeen.set(key, e.file);
+    }
+  }
+}
+for (const e of parsed) {
+  for (const t of e.d.relations.depends) {
+    if (parsed.find((x) => x.id === t)?.d.relations.depends.includes(e.id)) err(e.file, `${t} と相互に依存しています`);
+  }
+}
+
+// リンク切れ
+if (checkLinks) {
+  const urls = [];
+  for (const e of parsed) for (const u of Object.values(e.d.links)) urls.push([e.file, u]);
+  const ua = 'Mozilla/5.0 (compatible; StacklasLinkCheck/1.0)';
+  const check = async ([file, url]) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        let res = await fetch(url, { method: 'HEAD', redirect: 'follow', headers: { 'user-agent': ua }, signal: AbortSignal.timeout(15000) });
+        if (res.status === 405 || res.status === 403 || res.status === 404 || res.status >= 500) {
+          res = await fetch(url, { method: 'GET', redirect: 'follow', headers: { 'user-agent': ua }, signal: AbortSignal.timeout(15000) });
+        }
+        if (res.status === 404 || res.status === 410) return err(file, `リンク切れ (${res.status}) ${url}`);
+        if (res.status >= 400) return warn(file, `リンクに到達できません (${res.status}) ${url}（ボット対策の可能性）`);
+        return;
+      } catch (e) {
+        if (attempt === 1) return warn(file, `リンク確認に失敗 ${url}: ${e.cause?.code ?? e.message}`);
+      }
+    }
+  };
+  const queue = [...urls];
+  await Promise.all(Array.from({ length: 8 }, async () => { while (queue.length) await check(queue.shift()); }));
+  console.log(`リンク ${urls.length} 件を確認しました`);
+}
+
+for (const w of warnings) console.log(`⚠ ${w}`);
+for (const e of errors) console.log(`✖ ${e}`);
+console.log(`\n${entries.length} エントリ: エラー ${errors.length} 件 / 警告 ${warnings.length} 件`);
+if (process.env.GITHUB_STEP_SUMMARY) {
+  const { appendFileSync } = await import('node:fs');
+  appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+    `### データ検証\n\n${entries.length} エントリ: エラー ${errors.length} 件 / 警告 ${warnings.length} 件\n\n` +
+    [...errors.map((e) => `- ✖ ${e}`), ...warnings.map((w) => `- ⚠ ${w}`)].join('\n') + '\n');
+}
+process.exit(errors.length ? 1 : 0);

@@ -1,0 +1,31 @@
+---
+name:
+  en: Electron
+category:
+  main: desktop
+  sub: cross-platform
+tags:
+  - oss
+  - framework
+summary:
+  ja: ChromiumとNode.jsを同梱してWeb技術でデスクトップアプリを作るフレームワーク。VS CodeやSlackなどが採用。
+  en: Build cross-platform desktop apps with JavaScript, HTML and CSS.
+links:
+  website: https://www.electronjs.org/
+  repo: https://github.com/electron/electron
+sources:
+  github: electron/electron
+  npm: electron
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - javascript
+  - typescript
+relations:
+  depends:
+    - nodejs
+  alternatives:
+    - tauri
+---

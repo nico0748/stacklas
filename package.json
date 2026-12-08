@@ -1,0 +1,24 @@
+{
+  "name": "stacklas",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build && pagefind --site dist",
+    "preview": "astro preview",
+    "validate": "node scripts/validate.mjs",
+    "validate:links": "node scripts/validate.mjs --links",
+    "update-meta": "node scripts/update-meta.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.4.14",
+    "js-yaml": "^5.5.1",
+    "pagefind": "^1.6.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.11",
+    "typescript": "^6.0.3"
+  }
+}

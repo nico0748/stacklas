@@ -1,0 +1,48 @@
+---
+name:
+  en: pgvector
+category:
+  main: data
+  sub: vector
+tags:
+  - oss
+summary:
+  ja: PostgreSQLにベクトル型と近傍検索を追加する拡張機能。既存のPostgreSQLでRAGなどの埋め込み検索ができる。
+  en: Vector similarity search for Postgres.
+links:
+  repo: https://github.com/pgvector/pgvector
+sources:
+  github: pgvector/pgvector
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - sql
+relations:
+  depends:
+    - postgresql
+  alternatives:
+    - qdrant
+---
+
+### SQL
+
+有効化とテーブル作成
+
+```sql
+CREATE EXTENSION vector;
+CREATE TABLE items (id bigserial PRIMARY KEY, embedding vector(1536));
+```
+
+コサイン距離で近傍検索
+
+```sql
+SELECT id FROM items ORDER BY embedding <=> $1 LIMIT 5;
+```
+
+HNSW インデックス
+
+```sql
+CREATE INDEX ON items USING hnsw (embedding vector_cosine_ops);
+```

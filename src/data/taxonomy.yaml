@@ -1,0 +1,119 @@
+# Stacklas 分類体系（カテゴリ・タグ・OS・言語）
+# エントリの category / tags / platforms / languages はここに定義された ID のみ使えます。
+# 検証: npm run validate
+
+categories:
+  - id: languages
+    name: { ja: 言語・ランタイム, en: Languages & Runtimes }
+    subs:
+      - { id: language, name: { ja: 言語, en: Language } }
+      - { id: runtime, name: { ja: ランタイム, en: Runtime } }
+  - id: web
+    name: { ja: Web, en: Web }
+    subs:
+      - { id: frontend, name: { ja: フロントエンド, en: Frontend } }
+      - { id: backend, name: { ja: バックエンド, en: Backend } }
+      - { id: css, name: { ja: CSS, en: CSS } }
+      - { id: build, name: { ja: ビルドツール, en: Build Tools } }
+  - id: mobile
+    name: { ja: モバイル, en: Mobile }
+    subs:
+      - { id: native, name: { ja: ネイティブ, en: Native } }
+      - { id: cross-platform, name: { ja: クロスプラットフォーム, en: Cross-platform } }
+  - id: desktop
+    name: { ja: デスクトップ, en: Desktop }
+    subs:
+      - { id: cross-platform, name: { ja: クロスプラットフォーム, en: Cross-platform } }
+      - { id: native, name: { ja: ネイティブ, en: Native } }
+  - id: data
+    name: { ja: DB・データ, en: Databases & Data }
+    subs:
+      - { id: rdb, name: { ja: RDB, en: Relational DB } }
+      - { id: nosql, name: { ja: NoSQL, en: NoSQL } }
+      - { id: orm, name: { ja: ORM, en: ORM } }
+      - { id: vector, name: { ja: ベクトルDB, en: Vector DB } }
+  - id: ml
+    name: { ja: 機械学習・データサイエンス, en: ML & Data Science }
+    subs:
+      - { id: deep-learning, name: { ja: 深層学習, en: Deep Learning } }
+      - { id: classic-ml, name: { ja: 古典ML, en: Classic ML } }
+      - { id: data-processing, name: { ja: データ処理, en: Data Processing } }
+      - { id: notebook, name: { ja: ノートブック, en: Notebook } }
+  - id: vision
+    name: { ja: 画像処理・CV, en: Image Processing & CV }
+    subs:
+      - { id: image-processing, name: { ja: 画像処理, en: Image Processing } }
+      - { id: detection, name: { ja: 物体検出, en: Object Detection } }
+  - id: ai
+    name: { ja: AIエージェント・LLM, en: AI Agents & LLM }
+    subs:
+      - { id: sdk, name: { ja: SDK, en: SDK } }
+      - { id: framework, name: { ja: フレームワーク, en: Framework } }
+      - { id: protocol, name: { ja: プロトコル, en: Protocol } }
+      - { id: local-inference, name: { ja: ローカル推論, en: Local Inference } }
+  - id: security
+    name: { ja: セキュリティ, en: Security }
+    # セキュリティの中カテゴリ = 用途区分（要件定義書 5章）
+    subs:
+      - { id: recon, name: { ja: 偵察・資産発見, en: Recon & Asset Discovery } }
+      - { id: traffic, name: { ja: 通信解析, en: Traffic Analysis } }
+      - { id: web-assessment, name: { ja: Web診断, en: Web Assessment } }
+      - { id: malware-re, name: { ja: マルウェア解析・リバースエンジニアリング, en: Malware Analysis & RE } }
+      - { id: forensics, name: { ja: フォレンジック, en: Forensics } }
+      - { id: vuln-scan, name: { ja: 脆弱性スキャン・静的解析, en: Vulnerability Scanning & SAST } }
+      - { id: secrets, name: { ja: 認証・パスワード・シークレット管理, en: Auth, Passwords & Secrets } }
+  - id: infra
+    name: { ja: インフラ・クラウド, en: Infrastructure & Cloud }
+    subs:
+      - { id: container, name: { ja: コンテナ, en: Containers } }
+      - { id: iac, name: { ja: IaC, en: IaC } }
+      - { id: cicd, name: { ja: CI/CD, en: CI/CD } }
+  - id: devtools
+    name: { ja: 開発ツール, en: Developer Tools }
+    subs:
+      - { id: vcs, name: { ja: バージョン管理, en: Version Control } }
+      - { id: version-manager, name: { ja: 言語バージョン管理, en: Language Version Managers } }
+      - { id: lint-format, name: { ja: Lint/Formatter, en: Lint & Format } }
+      - { id: package-manager, name: { ja: パッケージ管理, en: Package Managers } }
+      - { id: testing, name: { ja: テスト, en: Testing } }
+      - { id: editor, name: { ja: エディタ, en: Editors } }
+
+tags:
+  - { id: cli, name: { ja: CLI, en: CLI } }
+  - { id: gui, name: { ja: GUI, en: GUI } }
+  - { id: oss, name: { ja: OSS, en: OSS } }
+  - { id: paid, name: { ja: 有料, en: Paid } }
+  - { id: freemium, name: { ja: 無料プランあり, en: Freemium } }
+  - { id: saas, name: { ja: SaaS, en: SaaS } }
+  - { id: library, name: { ja: ライブラリ, en: Library } }
+  - { id: framework, name: { ja: フレームワーク, en: Framework } }
+  - { id: self-hosted, name: { ja: セルフホスト, en: Self-hosted } }
+  - { id: server, name: { ja: サーバー, en: Server } }
+  - { id: embedded, name: { ja: 組み込み, en: Embedded } }
+  - { id: spec, name: { ja: 仕様・プロトコル, en: Spec } }
+
+platforms:
+  - { id: linux, name: Linux }
+  - { id: macos, name: macOS }
+  - { id: windows, name: Windows }
+  - { id: ios, name: iOS }
+  - { id: android, name: Android }
+  - { id: web, name: Web }
+
+languages:
+  - { id: python, name: Python }
+  - { id: javascript, name: JavaScript }
+  - { id: typescript, name: TypeScript }
+  - { id: rust, name: Rust }
+  - { id: go, name: Go }
+  - { id: java, name: Java }
+  - { id: kotlin, name: Kotlin }
+  - { id: swift, name: Swift }
+  - { id: c, name: C }
+  - { id: cpp, name: C++ }
+  - { id: csharp, name: "C#" }
+  - { id: dart, name: Dart }
+  - { id: sql, name: SQL }
+  - { id: lua, name: Lua }
+  - { id: hcl, name: HCL }
+  - { id: yaml, name: YAML }

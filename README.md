@@ -1,0 +1,112 @@
+# Stacklas
+
+**Stack + Atlas** — 開発で使う技術スタックを、分野の垣根なく一覧・検索するための自分用リファレンスサイト。
+Web・モバイル・DB・機械学習・画像処理・AIエージェント・セキュリティ・インフラ・開発ツールを一つの地図として扱います。
+
+- 一覧と説明は手で書き（YAML/Markdown）、変わりやすいメタ情報（バージョン・ライセンス・スター数・更新日）は API から自動取得します。
+- PR のたびにデータを自動検証し、定期実行でメタ情報を更新します。
+
+## 機能（MVP）
+
+| ID | 機能 | 実装 |
+| --- | --- | --- |
+| F-01 | 一覧 | `/` にカード表示、`/c/<カテゴリ>/` でカテゴリ別表示 |
+| F-02 | 全文検索 | 一覧の即時検索（名前・別名・概要・タグを日英で。表記ゆれを吸収）＋ `/search/` で Pagefind によるチートシート込みの全文検索 |
+| F-03 | 絞り込み・並び替え | カテゴリ・中カテゴリ（セキュリティ用途区分）・タグ・ライセンス・OS・言語・要許可フラグ／名前・スター数・更新日。状態は URL に保存 |
+| F-04 | 詳細ページ | 基本情報、メタ情報（取得元・取得日時つき）、双方向の関係、チートシート（コピーボタンつき）、セキュリティ注意書き |
+| F-09 | メタ情報の自動更新 | `.github/workflows/update-meta.yml`（毎日 03:00 JST）。失敗した項目は前回値を保持 |
+| F-10 | データの自動検証 | `.github/workflows/validate.yml`（PR ごと）。スキーマ・分類 ID・関係先 ID・重複・リンク切れ |
+
+## 開発
+
+```sh
+npm install
+npm run dev            # 開発サーバー（全文検索は build 後のみ動作）
+npm run build          # 静的ビルド + Pagefind インデックス生成 → dist/
+npm run preview        # ビルド結果を確認
+npm run validate       # データ検証
+npm run validate:links # データ検証 + リンク切れチェック
+GITHUB_TOKEN=xxx npm run update-meta   # メタ情報を取得（ID を渡すとその分だけ）
+```
+
+Node.js 22（`.nvmrc`）が必要です。
+
+## エントリの追加
+
+`src/content/entries/<id>.md` を1ファイル追加するだけです。ファイル名が ID（URL）になります。
+
+~~~markdown
+---
+name:
+  en: Nmap
+  # ja: 日本語名（英語名と同じなら省略）
+aliases: [nmap]                # 検索用の別名
+category: { main: security, sub: recon }
+tags: [oss, cli]
+summary:
+  ja: ネットワーク探索・ポートスキャンの定番ツール。…
+  en: Network discovery and security auditing tool.   # 省略可
+links:
+  website: https://nmap.org/
+  repo: https://github.com/nmap/nmap
+  docs: https://nmap.org/book/man.html
+sources:                       # 自動取得の取得元（あるものだけ）
+  github: nmap/nmap            # スター数・最終更新・ライセンス・Releases
+  # npm: パッケージ名 / pypi: パッケージ名 / crates: クレート名 / endoflife: 製品名
+  # versionFrom: github | npm | pypi | crates | endoflife | none  （省略時 npm > pypi > crates > endoflife > github）
+license: NPSL                  # 自動取得できない場合の手動値
+platforms: [linux, macos, windows]
+languages: [c, cpp, lua]
+relations:                     # 片方に書けば両方の詳細ページに表示される
+  depends: []
+  alternatives: [masscan]
+  pairs: [httpx-pd, nuclei]
+security:
+  caution: true                # 攻撃にも使えるツールは true（セキュリティカテゴリでは必須）
+---
+
+### よく使うコマンド
+
+ホスト発見のみ
+
+```sh
+nmap -sn 192.168.1.0/24
+```
+~~~
+
+本文（Markdown）がチートシートになります。コードブロックにはコピーボタンが自動で付きます。
+
+カテゴリ・タグ・OS・言語の ID は [`src/data/taxonomy.yaml`](src/data/taxonomy.yaml) に定義されたものだけが使えます。新しく必要なら先にそちらへ追加してください。
+
+## 構成
+
+```
+src/
+  content/entries/*.md   エントリ（手動データ）
+  content.config.ts      コンテンツコレクション定義
+  lib/schema.mjs         エントリのスキーマ（Astro と検証スクリプトで共有）
+  data/taxonomy.yaml     分類体系（カテゴリ・タグ・OS・言語）
+  data/meta.json         自動取得したメタ情報（手で編集しない）
+  pages/                 一覧・カテゴリ・詳細・全文検索
+scripts/
+  validate.mjs           データ検証（F-10）
+  update-meta.mjs        メタ情報の取得（F-09）
+```
+
+## 技術選定
+
+| 領域 | 採用 | 理由 |
+| --- | --- | --- |
+| サイト生成 | Astro（SSG） | コンテンツコレクションで YAML/Markdown を型付き・スキーマ検証つきで扱える。JS は一覧の絞り込みとコピーボタンだけ |
+| データ | リポジトリ内の Markdown（YAML フロントマター） | PR で編集・レビューしやすい。手動データと自動データ（meta.json）をファイルで分離 |
+| 検索 | 一覧: 埋め込みインデックスでの部分一致 / 全文: Pagefind | 日本語の名前・別名は部分一致の方が確実なため一覧は自前で即時検索。チートシートまで含む全文検索はビルド時インデックスの Pagefind |
+| 自動更新 | GitHub Actions の定期実行 | 無料枠内。`GITHUB_TOKEN` で認証して API レート制限内に収める |
+| ホスティング | Cloudflare Pages | 下記参照 |
+
+## デプロイ（Cloudflare Pages）
+
+1. Cloudflare ダッシュボード → Workers & Pages → Create → Pages → リポジトリを接続
+2. ビルド設定: Framework preset `Astro`、Build command `npm run build`、Output directory `dist`
+3. 環境変数: `NODE_VERSION=22`、公開 URL が決まったら `SITE_URL=https://…`
+
+main への push（メタ情報の自動コミットを含む）で自動デプロイされます。

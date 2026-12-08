@@ -1,0 +1,58 @@
+---
+name:
+  en: Neovim
+aliases:
+  - nvim
+  - vim
+category:
+  main: devtools
+  sub: editor
+tags:
+  - oss
+  - cli
+summary:
+  ja: Vimを近代化したモーダルテキストエディタ。Luaによる設定、組み込みLSPクライアント、Tree-sitterを備える。
+  en: Hyperextensible Vim-based text editor.
+links:
+  website: https://neovim.io/
+  repo: https://github.com/neovim/neovim
+  docs: https://neovim.io/doc/
+sources:
+  github: neovim/neovim
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - c
+  - lua
+relations:
+  alternatives:
+    - vscode
+---
+
+### 基本操作
+
+保存して終了 / 保存せず終了
+
+```text
+:wq / :q!
+```
+
+単語置換（確認つき）
+
+```text
+:%s/old/new/gc
+```
+
+行の削除・コピー・貼り付け
+
+```text
+dd / yy / p
+```
+
+ヘルスチェック
+
+```text
+:checkhealth
+```
