@@ -1,0 +1,57 @@
+---
+name:
+  en: Node.js
+aliases:
+  - node
+category:
+  main: languages
+  sub: runtime
+tags:
+  - oss
+  - server
+summary:
+  ja: V8エンジン上で動くJavaScriptランタイム。サーバーサイドJavaScriptとフロントエンドのツールチェーンの基盤。
+  en: JavaScript runtime built on V8.
+links:
+  website: https://nodejs.org/
+  repo: https://github.com/nodejs/node
+  docs: https://nodejs.org/docs/latest/api/
+sources:
+  github: nodejs/node
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - javascript
+  - typescript
+relations:
+  pairs:
+    - pnpm
+---
+
+### よく使うコマンド
+
+スクリプトを実行
+
+```sh
+node app.js
+```
+
+ファイル変更で自動再起動
+
+```sh
+node --watch app.js
+```
+
+.env を読み込んで実行
+
+```sh
+node --env-file=.env app.js
+```
+
+組み込みテストランナー
+
+```sh
+node --test
+```

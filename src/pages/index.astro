@@ -1,0 +1,229 @@
+---
+import Base from '../layouts/Base.astro';
+import EntryCard from '../components/EntryCard.astro';
+import {
+  getEntries, taxonomy, label, displayName, getMeta, licenseOf, tagLabel, categoryOf, subOf,
+  metaGeneratedAt, formatDateTime,
+} from '../lib/data';
+
+const entries = await getEntries();
+
+// クライアント側の検索・絞り込み用インデックス（名前・別名・概要・タグを日英で）
+const index = entries.map((e) => {
+  const d = e.data;
+  const m = getMeta(e.id);
+  const cat = categoryOf(d.category.main);
+  const sub = subOf(d.category.main, d.category.sub);
+  return {
+    id: e.id,
+    name: displayName(e),
+    text: [
+      e.id, d.name.ja, d.name.en, ...d.aliases, d.summary.ja, d.summary.en,
+      ...d.tags.flatMap((t) => [t, tagLabel(t)]),
+      cat.name.ja, cat.name.en, sub.name.ja, sub.name.en,
+    ].filter(Boolean).join(' '),
+    cat: d.category.main,
+    sub: `${d.category.main}/${d.category.sub}`,
+    tags: d.tags,
+    license: licenseOf(e)?.value ?? '',
+    os: d.platforms,
+    lang: d.languages,
+    caution: !!d.security?.caution,
+    stars: m.stars?.value ?? -1,
+    updated: m.lastCommit?.value ?? m.version?.date ?? '',
+  };
+});
+
+const count = <T extends string>(vals: T[]) => {
+  const m = new Map<T, number>();
+  vals.forEach((v) => m.set(v, (m.get(v) ?? 0) + 1));
+  return m;
+};
+const licenseCounts = [...count(index.map((i) => i.license || '（不明）'))].sort((a, b) => b[1] - a[1]);
+const tagCounts = count(index.flatMap((i) => i.tags));
+const osCounts = count(index.flatMap((i) => i.os));
+const langCounts = count(index.flatMap((i) => i.lang));
+const catCounts = count(index.map((i) => i.cat));
+---
+<Base>
+  <section class="hero">
+    <h1>技術スタックの地図</h1>
+    <p class="muted">
+      Web・モバイル・DB・機械学習・AIエージェント・セキュリティ・開発ツールまで、
+      <strong>{entries.length}</strong> 件を分野横断で一覧・検索できます。
+      {metaGeneratedAt && <span>メタ情報の最終取得: {formatDateTime(metaGeneratedAt)}</span>}
+    </p>
+  </section>
+
+  <form class="controls" id="controls" role="search" onsubmit="return false">
+    <div class="searchrow">
+      <label class="visually-hidden" for="q">キーワード検索</label>
+      <input type="search" id="q" name="q" placeholder="名前・別名・概要・タグで検索（例: k8s, 偵察, ORM）" autocomplete="off" />
+      <label class="visually-hidden" for="sort">並び替え</label>
+      <select id="sort" name="sort">
+        <option value="name">名前順</option>
+        <option value="stars">スター数順</option>
+        <option value="updated">更新日順</option>
+      </select>
+    </div>
+    <div class="filters">
+      <select name="cat" aria-label="カテゴリ">
+        <option value="">すべてのカテゴリ</option>
+        {taxonomy.categories.map((c) => <option value={c.id}>{label(c.name)} ({catCounts.get(c.id) ?? 0})</option>)}
+      </select>
+      <select name="sub" aria-label="中カテゴリ・セキュリティ用途区分">
+        <option value="">中カテゴリ / 用途区分</option>
+        {taxonomy.categories.map((c) => (
+          <optgroup label={label(c.name)} data-cat={c.id}>
+            {c.subs.map((s) => <option value={`${c.id}/${s.id}`}>{label(s.name)}</option>)}
+          </optgroup>
+        ))}
+      </select>
+      <select name="tag" aria-label="タグ">
+        <option value="">すべてのタグ</option>
+        {taxonomy.tags.filter((t) => tagCounts.has(t.id)).map((t) => <option value={t.id}>{label(t.name)} ({tagCounts.get(t.id)})</option>)}
+      </select>
+      <select name="license" aria-label="ライセンス">
+        <option value="">すべてのライセンス</option>
+        {licenseCounts.map(([l, n]) => <option value={l === '（不明）' ? '-' : l}>{l} ({n})</option>)}
+      </select>
+      <select name="os" aria-label="対応OS">
+        <option value="">すべてのOS</option>
+        {taxonomy.platforms.filter((p) => osCounts.has(p.id)).map((p) => <option value={p.id}>{p.name} ({osCounts.get(p.id)})</option>)}
+      </select>
+      <select name="lang" aria-label="対応言語">
+        <option value="">すべての言語</option>
+        {taxonomy.languages.filter((l) => langCounts.has(l.id)).map((l) => <option value={l.id}>{l.name} ({langCounts.get(l.id)})</option>)}
+      </select>
+      <label class="check"><input type="checkbox" name="caution" /> 要許可ツールのみ</label>
+      <button type="reset" class="btn">リセット</button>
+    </div>
+    <p class="result muted" aria-live="polite"><span id="count">{entries.length}</span> 件</p>
+  </form>
+
+  <ul class="grid" id="grid">
+    {entries.map((e) => <li data-id={e.id}><EntryCard entry={e} /></li>)}
+  </ul>
+  <p class="empty muted" id="empty" hidden>条件に合うエントリはありません。<a href="/search/">全文検索</a>も試してください。</p>
+
+  <script type="application/json" id="stacklas-index" set:html={JSON.stringify(index)} />
+</Base>
+
+<script>
+  type Item = {
+    id: string; name: string; text: string; cat: string; sub: string; tags: string[];
+    license: string; os: string[]; lang: string[]; caution: boolean; stars: number; updated: string;
+  };
+  // 全角/半角・大文字小文字・カタカナ/ひらがなの揺れを吸収
+  const norm = (s: string) =>
+    s.normalize('NFKC').toLowerCase()
+      .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+      .replace(/[\s・\-_.]+/g, ' ');
+
+  const items: (Item & { hay: string; el: HTMLElement })[] = JSON.parse(
+    document.getElementById('stacklas-index')!.textContent!,
+  ).map((i: Item) => ({
+    ...i,
+    hay: norm(i.text),
+    el: document.querySelector<HTMLElement>(`#grid > li[data-id="${i.id}"]`)!,
+  }));
+
+  const form = document.getElementById('controls') as HTMLFormElement;
+  const grid = document.getElementById('grid')!;
+  const countEl = document.getElementById('count')!;
+  const emptyEl = document.getElementById('empty')!;
+  const subSel = form.elements.namedItem('sub') as HTMLSelectElement;
+  const collator = new Intl.Collator('ja');
+  const fields = ['q', 'sort', 'cat', 'sub', 'tag', 'license', 'os', 'lang'] as const;
+
+  function apply(updateUrl = true) {
+    const f = new FormData(form);
+    const get = (k: string) => String(f.get(k) ?? '');
+    const terms = norm(get('q')).split(' ').filter(Boolean);
+    const cat = get('cat'), sub = get('sub'), tag = get('tag'), lic = get('license');
+    const os = get('os'), lang = get('lang'), caution = f.get('caution') === 'on', sort = get('sort');
+
+    // カテゴリを選んだら中カテゴリの選択肢をそのカテゴリに絞る
+    subSel.querySelectorAll('optgroup').forEach((g) => {
+      g.hidden = !!cat && g.dataset.cat !== cat;
+    });
+    if (cat && sub && !sub.startsWith(cat + '/')) subSel.value = '';
+
+    const visible = items.filter((i) =>
+      terms.every((t) => i.hay.includes(t)) &&
+      (!cat || i.cat === cat) &&
+      (!subSel.value || i.sub === subSel.value) &&
+      (!tag || i.tags.includes(tag)) &&
+      (!lic || (lic === '-' ? !i.license : i.license === lic)) &&
+      (!os || i.os.includes(os)) &&
+      (!lang || i.lang.includes(lang)) &&
+      (!caution || i.caution),
+    );
+    const sorted = [...visible].sort((a, b) =>
+      sort === 'stars' ? b.stars - a.stars :
+      sort === 'updated' ? b.updated.localeCompare(a.updated) :
+      collator.compare(a.name, b.name),
+    );
+    const show = new Set(visible);
+    items.forEach((i) => { i.el.hidden = !show.has(i); });
+    sorted.forEach((i) => grid.appendChild(i.el));
+    countEl.textContent = String(visible.length);
+    emptyEl.hidden = visible.length > 0;
+
+    if (updateUrl) {
+      const p = new URLSearchParams();
+      fields.forEach((k) => {
+        const v = k === 'sub' ? subSel.value : get(k);
+        if (v && !(k === 'sort' && v === 'name')) p.set(k, v);
+      });
+      if (caution) p.set('caution', '1');
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    }
+  }
+
+  // URL のクエリから状態を復元（共有・ブックマーク用）
+  const params = new URLSearchParams(location.search);
+  fields.forEach((k) => {
+    const el = form.elements.namedItem(k) as HTMLInputElement | HTMLSelectElement | null;
+    const v = params.get(k);
+    if (el && v) el.value = v;
+  });
+  if (params.get('caution')) (form.elements.namedItem('caution') as HTMLInputElement).checked = true;
+
+  form.addEventListener('input', () => apply());
+  form.addEventListener('reset', () => setTimeout(() => apply(), 0));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === '/' && document.activeElement?.tagName !== 'INPUT') {
+      e.preventDefault();
+      (form.elements.namedItem('q') as HTMLInputElement).focus();
+    }
+  });
+  apply(false);
+</script>
+
+<style>
+  .hero h1 { font-size: clamp(24px, 4vw, 34px); margin: 0 0 6px; letter-spacing: 0.01em; }
+  .hero p { margin: 0 0 20px; }
+  .hero span { display: inline-block; margin-left: 6px; font-size: 13px; }
+  .controls {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px; box-shadow: var(--shadow); margin-bottom: 20px;
+    position: sticky; top: 66px; z-index: 10;
+  }
+  .searchrow { display: flex; gap: 8px; }
+  .searchrow input { flex: 1; min-width: 0; font-size: 15px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+  .filters select { font-size: 13px; padding: 6px 8px; max-width: 220px; }
+  .check { font-size: 13px; display: inline-flex; gap: 4px; align-items: center; color: var(--muted); }
+  .result { margin: 8px 0 0; font-size: 13px; }
+  .grid {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  }
+  .grid > li { display: grid; min-width: 0; }
+  .grid > li[hidden] { display: none; }
+  @media (max-width: 640px) {
+    .controls { position: static; }
+    .filters select { flex: 1 1 calc(50% - 8px); max-width: none; min-width: 0; width: 0; }
+  }
+</style>

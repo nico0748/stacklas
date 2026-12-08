@@ -1,0 +1,30 @@
+name: Validate
+
+# F-10: PR のたびにスキーマ・分類ID・関係先ID・重複・リンク切れを検証し、ビルドできることを確認する
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: データ検証（スキーマ・分類・関係・重複）
+        run: npm run validate
+      - name: リンク切れチェック
+        if: github.event_name == 'pull_request'
+        run: npm run validate:links
+      - name: 型チェック
+        run: npx astro check
+      - name: ビルド（Pagefind インデックス生成を含む）
+        run: npm run build

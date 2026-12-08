@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import { getEntries, taxonomy, metaGeneratedAt, formatDateTime } from '../lib/data';
+const entries = await getEntries();
+---
+<Base title="このサイトについて">
+  <article class="prose">
+    <h1>このサイトについて</h1>
+    <p>
+      Stacklas（Stack + Atlas）は、開発で使う技術スタックを分野の垣根なく一覧・検索するための自分用リファレンスです。
+      現在 {entries.length} 件、{taxonomy.categories.length} の大カテゴリを収録しています。
+    </p>
+
+    <h2>手で書く情報と自動で取る情報</h2>
+    <ul>
+      <li><strong>手動（YAML/Markdown）</strong>: 名前・別名・カテゴリ・タグ・概要・公式リンク・対応OS/言語・関係・チートシート・セキュリティ注意フラグ</li>
+      <li><strong>自動（API）</strong>: 最新バージョンとリリース日・ライセンス・GitHub スター数・最終更新日。GitHub / npm / PyPI / crates.io / endoflife.date から取得</li>
+    </ul>
+    <p>
+      自動取得した値には取得元と取得日時を表示します。取得に失敗した場合は前回の値を残します。
+      {metaGeneratedAt && <>最終実行: {formatDateTime(metaGeneratedAt)}</>}
+    </p>
+
+    <h2>分類</h2>
+    <p>カテゴリは「大 › 中」の2階層で、そこにタグ（CLI・OSS・有料など）を組み合わせます。技術間の関係は「依存・代替・組み合わせ」の3種類で、片方のエントリに書けば両方の詳細ページに表示されます。</p>
+
+    <h2>セキュリティツールについて</h2>
+    <p>攻撃にも転用できるツールには「⚠ 要許可」を付け、詳細ページに注意書きを表示します。許可された環境・対象に対してのみ使用してください。</p>
+
+    <h2>データ品質</h2>
+    <p>PR のたびに GitHub Actions がスキーマ・分類 ID・関係先 ID の存在・重複・リンク切れを検証します。</p>
+  </article>
+</Base>
+<style>
+  .prose { max-width: 760px; }
+  h2 { font-size: 18px; margin-top: 28px; }
+  li { margin-bottom: 4px; }
+</style>

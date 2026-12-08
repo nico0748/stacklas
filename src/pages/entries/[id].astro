@@ -1,0 +1,215 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import {
+  getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
+  languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
+  formatDateTime, href, type MetaField,
+} from '../../lib/data';
+
+export async function getStaticPaths() {
+  const entries = await getEntries();
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: Entry };
+const all = await getEntries();
+const d = entry.data;
+const { Content } = await render(entry);
+const hasCheatsheet = !!entry.body?.trim();
+const meta = getMeta(entry.id);
+const cat = categoryOf(d.category.main);
+const sub = subOf(d.category.main, d.category.sub);
+const rel = relationsOf(entry, all);
+const relKinds = (Object.keys(rel) as RelationKind[]).filter((k) => rel[k].length);
+
+type Row = { label: string; value: string; field?: MetaField<any>; manual?: boolean; link?: string };
+const rows: Row[] = [];
+if (meta.version?.value) {
+  rows.push({
+    label: '最新バージョン',
+    value: meta.version.value + (meta.version.date ? `（${formatDate(meta.version.date)}）` : ''),
+    field: meta.version,
+  });
+} else if (d.version) rows.push({ label: '最新バージョン', value: d.version, manual: true });
+if (meta.license?.value) rows.push({ label: 'ライセンス', value: meta.license.value, field: meta.license });
+else if (d.license) rows.push({ label: 'ライセンス', value: d.license, manual: true });
+if (meta.stars?.value != null) rows.push({ label: 'GitHub スター', value: meta.stars.value.toLocaleString('ja-JP'), field: meta.stars });
+if (meta.lastCommit?.value) rows.push({ label: '最終更新', value: formatDate(meta.lastCommit.value), field: meta.lastCommit });
+
+const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
+---
+<Base title={displayName(entry)} description={d.summary.ja} pagefind>
+  <nav class="crumbs" aria-label="パンくず" data-pagefind-ignore>
+    <a href={href('/')}>一覧</a><span class="sep">/</span><a href={href(`/c/${cat.id}/`)}>{label(cat.name)}</a><span class="sep">/</span><a href={href(`/c/${cat.id}/#${sub.id}`)}>{label(sub.name)}</a>
+  </nav>
+
+  <article class="detail" data-cat={cat.id}>
+    <header class="head">
+      <h1 data-pagefind-meta="title">{displayName(entry)}{nameSub && <small>{nameSub}</small>}</h1>
+      <p class="chips">
+        <a class="chip chip-cat" href={href(`/c/${cat.id}/`)}>{label(cat.name)} › {label(sub.name)}</a>
+        {d.tags.map((t) => <a class="chip" href={href(`/?tag=${t}`)}>{tagLabel(t)}</a>)}
+      </p>
+      {d.aliases.length > 0 && <p class="aliases muted">別名: {d.aliases.join('、')}</p>}
+    </header>
+
+    {d.security?.caution && (
+      <div class="caution" role="note">
+        <strong>⚠ 許可された環境・対象に対してのみ使用してください。</strong>
+        <span>このツールは攻撃にも転用できます。自分が管理する環境、または書面で許可を得た対象以外への使用は、不正アクセス禁止法などの法令に違反するおそれがあります。</span>
+      </div>
+    )}
+
+    <section class="summary">
+      <p>{d.summary.ja}</p>
+      {d.summary.en && <p class="en muted" lang="en">{d.summary.en}</p>}
+    </section>
+
+    <div class="cols">
+      <section class="box">
+        <h2>基本情報</h2>
+        <dl>
+          {d.links.website && <><dt>公式サイト</dt><dd><a href={d.links.website} rel="noopener" target="_blank">{d.links.website.replace(/^https:\/\//, '')}</a></dd></>}
+          {d.links.repo && <><dt>リポジトリ</dt><dd><a href={d.links.repo} rel="noopener" target="_blank">{d.links.repo.replace(/^https:\/\//, '')}</a></dd></>}
+          {d.links.docs && <><dt>ドキュメント</dt><dd><a href={d.links.docs} rel="noopener" target="_blank">{d.links.docs.replace(/^https:\/\//, '')}</a></dd></>}
+          {d.platforms.length > 0 && <><dt>対応OS</dt><dd>{d.platforms.map(platformLabel).join(' / ')}</dd></>}
+          {d.languages.length > 0 && <><dt>対応言語</dt><dd>{d.languages.map(languageLabel).join(' / ')}</dd></>}
+        </dl>
+      </section>
+
+      <section class="box" data-pagefind-ignore>
+        <h2>メタ情報</h2>
+        {rows.length === 0 ? (
+          <p class="muted">自動取得できるメタ情報はまだありません。</p>
+        ) : (
+          <dl>
+            {rows.map((r) => (
+              <>
+                <dt>{r.label}</dt>
+                <dd>
+                  <span class="mono">{r.value}</span>
+                  <span class="src">
+                    {r.field ? (
+                      <>取得元: {r.field.url ? <a href={r.field.url} rel="noopener" target="_blank">{r.field.source}</a> : r.field.source} · {formatDateTime(r.field.fetchedAt)}</>
+                    ) : r.manual ? '手動入力' : null}
+                  </span>
+                </dd>
+              </>
+            ))}
+          </dl>
+        )}
+      </section>
+    </div>
+
+    {relKinds.length > 0 && (
+      <section class="box rel" data-pagefind-ignore>
+        <h2>関係</h2>
+        <dl>
+          {relKinds.map((k) => (
+            <>
+              <dt>{relationLabels[k]}</dt>
+              <dd class="relchips">
+                {rel[k].map((r) => (
+                  <a class="chip chip-cat" data-cat={r.data.category.main} href={href(`/entries/${r.id}/`)}>{displayName(r)}</a>
+                ))}
+              </dd>
+            </>
+          ))}
+        </dl>
+      </section>
+    )}
+
+    {hasCheatsheet && (
+      <section class="cheatsheet">
+        <h2>チートシート</h2>
+        <div class="md"><Content /></div>
+      </section>
+    )}
+
+    <p class="edit muted" data-pagefind-ignore>
+      データ: <code>src/content/entries/{entry.id}.md</code> — 修正はリポジトリへの PR でお願いします。
+    </p>
+  </article>
+</Base>
+
+<script>
+  // チートシートのコードブロックにコピーボタンを付ける
+  document.querySelectorAll<HTMLPreElement>('.cheatsheet pre').forEach((pre) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy';
+    btn.textContent = 'コピー';
+    btn.setAttribute('aria-label', 'コマンドをコピー');
+    btn.addEventListener('click', async () => {
+      const text = pre.querySelector('code')?.innerText ?? pre.innerText;
+      try {
+        await navigator.clipboard.writeText(text.replace(/\n$/, ''));
+        btn.textContent = 'コピーしました';
+      } catch {
+        btn.textContent = 'コピー失敗';
+      }
+      setTimeout(() => (btn.textContent = 'コピー'), 1500);
+    });
+    const wrap = document.createElement('div');
+    wrap.className = 'pre-wrap';
+    pre.replaceWith(wrap);
+    wrap.append(pre, btn);
+  });
+</script>
+
+<style>
+  .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .crumbs a { color: var(--muted); }
+  .sep { margin: 0 6px; }
+  .head h1 { margin: 0 0 8px; font-size: clamp(26px, 4vw, 36px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .head h1 small { font-size: 16px; color: var(--muted); font-weight: 500; }
+  .head h1::before { content: ''; width: 6px; align-self: stretch; border-radius: 3px; background: var(--cat); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+  .aliases { font-size: 13px; margin: 0; }
+  .caution {
+    margin: 18px 0; padding: 12px 16px; border-radius: var(--radius);
+    background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
+    display: flex; flex-direction: column; gap: 4px; font-size: 14px;
+  }
+  .summary { font-size: 16px; margin: 18px 0; }
+  .summary p { margin: 0 0 6px; }
+  .summary .en { font-size: 14px; }
+  .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+  .box {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 18px; box-shadow: var(--shadow);
+  }
+  .rel { margin-top: 16px; }
+  h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .04em; color: var(--muted); }
+  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
+  .src { font-size: 11.5px; color: var(--muted); }
+  .src a { color: var(--muted); }
+  .relchips { flex-direction: row; flex-wrap: wrap; gap: 6px; }
+  .cheatsheet { margin-top: 28px; }
+  .cheatsheet h2 { font-size: 18px; color: var(--text); }
+  .md :global(h3) { font-size: 15px; margin: 20px 0 6px; }
+  .md :global(p) { margin: 4px 0 8px; }
+  .md :global(:not(pre) > code) { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
+  .md :global(.pre-wrap) { position: relative; margin: 6px 0 14px; }
+  .md :global(pre) {
+    margin: 0; padding: 12px 14px; padding-right: 92px; border-radius: 8px; overflow-x: auto;
+    background: var(--code-bg) !important; color: var(--code-text); font-size: 13px; line-height: 1.6;
+  }
+  .md :global(.copy) {
+    position: absolute; top: 8px; right: 8px; font: inherit; font-size: 11.5px; cursor: pointer;
+    padding: 3px 8px; border-radius: 6px; border: 1px solid #3a4658; background: #243042; color: #e6edf3;
+  }
+  .md :global(.copy:hover) { background: #2f3d54; }
+  .md :global(table) { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 14px; display: block; overflow-x: auto; }
+  .md :global(th), .md :global(td) { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .md :global(th) { background: var(--surface-2); }
+  .edit { margin-top: 32px; font-size: 12px; }
+  @media (max-width: 640px) {
+    .cols { grid-template-columns: 1fr; }
+    dl { grid-template-columns: 1fr; gap: 2px; }
+    dd { margin-bottom: 8px; }
+  }
+</style>

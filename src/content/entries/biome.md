@@ -1,0 +1,50 @@
+---
+name:
+  en: Biome
+category:
+  main: devtools
+  sub: lint-format
+tags:
+  - oss
+  - cli
+summary:
+  ja: Rust製の高速なLinter兼Formatter。ESLintとPrettierの役割を1つのツールでこなす。
+  en: Fast formatter and linter for web projects.
+links:
+  website: https://biomejs.dev/
+  repo: https://github.com/biomejs/biome
+sources:
+  github: biomejs/biome
+  npm: '@biomejs/biome'
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - javascript
+  - typescript
+relations:
+  alternatives:
+    - eslint
+    - prettier
+---
+
+### よく使うコマンド
+
+設定ファイルを作成
+
+```sh
+npx @biomejs/biome init
+```
+
+Lint + 整形 + import 整理をまとめて適用
+
+```sh
+npx @biomejs/biome check --write .
+```
+
+CI 向けチェック
+
+```sh
+npx @biomejs/biome ci .
+```

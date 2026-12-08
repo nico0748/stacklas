@@ -1,0 +1,64 @@
+---
+name:
+  en: Flutter
+category:
+  main: mobile
+  sub: cross-platform
+tags:
+  - oss
+  - framework
+summary:
+  ja: Googleが開発したクロスプラットフォームUIフレームワーク。Dartで書いたコードからiOS・Android・Web・デスクトップアプリを作れる。
+  en: Google's cross-platform UI toolkit (Dart).
+links:
+  website: https://flutter.dev/
+  repo: https://github.com/flutter/flutter
+  docs: https://docs.flutter.dev/
+sources:
+  github: flutter/flutter
+platforms:
+  - ios
+  - android
+  - web
+  - linux
+  - macos
+  - windows
+languages:
+  - dart
+relations:
+  alternatives:
+    - react-native
+---
+
+### よく使うコマンド
+
+環境チェック
+
+```sh
+flutter doctor
+```
+
+プロジェクト作成
+
+```sh
+flutter create my_app
+```
+
+実行（接続端末/シミュレータ）
+
+```sh
+flutter run
+```
+
+パッケージ追加
+
+```sh
+flutter pub add http
+```
+
+リリースビルド
+
+```sh
+flutter build apk
+flutter build ios
+```

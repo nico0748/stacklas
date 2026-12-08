@@ -1,0 +1,46 @@
+---
+name:
+  en: KeePassXC
+category:
+  main: security
+  sub: secrets
+tags:
+  - oss
+  - gui
+summary:
+  ja: ローカルの暗号化ファイル（KDBX）でパスワードを管理するオープンソースのパスワードマネージャ。クラウドに依存しない。
+  en: Cross-platform, offline password manager.
+links:
+  website: https://keepassxc.org/
+  repo: https://github.com/keepassxreboot/keepassxc
+sources:
+  github: keepassxreboot/keepassxc
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - cpp
+security:
+  caution: false
+---
+
+### CLI (keepassxc-cli)
+
+エントリ一覧
+
+```sh
+keepassxc-cli ls vault.kdbx
+```
+
+パスワードを表示
+
+```sh
+keepassxc-cli show -s vault.kdbx github
+```
+
+パスワード生成
+
+```sh
+keepassxc-cli generate -L 24 -lUns
+```

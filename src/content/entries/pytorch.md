@@ -1,0 +1,61 @@
+---
+name:
+  en: PyTorch
+aliases:
+  - torch
+category:
+  main: ml
+  sub: deep-learning
+tags:
+  - oss
+  - framework
+summary:
+  ja: Meta発の深層学習フレームワーク。動的な計算グラフで書きやすく、研究から本番まで最も広く使われている。
+  en: Deep learning framework with dynamic computation graphs.
+links:
+  website: https://pytorch.org/
+  repo: https://github.com/pytorch/pytorch
+  docs: https://docs.pytorch.org/docs/stable/
+sources:
+  github: pytorch/pytorch
+  pypi: torch
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - python
+  - cpp
+relations:
+  depends:
+    - python
+  alternatives:
+    - tensorflow
+  pairs:
+    - transformers
+---
+
+### よく使うコード
+
+GPUが使えるか確認
+
+```python
+import torch
+print(torch.cuda.is_available(), torch.backends.mps.is_available())
+```
+
+デバイスへ転送
+
+```python
+device = "cuda" if torch.cuda.is_available() else "cpu"
+model.to(device); x = x.to(device)
+```
+
+学習ループの基本
+
+```python
+optimizer.zero_grad()
+loss = criterion(model(x), y)
+loss.backward()
+optimizer.step()
+```

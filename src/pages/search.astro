@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { href } from '../lib/data';
+---
+<Base title="全文検索">
+  <h1>全文検索</h1>
+  <p class="muted">チートシートを含む詳細ページ全体を検索します（Pagefind・ビルド時に索引を生成）。名前やタグで素早く絞り込むなら<a href={href('/')}>一覧</a>の検索が便利です。</p>
+  <div id="search"></div>
+  <noscript><p>全文検索には JavaScript が必要です。</p></noscript>
+  <link href={href('/pagefind/pagefind-ui.css')} rel="stylesheet" />
+  <script is:inline define:vars={{ base: href('/') }}>
+    const s = document.createElement('script');
+    s.src = base.replace(/\/$/, '') + '/pagefind/pagefind-ui.js';
+    s.onload = () => {
+      // eslint-disable-next-line no-undef
+      new PagefindUI({
+        element: '#search', showSubResults: true, showImages: false, resetStyles: false,
+        translations: { placeholder: 'キーワードを入力（例: ポートスキャン, git rebase）', zero_results: '「[SEARCH_TERM]」に一致する結果はありません' },
+      });
+      const q = new URLSearchParams(location.search).get('q');
+      if (q) {
+        const input = document.querySelector('#search input');
+        if (input) { input.value = q; input.dispatchEvent(new Event('input')); }
+      }
+    };
+    s.onerror = () => {
+      document.getElementById('search').innerHTML = '<p class="muted">検索インデックスが見つかりません。<code>npm run build</code> 後のサイトで利用できます。</p>';
+    };
+    document.head.appendChild(s);
+  </script>
+</Base>
+<style is:global>
+  #search {
+    --pagefind-ui-scale: 0.9;
+    --pagefind-ui-primary: var(--accent);
+    --pagefind-ui-text: var(--text);
+    --pagefind-ui-background: var(--surface);
+    --pagefind-ui-border: var(--border);
+    --pagefind-ui-tag: var(--surface-2);
+    --pagefind-ui-font: var(--font);
+    margin-top: 16px;
+  }
+  #search mark { background: var(--accent-soft); color: var(--text); }
+</style>

@@ -1,0 +1,756 @@
+{
+  "generatedAt": "2026-12-08T18:27:14.754Z",
+  "entries": {
+    "ansible": {
+      "version": {
+        "value": "2.22.1",
+        "date": "2026-11-30T18:59:31.362438Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ansible-core/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "GPL-3.0-or-later",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ansible-core/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "astro": {
+      "version": {
+        "value": "7.4.14",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/astro",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/astro",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "biome": {
+      "version": {
+        "value": "2.6.10",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/@biomejs/biome",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT OR Apache-2.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/@biomejs/biome",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "claude-agent-sdk": {
+      "version": {
+        "value": "0.2.190",
+        "date": "2026-12-04T20:31:16.990602Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/claude-agent-sdk/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/claude-agent-sdk/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "django": {
+      "version": {
+        "value": "6.1.4",
+        "date": "2026-12-02T12:54:11.868432Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/Django/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "BSD-3-Clause",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/Django/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "drizzle-orm": {
+      "version": {
+        "value": "0.45.4",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/drizzle-orm",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/drizzle-orm",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "duckdb": {
+      "version": {
+        "value": "2.0.1",
+        "date": "2026-11-20T13:35:14.673887Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/duckdb/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "electron": {
+      "version": {
+        "value": "45.6.1",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/electron",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/electron",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "esbuild": {
+      "version": {
+        "value": "0.28.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/esbuild",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/esbuild",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "eslint": {
+      "version": {
+        "value": "10.16.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/eslint",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/eslint",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "expo": {
+      "version": {
+        "value": "58.1.1",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/expo",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/expo",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "express": {
+      "version": {
+        "value": "5.3.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/express",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/express",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "fastapi": {
+      "version": {
+        "value": "0.165.2",
+        "date": "2026-12-05T12:53:14.663843Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/fastapi/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/fastapi/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "flask": {
+      "version": {
+        "value": "3.1.3",
+        "date": "2026-02-19T05:00:56.027585Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/Flask/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "BSD-3-Clause",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/Flask/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "hono": {
+      "version": {
+        "value": "5.0.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/hono",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/hono",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "jupyterlab": {
+      "version": {
+        "value": "4.6.7",
+        "date": "2026-12-03T17:49:02.426515Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/jupyterlab/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "langchain": {
+      "version": {
+        "value": "1.5.2",
+        "date": "2026-11-18T22:30:28.626990Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/langchain/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/langchain/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "langgraph": {
+      "version": {
+        "value": "1.2.25",
+        "date": "2026-12-01T15:43:03.509129Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/langgraph/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/langgraph/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "llamaindex": {
+      "version": {
+        "value": "0.14.26",
+        "date": "2026-11-13T22:38:11.236664Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/llama-index/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/llama-index/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "mitmproxy": {
+      "version": {
+        "value": "12.3.1",
+        "date": "2026-10-25T23:32:31.970429Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/mitmproxy/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "nextjs": {
+      "version": {
+        "value": "16.5.1",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/next",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/next",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "numpy": {
+      "version": {
+        "value": "2.5.5",
+        "date": "2026-11-15T21:30:10.113098Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/numpy/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/numpy/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "nuxt": {
+      "version": {
+        "value": "4.7.1",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/nuxt",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/nuxt",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "opencv": {
+      "version": {
+        "value": "5.1.0.95",
+        "date": "2026-11-17T17:40:16.287412Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/opencv-python/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache 2.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/opencv-python/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "pandas": {
+      "version": {
+        "value": "3.1.2",
+        "date": "2026-11-30T17:12:33.275630Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pandas/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "BSD-3-Clause",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pandas/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "pillow": {
+      "version": {
+        "value": "13.0.0",
+        "date": "2026-10-16T22:15:24.672561Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pillow/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT-CMU",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pillow/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "playwright": {
+      "version": {
+        "value": "1.65.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/playwright",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/playwright",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "pnpm": {
+      "version": {
+        "value": "12.26.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/pnpm",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/pnpm",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "polars": {
+      "version": {
+        "value": "2.2.0",
+        "date": "2026-11-24T18:15:56.740158Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/polars/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "prettier": {
+      "version": {
+        "value": "3.10.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/prettier",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/prettier",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "prisma": {
+      "version": {
+        "value": "8.0.0-rc.42",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/prisma",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/prisma",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "pytest": {
+      "version": {
+        "value": "9.2.0",
+        "date": "2026-10-27T21:30:19.131148Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pytest/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/pytest/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "pytorch": {
+      "version": {
+        "value": "2.15.0",
+        "date": "2026-10-28T15:16:30.290742Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/torch/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "react": {
+      "version": {
+        "value": "19.3.1",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/react",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/react",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "react-native": {
+      "version": {
+        "value": "0.88.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/react-native",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/react-native",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "ruff": {
+      "version": {
+        "value": "0.17.6",
+        "date": "2026-11-19T15:55:52.414980Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ruff/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ruff/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "scikit-image": {
+      "version": {
+        "value": "0.26.0",
+        "date": "2025-12-20T17:10:31.628081Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/scikit-image/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "scikit-learn": {
+      "version": {
+        "value": "1.9.1",
+        "date": "2026-09-10T18:32:29.891551Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/scikit-learn/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "BSD-3-Clause",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/scikit-learn/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "semgrep": {
+      "version": {
+        "value": "1.188.0",
+        "date": "2026-12-02T23:44:28.903877Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/semgrep/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "LGPL-2.1-or-later",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/semgrep/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "sqlalchemy": {
+      "version": {
+        "value": "2.1.10",
+        "date": "2026-12-04T22:14:06.667988Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/SQLAlchemy/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/SQLAlchemy/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "sqlmap": {
+      "version": {
+        "value": "1.10.12",
+        "date": "2026-12-03T12:35:01.956990Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/sqlmap/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "GNU General Public License v2 (GPLv2)",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/sqlmap/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "svelte": {
+      "version": {
+        "value": "5.60.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/svelte",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/svelte",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "tailwindcss": {
+      "version": {
+        "value": "4.3.5",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/tailwindcss",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/tailwindcss",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "tauri": {
+      "version": {
+        "value": "2.13.0",
+        "date": "2026-11-28T13:31:05.153435Z",
+        "source": "crates.io",
+        "url": "https://crates.io/crates/tauri",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0 OR MIT",
+        "source": "crates.io",
+        "url": "https://crates.io/crates/tauri",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "tensorflow": {
+      "version": {
+        "value": "2.22.0",
+        "date": "2026-11-30T17:40:57.151630Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/tensorflow/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache 2.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/tensorflow/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "transformers": {
+      "version": {
+        "value": "5.27.0",
+        "date": "2026-12-07T17:05:09.518205Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/transformers/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache 2.0 License",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/transformers/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "typescript": {
+      "version": {
+        "value": "7.0.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/typescript",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/typescript",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "ultralytics": {
+      "version": {
+        "value": "8.4.230",
+        "date": "2026-12-07T10:34:31.775675Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ultralytics/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "AGPL-3.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/ultralytics/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "uv": {
+      "version": {
+        "value": "0.13.13",
+        "date": "2026-12-04T15:13:15.003140Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/uv/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT OR Apache-2.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/uv/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "vite": {
+      "version": {
+        "value": "8.4.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vite",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vite",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "vitest": {
+      "version": {
+        "value": "5.1.2",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vitest",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vitest",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "vllm": {
+      "version": {
+        "value": "0.35.0",
+        "date": "2026-12-08T11:12:47.861388Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/vllm/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "Apache-2.0",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/vllm/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "volatility": {
+      "version": {
+        "value": "2.28.2",
+        "date": "2026-09-17T19:48:14.223034Z",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/volatility3/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "VSL",
+        "source": "PyPI",
+        "url": "https://pypi.org/project/volatility3/",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    },
+    "vue": {
+      "version": {
+        "value": "3.5.47",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vue",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      },
+      "license": {
+        "value": "MIT",
+        "source": "npm",
+        "url": "https://www.npmjs.com/package/vue",
+        "fetchedAt": "2026-12-08T18:27:14.754Z"
+      }
+    }
+  }
+}
