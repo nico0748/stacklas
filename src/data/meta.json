@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-10T18:02:22.424Z",
+  "generatedAt": "2026-12-11T18:02:24.765Z",
   "entries": {
     "amass": {
       "version": {
@@ -7,19 +7,19 @@
         "date": "2026-10-25T16:20:12Z",
         "source": "GitHub Releases",
         "url": "https://github.com/owasp-amass/amass/releases/tag/v5.1.3",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 15621,
+        "value": 15624,
         "source": "GitHub",
         "url": "https://github.com/owasp-amass/amass",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:04:04Z",
+        "value": "2026-12-11T06:03:14Z",
         "source": "GitHub",
         "url": "https://github.com/owasp-amass/amass/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ansible": {
@@ -28,51 +28,51 @@
         "date": "2026-11-30T18:59:31.362438Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/ansible-core/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "GPL-3.0",
         "source": "GitHub",
         "url": "https://github.com/ansible/ansible",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 71769,
+        "value": 71780,
         "source": "GitHub",
         "url": "https://github.com/ansible/ansible",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T15:55:59Z",
+        "value": "2026-12-11T15:07:19Z",
         "source": "GitHub",
         "url": "https://github.com/ansible/ansible/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "astro": {
       "version": {
-        "value": "7.5.0",
+        "value": "7.5.1",
         "source": "npm",
         "url": "https://www.npmjs.com/package/astro",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "npm",
         "url": "https://www.npmjs.com/package/astro",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 64682,
+        "value": 64706,
         "source": "GitHub",
         "url": "https://github.com/withastro/astro",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:59:08Z",
+        "value": "2026-12-11T17:21:23Z",
         "source": "GitHub",
         "url": "https://github.com/withastro/astro/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "autopsy": {
@@ -81,19 +81,19 @@
         "date": "2026-05-07T15:23:27Z",
         "source": "GitHub Releases",
         "url": "https://github.com/sleuthkit/autopsy/releases/tag/autopsy-4.23.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
         "value": 3485,
         "source": "GitHub",
         "url": "https://github.com/sleuthkit/autopsy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-06-20T05:43:47Z",
         "source": "GitHub",
         "url": "https://github.com/sleuthkit/autopsy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "biome": {
@@ -101,39 +101,39 @@
         "value": "2.6.10",
         "source": "npm",
         "url": "https://www.npmjs.com/package/@biomejs/biome",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/biomejs/biome",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 26421,
+        "value": 26430,
         "source": "GitHub",
         "url": "https://github.com/biomejs/biome",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:58:04Z",
+        "value": "2026-12-11T16:36:13Z",
         "source": "GitHub",
         "url": "https://github.com/biomejs/biome/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "bitwarden": {
       "stars": {
-        "value": 14422,
+        "value": 14429,
         "source": "GitHub",
         "url": "https://github.com/bitwarden/clients",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:58:34Z",
+        "value": "2026-12-11T17:56:01Z",
         "source": "GitHub",
         "url": "https://github.com/bitwarden/clients/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "bun": {
@@ -142,60 +142,60 @@
         "date": "2026-11-19T08:47:28Z",
         "source": "GitHub Releases",
         "url": "https://github.com/oven-sh/bun/releases/tag/bun-v1.4.5",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 97418,
+        "value": 97442,
         "source": "GitHub",
         "url": "https://github.com/oven-sh/bun",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:59:36Z",
+        "value": "2026-12-11T17:47:55Z",
         "source": "GitHub",
         "url": "https://github.com/oven-sh/bun/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "cape-sandbox": {
       "stars": {
-        "value": 3737,
+        "value": 3741,
         "source": "GitHub",
         "url": "https://github.com/kevoreilly/CAPEv2",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T08:33:22Z",
+        "value": "2026-12-11T14:28:24Z",
         "source": "GitHub",
         "url": "https://github.com/kevoreilly/CAPEv2/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "claude-agent-sdk": {
       "version": {
-        "value": "0.2.191",
-        "date": "2026-12-10T16:56:22.396708Z",
+        "value": "0.2.192",
+        "date": "2026-12-11T09:13:40.667294Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/claude-agent-sdk/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/anthropics/claude-agent-sdk-python",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 8766,
+        "value": 8776,
         "source": "GitHub",
         "url": "https://github.com/anthropics/claude-agent-sdk-python",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:39:02Z",
+        "value": "2026-12-11T09:14:42Z",
         "source": "GitHub",
         "url": "https://github.com/anthropics/claude-agent-sdk-python/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "deno": {
@@ -204,25 +204,25 @@
         "date": "2026-12-09T10:38:30Z",
         "source": "GitHub Releases",
         "url": "https://github.com/denoland/deno/releases/tag/v2.9.9",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/denoland/deno",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 109166,
+        "value": 109169,
         "source": "GitHub",
         "url": "https://github.com/denoland/deno",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T15:45:01Z",
+        "value": "2026-12-11T09:01:47Z",
         "source": "GitHub",
         "url": "https://github.com/denoland/deno/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "django": {
@@ -231,52 +231,52 @@
         "date": "2026-12-02T12:54:11.868432Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/Django/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/django/django",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 91299,
+        "value": 91311,
         "source": "GitHub",
         "url": "https://github.com/django/django",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T15:14:41Z",
+        "value": "2026-12-11T13:05:31Z",
         "source": "GitHub",
         "url": "https://github.com/django/django/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "docker": {
       "version": {
-        "value": "docker-v29.10.1",
-        "date": "2026-11-24T21:49:50Z",
+        "value": "docker-v29.10.2",
+        "date": "2026-12-10T21:46:02Z",
         "source": "GitHub Releases",
-        "url": "https://github.com/moby/moby/releases/tag/docker-v29.10.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "url": "https://github.com/moby/moby/releases/tag/docker-v29.10.2",
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/moby/moby",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 72378,
+        "value": 72383,
         "source": "GitHub",
         "url": "https://github.com/moby/moby",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:57:37Z",
+        "value": "2026-12-11T16:27:55Z",
         "source": "GitHub",
         "url": "https://github.com/moby/moby/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "dotnet-maui": {
@@ -285,25 +285,25 @@
         "date": "2026-12-07T18:28:54Z",
         "source": "GitHub Releases",
         "url": "https://github.com/dotnet/maui/releases/tag/11.0.20",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/dotnet/maui",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 23326,
+        "value": 23328,
         "source": "GitHub",
         "url": "https://github.com/dotnet/maui",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:50:34Z",
+        "value": "2026-12-11T18:01:18Z",
         "source": "GitHub",
         "url": "https://github.com/dotnet/maui/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "drizzle-orm": {
@@ -311,26 +311,26 @@
         "value": "0.45.4",
         "source": "npm",
         "url": "https://www.npmjs.com/package/drizzle-orm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-10-08T10:47:32Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/drizzle-team/drizzle-orm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 36655,
+        "value": 36665,
         "source": "GitHub",
         "url": "https://github.com/drizzle-team/drizzle-orm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:48:38Z",
+        "value": "2026-12-11T16:46:20Z",
         "source": "GitHub",
         "url": "https://github.com/drizzle-team/drizzle-orm/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "duckdb": {
@@ -339,25 +339,25 @@
         "date": "2026-11-20T13:35:14.673887Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/duckdb/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/duckdb/duckdb",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 43949,
+        "value": 43995,
         "source": "GitHub",
         "url": "https://github.com/duckdb/duckdb",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:25:47Z",
+        "value": "2026-12-11T17:06:08Z",
         "source": "GitHub",
         "url": "https://github.com/duckdb/duckdb/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "electron": {
@@ -365,26 +365,26 @@
         "value": "45.7.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/electron",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-09T16:46:04Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/electron/electron",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 124386,
+        "value": 124396,
         "source": "GitHub",
         "url": "https://github.com/electron/electron",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:27:20Z",
+        "value": "2026-12-11T17:07:32Z",
         "source": "GitHub",
         "url": "https://github.com/electron/electron/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "esbuild": {
@@ -392,26 +392,26 @@
         "value": "0.28.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/esbuild",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-08-08T19:58:58Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/evanw/esbuild",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 40327,
+        "value": 40335,
         "source": "GitHub",
         "url": "https://github.com/evanw/esbuild",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-08-09T17:20:12Z",
         "source": "GitHub",
         "url": "https://github.com/evanw/esbuild/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "eslint": {
@@ -419,26 +419,26 @@
         "value": "10.16.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/eslint",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-11-27T16:20:20Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/eslint/eslint",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 27713,
+        "value": 27716,
         "source": "GitHub",
         "url": "https://github.com/eslint/eslint",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:22:17Z",
+        "value": "2026-12-11T17:19:48Z",
         "source": "GitHub",
         "url": "https://github.com/eslint/eslint/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "expo": {
@@ -446,25 +446,25 @@
         "value": "58.1.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/expo",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/expo/expo",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 54100,
+        "value": 54112,
         "source": "GitHub",
         "url": "https://github.com/expo/expo",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:58:19Z",
+        "value": "2026-12-11T17:56:44Z",
         "source": "GitHub",
         "url": "https://github.com/expo/expo/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "express": {
@@ -472,53 +472,53 @@
         "value": "5.3.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/express",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-10-09T12:50:31Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/expressjs/express",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
         "value": 69778,
         "source": "GitHub",
         "url": "https://github.com/expressjs/express",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-01T10:19:48Z",
         "source": "GitHub",
         "url": "https://github.com/expressjs/express/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "fastapi": {
       "version": {
-        "value": "0.166.0",
-        "date": "2026-12-09T00:21:13.262101Z",
+        "value": "0.167.0",
+        "date": "2026-12-10T18:07:17.745893Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/fastapi/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/fastapi/fastapi",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 105332,
+        "value": 105345,
         "source": "GitHub",
         "url": "https://github.com/fastapi/fastapi",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:50:08Z",
+        "value": "2026-12-10T18:06:56Z",
         "source": "GitHub",
         "url": "https://github.com/fastapi/fastapi/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ffuf": {
@@ -527,25 +527,25 @@
         "date": "2026-09-09T19:16:19Z",
         "source": "GitHub Releases",
         "url": "https://github.com/ffuf/ffuf/releases/tag/v2.3.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/ffuf/ffuf",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 17190,
+        "value": 17201,
         "source": "GitHub",
         "url": "https://github.com/ffuf/ffuf",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-09-26T08:58:08Z",
         "source": "GitHub",
         "url": "https://github.com/ffuf/ffuf/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "flask": {
@@ -554,25 +554,25 @@
         "date": "2026-02-19T05:00:56.027585Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/Flask/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/pallets/flask",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 74699,
+        "value": 74700,
         "source": "GitHub",
         "url": "https://github.com/pallets/flask",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-10-30T15:05:22Z",
         "source": "GitHub",
         "url": "https://github.com/pallets/flask/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "flutter": {
@@ -581,25 +581,25 @@
         "date": "2024-01-11T18:31:57Z",
         "source": "GitHub Releases",
         "url": "https://github.com/flutter/flutter/releases/tag/3.19.0-0.1.pre",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/flutter/flutter",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 181639,
+        "value": 181641,
         "source": "GitHub",
         "url": "https://github.com/flutter/flutter",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:58:45Z",
+        "value": "2026-12-11T17:59:12Z",
         "source": "GitHub",
         "url": "https://github.com/flutter/flutter/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ghidra": {
@@ -608,39 +608,39 @@
         "date": "2026-10-22T08:31:12Z",
         "source": "GitHub Releases",
         "url": "https://github.com/NationalSecurityAgency/ghidra/releases/tag/Ghidra_12.2_build",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/NationalSecurityAgency/ghidra",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 102672,
+        "value": 102759,
         "source": "GitHub",
         "url": "https://github.com/NationalSecurityAgency/ghidra",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:11:36Z",
+        "value": "2026-12-11T09:51:24Z",
         "source": "GitHub",
         "url": "https://github.com/NationalSecurityAgency/ghidra/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "git": {
       "stars": {
-        "value": 64700,
+        "value": 64717,
         "source": "GitHub",
         "url": "https://github.com/git/git",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T03:07:09Z",
+        "value": "2026-12-11T14:58:22Z",
         "source": "GitHub",
         "url": "https://github.com/git/git/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "go": {
@@ -649,25 +649,25 @@
         "date": "2026-12-08",
         "source": "endoflife.date",
         "url": "https://endoflife.date/go",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/golang/go",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 139505,
+        "value": 139513,
         "source": "GitHub",
         "url": "https://github.com/golang/go",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:59:02Z",
+        "value": "2026-12-11T16:46:33Z",
         "source": "GitHub",
         "url": "https://github.com/golang/go/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "helm": {
@@ -676,25 +676,25 @@
         "date": "2026-12-06T22:37:48Z",
         "source": "GitHub Releases",
         "url": "https://github.com/helm/helm/releases/tag/v4.3.3",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/helm/helm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 30823,
+        "value": 30829,
         "source": "GitHub",
         "url": "https://github.com/helm/helm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T05:16:25Z",
+        "value": "2026-12-10T21:32:55Z",
         "source": "GitHub",
         "url": "https://github.com/helm/helm/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "hono": {
@@ -702,26 +702,26 @@
         "value": "5.0.1",
         "source": "npm",
         "url": "https://www.npmjs.com/package/hono",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-10T07:18:06Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/honojs/hono",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 33494,
+        "value": 33516,
         "source": "GitHub",
         "url": "https://github.com/honojs/hono",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T07:07:39Z",
+        "value": "2026-12-11T13:21:34Z",
         "source": "GitHub",
         "url": "https://github.com/honojs/hono/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "httpx-pd": {
@@ -730,25 +730,25 @@
         "date": "2026-12-07T10:48:33Z",
         "source": "GitHub Releases",
         "url": "https://github.com/projectdiscovery/httpx/releases/tag/v1.13.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/httpx",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 10729,
+        "value": 10732,
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/httpx",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:43:46Z",
+        "value": "2026-12-11T16:47:13Z",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/httpx/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "jupyterlab": {
@@ -757,25 +757,25 @@
         "date": "2026-12-03T17:49:02.426515Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/jupyterlab/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/jupyterlab/jupyterlab",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 15450,
+        "value": 15452,
         "source": "GitHub",
         "url": "https://github.com/jupyterlab/jupyterlab",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:22:15Z",
+        "value": "2026-12-11T15:05:53Z",
         "source": "GitHub",
         "url": "https://github.com/jupyterlab/jupyterlab/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "keepassxc": {
@@ -784,19 +784,19 @@
         "date": "2026-10-21T21:57:23Z",
         "source": "GitHub Releases",
         "url": "https://github.com/keepassxreboot/keepassxc/releases/tag/2.8.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 30514,
+        "value": 30527,
         "source": "GitHub",
         "url": "https://github.com/keepassxreboot/keepassxc",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-09T18:20:50Z",
         "source": "GitHub",
         "url": "https://github.com/keepassxreboot/keepassxc/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "kotlin": {
@@ -805,19 +805,19 @@
         "date": "2026-12-02T11:33:06Z",
         "source": "GitHub Releases",
         "url": "https://github.com/JetBrains/kotlin/releases/tag/v2.5.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
         "value": 53792,
         "source": "GitHub",
         "url": "https://github.com/JetBrains/kotlin",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:58:13Z",
+        "value": "2026-12-11T18:02:21Z",
         "source": "GitHub",
         "url": "https://github.com/JetBrains/kotlin/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "kubernetes": {
@@ -826,52 +826,52 @@
         "date": "2026-12-09T00:34:31Z",
         "source": "GitHub Releases",
         "url": "https://github.com/kubernetes/kubernetes/releases/tag/v1.37.4",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/kubernetes/kubernetes",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 128938,
+        "value": 128951,
         "source": "GitHub",
         "url": "https://github.com/kubernetes/kubernetes",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-10T05:33:14Z",
         "source": "GitHub",
         "url": "https://github.com/kubernetes/kubernetes/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "langchain": {
       "version": {
-        "value": "1.5.3",
-        "date": "2026-12-09T02:15:38.255317Z",
+        "value": "1.6.0",
+        "date": "2026-12-10T21:19:46.177251Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/langchain/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langchain",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 150613,
+        "value": 150657,
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langchain",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:29:01Z",
+        "value": "2026-12-11T17:39:34Z",
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langchain/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "langgraph": {
@@ -880,25 +880,25 @@
         "date": "2026-12-10T17:47:57.660504Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/langgraph/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langgraph",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 46111,
+        "value": 46188,
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langgraph",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:48:09Z",
+        "value": "2026-12-11T17:37:45Z",
         "source": "GitHub",
         "url": "https://github.com/langchain-ai/langgraph/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "llama-cpp": {
@@ -907,25 +907,25 @@
         "date": "2026-12-04T08:21:49Z",
         "source": "GitHub Releases",
         "url": "https://github.com/ggml-org/llama.cpp/releases/tag/v1.1.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/ggml-org/llama.cpp",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 138601,
+        "value": 138796,
         "source": "GitHub",
         "url": "https://github.com/ggml-org/llama.cpp",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:34:46Z",
+        "value": "2026-12-11T17:43:01Z",
         "source": "GitHub",
         "url": "https://github.com/ggml-org/llama.cpp/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "llamaindex": {
@@ -934,25 +934,25 @@
         "date": "2026-11-13T22:38:11.236664Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/llama-index/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/run-llama/llama_index",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 53210,
+        "value": 53222,
         "source": "GitHub",
         "url": "https://github.com/run-llama/llama_index",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-08T21:27:34Z",
         "source": "GitHub",
         "url": "https://github.com/run-llama/llama_index/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "masscan": {
@@ -961,39 +961,39 @@
         "date": "2021-01-31T09:19:32Z",
         "source": "GitHub Releases",
         "url": "https://github.com/robertdavidgraham/masscan/releases/tag/1.3.2",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "AGPL-3.0",
         "source": "GitHub",
         "url": "https://github.com/robertdavidgraham/masscan",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 26216,
+        "value": 26217,
         "source": "GitHub",
         "url": "https://github.com/robertdavidgraham/masscan",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-10-05T19:51:27Z",
         "source": "GitHub",
         "url": "https://github.com/robertdavidgraham/masscan/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "mcp": {
       "stars": {
-        "value": 9884,
+        "value": 9890,
         "source": "GitHub",
         "url": "https://github.com/modelcontextprotocol/modelcontextprotocol",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:50:55Z",
+        "value": "2026-12-11T04:03:05Z",
         "source": "GitHub",
         "url": "https://github.com/modelcontextprotocol/modelcontextprotocol/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "mise": {
@@ -1002,25 +1002,25 @@
         "date": "2026-12-09T11:49:48Z",
         "source": "GitHub Releases",
         "url": "https://github.com/jdx/mise/releases/tag/v2026.12.6",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/jdx/mise",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 36941,
+        "value": 36966,
         "source": "GitHub",
         "url": "https://github.com/jdx/mise",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:01:47Z",
+        "value": "2026-12-11T07:01:32Z",
         "source": "GitHub",
         "url": "https://github.com/jdx/mise/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "mitmproxy": {
@@ -1029,25 +1029,25 @@
         "date": "2026-10-25T23:32:31.970429Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/mitmproxy/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/mitmproxy/mitmproxy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 47429,
+        "value": 47552,
         "source": "GitHub",
         "url": "https://github.com/mitmproxy/mitmproxy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-08T01:28:18Z",
         "source": "GitHub",
         "url": "https://github.com/mitmproxy/mitmproxy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "mongodb": {
@@ -1056,19 +1056,19 @@
         "date": "2026-12-09",
         "source": "endoflife.date",
         "url": "https://endoflife.date/mongodb",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 28808,
+        "value": 28809,
         "source": "GitHub",
         "url": "https://github.com/mongodb/mongo",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:59:35Z",
+        "value": "2026-12-11T17:23:53Z",
         "source": "GitHub",
         "url": "https://github.com/mongodb/mongo/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "mysql": {
@@ -1077,19 +1077,19 @@
         "date": "2026-10-20",
         "source": "endoflife.date",
         "url": "https://endoflife.date/mysql",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 12543,
+        "value": 12542,
         "source": "GitHub",
         "url": "https://github.com/mysql/mysql-server",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-10T10:12:56Z",
         "source": "GitHub",
         "url": "https://github.com/mysql/mysql-server/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "neovim": {
@@ -1098,19 +1098,19 @@
         "date": "2026-12-09T17:42:01Z",
         "source": "GitHub Releases",
         "url": "https://github.com/neovim/neovim/releases/tag/v0.13.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 104367,
+        "value": 104385,
         "source": "GitHub",
         "url": "https://github.com/neovim/neovim",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T13:49:47Z",
+        "value": "2026-12-11T17:57:50Z",
         "source": "GitHub",
         "url": "https://github.com/neovim/neovim/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nextjs": {
@@ -1118,40 +1118,40 @@
         "value": "16.5.1",
         "source": "npm",
         "url": "https://www.npmjs.com/package/next",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-10T14:06:53Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/vercel/next.js",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 144054,
+        "value": 144070,
         "source": "GitHub",
         "url": "https://github.com/vercel/next.js",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:01:24Z",
+        "value": "2026-12-11T17:59:48Z",
         "source": "GitHub",
         "url": "https://github.com/vercel/next.js/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nmap": {
       "stars": {
-        "value": 14233,
+        "value": 14240,
         "source": "GitHub",
         "url": "https://github.com/nmap/nmap",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-06T16:00:07Z",
         "source": "GitHub",
         "url": "https://github.com/nmap/nmap/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nodejs": {
@@ -1160,19 +1160,19 @@
         "date": "2026-12-09T23:40:36Z",
         "source": "GitHub Releases",
         "url": "https://github.com/nodejs/node/releases/tag/v27.0.0-alpha.0.3.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 123716,
+        "value": 123728,
         "source": "GitHub",
         "url": "https://github.com/nodejs/node",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:55:22Z",
+        "value": "2026-12-11T15:42:26Z",
         "source": "GitHub",
         "url": "https://github.com/nodejs/node/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nuclei": {
@@ -1181,25 +1181,25 @@
         "date": "2026-08-08T12:21:32Z",
         "source": "GitHub Releases",
         "url": "https://github.com/projectdiscovery/nuclei/releases/tag/v3.11.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/nuclei",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 33687,
+        "value": 33712,
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/nuclei",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:53:04Z",
+        "value": "2026-12-11T17:48:41Z",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/nuclei/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "numpy": {
@@ -1208,25 +1208,25 @@
         "date": "2026-11-15T21:30:10.113098Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/numpy/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0",
         "source": "PyPI",
         "url": "https://pypi.org/project/numpy/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 33695,
+        "value": 33698,
         "source": "GitHub",
         "url": "https://github.com/numpy/numpy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T15:56:41Z",
+        "value": "2026-12-11T17:54:57Z",
         "source": "GitHub",
         "url": "https://github.com/numpy/numpy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nuxt": {
@@ -1234,26 +1234,26 @@
         "value": "4.7.1",
         "source": "npm",
         "url": "https://www.npmjs.com/package/nuxt",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-11-30T15:57:07Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/nuxt/nuxt",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 61207,
+        "value": 61209,
         "source": "GitHub",
         "url": "https://github.com/nuxt/nuxt",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:17:36Z",
+        "value": "2026-12-11T17:07:18Z",
         "source": "GitHub",
         "url": "https://github.com/nuxt/nuxt/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "nvm": {
@@ -1262,52 +1262,52 @@
         "date": "2026-11-04T21:25:25Z",
         "source": "GitHub Releases",
         "url": "https://github.com/nvm-sh/nvm/releases/tag/v0.41.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/nvm-sh/nvm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 96313,
+        "value": 96315,
         "source": "GitHub",
         "url": "https://github.com/nvm-sh/nvm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T07:10:10Z",
+        "value": "2026-12-11T06:40:08Z",
         "source": "GitHub",
         "url": "https://github.com/nvm-sh/nvm/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ollama": {
       "version": {
-        "value": "0.40.21",
-        "date": "2026-12-04T03:20:31Z",
+        "value": "0.40.22",
+        "date": "2026-12-05T16:41:42Z",
         "source": "GitHub Releases",
-        "url": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "url": "https://github.com/ollama/ollama/releases/tag/v0.40.22",
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/ollama/ollama",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 189844,
+        "value": 189945,
         "source": "GitHub",
         "url": "https://github.com/ollama/ollama",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:38:53Z",
+        "value": "2026-12-11T13:42:03Z",
         "source": "GitHub",
         "url": "https://github.com/ollama/ollama/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "opencv": {
@@ -1316,25 +1316,25 @@
         "date": "2026-11-17T17:40:16.287412Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/opencv-python/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/opencv/opencv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 91974,
+        "value": 91985,
         "source": "GitHub",
         "url": "https://github.com/opencv/opencv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:48:53Z",
+        "value": "2026-12-11T11:28:45Z",
         "source": "GitHub",
         "url": "https://github.com/opencv/opencv/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "opentofu": {
@@ -1343,25 +1343,25 @@
         "date": "2026-11-30T15:11:05Z",
         "source": "GitHub Releases",
         "url": "https://github.com/opentofu/opentofu/releases/tag/v1.13.11",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MPL-2.0",
         "source": "GitHub",
         "url": "https://github.com/opentofu/opentofu",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 31154,
+        "value": 31167,
         "source": "GitHub",
         "url": "https://github.com/opentofu/opentofu",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:04:20Z",
+        "value": "2026-12-11T01:27:40Z",
         "source": "GitHub",
         "url": "https://github.com/opentofu/opentofu/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pandas": {
@@ -1370,39 +1370,39 @@
         "date": "2026-11-30T17:12:33.275630Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/pandas/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/pandas-dev/pandas",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 50825,
+        "value": 50833,
         "source": "GitHub",
         "url": "https://github.com/pandas-dev/pandas",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T00:50:26Z",
+        "value": "2026-12-11T17:51:07Z",
         "source": "GitHub",
         "url": "https://github.com/pandas-dev/pandas/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pgvector": {
       "stars": {
-        "value": 23995,
+        "value": 24006,
         "source": "GitHub",
         "url": "https://github.com/pgvector/pgvector",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T05:22:03Z",
+        "value": "2026-12-11T07:14:57Z",
         "source": "GitHub",
         "url": "https://github.com/pgvector/pgvector/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pillow": {
@@ -1411,79 +1411,79 @@
         "date": "2026-10-16T22:15:24.672561Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/pillow/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT-CMU",
         "source": "PyPI",
         "url": "https://pypi.org/project/pillow/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 14067,
+        "value": 14066,
         "source": "GitHub",
         "url": "https://github.com/python-pillow/Pillow",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T12:24:23Z",
+        "value": "2026-12-11T10:44:41Z",
         "source": "GitHub",
         "url": "https://github.com/python-pillow/Pillow/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "playwright": {
       "version": {
-        "value": "1.65.2",
+        "value": "1.66.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/playwright",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
-        "date": "2026-12-01T19:43:07Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
+        "date": "2026-12-10T20:33:27Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/microsoft/playwright",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 102268,
+        "value": 102331,
         "source": "GitHub",
         "url": "https://github.com/microsoft/playwright",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:45:12Z",
+        "value": "2026-12-11T17:09:32Z",
         "source": "GitHub",
         "url": "https://github.com/microsoft/playwright/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pnpm": {
       "version": {
-        "value": "12.28.0",
+        "value": "12.29.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/pnpm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
-        "date": "2026-12-07T21:14:40Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
+        "date": "2026-12-10T00:48:31Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/pnpm/pnpm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 37241,
+        "value": 37245,
         "source": "GitHub",
         "url": "https://github.com/pnpm/pnpm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:30:56Z",
+        "value": "2026-12-11T17:44:27Z",
         "source": "GitHub",
         "url": "https://github.com/pnpm/pnpm/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "podman": {
@@ -1492,25 +1492,25 @@
         "date": "2026-11-24T17:00:07Z",
         "source": "GitHub Releases",
         "url": "https://github.com/podman-container-tools/podman/releases/tag/v6.2.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/containers/podman",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 33492,
+        "value": 33494,
         "source": "GitHub",
         "url": "https://github.com/containers/podman",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T13:16:37Z",
+        "value": "2026-12-11T17:00:30Z",
         "source": "GitHub",
         "url": "https://github.com/containers/podman/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "polars": {
@@ -1519,25 +1519,25 @@
         "date": "2026-11-24T18:15:56.740158Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/polars/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/pola-rs/polars",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 40815,
+        "value": 40827,
         "source": "GitHub",
         "url": "https://github.com/pola-rs/polars",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:06:46Z",
+        "value": "2026-12-11T15:46:42Z",
         "source": "GitHub",
         "url": "https://github.com/pola-rs/polars/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "postgresql": {
@@ -1546,19 +1546,19 @@
         "date": "2026-11-16",
         "source": "endoflife.date",
         "url": "https://endoflife.date/postgresql",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 23145,
+        "value": 23162,
         "source": "GitHub",
         "url": "https://github.com/postgres/postgres",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T15:58:04Z",
+        "value": "2026-12-11T16:19:43Z",
         "source": "GitHub",
         "url": "https://github.com/postgres/postgres/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "prettier": {
@@ -1566,52 +1566,52 @@
         "value": "3.10.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/prettier",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-03T08:37:46Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/prettier/prettier",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 52800,
+        "value": 52806,
         "source": "GitHub",
         "url": "https://github.com/prettier/prettier",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-10T15:29:47Z",
         "source": "GitHub",
         "url": "https://github.com/prettier/prettier/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "prisma": {
       "version": {
-        "value": "8.0.0-rc.42",
+        "value": "8.0.0-rc.43",
         "source": "npm",
         "url": "https://www.npmjs.com/package/prisma",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/prisma/prisma",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 47845,
+        "value": 47846,
         "source": "GitHub",
         "url": "https://github.com/prisma/prisma",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:43:35Z",
+        "value": "2026-12-11T04:59:39Z",
         "source": "GitHub",
         "url": "https://github.com/prisma/prisma/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pyenv": {
@@ -1620,25 +1620,25 @@
         "date": "2026-12-09T15:39:48Z",
         "source": "GitHub Releases",
         "url": "https://github.com/pyenv/pyenv/releases/tag/v2.9.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/pyenv/pyenv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 45197,
+        "value": 45196,
         "source": "GitHub",
         "url": "https://github.com/pyenv/pyenv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-09T15:40:50Z",
+        "value": "2026-12-10T18:29:53Z",
         "source": "GitHub",
         "url": "https://github.com/pyenv/pyenv/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pytest": {
@@ -1647,25 +1647,25 @@
         "date": "2026-10-27T21:30:19.131148Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/pytest/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/pytest-dev/pytest",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 14952,
+        "value": 14961,
         "source": "GitHub",
         "url": "https://github.com/pytest-dev/pytest",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-09T20:13:22Z",
         "source": "GitHub",
         "url": "https://github.com/pytest-dev/pytest/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "python": {
@@ -1674,19 +1674,19 @@
         "date": "2026-12-08",
         "source": "endoflife.date",
         "url": "https://endoflife.date/python",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 78008,
+        "value": 78018,
         "source": "GitHub",
         "url": "https://github.com/python/cpython",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:54:34Z",
+        "value": "2026-12-11T16:14:51Z",
         "source": "GitHub",
         "url": "https://github.com/python/cpython/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "pytorch": {
@@ -1695,19 +1695,19 @@
         "date": "2026-10-28T15:16:30.290742Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/torch/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 105980,
+        "value": 105998,
         "source": "GitHub",
         "url": "https://github.com/pytorch/pytorch",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:01:35Z",
+        "value": "2026-12-11T18:02:23Z",
         "source": "GitHub",
         "url": "https://github.com/pytorch/pytorch/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "qdrant": {
@@ -1716,25 +1716,25 @@
         "date": "2026-12-01T12:51:01Z",
         "source": "GitHub Releases",
         "url": "https://github.com/qdrant/qdrant/releases/tag/v1.20.3",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/qdrant/qdrant",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 35970,
+        "value": 35993,
         "source": "GitHub",
         "url": "https://github.com/qdrant/qdrant",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:29:45Z",
+        "value": "2026-12-11T16:39:21Z",
         "source": "GitHub",
         "url": "https://github.com/qdrant/qdrant/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "react": {
@@ -1742,26 +1742,26 @@
         "value": "19.3.1",
         "source": "npm",
         "url": "https://www.npmjs.com/package/react",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-10-14T17:06:15Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/facebook/react",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 252506,
+        "value": 252532,
         "source": "GitHub",
         "url": "https://github.com/facebook/react",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:25:27Z",
+        "value": "2026-12-11T17:55:11Z",
         "source": "GitHub",
         "url": "https://github.com/facebook/react/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "react-native": {
@@ -1769,26 +1769,26 @@
         "value": "0.89.0",
         "source": "npm",
         "url": "https://www.npmjs.com/package/react-native",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-09T17:27:36Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/facebook/react-native",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 127084,
+        "value": 127099,
         "source": "GitHub",
         "url": "https://github.com/facebook/react-native",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:38:36Z",
+        "value": "2026-12-11T17:38:19Z",
         "source": "GitHub",
         "url": "https://github.com/facebook/react-native/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "redis": {
@@ -1797,19 +1797,19 @@
         "date": "2026-12-08T07:23:41Z",
         "source": "GitHub Releases",
         "url": "https://github.com/redis/redis/releases/tag/8.12.2",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 77994,
+        "value": 78002,
         "source": "GitHub",
         "url": "https://github.com/redis/redis",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:27:31Z",
+        "value": "2026-12-11T11:36:18Z",
         "source": "GitHub",
         "url": "https://github.com/redis/redis/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ruff": {
@@ -1818,25 +1818,25 @@
         "date": "2026-12-10T16:21:38.636058Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/ruff/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/astral-sh/ruff",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 51917,
+        "value": 51935,
         "source": "GitHub",
         "url": "https://github.com/astral-sh/ruff",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:53:21Z",
+        "value": "2026-12-11T17:54:15Z",
         "source": "GitHub",
         "url": "https://github.com/astral-sh/ruff/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "rust": {
@@ -1845,25 +1845,25 @@
         "date": "2026-11-27T19:31:41Z",
         "source": "GitHub Releases",
         "url": "https://github.com/rust-lang/rust/releases/tag/1.100.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/rust-lang/rust",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 122567,
+        "value": 122607,
         "source": "GitHub",
         "url": "https://github.com/rust-lang/rust",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:56:04Z",
+        "value": "2026-12-11T16:17:19Z",
         "source": "GitHub",
         "url": "https://github.com/rust-lang/rust/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "scikit-image": {
@@ -1872,19 +1872,19 @@
         "date": "2025-12-20T17:10:31.628081Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/scikit-image/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 6648,
+        "value": 6652,
         "source": "GitHub",
         "url": "https://github.com/scikit-image/scikit-image",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-04T19:05:33Z",
         "source": "GitHub",
         "url": "https://github.com/scikit-image/scikit-image/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "scikit-learn": {
@@ -1893,25 +1893,25 @@
         "date": "2026-12-09T17:57:48.200915Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/scikit-learn/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/scikit-learn/scikit-learn",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 68544,
+        "value": 68557,
         "source": "GitHub",
         "url": "https://github.com/scikit-learn/scikit-learn",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:15:59Z",
+        "value": "2026-12-11T16:25:54Z",
         "source": "GitHub",
         "url": "https://github.com/scikit-learn/scikit-learn/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "semgrep": {
@@ -1920,25 +1920,25 @@
         "date": "2026-12-09T21:09:40.765894Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/semgrep/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "LGPL-2.1",
         "source": "GitHub",
         "url": "https://github.com/semgrep/semgrep",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 18283,
+        "value": 18300,
         "source": "GitHub",
         "url": "https://github.com/semgrep/semgrep",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T00:02:19Z",
+        "value": "2026-12-11T00:02:31Z",
         "source": "GitHub",
         "url": "https://github.com/semgrep/semgrep/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "sqlalchemy": {
@@ -1947,25 +1947,25 @@
         "date": "2026-12-04T22:14:06.667988Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/SQLAlchemy/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/sqlalchemy/sqlalchemy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 12344,
+        "value": 12343,
         "source": "GitHub",
         "url": "https://github.com/sqlalchemy/sqlalchemy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-06T13:53:35Z",
+        "value": "2026-12-10T20:09:36Z",
         "source": "GitHub",
         "url": "https://github.com/sqlalchemy/sqlalchemy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "sqlmap": {
@@ -1974,25 +1974,25 @@
         "date": "2026-12-03T12:35:01.956990Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/sqlmap/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "GNU General Public License v2 (GPLv2)",
         "source": "PyPI",
         "url": "https://pypi.org/project/sqlmap/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 39200,
+        "value": 39211,
         "source": "GitHub",
         "url": "https://github.com/sqlmapproject/sqlmap",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-09T09:22:35Z",
         "source": "GitHub",
         "url": "https://github.com/sqlmapproject/sqlmap/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "subfinder": {
@@ -2001,25 +2001,25 @@
         "date": "2026-10-08T07:09:35Z",
         "source": "GitHub Releases",
         "url": "https://github.com/projectdiscovery/subfinder/releases/tag/v2.17.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/subfinder",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 14954,
+        "value": 14958,
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/subfinder",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-09T14:23:47Z",
+        "value": "2026-12-11T15:05:14Z",
         "source": "GitHub",
         "url": "https://github.com/projectdiscovery/subfinder/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "svelte": {
@@ -2027,25 +2027,25 @@
         "value": "5.60.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/svelte",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/sveltejs/svelte",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 90279,
+        "value": 90295,
         "source": "GitHub",
         "url": "https://github.com/sveltejs/svelte",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T13:08:14Z",
+        "value": "2026-12-11T16:46:50Z",
         "source": "GitHub",
         "url": "https://github.com/sveltejs/svelte/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "swift": {
@@ -2054,25 +2054,25 @@
         "date": "2026-11-20T19:07:12Z",
         "source": "GitHub Releases",
         "url": "https://github.com/swiftlang/swift/releases/tag/swift-6.4.3-RELEASE",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/swiftlang/swift",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 70684,
+        "value": 70688,
         "source": "GitHub",
         "url": "https://github.com/swiftlang/swift",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:02:07Z",
+        "value": "2026-12-11T17:50:02Z",
         "source": "GitHub",
         "url": "https://github.com/swiftlang/swift/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "tailwindcss": {
@@ -2080,26 +2080,26 @@
         "value": "4.3.5",
         "source": "npm",
         "url": "https://www.npmjs.com/package/tailwindcss",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-11-06T15:05:05Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/tailwindlabs/tailwindcss",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 99237,
+        "value": 99241,
         "source": "GitHub",
         "url": "https://github.com/tailwindlabs/tailwindcss",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-09T17:44:28Z",
         "source": "GitHub",
         "url": "https://github.com/tailwindlabs/tailwindcss/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "tauri": {
@@ -2108,39 +2108,39 @@
         "date": "2026-11-28T13:31:05.153435Z",
         "source": "crates.io",
         "url": "https://crates.io/crates/tauri",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/tauri-apps/tauri",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 113613,
+        "value": 113627,
         "source": "GitHub",
         "url": "https://github.com/tauri-apps/tauri",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T13:02:50Z",
+        "value": "2026-12-11T08:05:51Z",
         "source": "GitHub",
         "url": "https://github.com/tauri-apps/tauri/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "tcpdump": {
       "stars": {
-        "value": 3281,
+        "value": 3280,
         "source": "GitHub",
         "url": "https://github.com/the-tcpdump-group/tcpdump",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-09T07:09:43Z",
+        "value": "2026-12-11T11:50:09Z",
         "source": "GitHub",
         "url": "https://github.com/the-tcpdump-group/tcpdump/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "tensorflow": {
@@ -2149,25 +2149,25 @@
         "date": "2026-11-30T17:40:57.151630Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/tensorflow/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/tensorflow/tensorflow",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 201382,
+        "value": 201395,
         "source": "GitHub",
         "url": "https://github.com/tensorflow/tensorflow",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:00:32Z",
+        "value": "2026-12-11T18:01:04Z",
         "source": "GitHub",
         "url": "https://github.com/tensorflow/tensorflow/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "terraform": {
@@ -2176,46 +2176,46 @@
         "date": "2026-12-02T13:43:10Z",
         "source": "GitHub Releases",
         "url": "https://github.com/hashicorp/terraform/releases/tag/v1.17.3",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 50539,
+        "value": 50551,
         "source": "GitHub",
         "url": "https://github.com/hashicorp/terraform",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-09T14:03:01Z",
+        "value": "2026-12-11T15:23:17Z",
         "source": "GitHub",
         "url": "https://github.com/hashicorp/terraform/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "transformers": {
       "version": {
-        "value": "5.27.0",
-        "date": "2026-12-07T17:05:09.518205Z",
+        "value": "5.27.1",
+        "date": "2026-12-11T15:38:10.458478Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/transformers/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/huggingface/transformers",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 169768,
+        "value": 169794,
         "source": "GitHub",
         "url": "https://github.com/huggingface/transformers",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:42:54Z",
+        "value": "2026-12-11T15:49:00Z",
         "source": "GitHub",
         "url": "https://github.com/huggingface/transformers/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "trivy": {
@@ -2224,25 +2224,25 @@
         "date": "2026-12-01T10:54:41Z",
         "source": "GitHub Releases",
         "url": "https://github.com/aquasecurity/trivy/releases/tag/v0.77.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/aquasecurity/trivy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 40131,
+        "value": 40160,
         "source": "GitHub",
         "url": "https://github.com/aquasecurity/trivy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:52:29Z",
+        "value": "2026-12-11T14:46:39Z",
         "source": "GitHub",
         "url": "https://github.com/aquasecurity/trivy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "typescript": {
@@ -2250,53 +2250,53 @@
         "value": "7.0.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/typescript",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-08-20T18:09:49Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/microsoft/TypeScript",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 112045,
+        "value": 112060,
         "source": "GitHub",
         "url": "https://github.com/microsoft/TypeScript",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-09T23:57:21Z",
+        "value": "2026-12-11T17:57:14Z",
         "source": "GitHub",
         "url": "https://github.com/microsoft/TypeScript/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "ultralytics": {
       "version": {
-        "value": "8.4.233",
-        "date": "2026-12-10T15:23:57.112498Z",
+        "value": "8.4.234",
+        "date": "2026-12-11T13:44:57.899787Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/ultralytics/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "AGPL-3.0",
         "source": "GitHub",
         "url": "https://github.com/ultralytics/ultralytics",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 64166,
+        "value": 64194,
         "source": "GitHub",
         "url": "https://github.com/ultralytics/ultralytics",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:06:56Z",
+        "value": "2026-12-11T17:16:18Z",
         "source": "GitHub",
         "url": "https://github.com/ultralytics/ultralytics/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "uv": {
@@ -2305,25 +2305,25 @@
         "date": "2026-12-10T14:47:38.142725Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/uv/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/astral-sh/uv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 93166,
+        "value": 93197,
         "source": "GitHub",
         "url": "https://github.com/astral-sh/uv",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:00:27Z",
+        "value": "2026-12-11T17:49:42Z",
         "source": "GitHub",
         "url": "https://github.com/astral-sh/uv/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vault": {
@@ -2332,19 +2332,19 @@
         "date": "2026-11-12T00:08:40Z",
         "source": "GitHub Releases",
         "url": "https://github.com/hashicorp/vault/releases/tag/v2.2.2",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 36620,
+        "value": 36624,
         "source": "GitHub",
         "url": "https://github.com/hashicorp/vault",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-08T03:13:52Z",
         "source": "GitHub",
         "url": "https://github.com/hashicorp/vault/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vite": {
@@ -2352,26 +2352,26 @@
         "value": "8.4.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/vite",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-08T07:59:37Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/vitejs/vite",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 84590,
+        "value": 84607,
         "source": "GitHub",
         "url": "https://github.com/vitejs/vite",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T11:53:07Z",
+        "value": "2026-12-11T10:10:10Z",
         "source": "GitHub",
         "url": "https://github.com/vitejs/vite/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vitest": {
@@ -2379,26 +2379,26 @@
         "value": "5.1.2",
         "source": "npm",
         "url": "https://www.npmjs.com/package/vitest",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-11-25T11:42:58Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/vitest-dev/vitest",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 17730,
+        "value": 17743,
         "source": "GitHub",
         "url": "https://github.com/vitest-dev/vitest",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T16:13:35Z",
+        "value": "2026-12-11T17:31:25Z",
         "source": "GitHub",
         "url": "https://github.com/vitest-dev/vitest/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vllm": {
@@ -2407,25 +2407,25 @@
         "date": "2026-12-08T11:12:47.861388Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/vllm/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/vllm-project/vllm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 98610,
+        "value": 98670,
         "source": "GitHub",
         "url": "https://github.com/vllm-project/vllm",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T17:47:38Z",
+        "value": "2026-12-11T18:01:40Z",
         "source": "GitHub",
         "url": "https://github.com/vllm-project/vllm/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "volatility": {
@@ -2434,25 +2434,25 @@
         "date": "2026-09-17T19:48:14.223034Z",
         "source": "PyPI",
         "url": "https://pypi.org/project/volatility3/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "VSL",
         "source": "PyPI",
         "url": "https://pypi.org/project/volatility3/",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 4671,
+        "value": 4675,
         "source": "GitHub",
         "url": "https://github.com/volatilityfoundation/volatility3",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-07T12:42:38Z",
         "source": "GitHub",
         "url": "https://github.com/volatilityfoundation/volatility3/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vscode": {
@@ -2461,25 +2461,25 @@
         "date": "2026-12-09T10:54:01Z",
         "source": "GitHub Releases",
         "url": "https://github.com/microsoft/vscode/releases/tag/1.150.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/microsoft/vscode",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 195578,
+        "value": 195614,
         "source": "GitHub",
         "url": "https://github.com/microsoft/vscode",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T18:02:28Z",
+        "value": "2026-12-11T18:01:31Z",
         "source": "GitHub",
         "url": "https://github.com/microsoft/vscode/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "vue": {
@@ -2487,26 +2487,26 @@
         "value": "3.5.47",
         "source": "npm",
         "url": "https://www.npmjs.com/package/vue",
-        "fetchedAt": "2026-12-10T18:02:22.424Z",
+        "fetchedAt": "2026-12-11T18:02:24.765Z",
         "date": "2026-12-03T07:08:42Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/vuejs/core",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 55221,
+        "value": 55226,
         "source": "GitHub",
         "url": "https://github.com/vuejs/core",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:09:32Z",
+        "value": "2026-12-11T13:48:23Z",
         "source": "GitHub",
         "url": "https://github.com/vuejs/core/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "wails": {
@@ -2515,25 +2515,25 @@
         "date": "2026-11-01T11:57:27Z",
         "source": "GitHub Releases",
         "url": "https://github.com/wailsapp/wails/releases/tag/v3.1.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "MIT",
         "source": "GitHub",
         "url": "https://github.com/wailsapp/wails",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 37328,
+        "value": 37336,
         "source": "GitHub",
         "url": "https://github.com/wailsapp/wails",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-09T00:17:16Z",
         "source": "GitHub",
         "url": "https://github.com/wailsapp/wails/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "wireshark": {
@@ -2541,19 +2541,19 @@
         "value": "GPL-2.0",
         "source": "GitHub",
         "url": "https://github.com/wireshark/wireshark",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 10549,
+        "value": 10556,
         "source": "GitHub",
         "url": "https://github.com/wireshark/wireshark",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
-        "value": "2026-12-10T14:23:39Z",
+        "value": "2026-12-11T17:21:54Z",
         "source": "GitHub",
         "url": "https://github.com/wireshark/wireshark/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "x64dbg": {
@@ -2562,19 +2562,19 @@
         "date": "2026-05-27T13:04:55Z",
         "source": "GitHub Releases",
         "url": "https://github.com/x64dbg/x64dbg/releases/tag/2026.05.27",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 50534,
+        "value": 50546,
         "source": "GitHub",
         "url": "https://github.com/x64dbg/x64dbg",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-06T23:52:47Z",
         "source": "GitHub",
         "url": "https://github.com/x64dbg/x64dbg/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "yara": {
@@ -2583,25 +2583,25 @@
         "date": "2026-10-27T12:10:10Z",
         "source": "GitHub Releases",
         "url": "https://github.com/VirusTotal/yara/releases/tag/v4.6.0",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "BSD-3-Clause",
         "source": "GitHub",
         "url": "https://github.com/VirusTotal/yara",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 10105,
+        "value": 10108,
         "source": "GitHub",
         "url": "https://github.com/VirusTotal/yara",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-05T19:00:35Z",
         "source": "GitHub",
         "url": "https://github.com/VirusTotal/yara/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     },
     "zap": {
@@ -2610,25 +2610,25 @@
         "date": "2026-11-29T16:02:47Z",
         "source": "GitHub Releases",
         "url": "https://github.com/zaproxy/zaproxy/releases/tag/v2.17.1",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "license": {
         "value": "Apache-2.0",
         "source": "GitHub",
         "url": "https://github.com/zaproxy/zaproxy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "stars": {
-        "value": 16415,
+        "value": 16421,
         "source": "GitHub",
         "url": "https://github.com/zaproxy/zaproxy",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       },
       "lastCommit": {
         "value": "2026-12-10T09:39:47Z",
         "source": "GitHub",
         "url": "https://github.com/zaproxy/zaproxy/commits",
-        "fetchedAt": "2026-12-10T18:02:22.424Z"
+        "fetchedAt": "2026-12-11T18:02:24.765Z"
       }
     }
   }
