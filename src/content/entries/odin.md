@@ -12,6 +12,10 @@ icon: devicon:odin/odin-original.svg
 summary:
   ja: Ginger Bill氏が開発した、Cの代替を目指すシンプルな手続き型のシステムプログラミング言語。暗黙のcontextで渡すアロケーター、配列プログラミング、SOAデータ型などデータ指向の設計が特徴で、ゲームやEmberGenなどのVFXツールの開発に使われる。Raylib・SDL・Vulkanなどのバインディングを同梱し、毎月dev-YYYY-MM形式でリリースされ、2026年11月版でAndroidがターゲットに加わった。
   en: A data-oriented systems language designed as a pragmatic alternative to C.
+useCases:
+  - Cの代替になるシンプルなシステム言語でゲームやツールを作りたいとき
+  - アロケーターを明示して、データ指向の高速なコードを書きたいとき
+  - Raylib・SDL・Vulkanをそのまま使って開発したいとき
 links:
   website: https://odin-lang.org/
   repo: https://github.com/odin-lang/Odin

@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Modular 社が開発する、Python に似た構文で CPU・GPU 向けの高速なコードを書けるシステムプログラミング言語。静的型・所有権・コンパイル時メタプログラミング・SIMD を備え、Python のモジュールをそのまま呼び出せる。AI 推論フレームワーク MAX の GPU カーネル実装などに使われ、2026年8月に 1.0 に到達してコンパイラもオープンソース化された。
   en: A Pythonic systems programming language for high-performance CPU and GPU code.
+useCases:
+  - Pythonに近い書き方でCPUやGPUの高速なコードを書きたいとき
+  - AI推論のGPUカーネルを自分で最適化したいとき
+  - 既存のPythonコードを少しずつ高速化したいとき
 links:
   website: https://mojolang.org/
   repo: https://github.com/modular/modular

@@ -10,6 +10,10 @@ icon: devicon:crystal/crystal-original.svg
 summary:
   ja: Ruby に似た読みやすい文法のまま、静的型付けと LLVM によるネイティブコンパイルで高速に動く言語。型推論で型注釈をほとんど書かずに済み、null の扱い漏れもコンパイル時に検出する。Web API や CLI ツールで使われ、2026年10月の 1.22 では全ターゲットでネイティブのイベントループが使われるようになり、aarch64 Linux が Tier 1 サポートになった。
   en: A language for humans and computers, with Ruby-inspired syntax and statically type-checked native compilation.
+useCases:
+  - Rubyのような読みやすさで高速なCLIツールを作りたいとき
+  - 型推論を使い、型注釈を書かずに静的型付けの安全性が欲しいとき
+  - ネイティブ実行ファイルで動くWeb APIを書きたいとき
 links:
   website: https://crystal-lang.org/
   repo: https://github.com/crystal-lang/crystal

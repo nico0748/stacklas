@@ -13,6 +13,10 @@ icon: devicon:matlab/matlab-original.svg
 summary:
   ja: MathWorks が開発・販売する数値計算環境とその言語。行列を基本単位とした計算とグラフ描画が得意で、信号処理・制御設計・画像処理などのツールボックスや、モデルベース開発の Simulink と組み合わせて大学の研究や自動車・機械の製品開発で広く使われる。商用ライセンス制で、文法互換のオープンソース実装に GNU Octave がある。2026年9月の R2026b で（Windows と Linux では）Java ランタイムの同梱をやめ、ライブスクリプトの既定の保存形式がプレーンテキストの .m になった。
   en: A proprietary numerical computing environment and matrix-based programming language by MathWorks.
+useCases:
+  - 行列計算や信号処理のアルゴリズムを手早く試したいとき
+  - Simulinkで制御系や機械のモデルを設計・検証したいとき
+  - 研究室や製品開発で実測データを解析してグラフにしたいとき
 links:
   website: https://www.mathworks.com/products/matlab.html
   docs: https://jp.mathworks.com/help/matlab/

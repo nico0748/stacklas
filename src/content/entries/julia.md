@@ -12,6 +12,10 @@ icon: devicon:julia/julia-original.svg
 summary:
   ja: 科学技術計算・数値解析のために作られた動的言語。Python のように書けて、型に特化した JIT コンパイルで C に近い速度が出る。多重ディスパッチを中心とした設計が特徴で、微分方程式・最適化・気候や物理のシミュレーションなどの研究分野で使われる。2026年9月の 1.13 で起動やプリコンパイルの高速化、REPL の改良が入った。
   en: A high-level, high-performance dynamic language for technical computing.
+useCases:
+  - 微分方程式や最適化など、研究用の数値計算を高速に回したいとき
+  - Pythonのように書きつつCに近い速度のシミュレーションを作りたいとき
+  - 多重ディスパッチを使って科学計算のライブラリを設計したいとき
 links:
   website: https://julialang.org/
   repo: https://github.com/JuliaLang/julia

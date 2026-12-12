@@ -14,6 +14,10 @@ icon: devicon:fortran/fortran-original.svg
 summary:
   ja: 1957年にIBMで生まれた最古の高水準言語の1つで、配列演算や行列計算を得意とする科学技術計算向けの言語。気象・気候モデル、流体解析、量子化学などのスーパーコンピューター上の計算や、LAPACKなどの数値計算ライブラリで今も中心的に使われる。現行規格はFortran 2023（ISO/IEC 1539-1:2023）で、コミュニティのfortran-langがパッケージマネージャーfpmや標準ライブラリstdlibを整備している。
   en: A compiled language for numerical and scientific computing with first-class array operations.
+useCases:
+  - 気象や流体など大規模な数値シミュレーションを書きたいとき
+  - 配列や行列の計算をスーパーコンピューターで高速に回したいとき
+  - LAPACKなど既存の科学技術計算コードを保守・拡張したいとき
 links:
   website: https://fortran-lang.org/
   docs: https://fortran-lang.org/learn/

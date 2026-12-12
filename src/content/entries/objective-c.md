@@ -13,6 +13,10 @@ icon: devicon:objectivec/objectivec-plain.svg
 summary:
   ja: CにSmalltalk風のメッセージ送信によるオブジェクト指向を加えた言語。NeXTを経てAppleの標準言語となり、Cocoa / Cocoa Touch（AppKit・UIKit）とともにmacOS・iOSアプリ開発を長く支えてきた。新規開発の主役はSwiftに移ったが、既存のアプリやフレームワークで今も多く使われ、同じプロジェクトの中でSwiftと相互に呼び出せる。
   en: A superset of C that adds Smalltalk-style messaging, used for Apple platform development.
+useCases:
+  - 既存のmacOSやiOSアプリのObjective-Cコードを保守したいとき
+  - CocoaやUIKitの古いAPIを使ったコードを読み解きたいとき
+  - Swiftと混在するプロジェクトで既存部分を呼び出したいとき
 links:
   website: https://developer.apple.com/documentation/objectivec
   docs: https://developer.apple.com/library/archive/documentation/Cocoa/Conceptual/ProgrammingWithObjectiveC/Introduction/Introduction.html

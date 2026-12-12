@@ -13,6 +13,10 @@ icon: devicon:solidity/solidity-original.svg
 summary:
   ja: Ethereum などの EVM 互換ブロックチェーン上で動くスマートコントラクトを書くための、静的型付けの言語。トークン（ERC-20）・NFT・DeFi などのコントラクト開発で事実上の標準になっており、Foundry や Hardhat、OpenZeppelin のライブラリと組み合わせて使う。2026年12月の 0.9.0 で、ABI coder v1 や古い EVM バージョンなど非推奨だった機能が削除された。
   en: A statically typed language for writing smart contracts on the Ethereum Virtual Machine.
+useCases:
+  - Ethereumなどでトークン（ERC-20）やNFTのコントラクトを作りたいとき
+  - DeFiのような金融サービスをブロックチェーン上で書きたいとき
+  - EVM互換チェーンにスマートコントラクトをデプロイしたいとき
 links:
   website: https://soliditylang.org/
   repo: https://github.com/argotorg/solidity

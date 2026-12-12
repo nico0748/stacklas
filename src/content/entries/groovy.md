@@ -12,6 +12,10 @@ icon: devicon:groovy/groovy-original.svg
 summary:
   ja: Javaとほぼ同じ文法で書ける、JVM上の動的スクリプト言語。クロージャを使ったDSLが得意で、GradleのビルドスクリプトやJenkins Pipeline、テストフレームワークのSpock、WebフレームワークのGrailsで使われている。2026年のGroovy 6では、仮想スレッドを使うasync/awaitなどの並行処理機能（試験段階）が入り、最低要件がJDK 17になった。
   en: A Java-syntax-compatible dynamic language for the JVM with strong DSL support.
+useCases:
+  - Gradleのビルドスクリプトを書いたり調整したいとき
+  - Jenkins Pipelineで自動化の流れを組みたいとき
+  - Spockで読みやすいテストを書きたいとき
 links:
   website: https://groovy-lang.org/
   repo: https://github.com/apache/groovy

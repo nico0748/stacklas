@@ -14,6 +14,10 @@ icon: devicon:webgpu/webgpu-original.svg
 summary:
   ja: WebGPU のために W3C で策定された、Rust に似た構文の GPU 向けシェーダー言語。ブラウザでの 3D 描画や GPU 計算（three.js の WebGPU レンダラー、ブラウザ内での機械学習の推論など）に使われ、Rust の wgpu や Google の Dawn を通じてネイティブアプリでも動く。2025 年 11 月までに Chrome・Edge・Firefox・Safari のすべてで WebGPU が使えるようになり、仕様は W3C の勧告候補（Candidate Recommendation）の段階で更新が続いている。
   en: The shading language of WebGPU, with a Rust-like syntax.
+useCases:
+  - WebGPUでブラウザ上の3D描画を書きたいとき
+  - ブラウザのGPUで機械学習などの計算を動かしたいとき
+  - three.jsのWebGPUレンダラー向けにシェーダーを書きたいとき
 links:
   website: https://www.w3.org/TR/WGSL/
   repo: https://github.com/gpuweb/gpuweb

@@ -14,6 +14,10 @@ icon: devicon:cobol/cobol-original.svg
 summary:
   ja: 1959年に事務処理向けに作られた言語で、英語の文に近い構文と、誤差のない10進数計算・レコード単位のファイル処理が特徴。今も銀行・保険・官公庁のメインフレーム（IBM z/OSなど）で基幹システムを動かしており、オープンソースのGnuCOBOLでLinuxやWindowsでも開発できる。最新の規格はISO/IEC 1989:2023で、IBMのEnterprise COBOL 6.5などが現行の処理系。
   en: A business-oriented language still running core banking and government systems on mainframes.
+useCases:
+  - 銀行や保険のメインフレーム上の基幹システムを保守・改修したいとき
+  - 誤差の出ない10進数計算で帳票や大量のレコード処理を書きたいとき
+  - レガシーな業務システムの仕様を読み解いて移行したいとき
 links:
   website: https://www.iso.org/standard/74527.html
   repo: https://sourceforge.net/projects/gnucobol/

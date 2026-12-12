@@ -14,6 +14,10 @@ icon: devicon:powershell/powershell-original.svg
 summary:
   ja: Microsoft が開発したコマンドシェル兼スクリプト言語。テキストではなく .NET のオブジェクトをパイプラインで受け渡すのが特徴で、Windows サーバーや Azure、Microsoft 365 の管理自動化で定番になっている。オープンソースでクロスプラットフォームの PowerShell 7 は、2026年3月の 7.6 が .NET 10 ベースの LTS 版、11月の 7.7 が .NET 11 ベースの最新版。
   en: Cross-platform task automation shell and scripting language built on .NET.
+useCases:
+  - Windowsサーバーの管理作業を自動化したいとき
+  - AzureやMicrosoft 365の設定をコマンドで一括変更したいとき
+  - オブジェクトをパイプでつなぐ運用スクリプトを書きたいとき
 links:
   website: https://learn.microsoft.com/powershell/
   repo: https://github.com/PowerShell/PowerShell

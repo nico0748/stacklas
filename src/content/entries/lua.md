@@ -11,6 +11,10 @@ icon: devicon:lua/lua-original.svg
 summary:
   ja: ブラジルの PUC-Rio で生まれた、アプリに組み込んで使うための軽量なスクリプト言語。ゲームの拡張スクリプトや Neovim の設定、Redis・Nginx（OpenResty）・Wireshark・Nmap のスクリプトとして広く使われている。2025年12月の 5.5 では、グローバル変数を明示的に宣言する global 文が入った。
   en: Powerful, efficient, lightweight, embeddable scripting language.
+useCases:
+  - ゲームやアプリにスクリプトによる拡張機能を組み込みたいとき
+  - Neovimの設定やプラグインを書きたいとき
+  - Nginx（OpenResty）やRedisの中で軽い処理を動かしたいとき
 links:
   website: https://www.lua.org/
   repo: https://github.com/lua/lua

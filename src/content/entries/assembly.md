@@ -18,6 +18,10 @@ icon: devicon:nasm/nasm-original.svg
 summary:
   ja: CPU の機械語命令を人が読める形で 1 行ずつ書く低水準言語で、x86-64・ARM64・RISC-V など命令セットごとに別の言語になる。今はコンパイラの出力やマルウェアの解析、OS の起動処理、暗号・動画コーデックの SIMD 最適化などで読み書きされる。x86-64 向けの定番アセンブラ NASM は 2025 年の 3.0 で Intel の新しい拡張命令 APX・AVX10 に対応し、2026 年 6 月に 3.02 が出ている。
   en: Low-level languages that map one-to-one to a CPU's machine instructions, such as x86-64 and ARM64.
+useCases:
+  - コンパイラが出力した機械語を読んでマルウェアや挙動を解析したいとき
+  - OSの起動処理やブートローダーなど最下層のコードを書きたいとき
+  - SIMD命令で暗号や動画処理のホットスポットを手作業で最適化したいとき
 links:
   website: https://nasm.us/
   repo: https://github.com/netwide-assembler/nasm

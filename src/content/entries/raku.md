@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Perl 6 として開発され、2019年に改名した汎用スクリプト言語。漸進的型付け・多重ディスパッチ・遅延リスト・並行処理に加え、正規表現を発展させたグラマーで構文解析を言語の中で書けるのが特徴で、テキスト処理やツール作りに使われる。処理系 Rakudo は毎月リリースされ、次の言語版 6.e に向けて新しいコンパイラ基盤 RakuAST への移行が進んでいる。
   en: A gradually typed, multi-paradigm language from the Perl family, with built-in grammars and concurrency.
+useCases:
+  - グラマーを使って複雑なテキストの構文解析を書きたいとき
+  - Perlの流れをくむ表現力の高い言語でツールを作りたいとき
+  - 多重ディスパッチや並行処理を使った実験的なコードを書きたいとき
 links:
   website: https://raku.org/
   repo: https://github.com/rakudo/rakudo

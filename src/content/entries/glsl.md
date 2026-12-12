@@ -14,6 +14,10 @@ icon: devicon:opengl/opengl-original.svg
 summary:
   ja: OpenGL・OpenGL ES・WebGL・Vulkan で使う、C に似た構文の GPU 向けシェーダー言語。three.js や Shadertoy などブラウザの 3D 表現、モバイルゲーム、glslang で SPIR-V に変換して使う Vulkan アプリで書かれている。言語の版は 2017 年の GLSL 4.60 が最新で、メッシュシェーダーやレイトレーシングなどの新機能は GL_EXT_ で始まる拡張として追加されている。
   en: C-like shading language for OpenGL, OpenGL ES, WebGL and Vulkan.
+useCases:
+  - WebGLやthree.jsでブラウザの3D表現やビジュアルエフェクトを作りたいとき
+  - Shadertoyのようにフラグメントシェーダーで絵を描きたいとき
+  - OpenGLやVulkanアプリのGPU処理を書きたいとき
 links:
   website: https://www.khronos.org/opengl/wiki/OpenGL_Shading_Language
   repo: https://github.com/KhronosGroup/GLSL

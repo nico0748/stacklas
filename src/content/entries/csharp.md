@@ -15,6 +15,10 @@ icon: devicon:csharp/csharp-original.svg
 summary:
   ja: Microsoftが開発した、.NET上で動く静的型付きの汎用言語。ASP.NET CoreのWebバックエンド、Windowsデスクトップ、Unityのゲーム開発などで広く使われ、毎年11月の.NETと同時に新バージョンが出る。2026年11月の.NET 11（STS）とともに出たC# 15では、union型や派生を同じアセンブリ内に限る閉じた階層が加わった。長期サポート版は.NET 10（C# 14）。
   en: A modern, type-safe, object-oriented language for .NET.
+useCases:
+  - ASP.NET CoreでWebバックエンドやAPIを作りたいとき
+  - Unityでゲームを開発したいとき
+  - Windowsのデスクトップアプリや業務ツールを作りたいとき
 links:
   website: https://dotnet.microsoft.com/ja-jp/languages/csharp
   repo: https://github.com/dotnet/csharplang

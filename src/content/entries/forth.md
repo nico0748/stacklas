@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 1970年頃にCharles H. Mooreが生み出した、スタックと逆ポーランド記法で書く言語。処理系がとても小さく、マイコンの上でも対話的に動かせるため、組み込み機器や機器のファームウェア（Open Firmware）、宇宙機の制御などで使われてきた。代表的な処理系のGNU Gforthは、2026年10月に初の1.0版を公開した。
   en: A stack-based, extensible language with an interactive interpreter, popular in embedded systems.
+useCases:
+  - メモリの小さなマイコン上で対話的に動かしながら開発したいとき
+  - 自分で言語を拡張しながら小さな処理系を作りたいとき
+  - 機器のファームウェアや制御プログラムを最小限のコードで書きたいとき
 links:
   website: https://forth-standard.org/
   docs: https://gforth.org/manual/

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: 1988年に John Ousterhout 氏が作った、「すべてが文字列」というシンプルな文法の組み込み用スクリプト言語。GUI ツールキット Tk と組み合わせたデスクトップアプリ、Expect による対話操作の自動化、FPGA・半導体設計ツールの制御スクリプト、SQLite のテストなどで使われている。2026年の 9.1 では Unicode 正規化の unicode コマンドやリストを絞り込む lfilter コマンドが加わった。
   en: Tool Command Language, a simple embeddable scripting language, often paired with the Tk GUI toolkit.
+useCases:
+  - Tkで軽いデスクトップアプリを素早く作りたいとき
+  - Expectで対話的なコマンド操作を自動化したいとき
+  - アプリや回路設計ツールにスクリプト機能を組み込みたいとき
 links:
   website: https://www.tcl-lang.org/
   repo: https://core.tcl-lang.org/tcl/

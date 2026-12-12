@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 1984年にフランスのINRIAで始まった定理証明支援系Coqが、2025年の9.0でRocq Proverに改名したもの。依存型を持つ関数型言語で仕様・プログラム・証明を書き、検証済みCコンパイラーCompCertや四色定理の形式証明、教材Software Foundationsなどで使われてきた。2026年秋に9.3が公開された。
   en: An interactive theorem prover (formerly Coq) based on the Calculus of Inductive Constructions.
+useCases:
+  - プログラムが仕様どおり動くことを機械で検証したいとき
+  - 数学の定理を形式化して証明したいとき
+  - Software Foundationsで定理証明を学びたいとき
 links:
   website: https://rocq-prover.org/
   repo: https://github.com/rocq-prover/rocq

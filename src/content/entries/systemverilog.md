@@ -15,6 +15,10 @@ icon: devicon:systemverilog/systemverilog-original.svg
 summary:
   ja: デジタル回路を記述・検証するハードウェア記述言語（HDL）で、2009 年に Verilog を取り込んで IEEE 1800 に一本化された。FPGA・ASIC の設計と、UVM による大規模な検証で業界標準になっている。最新規格は 2024 年 2 月に公開された IEEE 1800-2023 で、IEEE GET Program から無償で入手でき、オープンソースの Verilator 5 や Icarus Verilog でも主要な機能を試せる。
   en: Hardware description and verification language that unified Verilog under IEEE 1800.
+useCases:
+  - FPGAやASICのデジタル回路を設計したいとき
+  - UVMで大規模な回路の検証環境を作りたいとき
+  - テストベンチでシミュレーションして回路の不具合を見つけたいとき
 links:
   website: https://standards.ieee.org/standard/1800-2023.html
   docs: https://ieeexplore.ieee.org/document/10458102

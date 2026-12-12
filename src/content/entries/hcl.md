@@ -15,6 +15,10 @@ icon: si:hashicorp
 summary:
   ja: HashiCorp が開発した設定言語で、ブロックと属性の宣言的な構文に、変数参照・関数・for 式などの式を組み合わせて書ける。Terraform・OpenTofu の .tf ファイルのほか、Packer・Nomad・Vault の設定に使われる。2026 年 4 月の Terraform 1.15 では、型を明示して変換する convert 関数や、変数・出力の非推奨化（deprecated）などが加わった。
   en: Declarative configuration language by HashiCorp, used by Terraform and OpenTofu.
+useCases:
+  - TerraformやOpenTofuでクラウドのインフラをコードで管理したいとき
+  - PackerやNomadの設定を宣言的に書きたいとき
+  - 変数や関数を使って環境ごとの設定を使い回したいとき
 links:
   repo: https://github.com/hashicorp/hcl
   docs: https://developer.hashicorp.com/terraform/language/syntax/configuration

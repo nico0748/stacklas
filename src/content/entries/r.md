@@ -13,6 +13,10 @@ icon: devicon:r/r-original.svg
 summary:
   ja: 統計解析とデータ可視化のために作られたオープンソースの言語・実行環境。ベクトル演算とデータフレームを中心に、回帰・検定・グラフ描画が標準で揃い、CRAN の豊富なパッケージ（dplyr・ggplot2 など）とともに研究・医療統計・データ分析で広く使われる。2026年4月の R 4.6 で、要素が含まれないことを調べる %notin% 演算子が加わった。
   en: A free language and environment for statistical computing and graphics.
+useCases:
+  - 統計解析や論文用のグラフを作りたいとき
+  - 回帰や検定など医療・研究のデータ分析をしたいとき
+  - dplyrやggplot2を使ってデータを整形・可視化したいとき
 links:
   website: https://www.r-project.org/
   docs: https://cran.r-project.org/manuals.html

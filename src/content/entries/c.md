@@ -14,6 +14,10 @@ icon: devicon:c/c-original.svg
 summary:
   ja: 1972年にベル研究所で生まれた、ハードウェアに近い処理を書けるシステムプログラミング言語。Linuxカーネルや組み込み機器、SQLite・Redis・CPythonなどの土台で今も使われる。現行規格はC23（ISO/IEC 9899:2024）で、GCC 15から既定の規格になった。
   en: A low-level, portable systems programming language standardized by ISO.
+useCases:
+  - Linuxカーネルや組み込み機器など、ハードウェアに近いコードを書きたいとき
+  - OSやライブラリの土台となる高速で小さなプログラムを作りたいとき
+  - 他の言語から呼び出せるポータブルなライブラリを作りたいとき
 links:
   website: https://www.open-std.org/jtc1/sc22/wg14/
   docs: https://en.cppreference.com/w/c

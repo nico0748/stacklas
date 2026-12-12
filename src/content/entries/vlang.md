@@ -14,6 +14,10 @@ icon: devicon:vlang/vlang-original.svg
 summary:
   ja: Go に似たシンプルな構文の静的型付けコンパイル言語。コードを C に変換してからコンパイルするため高速にビルドでき、依存のない小さな実行ファイルを作れる。変数は既定で変更不可、エラーは Option / Result 型で扱い、Web フレームワーク（veb）・ORM・GUI ライブラリも標準で揃う。まだ 1.0 前の開発段階で、安定版の 0.5 系のほか毎週ビルド（weekly）が公開されている。
   en: A simple, fast, compiled language with Go-like syntax that compiles via C.
+useCases:
+  - Goに似たシンプルな構文で高速にビルドできるツールを作りたいとき
+  - 依存のない小さな実行ファイルを配りたいとき
+  - Cのコードに変換して既存のC資産とつなげたいとき
 links:
   website: https://vlang.io/
   repo: https://github.com/vlang/v

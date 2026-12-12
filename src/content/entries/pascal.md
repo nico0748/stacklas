@@ -18,6 +18,10 @@ icon: devicon:delphi/delphi-original.svg
 summary:
   ja: Niklaus Wirth氏のPascalにオブジェクト指向を加えた言語。商用のDelphi（Embarcadero）とオープンソースのFree Pascal（IDEはLazarus）が主な処理系で、ネイティブコードを出力し、フォームデザイナーで画面を作るWindowsの業務アプリやPOS・医療・工場向けのソフトで長く使われている。DelphiはFireMonkeyでmacOS・iOS・Androidにも対応し、最新版は13 Florence系。Free Pascalの安定版は3.2.2で、3.2.4がリリース候補の段階。
   en: An object-oriented Pascal dialect implemented by Delphi and the open-source Free Pascal compiler.
+useCases:
+  - Delphiで作られたWindowsの業務アプリを保守・開発したいとき
+  - Lazarusで画面を作るネイティブアプリをFree Pascalで作りたいとき
+  - POSや医療・工場向けの既存システムを引き継ぎたいとき
 links:
   website: https://www.freepascal.org/
   repo: https://gitlab.com/freepascal.org/fpc/source

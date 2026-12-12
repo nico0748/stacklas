@@ -10,6 +10,10 @@ icon: devicon:dart/dart-original.svg
 summary:
   ja: Google が開発した、クライアントアプリ開発向けの言語。Flutter の言語として iOS・Android・Web・デスクトップのアプリに使われ、ネイティブコード・JavaScript・WebAssembly にコンパイルできる。健全な null 安全を備え、2026年8月の 3.13 ではフィールドとコンストラクタを 1 行で宣言できるプライマリコンストラクタが正式に入った。
   en: Client-optimized language for fast apps on any platform, best known as the language of Flutter.
+useCases:
+  - FlutterでiOS・Android・Webのアプリを1つのコードで作りたいとき
+  - null安全な言語でクライアントアプリを堅く書きたいとき
+  - ネイティブコードやWebAssemblyにコンパイルして動かしたいとき
 links:
   website: https://dart.dev/
   repo: https://github.com/dart-lang/sdk

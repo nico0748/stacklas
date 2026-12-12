@@ -10,6 +10,10 @@ icon: devicon:elm/elm-original.svg
 summary:
   ja: ブラウザで動くWebアプリのための純粋関数型言語。JavaScriptにコンパイルされ、型検査により実行時例外がほぼ起きないことと、親切なエラーメッセージで知られる。The Elm Architectureは後のReduxなどにも影響を与えた。2019年の0.19.1以降は長く更新が止まっていたが、2026年7月の0.19.2でビルドが高速化し、1.0に向けた小さなリリースが再開された。
   en: A delightful language for reliable web applications that compiles to JavaScript.
+useCases:
+  - 実行時例外がほぼ起きない安全なWebフロントエンドを作りたいとき
+  - 親切なエラーメッセージに導かれて関数型でUIを書きたいとき
+  - The Elm Architectureの状態管理を学びたいとき
 links:
   website: https://elm-lang.org/
   repo: https://github.com/elm/compiler

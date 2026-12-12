@@ -15,6 +15,10 @@ icon: devicon:bash/bash-original.svg
 summary:
   ja: GNU プロジェクトのシェルで、多くの Linux ディストリビューションで標準のコマンド実行環境。Bash で書くシェルスクリプトは、サーバー運用や CI、Docker のエントリポイントなど幅広い自動化に使われる。2025年7月の 5.3 では、サブシェルを作らずに出力を取り込むコマンド置換 ${ command; } が加わった。
   en: The GNU Bourne Again shell, the standard shell and scripting language on most Linux systems.
+useCases:
+  - サーバー運用やデプロイの定型作業をスクリプトで自動化したいとき
+  - CIやDockerのエントリポイントで複数のコマンドをつなぎたいとき
+  - コマンドを組み合わせた手軽なツールをすぐ作りたいとき
 links:
   website: https://www.gnu.org/software/bash/
   repo: https://git.savannah.gnu.org/cgit/bash.git

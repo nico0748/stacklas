@@ -13,6 +13,10 @@ icon: devicon:clojure/clojure-original.svg
 summary:
   ja: Rich Hickey氏が2007年に公開した、JVM上で動くLisp系の関数型言語。不変のデータ構造とREPL駆動の開発が特徴で、ブラジルのデジタル銀行Nubankをはじめ金融やデータ処理のバックエンドで使われている。JavaScript向けのClojureScriptもある。安定版は1.12系で、1.12ではJavaのメソッドをそのまま関数として渡せるようになり、次の1.13はアルファ版の段階。
   en: A dynamic, functional Lisp dialect for the JVM built around immutable data.
+useCases:
+  - 不変のデータ構造でJVM上の安定したバックエンドを作りたいとき
+  - REPLで動かしながら対話的に開発を進めたいとき
+  - 既存のJavaライブラリを使いつつLispで簡潔に書きたいとき
 links:
   website: https://clojure.org/
   repo: https://github.com/clojure/clojure

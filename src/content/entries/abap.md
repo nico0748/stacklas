@@ -14,6 +14,10 @@ icon: si:sap
 summary:
   ja: SAP が開発した業務アプリケーション向けの言語で、S/4HANA などの SAP ERP の画面・帳票・業務ロジックやアドオン開発に使われる。データベースへの問い合わせ（ABAP SQL）を文として書け、いまは CDS ビューと RAP で Fiori アプリの OData サービスを作り、リリース済み API だけを使う「ABAP Cloud」が標準の開発モデル。2026年には Eclipse の ADT に加えて VS Code でも ABAP Cloud の開発ができるようになった。
   en: SAP's proprietary language for building business applications on SAP S/4HANA and SAP BTP.
+useCases:
+  - SAP S/4HANAの画面や帳票、業務ロジックをアドオンとして開発したいとき
+  - Fioriアプリ向けのODataサービスをCDSビューとRAPで作りたいとき
+  - SAP BTP上でリリース済みAPIだけを使うクリーンな拡張を書きたいとき
 links:
   website: https://developers.sap.com/topics/abap-platform.html
   docs: https://help.sap.com/doc/abapdocu_latest_index_htm/latest/en-US/index.htm

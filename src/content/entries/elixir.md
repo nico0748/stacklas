@@ -13,6 +13,10 @@ icon: devicon:elixir/elixir-original.svg
 summary:
   ja: Erlangの仮想マシン（BEAM）上で動く関数型の動的言語。軽量プロセスと監視ツリーによる高い並行性と耐障害性を持ち、WebフレームワークのPhoenixやLiveViewでリアルタイムなWebサービスに使われる。2026年6月の1.20では、型注釈なしでもすべての構文の型を推論してバグを警告する段階的型付けが入った。
   en: A dynamic, functional language for building scalable and maintainable applications on the Erlang VM.
+useCases:
+  - Phoenix LiveViewでリアルタイムなWebサービスを作りたいとき
+  - 多数の接続を同時に扱う耐障害性の高いサーバーを作りたいとき
+  - 監視ツリーで落ちても自動復旧するバックエンドを組みたいとき
 links:
   website: https://elixir-lang.org/
   repo: https://github.com/elixir-lang/elixir

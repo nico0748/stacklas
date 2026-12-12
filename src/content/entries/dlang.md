@@ -16,6 +16,10 @@ icon: si:d
 summary:
   ja: Walter Brightが開発したC/C++系の静的型付きコンパイル言語。GC付きでスクリプト言語のように書ける一方、ポインタや@nogcによる低レベルな記述もでき、コンパイル時関数実行（CTFE）とテンプレートによるメタプログラミングが強力。公式のDMDのほか、LLVMベースのLDCとGCCに同梱のGDCがあり、2026年11月にDMD 2.114.0が出ている。
   en: A general-purpose systems language with C-like syntax, static typing and powerful compile-time features.
+useCases:
+  - スクリプト言語のように書きつつネイティブの速度が欲しいとき
+  - コンパイル時関数実行やテンプレートで強力なメタプログラミングをしたいとき
+  - GCも低レベルなポインタ操作も使い分けて開発したいとき
 links:
   website: https://dlang.org/
   repo: https://github.com/dlang/dmd

@@ -13,6 +13,10 @@ icon: devicon:erlang/erlang-original.svg
 summary:
   ja: Ericssonが電話交換機のために開発した、並行処理と耐障害性に特化した関数型言語。標準ライブラリ群OTPと仮想マシンBEAMを含み、RabbitMQ・WhatsAppのメッセージング基盤やElixir・Gleamの実行環境として使われている。2026年5月のOTP 29では、実行時の独自の型になるネイティブレコード（試験的）や、1回の反復で複数の値を作れる内包表記が入った。
   en: A functional language and runtime (OTP) for building massively concurrent, fault-tolerant systems.
+useCases:
+  - RabbitMQのように大量の並行処理を扱うメッセージング基盤を作りたいとき
+  - 止められない通信システムをOTPの監視機構で運用したいとき
+  - ElixirやGleamの実行環境であるBEAMの中身を理解したいとき
 links:
   website: https://www.erlang.org/
   repo: https://github.com/erlang/otp

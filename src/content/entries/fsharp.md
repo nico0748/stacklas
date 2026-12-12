@@ -13,6 +13,10 @@ icon: devicon:fsharp/fsharp-original.svg
 summary:
   ja: Microsoft ResearchのDon Syme氏らが開発した、.NET上で動く関数型ファーストの言語。強力な型推論と判別共用体による正確なデータモデリングが特徴で、金融の計算処理やデータ分析、業務ロジックの記述に使われる。C#のライブラリをそのまま使え、FableでJavaScriptにも変換できる。.NET SDKに同梱され、2026年11月の.NET 11とともにF# 11が出た。
   en: A functional-first, strongly typed language for .NET.
+useCases:
+  - .NET上で型推論の効いた関数型のコードを書きたいとき
+  - 金融の計算やデータ分析のロジックを判別共用体で正確にモデリングしたいとき
+  - C#のライブラリを使いながら簡潔なコードを書きたいとき
 links:
   website: https://fsharp.org/
   repo: https://github.com/dotnet/fsharp

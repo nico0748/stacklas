@@ -14,6 +14,10 @@ icon: si:commonlisp
 summary:
   ja: 1994年にANSI規格になった、Lisp系の汎用言語。実行中のプログラムにREPLから関数を足し替えながら開発するスタイルと、構文そのものを拡張できるマクロ、CLOSによるオブジェクト指向が特徴。処理系はオープンソースのSBCLが主流で、ネイティブコードにコンパイルして高速に動き、ほぼ毎月新版が出ている（2026年11月に2.6.11）。
   en: An ANSI-standardized, multi-paradigm Lisp dialect with powerful macros and interactive development.
+useCases:
+  - 動いているプログラムに関数を差し替えながら開発したいとき
+  - マクロで構文そのものを拡張して専用の記法を作りたいとき
+  - SBCLでネイティブに速く動く記号処理プログラムを書きたいとき
 links:
   website: https://common-lisp.net/
   docs: https://www.lispworks.com/documentation/HyperSpec/Front/

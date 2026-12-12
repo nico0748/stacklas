@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Microsoft Researchで生まれ、現在は非営利のLean FROが開発する、関数型プログラミング言語と定理証明支援系を兼ねた言語。数学の定理を形式化する巨大ライブラリMathlibや、AIが生成した証明の検証、AWSのCedarなどソフトウェアの正しさの証明に使われている。ほぼ毎月新しい版が出ており、2026年11月にv4.36が公開された。
   en: A dependently typed functional programming language and interactive theorem prover.
+useCases:
+  - 数学の定理をコンピューターで形式化して証明したいとき
+  - ソフトウェアが仕様どおりであることを証明したいとき
+  - Mathlibを使って形式数学の研究や学習をしたいとき
 links:
   website: https://lean-lang.org/
   repo: https://github.com/leanprover/lean4

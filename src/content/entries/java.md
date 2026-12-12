@@ -14,6 +14,10 @@ icon: devicon:java/java-original.svg
 summary:
   ja: 1995年に登場した、JVM（Java仮想マシン）上で動く静的型付きのオブジェクト指向言語。Spring Bootによる業務システムやWebバックエンド、Androidアプリ、ビッグデータ基盤などで広く使われ、6か月ごとに新バージョンが出る。最新のLTSは2025年9月のJava 25で、2026年9月のJava 27ではG1がすべての環境で既定のGCになり、TLS 1.3に耐量子のハイブリッド鍵交換が入った。
   en: A statically typed, object-oriented language for the JVM, released every six months.
+useCases:
+  - Spring Bootで業務システムやWebバックエンドを作りたいとき
+  - Androidアプリや長期運用するエンタープライズ向けシステムを開発したいとき
+  - 豊富なライブラリとJVMの安定性を活かして大規模システムを作りたいとき
 links:
   website: https://dev.java/
   repo: https://github.com/openjdk/jdk

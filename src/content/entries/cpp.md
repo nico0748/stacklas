@@ -15,6 +15,10 @@ icon: devicon:cplusplus/cplusplus-original.svg
 summary:
   ja: Cを土台にクラス・テンプレート・RAIIなどを加えた、高速性と抽象化を両立するシステムプログラミング言語。ゲームエンジン、ブラウザ、データベース、LLM推論エンジンなど性能が重要なソフトウェアで広く使われる。現行規格はC++23で、静的リフレクションや契約（contracts）を含むC++26の仕様が2026年に固まり、ISOでの発行を待っている。
   en: A high-performance systems language with zero-cost abstractions, standardized by ISO.
+useCases:
+  - ゲームエンジンなど性能が重要なソフトを作りたいとき
+  - テンプレートやRAIIで抽象化しつつ高速なライブラリを書きたいとき
+  - ブラウザやデータベースなど大規模な既存C++コードに手を入れたいとき
 links:
   website: https://isocpp.org/
   repo: https://github.com/cplusplus/draft

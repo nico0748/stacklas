@@ -12,6 +12,10 @@ icon: devicon:haxe/haxe-original.svg
 summary:
   ja: 1 つのコードを JavaScript・C++・HashLink・JVM・Python・Lua・PHP などに変換して動かせる、静的型付けのクロスプラットフォーム言語。強力な型推論・enum とパターンマッチ・マクロを備え、Heaps や OpenFL などのエンジンを使ったインディーゲーム開発で特に使われる。安定版は 4.3 系で、次期メジャーの Haxe 5 はプレビュー版が公開されている。
   en: A cross-platform, statically typed language that compiles to many targets such as JavaScript, C++ and HashLink.
+useCases:
+  - 1つのコードをJavaScriptやC++など複数の環境向けに出力したいとき
+  - HeapsやOpenFLでインディーゲームを複数のプラットフォームに出したいとき
+  - マクロで定型コードを自動生成したいとき
 links:
   website: https://haxe.org/
   repo: https://github.com/HaxeFoundation/haxe

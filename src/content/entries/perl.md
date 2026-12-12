@@ -12,6 +12,10 @@ icon: devicon:perl/perl-original.svg
 summary:
   ja: 1987年に Larry Wall 氏が公開した、テキスト処理に強いスクリプト言語。正規表現を言語に組み込んでおり、ログ解析やシステム管理、OpenSSL のビルドスクリプトなどインフラの裏側で今も使われている。毎年初夏に安定版が出て、2026年の 5.44 ではサブルーチンシグネチャの名前付き引数が実験的に入った。
   en: Mature scripting language known for text processing and built-in regular expressions.
+useCases:
+  - ログ解析やテキスト整形を正規表現で素早く書きたいとき
+  - システム管理用の古くからあるスクリプトを保守したいとき
+  - ビルドスクリプトなどインフラの裏側の処理を書きたいとき
 links:
   website: https://www.perl.org/
   repo: https://github.com/Perl/perl5

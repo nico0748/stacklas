@@ -12,6 +12,10 @@ icon: devicon:prolog/prolog-original.svg
 summary:
   ja: 事実と規則を書いておき、問い合わせに対して処理系が推論して答えを探す論理型プログラミング言語。1972年に生まれ、ISO規格がある。ルールエンジン、自然言語処理、型検査器やパズルの探索などに使われ、処理系はオープンソースのSWI-Prologが広く使われている（2026年に安定版11.0系が出た）。
   en: A logic programming language based on facts, rules and queries, widely used via SWI-Prolog.
+useCases:
+  - 事実と規則を書いて、推論で答えを探すルールエンジンを作りたいとき
+  - パズルやスケジューリングなど制約を満たす解を探したいとき
+  - 自然言語処理や型検査器を宣言的に書きたいとき
 links:
   website: https://www.swi-prolog.org/
   repo: https://github.com/SWI-Prolog/swipl-devel

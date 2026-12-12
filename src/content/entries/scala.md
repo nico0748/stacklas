@@ -13,6 +13,10 @@ icon: devicon:scala/scala-original.svg
 summary:
   ja: EPFLのMartin Odersky氏が開発した、オブジェクト指向と関数型を融合したJVM言語。強力な型システムを持ち、Apache Sparkなどのデータ処理基盤や、金融・大規模サービスのバックエンドで使われる。2026年9月に次の長期サポート版Scala 3.9 LTSが出て、3.3 LTSから移行先の基準が切り替わった。Scala.jsやScala Nativeでブラウザやネイティブ向けにも出力できる。
   en: A statically typed language that fuses object-oriented and functional programming on the JVM.
+useCases:
+  - Apache Sparkで大規模なデータ処理基盤を作りたいとき
+  - オブジェクト指向と関数型を併用してJVM上のバックエンドを書きたいとき
+  - Scala.jsやScala Nativeで同じ言語のままブラウザやネイティブ向けにも出力したいとき
 links:
   website: https://www.scala-lang.org/
   repo: https://github.com/scala/scala3

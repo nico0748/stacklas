@@ -15,6 +15,10 @@ icon: devicon:visualbasic/visualbasic-original.svg
 summary:
   ja: 1991年のVisual Basicを源流とする、.NET上で動くMicrosoftの言語。英語に近い読みやすい構文が特徴で、Windowsフォームを使った社内向けの業務アプリなどで今も多く使われている。最新の.NETでもコンソール・ライブラリ・Windowsフォーム・WPFのアプリを作れるが、Microsoftの方針で新しい言語機能はほとんど追加されず、安定性と互換性を重視して保守されている（最新の言語バージョンは17.13）。
   en: An approachable, type-safe .NET language with a stable, English-like syntax.
+useCases:
+  - Windowsフォームで社内向けの業務アプリを作りたいとき
+  - 既存のVB.NETの業務システムを保守したいとき
+  - 読みやすい構文で.NETの業務ツールを手早く書きたいとき
 links:
   website: https://learn.microsoft.com/ja-jp/dotnet/visual-basic/
   repo: https://github.com/dotnet/vblang

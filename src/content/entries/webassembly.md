@@ -14,6 +14,10 @@ icon: devicon:wasm/wasm-original.svg
 summary:
   ja: ブラウザやサーバーで安全かつ高速に動く、CPU に依存しないバイナリ形式の命令セット。C/C++・Rust・Go・Kotlin などからコンパイルして使い、Figma のような重い Web アプリ、Cloudflare Workers などのエッジ環境、アプリのプラグイン基盤で使われる。2025 年 9 月に完成した Wasm 3.0 で、GC・64 ビットメモリ・例外処理・末尾呼び出しが標準になった。
   en: A portable binary instruction format for a stack-based virtual machine, running in browsers and beyond.
+useCases:
+  - Figmaのような重い処理をブラウザ上で高速に動かしたいとき
+  - RustやC++で書いたコードをWebやサーバーで安全に実行したいとき
+  - CPUに依存しない形式でプラグインを配布したいとき
 links:
   website: https://webassembly.org/
   repo: https://github.com/WebAssembly/spec

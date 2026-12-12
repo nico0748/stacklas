@@ -12,6 +12,10 @@ icon: devicon:zig/zig-original.svg
 summary:
   ja: 「隠れた制御フローも隠れたメモリ確保もない」ことを掲げる、Cの後継を目指したシステムプログラミング言語。コンパイル時実行（comptime）とCとの高い相互運用性が特徴で、コンパイラ同梱のzig ccはクロスコンパイル用のCコンパイラとしても使われる。BunやGhosttyなどで採用されており、2025年11月に開発拠点をGitHubからCodebergへ移した。1.0前で、2026年10月の0.17ではビルドシステムの刷新やインクリメンタルコンパイルの改善が入った。
   en: A general-purpose systems language and toolchain for robust, optimal, reusable software.
+useCases:
+  - Cの代わりに、隠れたメモリ確保のない低レベルなコードを書きたいとき
+  - comptimeでコンパイル時にコードを生成・計算したいとき
+  - 既存のCライブラリを使いながらクロスコンパイルしたいとき
 links:
   website: https://ziglang.org/
   repo: https://codeberg.org/ziglang/zig

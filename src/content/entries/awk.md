@@ -16,6 +16,10 @@ icon: devicon:awk/awk-original.svg
 summary:
   ja: 1977年にベル研究所の Aho・Weinberger・Kernighan の 3 氏が作った、テキストを行と列（フィールド）単位で処理する小さな言語。POSIX で標準化されていて Linux や macOS にほぼ必ず入っており、ログや CSV の集計、シェルスクリプトの中のデータ加工に今も使われる。主な実装の GNU Awk（gawk）は、2026年2月の 5.4 で正規表現エンジンが新しい MinRX に置き換わった。
   en: Pattern-directed text processing language for scanning and aggregating line-oriented data.
+useCases:
+  - ログやCSVを列ごとに集計・抽出するワンライナーを書きたいとき
+  - シェルスクリプトの中でテキストを手早く加工したいとき
+  - 余計なツールを入れずにどのLinuxでも動くデータ整形をしたいとき
 links:
   website: https://www.gnu.org/software/gawk/
   repo: https://git.savannah.gnu.org/cgit/gawk.git

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: リレーショナルデータベースのテーブルを定義し、データを追加・更新・問い合わせるための宣言型言語。ISO/IEC 9075 として標準化され、PostgreSQL・MySQL・SQLite などの RDB に加え、DuckDB や BigQuery などの分析基盤でも共通語として使われる。製品ごとに方言があり、最新規格の SQL:2023 ではプロパティグラフ問い合わせ（SQL/PGQ）と JSON 型が加わった。
   en: The standard declarative language for defining, querying and updating relational data.
+useCases:
+  - データベースのテーブルを定義してデータを追加・更新したいとき
+  - 複数のテーブルを結合・集計してレポートの数字を出したいとき
+  - PostgreSQLやSQLiteなどから目的のデータを取り出したいとき
 links:
   website: https://www.iso.org/standard/76584.html
   docs: https://www.postgresql.jp/document/current/html/sql.html

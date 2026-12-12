@@ -10,6 +10,10 @@ icon: devicon:racket/racket-original.svg
 summary:
   ja: Schemeから発展したLisp系の言語で、`#lang` の1行で言語そのものを切り替えられる「言語を作るための言語」。教育（How to Design Programs）や、DSL・型付き言語（Typed Racket）の研究開発に使われ、統合開発環境DrRacketが付属する。2025年11月の9.0で複数コアで同時に動く並列スレッドが入り、2026年8月に9.3が出た。
   en: A general-purpose, multi-paradigm Lisp/Scheme descendant for language-oriented programming.
+useCases:
+  - 言語そのものを作ったりDSLを実験したりしたいとき
+  - How to Design Programsなどでプログラミングを学びたいとき
+  - Typed Racketで型付けの研究や試作をしたいとき
 links:
   website: https://racket-lang.org/
   repo: https://github.com/racket/racket

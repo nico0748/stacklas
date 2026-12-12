@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Microsoft が Direct3D 用に開発した、C に似た構文の GPU 向けシェーダー言語。Windows や Xbox のゲーム、Unity・Unreal Engine のシェーダーで標準的に使われ、DirectX Shader Compiler（DXC）を使えば Vulkan 向けの SPIR-V にもコンパイルできる。2026 年 2 月に Shader Model 6.9 が正式版になり、最大 1024 要素の長いベクトルや DXR 1.2 のレイトレーシング機能が使えるようになった。
   en: Microsoft's C-like shading language for Direct3D, also compiled to SPIR-V for Vulkan.
+useCases:
+  - DirectXを使ったWindowsやXboxのゲームでシェーダーを書きたいとき
+  - UnityやUnreal Engineでカスタムシェーダーを作りたいとき
+  - DXCでSPIR-Vに変換してVulkanでも同じシェーダーを使いたいとき
 links:
   website: https://learn.microsoft.com/ja-jp/windows/win32/direct3dhlsl/dx-graphics-hlsl
   repo: https://github.com/microsoft/DirectXShaderCompiler

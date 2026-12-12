@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 1975年にMITで生まれたLisp系の言語で、仕様を小さく保ちつつ、末尾呼び出しの最適化・第一級の継続・衛生的マクロを備える。SICPなどの教材として知られ、GNU GuixやLilyPondの拡張言語（GNU Guile）、Racketの実行基盤（Chez Scheme）としても使われている。現行の標準は2013年のR7RS smallで、大きな標準ライブラリを定めるR7RS largeの策定が続いている。
   en: A minimalist Lisp dialect with proper tail calls, first-class continuations and hygienic macros, standardized as R7RS.
+useCases:
+  - SICPのような教材でプログラミングの原理を学びたいとき
+  - GNU Guileなどをアプリの拡張言語として組み込みたいとき
+  - 仕様の小さな言語で処理系やインタープリターを自作したいとき
 links:
   website: https://www.scheme.org/
   docs: https://standards.scheme.org/

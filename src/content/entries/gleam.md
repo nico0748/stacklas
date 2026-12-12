@@ -10,6 +10,10 @@ icon: devicon:gleam/gleam-original.svg
 summary:
   ja: Erlangの仮想マシン（BEAM）とJavaScriptの両方にコンパイルできる、静的型付けの関数型言語。nullや例外の代わりにResult型を使い、コンパイラ・ビルドツール・フォーマッター・LSPを1つのバイナリにまとめている。2026年10月の1.19では、Erlangのソースではなく抽象形式（abstract forms）を直接出力するようになり、ビルドが高速化した。
   en: A friendly, type-safe language that compiles to Erlang and JavaScript.
+useCases:
+  - 型安全な関数型言語でBEAM上のサーバーを作りたいとき
+  - ErlangとJavaScriptの両方に同じコードを出力したいとき
+  - nullや例外のない、エラーをResult型で扱う設計にしたいとき
 links:
   website: https://gleam.run/
   repo: https://github.com/gleam-lang/gleam

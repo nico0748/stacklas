@@ -10,6 +10,10 @@ icon: devicon:php/php-original.svg
 summary:
   ja: Web 開発のために生まれたサーバーサイドのスクリプト言語。WordPress や Laravel、Symfony などで今も多くの Web サイトを支えている。2025年11月の 8.5 でパイプ演算子 |> が入り、2026年11月の 8.6 では部分適用（Partial Function Application）と clamp() 関数が加わった。
   en: Popular general-purpose scripting language especially suited to web development.
+useCases:
+  - WordPressのテーマやプラグインを作りたいとき
+  - LaravelやSymfonyでWebアプリを作りたいとき
+  - レンタルサーバーなどで手軽にサーバーサイドの処理を動かしたいとき
 links:
   website: https://www.php.net/
   repo: https://github.com/php/php-src
