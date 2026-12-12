@@ -8,6 +8,8 @@ import { href, taxonomy, label } from '../lib/data';
 interface Props { title?: string; description?: string; pagefind?: boolean; wide?: boolean }
 const { title, description = '分野の垣根なく技術スタックを一覧・検索できる自分用リファレンス', pagefind = false } = Astro.props;
 const fullTitle = title ? `${title} | Stacklas` : 'Stacklas — 技術スタックの地図';
+const ogImage = new URL(href('/og.png'), Astro.site ?? Astro.url).href;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [
   { href: '/', label: 'ツール', match: (p: string) => p === '/' || p.startsWith('/entries/') },
@@ -23,7 +25,10 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/favicon.ico')} sizes="48x48" />
+    <link rel="icon" href={href('/icon-192.png')} type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="manifest" href={href('/site.webmanifest')} />
     <link rel="stylesheet" href={fontsCss} media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href={fontsCss} /></noscript>
     <meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)" />
@@ -31,6 +36,13 @@ const nav = [
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Stacklas" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Stacklas — 技術スタックの地図" />
+    <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (() => {
         const saved = localStorage.getItem('theme');
@@ -44,12 +56,7 @@ const nav = [
     <header class="site-header">
       <div class="container bar">
         <a class="logo" href={href('/')} aria-label="Stacklas トップ">
-          <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="3" y="19" width="26" height="6" rx="2" fill="currentColor" opacity=".3" />
-            <rect x="7" y="12" width="18" height="6" rx="2" fill="currentColor" opacity=".6" />
-            <rect x="11" y="5" width="10" height="6" rx="2" fill="currentColor" />
-            <circle cx="16" cy="29" r="2" fill="var(--marker)" />
-          </svg>
+          <img src={href('/logo.png')} width="30" height="30" alt="" decoding="async" />
           <span>Stacklas</span>
         </a>
         <nav class="nav" aria-label="メイン">
@@ -124,7 +131,7 @@ const nav = [
     display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
     color: var(--text); font-weight: 700; font-size: 18px; letter-spacing: 0.01em;
   }
-  .logo svg { color: var(--accent); }
+  .logo img { display: block; }
   .logo:hover { color: var(--text); }
   .nav { display: flex; gap: 2px; }
   .nav a {
