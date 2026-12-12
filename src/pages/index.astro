@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import EntryCard from '../components/EntryCard.astro';
 import Icon from '../components/Icon.astro';
 import {
-  getEntries, taxonomy, label, displayName, getMeta, licenseOf, tagLabel, categoryOf, subOf,
+  getEntries, taxonomy, label, displayName, getMeta,
   metaGeneratedAt, formatDateTime, href, categoryColors,
 } from '../lib/data';
 import { getExamples } from '../lib/arch';
@@ -26,6 +26,9 @@ const langCounts = count(index.flatMap((i) => i.lang));
 const catCounts = count(index.map((i) => i.cat));
 const subCounts = count(index.map((i) => i.sub));
 const PREVIEW = 6; // 条件なしのときに各カテゴリで最初に見せる件数
+// スター数が取れていない環境（メタ情報未取得）では名前順を既定にする
+const hasStars = index.some((i) => i.stars >= 0);
+const defaultSort = hasStars ? 'stars' : 'name';
 const cats = taxonomy.categories.filter((c) => catCounts.has(c.id));
 const langs = taxonomy.languages.filter((l) => langCounts.has(l.id)).sort((a, b) => langCounts.get(b.id)! - langCounts.get(a.id)!);
 
@@ -64,7 +67,7 @@ const facets: Facet[] = [
     </nav>
   </section>
 
-  <form class="explorer container" id="controls" role="search" onsubmit="return false" data-index={href('/filter-index.json')}>
+  <form class="explorer container" id="controls" data-default-sort={defaultSort} role="search" onsubmit="return false" data-index={href('/filter-index.json')}>
     <aside class="facets" id="facets" aria-labelledby="facets-title">
       <div class="facets-head">
         <p class="facets-title" id="facets-title">絞り込み</p>
@@ -117,10 +120,10 @@ const facets: Facet[] = [
           <label class="visually-hidden" for="q">一覧を絞り込む</label>
           <input type="search" id="q" name="q" placeholder="名前・別名・概要・タグで絞り込む（例: k8s, 偵察, ORM）" autocomplete="off" />
         </div>
-        <button type="button" class="btn open-facets" data-open-facets><Icon name="sliders-horizontal" />絞り込み<span class="badge" data-active-count hidden></span></button>
+        <button type="button" class="btn open-facets" data-open-facets aria-controls="facets" aria-expanded="false"><Icon name="sliders-horizontal" />絞り込み<span class="badge" data-active-count hidden></span></button>
         <label class="visually-hidden" for="sort">並び替え</label>
         <select id="sort" name="sort">
-          <option value="stars">人気順（スター数）</option>
+          {hasStars && <option value="stars">人気順（スター数）</option>}
           <option value="name">名前順</option>
           <option value="updated">更新が新しい順</option>
         </select>
@@ -132,7 +135,7 @@ const facets: Facet[] = [
 
       <div class="groups" id="grid">
         {cats.map((c) => {
-          const stars = (id: string) => getMeta(id).stars?.value ?? -1;
+          const stars = (id: string) => (hasStars ? getMeta(id).stars?.value ?? -1 : 0);
           const list = entries.filter((e) => e.data.category.main === c.id)
             .sort((a, b) => stars(b.id) - stars(a.id) || displayName(a).localeCompare(displayName(b), 'ja'));
           return (
@@ -246,7 +249,13 @@ const facets: Facet[] = [
         inp.closest('label')?.classList.toggle('is-zero', n === 0 && !inp.checked);
       });
     }
-    const sorted = [...visible].sort((a, b) =>
+    const qn = terms.join(' ');
+    const rel = (i: Item) => {
+      if (!qn) return 0;
+      const n = norm(i.name);
+      return n === qn ? 0 : n.startsWith(qn) ? 1 : n.includes(qn) ? 2 : 3;
+    };
+    const sorted = [...visible].sort((a, b) => rel(a) - rel(b) ||
       sort === 'stars' ? b.stars - a.stars || collator.compare(a.name, b.name) :
       sort === 'updated' ? b.updated.localeCompare(a.updated) :
       collator.compare(a.name, b.name),
@@ -302,19 +311,20 @@ const facets: Facet[] = [
         else setRadio(a.key, '');
         if (a.key === 'cat') setRadio('sub', '');
         apply();
+        (activeEl.querySelector<HTMLButtonElement>('button') ?? (form.elements.namedItem('q') as HTMLInputElement)).focus();
       });
       li.append(b);
       activeEl.append(li);
     }
     const badge = document.querySelector<HTMLElement>('[data-active-count]');
-    if (badge) { badge.hidden = act.length === 0; badge.textContent = String(act.length); }
+    if (badge) { badge.hidden = act.length === 0; badge.textContent = String(act.length); badge.setAttribute('aria-label', `（${act.length}件の条件）`); }
     document.querySelectorAll<HTMLElement>('[data-cat-link]').forEach((l) => l.classList.toggle('is-on', l.dataset.catLink === cat));
     document.querySelector('.bar-track')?.classList.toggle('has-on', !!cat);
 
     if (updateUrl) {
       const p = new URLSearchParams();
       if (get('q')) p.set('q', get('q'));
-      if (sort && sort !== 'stars') p.set('sort', sort);
+      if (sort && sort !== form.dataset.defaultSort) p.set('sort', sort);
       radios.forEach((k) => { const v = get(k); if (v) p.set(k, v); });
       checks.forEach((k) => { if (f.get(k) === 'on') p.set(k, '1'); });
       history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
@@ -325,7 +335,7 @@ const facets: Facet[] = [
   function restore() {
     const params = new URLSearchParams(location.search);
     (form.elements.namedItem('q') as HTMLInputElement).value = params.get('q') ?? '';
-    (form.elements.namedItem('sort') as HTMLSelectElement).value = params.get('sort') ?? 'stars';
+    (form.elements.namedItem('sort') as HTMLSelectElement).value = params.get('sort') ?? form.dataset.defaultSort!;
     radios.forEach((k) => setRadio(k, params.get(k) ?? ''));
     checks.forEach((k) => ((form.elements.namedItem(k) as HTMLInputElement).checked = !!params.get(k)));
     form.querySelectorAll<HTMLDetailsElement>('details[data-facet]').forEach((d) => {
@@ -376,13 +386,21 @@ const facets: Facet[] = [
   const closeSheet = () => {
     if (!facetsEl.classList.contains('is-open')) return;
     facetsEl.classList.remove('is-open');
+    inertTargets().forEach((el) => (el.inert = false));
+    opener.setAttribute('aria-expanded', 'false');
     facetsEl.removeAttribute('role');
     facetsEl.removeAttribute('aria-modal');
     document.body.style.overflow = '';
     opener.focus();
   };
+  const inertTargets = () => [
+    document.querySelector<HTMLElement>('.site-header'), document.querySelector<HTMLElement>('.hero'),
+    document.querySelector<HTMLElement>('.results'), document.querySelector<HTMLElement>('.site-footer'),
+  ].filter((x): x is HTMLElement => !!x);
   opener.addEventListener('click', () => {
     facetsEl.classList.add('is-open');
+    inertTargets().forEach((el) => (el.inert = true));
+    opener.setAttribute('aria-expanded', 'true');
     facetsEl.setAttribute('role', 'dialog');
     facetsEl.setAttribute('aria-modal', 'true');
     document.body.style.overflow = 'hidden';
@@ -400,6 +418,7 @@ const facets: Facet[] = [
         .map((i) => ({ ...i, hay: norm(i.text), el: document.querySelector<HTMLElement>(`#grid li[data-id="${i.id}"]`)! }))
         .filter((i) => i.el);
       apply(false);
+      if (location.search && matchMedia('(max-width: 900px)').matches) document.querySelector('.status')?.scrollIntoView({ block: 'start' });
     });
 </script>
 
@@ -470,7 +489,7 @@ const facets: Facet[] = [
   .open-facets { display: none; }
   .badge { font-size: 11px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 9px; background: var(--accent); color: #fff; padding: 0 5px; }
   .badge[hidden] { display: none; }
-  .status { display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 14px 0 16px; min-height: 28px; }
+  .status { scroll-margin-top: calc(var(--header-h) + 12px); display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 14px 0 16px; min-height: 28px; }
   .count { margin: 0; font-size: 13.5px; color: var(--muted); }
   .count .num { color: var(--text); font-weight: 500; font-size: 15px; }
   .fetched { font-size: 12px; color: var(--faint); margin-left: 4px; }
@@ -512,7 +531,11 @@ const facets: Facet[] = [
   }
   .cg-more:hover { background: var(--surface); border-style: solid; }
   .cg-more[hidden] { display: none; }
-  @media (max-width: 640px) { .cg-link { display: none; } .cg-subs { flex-basis: 100%; } }
+  @media (max-width: 640px) {
+    .cg-link { display: none; }
+    .cg-subs { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    .cg-sub { white-space: nowrap; }
+  }
   .empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); }
   .empty p { margin: 0 0 8px; }
 
@@ -525,6 +548,7 @@ const facets: Facet[] = [
     }
     .facets.is-open { display: block; }
     .close-facets { display: inline; margin-left: 16px; }
+    .facets.is-open .facets-head { position: sticky; top: -16px; background: var(--paper); padding: 12px 0; margin: -12px 0 8px; z-index: 1; }
     .facets-head .linkbtn[type='reset'] { margin-left: auto; }
     .show-results { display: flex; justify-content: center; position: fixed; left: 20px; right: 20px; bottom: 20px; padding: 12px; }
   }

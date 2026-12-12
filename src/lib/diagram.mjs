@@ -215,7 +215,7 @@ export function renderSvg(m, o) {
     const iy = n.y + (n.h - DIM.icon) / 2;
     const tx = ix + DIM.icon + DIM.gap;
     const open = n.href
-      ? `<a class="arch-node${n.focus ? ' is-focus' : ''}" href="${escXml(n.href)}" data-node="${n.id}" aria-label="${escXml(n.label + (n.note ? `（${n.note}）` : ''))}"${n.cat ? ` data-cat="${n.cat}"` : ''}>`
+      ? `<a class="arch-node${n.focus ? ' is-focus' : ''}" href="${escXml(n.href)}" data-node="${n.id}" aria-label="${escXml(n.label + (n.note ? ` ${n.note}` : ''))}"${n.cat ? ` data-cat="${n.cat}"` : ''}>`
       : `<g class="arch-node is-generic" data-node="${n.id}" role="img" aria-label="${escXml(n.label + (n.note ? `（${n.note}）` : ''))}">`;
     parts.push(open, `<rect class="arch-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="11"/>`);
     if (n.icon.type === 'img') {

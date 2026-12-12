@@ -95,7 +95,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
               <span class="stat-src">
                 {s.field ? (
                   <>{s.field.url ? <a href={s.field.url} rel="noopener" target="_blank">{s.field.source}</a> : s.field.source}から {formatDateTime(s.field.fetchedAt)} に取得</>
-                ) : s.manual ? '手動入力' : null}
+                ) : null}
               </span>
             </dd>
           </div>
@@ -117,7 +117,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
       <div class="container">
         <div class="section-head">
           <h2 id="architecture-h">構成例</h2>
-          <p>{displayName(entry)} が実際のシステムのどこに入るか。ノードを選ぶとそのツールのページへ移動します。</p>
+          <p data-pagefind-ignore>{displayName(entry)} が実際のシステムのどこに入るか。ノードを選ぶとそのツールのページへ移動します。</p>
         </div>
         <div class="arch-list">
           {own.map((ex) => <ArchDiagram example={ex} focus={entry.id} />)}
@@ -126,19 +126,14 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
     </section>
   )}
 
-  <div class="container body">
+  <div class:list={['container body', { 'no-main': !hasCheatsheet }]}>
     <div class="body-main">
       {hasCheatsheet ? (
         <section class="cheatsheet" id="cheatsheet" aria-labelledby="cheatsheet-h">
           <div class="section-head"><h2 id="cheatsheet-h">チートシート</h2></div>
           <div class="md"><Content /></div>
         </section>
-      ) : (
-        <section class="cheatsheet empty-cheat" id="cheatsheet">
-          <div class="section-head"><h2>チートシート</h2></div>
-          <p class="muted">まだありません。よく使うコマンドや設定は <code>src/content/entries/{entry.id}.md</code> の本文に追記できます。</p>
-        </section>
-      )}
+      ) : null}
     </div>
 
     <aside class="body-aside" data-pagefind-ignore>
@@ -251,11 +246,12 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .lead { margin: 0 0 4px; font-size: 16.5px; max-width: 62ch; line-height: 1.8; }
   .lead-en { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); max-width: 72ch; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+  .chips .chip-cat { white-space: normal; max-width: 100%; line-height: 1.35; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
   .actions :global(.ext) { opacity: .55; margin-left: -2px; }
 
   .stats {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
     margin: 28px 0 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
   }
   .stat { padding: 14px 20px 14px 0; min-width: 0; }
@@ -279,6 +275,11 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
 
   .body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; margin-top: 48px; align-items: start; }
   .body-main { min-width: 0; }
+  .body.no-main { grid-template-columns: minmax(0, 1fr); }
+  .body.no-main .body-main { display: none; }
+  .body.no-main .body-aside { position: static; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .body.no-main .panel { flex: 1 1 300px; }
+  .body.no-main .toc { display: none; }
   .body-aside { position: sticky; top: calc(var(--header-h) + 20px); display: flex; flex-direction: column; gap: 14px; }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; }
   .panel h2 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 10px; letter-spacing: 0.02em; }

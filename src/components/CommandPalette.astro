@@ -53,10 +53,13 @@ import { href } from '../lib/data';
         if (n.includes(q)) return 2;
         return i.t === 'e' ? 3 : 4;
       };
-      shown = pool
-        .filter((i) => terms.every((t) => i.text.includes(t)))
-        .sort((a, b) => score(a) - score(b))
-        .slice(0, 30);
+      const hits = pool.filter((i) => terms.every((t) => i.text.includes(t))).sort((a, b) => score(a) - score(b));
+      // ツールを先に、構成例は名前で一致したもの以外を最大 3 件まで
+      const ents = hits.filter((i) => i.t === 'e').slice(0, 20);
+      const archs = hits.filter((i) => i.t === 'a');
+      const strong = archs.filter((i) => score(i) <= 2);
+      const weak = archs.filter((i) => score(i) > 2).slice(0, Math.max(0, 3 - strong.length));
+      shown = [...ents, ...strong.slice(0, 6), ...weak];
     }
     active = 0;
     const rows = shown.map((i, n) => `

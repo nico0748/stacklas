@@ -57,7 +57,7 @@ const nav = [
             <a href={href(n.href)} class:list={[{ 'wide-only': n.wideOnly }]} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>
           ))}
         </nav>
-        <button class="search-trigger" type="button" data-open-palette aria-label="ツールを検索（Ctrl+K）">
+        <button class="search-trigger" type="button" data-open-palette aria-label="ツールを検索" aria-keyshortcuts="Control+K Meta+K">
           <Icon name="search" size={16} />
           <span class="st-label">ツールを検索</span>
           <kbd class="st-kbd">⌘K</kbd>

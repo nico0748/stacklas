@@ -17,29 +17,31 @@ const anchor = exampleAnchor(ex);
 const tall = !r.narrow && r.width < 620;
 ---
 <figure class:list={['arch', { 'is-tall': tall }]} id={anchor} data-arch style={`--w:${r.width}px;--nw:${r.narrowWidth ?? r.width}px`}>
-  <figcaption class="arch-head">
-    <H class="arch-title"><a href={`#${anchor}`}>{ex.title}</a></H>
-    <p class="arch-summary">{ex.summary}</p>
-  </figcaption>
   <div class="arch-canvas dotgrid">
-    <div class:list={['arch-view', 'arch-wide', { 'has-narrow': !!r.narrow }]} set:html={r.wide} />
-    {r.narrow && <div class="arch-view arch-narrow" set:html={r.narrow} />}
     <button class="arch-zoom" type="button" data-arch-zoom aria-label={`「${ex.title}」を拡大表示`} title="拡大表示">
       <Icon name="maximize-2" size={15} />
     </button>
+    <div class:list={['arch-view', 'arch-wide', { 'has-narrow': !!r.narrow }]} set:html={r.wide} />
+    {r.narrow && <div class="arch-view arch-narrow" set:html={r.narrow} />}
   </div>
-  <div class="arch-foot">
-    {ex.points.length > 0 && (
-      <ul class="arch-points">
-        {ex.points.map((p) => <li>{p}</li>)}
-      </ul>
-    )}
-    <p class="arch-legend" aria-hidden="true">
-      {focus && <span class="lg lg-focus">このツール</span>}
-      <span class="lg lg-solid">主な流れ</span>
-      <span class="lg lg-dash">非同期・任意</span>
-    </p>
-  </div>
+  <figcaption class="arch-cap">
+    <div class="arch-head">
+      <H class="arch-title"><a href={`#${anchor}`}>{ex.title}</a></H>
+      <p class="arch-summary">{ex.summary}</p>
+    </div>
+    <div class="arch-foot">
+      {ex.points.length > 0 && (
+        <ul class="arch-points">
+          {ex.points.map((p) => <li>{p}</li>)}
+        </ul>
+      )}
+      <p class="arch-legend" aria-hidden="true">
+        {focus && <span class="lg lg-focus">このツール</span>}
+        <span class="lg lg-solid">主な流れ</span>
+        <span class="lg lg-dash">非同期・任意</span>
+      </p>
+    </div>
+  </figcaption>
 </figure>
 
 <script>
@@ -98,7 +100,7 @@ const tall = !r.narrow && r.width < 620;
           <button type="button" class="btn" data-z="0">画面に合わせる</button>
           <button type="button" class="btn" data-z="1" aria-label="拡大">＋</button>
         </div>
-        <button type="button" class="btn" data-close>閉じる</button></div><div class="arch-dialog-body dotgrid"></div>`;
+        <button type="button" class="btn" data-close autofocus>閉じる</button></div><div class="arch-dialog-body dotgrid"></div>`;
       dlg.querySelector('p')!.textContent = fig.querySelector('.arch-title')?.textContent ?? '';
       const narrow = matchMedia('(max-width: 760px)').matches && fig.querySelector('.arch-narrow svg');
       const src = (narrow || fig.querySelector('.arch-wide svg'))! as SVGSVGElement;
@@ -144,13 +146,16 @@ const tall = !r.narrow && r.width < 620;
       dlg.addEventListener('close', () => dlg.remove());
       dlg.showModal();
       // 画面より小さい図は原寸、大きい図は画面に合わせ、主役のノードが見えるようにする
-      if (natW > body.clientWidth - 48 || natH > body.clientHeight - 48) fit(); else setScale(1);
+      const small = matchMedia('(max-width: 760px)').matches;
+      if (!small && (natW > body.clientWidth - 48 || natH > body.clientHeight - 48)) fit(); else setScale(1);
+      dlg.querySelector<HTMLButtonElement>('[data-close]')!.focus();
       svg.querySelector('.is-focus')?.scrollIntoView({ block: 'center', inline: 'center' });
     });
   });
 </script>
 
 <style>
+  .arch-cap { display: contents; }
   .arch { margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'canvas' 'foot'; }
   .arch-head { grid-area: head; }
   .arch-canvas { grid-area: canvas; }
@@ -158,11 +163,10 @@ const tall = !r.narrow && r.width < 620;
   @media (min-width: 900px) {
     .arch.is-tall {
       grid-template-columns: minmax(0, calc(var(--w) + 42px)) minmax(280px, 1fr);
-      grid-template-areas: 'canvas head' 'canvas foot';
-      grid-template-rows: auto 1fr;
+      grid-template-areas: 'canvas cap';
       column-gap: 40px; align-items: start;
     }
-    .arch.is-tall .arch-head { padding-top: 8px; }
+    .arch.is-tall .arch-cap { display: block; grid-area: cap; position: sticky; top: calc(var(--header-h) + 24px); padding-top: 8px; }
     .arch.is-tall .arch-foot { flex-direction: column; margin-top: 4px; }
     .arch.is-tall .arch-points { flex: none; }
   }
@@ -179,9 +183,10 @@ const tall = !r.narrow && r.width < 620;
   }
   .arch-view :global(svg) { display: block; margin: 0 auto; height: auto; }
   /* 縮めすぎると文字が読めないので、元の 72% より小さくはしない（それ以上は横スクロール） */
-  .arch-wide :global(svg) { width: 100%; max-width: var(--w); min-width: calc(var(--w) * 0.72); }
+  .arch-wide :global(svg) { width: 100%; max-width: var(--w); min-width: min(calc(var(--w) * 0.62), var(--w)); }
+  @media (min-width: 761px) { .arch-wide :global(svg) { min-width: calc(var(--w) * 0.72); } }
   .arch-narrow { display: none; }
-  .arch-narrow :global(svg) { width: 100%; max-width: var(--nw); min-width: min(calc(var(--nw) * 0.8), 100%); }
+  .arch-narrow :global(svg) { width: 100%; max-width: var(--nw); min-width: min(calc(var(--nw) * 0.62), var(--nw)); }
   @media (max-width: 760px) {
     .arch-wide.has-narrow { display: none; }
     .arch-narrow { display: block; }

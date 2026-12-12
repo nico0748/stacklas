@@ -8,7 +8,7 @@ examples:
       - { id: cli, kind: terminal, label: bw CLI, note: スクリプト }
       - { id: proxy, kind: proxy, label: リバースプロキシ, note: TLS 終端, group: host }
       - { id: bw, ref: bitwarden, note: サーバー, group: host }
-      - { id: db, ref: postgresql, note: 暗号化 Vault, group: host }
+      - { id: db, kind: database, label: SQL Server, note: 暗号化 Vault, group: host }
       - { id: smtp, kind: email, label: SMTP, note: 招待・2FA }
     groups:
       - { id: host, label: Docker ホスト }

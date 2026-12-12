@@ -21,4 +21,4 @@ examples:
     points:
       - 'cd するだけで PATH と [env] の環境変数が切り替わる（direnv の代わりにもなる）'
       - '`mise run <task>` で [tasks] を実行でき、npm scripts や Makefile を寄せられる'
-      - 既存の .nvmrc や .python-version もそのまま読める
+      - '.nvmrc や .python-version も読めるが既定では無効。idiomatic_version_file_enable_tools で言語ごとに有効化する'

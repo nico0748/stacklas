@@ -64,16 +64,21 @@ export async function renderExample(ex: Example, focus?: string, uidPrefix = '')
   const resolveEntry = await resolver();
   const fixIcons = { ...ex, nodes: ex.nodes.map((n) => (n.icon ? { ...n, icon: nodeIconSrc(n.icon) } : n)) };
   const uid = `${uidPrefix}${ex.owner}-${ex.id}`;
-  const a = await layoutExample(fixIcons, resolveEntry, { focus });
-  const wide = renderSvg(a, { uid: `${uid}-w`, title: ex.title });
-  let narrow: string | null = null;
-  let narrowWidth: number | null = null;
-  if (ex.direction === 'right') {
-    const b = await layoutExample(fixIcons, resolveEntry, { focus, direction: 'down' });
-    narrow = renderSvg(b, { uid: `${uid}-n`, title: ex.title });
-    narrowWidth = b.width;
+  // 広い画面用と狭い画面用の 2 種類を作る。
+  // - 横向きの図: 狭い画面では縦向きにする（縦向きの方が細い場合だけ）
+  // - 縦向きの図: とても縦長で、横向きでも収まるなら、広い画面では横向きにする
+  const right = await layoutExample(fixIcons, resolveEntry, { focus, direction: 'right' });
+  const down = await layoutExample(fixIcons, resolveEntry, { focus, direction: 'down' });
+  let w = ex.direction === 'right' ? right : down;
+  let n: typeof right | null = ex.direction === 'right' ? down : null;
+  if (ex.direction === 'down' && down.height > down.width * 2.2 && right.width <= 1150 && right.height < down.height) {
+    w = right;
+    n = down;
   }
-  const out = { wide, narrow, width: a.width, narrowWidth, nodes: ex.nodes.length };
+  if (n && n.width >= w.width) n = null;
+  const wide = renderSvg(w, { uid: `${uid}-w`, title: ex.title });
+  const narrow = n ? renderSvg(n, { uid: `${uid}-n`, title: ex.title }) : null;
+  const out = { wide, narrow, width: w.width, narrowWidth: n?.width ?? null, nodes: ex.nodes.length };
   renderCache.set(key, out);
   return out;
 }
