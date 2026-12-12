@@ -44,11 +44,13 @@ pylint --disable=missing-module-docstring,too-few-public-methods mypkg/
 
 ### 設定
 
-pyproject.toml 用の設定を生成
+TOML 形式の設定ファイルを生成（pylintrc.toml は自動で読み込まれる）
 
 ```sh
-pylint --generate-toml-config > pylint.toml
+pylint --generate-toml-config > pylintrc.toml
 ```
+
+pyproject.toml に書く場合
 
 ```toml
 [tool.pylint.format]

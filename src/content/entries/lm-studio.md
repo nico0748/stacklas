@@ -14,7 +14,7 @@ tags:
   - server
 icon: si:lmstudio
 summary:
-  ja: ローカルLLMをGUIで検索・ダウンロード・チャット・API提供できるデスクトップアプリ。llama.cpp（GGUF）と Apple MLX で動き、OpenAI 互換サーバー（:1234）、MCP、CLI（lms）、ヘッドレス版 llmster を備える。プロプライエタリだが個人・業務とも無料（CLI・SDK は MIT）。エージェントアプリ LM Studio Bionic は別アプリ。
+  ja: ローカルLLMをGUIで検索・ダウンロード・チャット・API提供できるデスクトップアプリ。llama.cpp（GGUF）と Apple MLX で動き、OpenAI互換サーバー（:1234）、MCP、CLI（lms）、ヘッドレス版 llmster を備える。プロプライエタリだが個人・業務とも無料（CLI・SDKはMIT）。
   en: Discover, download, and run local LLMs on your computer.
 links:
   website: https://lmstudio.ai/

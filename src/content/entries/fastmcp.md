@@ -12,7 +12,7 @@ tags:
   - framework
   - cli
 summary:
-  ja: MCPサーバー・クライアントをPythonで手早く作るフレームワーク。関数にデコレータを付けるだけでスキーマ生成・検証・認証・トランスポートを処理し、CLIで実行・テスト・Claude Code等への登録までできる。v1は公式MCP Python SDKに取り込まれ、現行版はPrefectが開発（リポジトリは jlowin/fastmcp から PrefectHQ/fastmcp へ移管）。npm の fastmcp は別プロジェクト。Apache-2.0。
+  ja: MCPサーバー・クライアントをPythonで手早く作るフレームワーク。関数にデコレータを付けるだけでスキーマ生成・検証・認証・トランスポートを処理し、CLIで実行・テスト・Claude Code等への登録もできる。v1は公式Python SDKに取り込まれ、現行版はPrefectが開発。npm の fastmcp は別プロジェクト。Apache-2.0。
   en: The fast, Pythonic way to build MCP servers and clients.
 links:
   website: https://gofastmcp.com/
@@ -26,7 +26,6 @@ platforms:
   - windows
 languages:
   - python
-  - typescript
 relations:
   pairs:
     - mcp

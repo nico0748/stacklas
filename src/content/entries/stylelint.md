@@ -32,16 +32,21 @@ relations:
 
 ### セットアップ
 
-標準設定で初期化
+標準設定（stylelint-config-standard）で初期化
 
 ```sh
-npm init stylelint
+npm create stylelint@latest
 ```
 
-```json
-{
-  "extends": ["stylelint-config-standard"]
-}
+### 設定（stylelint.config.mjs）
+
+SCSS を検査する場合は stylelint-config-standard-scss を使う
+
+```js
+/** @type {import('stylelint').Config} */
+export default {
+  extends: ['stylelint-config-standard-scss'],
+};
 ```
 
 ### 実行

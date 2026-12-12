@@ -13,7 +13,7 @@ tags:
   - library
 icon: devicon:shadcn/shadcn-original.svg
 summary:
-  ja: npmパッケージとして入れるのではなく、CLIでコンポーネントのソースコードを自分のプロジェクトへコピーして使うReact向けコンポーネント集。Tailwind CSSでスタイリングし、土台はRadix UIかBase UIを選べる（2026年7月から新規プロジェクトの既定はBase UI）。独自レジストリで配布もできる。
+  ja: CLIでコンポーネントのソースを自分のプロジェクトへコピーして使うReact向けコンポーネント集。Tailwind CSSで装飾し、土台はRadix UIかBase UIを選べる（2026年7月から新規の既定はBase UI）。独自レジストリでも配布できる。
   en: A set of beautifully designed components that you can customize, extend, and build on.
 links:
   website: https://ui.shadcn.com/

@@ -13,7 +13,7 @@ tags:
   - framework
 icon: devicon:svelte/svelte-original.svg
 summary:
-  ja: Svelte公式のアプリケーションフレームワーク。ファイルベースルーティング、SSR/SSG、サーバー側のload・form actionsを備え、アダプタでNode・Vercel・Cloudflareなどへデプロイできる。Next.js / NuxtのSvelte版にあたる。
+  ja: Svelte公式のアプリケーションフレームワーク（Next.js / NuxtのSvelte版）。ファイルベースルーティング、SSR/SSG、サーバー側のload・form actionsを備え、アダプタで各種環境へデプロイできる。2026年10月の3.0で設定はViteプラグイン側に移った。
   en: Web development, streamlined.
 links:
   website: https://svelte.dev/
@@ -69,7 +69,8 @@ export const load: PageServerLoad = async ({ params }) => {
 
 ```svelte
 <script lang="ts">
-  let { data } = $props();
+  import type { PageProps } from './$types';
+  let { data }: PageProps = $props();
 </script>
 
 <h1>{data.slug}</h1>

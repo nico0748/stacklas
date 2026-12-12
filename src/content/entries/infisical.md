@@ -20,7 +20,7 @@ links:
 sources:
   github: Infisical/infisical
   npm: '@infisical/cli'
-  versionFrom: npm
+  versionFrom: github
 license: MIT (ee 部分を除く)
 platforms:
   - linux

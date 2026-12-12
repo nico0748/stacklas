@@ -3,7 +3,6 @@ name:
   en: Neovim
 aliases:
   - nvim
-  - vim
 category:
   main: devtools
   sub: editor

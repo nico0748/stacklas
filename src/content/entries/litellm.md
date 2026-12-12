@@ -13,7 +13,7 @@ tags:
   - server
   - self-hosted
 summary:
-  ja: 100以上のLLMプロバイダをOpenAI互換の形式で呼べるPython SDK兼AIゲートウェイ（プロキシ）。キー管理・予算・レート制限・フォールバック・ログ連携を備える。MITだが enterprise 機能は商用ライセンス。2026年にPyPI版の乗っ取り（1.82.7/1.82.8、1.107.0）が起きたため、バージョン固定とハッシュ検証を推奨。
+  ja: 100以上のLLMプロバイダをOpenAI互換の形式で呼べるPython SDK兼AIゲートウェイ（プロキシ）。キー管理・予算・レート制限・フォールバックを備える。MITだが enterprise 機能は商用ライセンス。2026年にPyPI版の乗っ取り（1.82.7/1.82.8、1.107.0）が起きたため、バージョン固定とハッシュ検証を推奨。
   en: Python SDK and AI Gateway to call 100+ LLM APIs in OpenAI format.
 links:
   website: https://www.litellm.ai/

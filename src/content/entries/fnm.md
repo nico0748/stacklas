@@ -6,6 +6,7 @@ aliases:
 category:
   main: devtools
   sub: version-manager
+icon: devicon:nodejs/nodejs-original.svg
 tags:
   - oss
   - cli

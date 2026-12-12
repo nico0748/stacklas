@@ -22,6 +22,7 @@ links:
 sources:
   github: windmill-labs/windmill
   npm: windmill-cli
+  versionFrom: github
 license: AGPL-3.0 / Apache-2.0
 platforms:
   - linux
