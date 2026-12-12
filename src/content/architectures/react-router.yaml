@@ -1,0 +1,38 @@
+examples:
+  - id: framework-ssr
+    title: Framework Mode の SSR アプリ
+    summary: ルートごとの loader / action がサーバーで実行され、初回は SSR した HTML、以降の遷移ではデータだけを取得する。ビルドは Vite プラグインが担う。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: rr, ref: react-router, note: loader / action, group: server }
+      - { id: prisma, ref: prisma, note: ORM, group: server }
+      - { id: db, ref: postgresql }
+      - { id: vite, ref: vite, note: ビルド }
+    groups:
+      - { id: server, label: Node.js サーバー }
+    edges:
+      - { user -> rr: HTML / .data }
+      - { rr -> prisma: クエリ }
+      - { prisma -> db: SQL }
+      - { vite --> rr: build }
+    points:
+      - フォーム送信は action → 関連 loader の再実行まで自動で行われ、手動の再取得が要らない
+      - react-router.config.ts で ssr:false にすると、同じコードのまま SPA として出力できる
+  - id: spa-data-mode
+    title: 静的ホスティングの SPA
+    summary: ビルドした静的ファイルを CDN から配り、ルーティングはブラウザ内で完結する。データは clientLoader などから既存のバックエンド API に取りに行く。
+    nodes:
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: cdn, kind: cdn, label: CDN, note: index.html + JS }
+      - { id: rr, ref: react-router, note: クライアント, group: browser }
+      - { id: react, ref: react, group: browser }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite -> cdn: dist }
+      - cdn -> rr
+      - rr -> react
+      - { rr -> api: fetch }
+    points:
+      - 直接アクセスされたパスでも index.html を返すよう、CDN 側にフォールバックを設定する

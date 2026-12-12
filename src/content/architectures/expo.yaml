@@ -1,0 +1,26 @@
+examples:
+  - id: eas-pipeline
+    title: Expo + EAS でビルド・ストア提出・OTA 更新
+    summary: 開発中は Expo Go / 開発ビルドで確認し、EAS Build でクラウドビルドしてストアに提出する。JS の修正は EAS Update で OTA 配信する。
+    nodes:
+      - { id: code, ref: expo, note: Expo Router }
+      - { id: dev, kind: mobile, label: 実機, note: 開発ビルド }
+      - { id: build, kind: build, label: EAS Build, group: eas }
+      - { id: update, kind: deploy, label: EAS Update, group: eas }
+      - { id: ios, label: App Store, icon: si:appstore }
+      - { id: android, label: Google Play, icon: si:googleplay }
+      - { id: users, kind: mobile, label: ユーザー端末 }
+    groups:
+      - { id: eas, label: EAS（クラウド） }
+    edges:
+      - { code -> dev: Metro }
+      - code -> build
+      - { build -> ios: submit }
+      - { build -> android: submit }
+      - ios -> users
+      - android -> users
+      - { code -> update: JS バンドル }
+      - { update --> users: OTA }
+    points:
+      - ネイティブコードやモジュールを変えたら OTA ではなくストア再提出が必要
+      - Mac がなくても EAS Build で iOS アプリをビルドできる

@@ -1,0 +1,20 @@
+examples:
+  - id: rag-pipeline
+    title: LlamaIndex で社内データ RAG
+    summary: 取り込みパイプラインで文書をノードに分割・埋め込みしてベクトルストアに格納し、クエリエンジンが検索結果から回答を合成する。
+    nodes:
+      - { id: src, kind: files, label: データソース, note: PDF・Notion 等 }
+      - { id: li, ref: llamaindex, note: Ingestion / Query }
+      - { id: emb, kind: model, label: 埋め込みモデル }
+      - { id: vdb, ref: qdrant, note: ベクトルストア }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: app, kind: service, label: チャット UI / API }
+    edges:
+      - { src -> li: Reader }
+      - li -> emb
+      - { li -> vdb: ノード }
+      - { app -> li: クエリ }
+      - { li -> llm: 回答合成 }
+    points:
+      - Reader が豊富で、PDF の表やスライドなど取り込み部分に強い
+      - 再ランキングやメタデータフィルタを足すと検索精度が上がりやすい

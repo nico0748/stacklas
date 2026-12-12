@@ -1,0 +1,40 @@
+examples:
+  - id: web-service
+    title: Tokio ベースの高性能 Web サービス
+    summary: Tokio の非同期ランタイム上で Axum などの Web フレームワークを動かし、sqlx で PostgreSQL に接続する。ビルド結果は単一バイナリとして小さなコンテナに入れる。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: lb, kind: loadbalancer, label: ロードバランサ }
+      - { id: rust, ref: rust, note: Axum, group: ctr }
+      - { id: tokio, label: Tokio, icon: si:tokio, note: 非同期ランタイム, group: ctr }
+      - { id: db, ref: postgresql, note: sqlx }
+      - { id: redis, ref: redis, note: キャッシュ }
+    groups:
+      - { id: ctr, label: コンテナ }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> rust
+      - rust -> tokio
+      - { rust -> db: SQL }
+      - rust --> redis
+    points:
+      - GC が無いのでレイテンシのばらつきが小さく、メモリ使用量も予測しやすい
+      - async の中でブロッキング処理を呼ぶ場合は spawn_blocking に逃がす
+  - id: tauri-desktop
+    title: Tauri デスクトップアプリのバックエンド
+    summary: Web 技術で作った画面から IPC でコマンドを呼び、Rust 側がファイルシステムやローカル DB などの OS 機能を扱う。
+    nodes:
+      - { id: ui, ref: react, note: WebView の画面, group: app }
+      - { id: tauri, ref: tauri, note: IPC, group: app }
+      - { id: rust, ref: rust, note: "#[tauri::command]", group: app }
+      - { id: fs, kind: files, label: ローカルファイル }
+      - { id: db, ref: sqlite, note: アプリデータ }
+    groups:
+      - { id: app, label: デスクトップアプリ }
+    edges:
+      - { ui -> tauri: invoke }
+      - tauri -> rust
+      - rust -> fs
+      - { rust -> db: SQL }
+    points:
+      - フロントから呼べるコマンドと権限は capabilities で明示的に許可する

@@ -1,0 +1,29 @@
+# Yarn の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: berry-pnp
+    title: Yarn 4 の Plug'n'Play で依存を解決する
+    summary: packageManager で固定した Yarn 4 が npm registry から依存を取得して zip キャッシュに保存し、node_modules の代わりに .pnp.cjs で Node.js の import を解決する。
+    direction: down
+    nodes:
+      - { id: pkg, kind: config, label: package.json, note: packageManager }
+      - { id: corepack, kind: package, label: Corepack, note: 版を解決, group: local }
+      - { id: yarn, ref: yarn, note: '4.x', group: local }
+      - { id: reg, label: npm registry, icon: si:npm }
+      - { id: cache, kind: storage, label: .yarn/cache, note: zip, group: local }
+      - { id: pnp, kind: file, label: .pnp.cjs, note: 依存マップ, group: local }
+      - { id: node, ref: nodejs, group: local }
+      - { id: vscode, ref: vscode, note: yarn dlx @yarnpkg/sdks, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { pkg -> corepack: 読込 }
+      - { corepack -> yarn: 起動 }
+      - { reg -> yarn: tarball }
+      - { yarn -> cache: 保存 }
+      - { yarn -> pnp: 生成 }
+      - { pnp -> node: require 解決 }
+      - { pnp --> vscode: 型解決 }
+    points:
+      - PnP に未対応のツールがあれば .yarnrc.yml で nodeLinker を node-modules にする
+      - .yarn/cache をコミットすると install 不要で動く（Zero-Installs）
+      - npm の yarn パッケージは 1.x（Classic）のままなので、Berry は packageManager で指定する

@@ -1,0 +1,22 @@
+examples:
+  - id: array-hub
+    title: Python データ処理の共通基盤
+    summary: 表データも画像も最終的には NumPy の ndarray になり、scikit-learn や PyTorch へそのまま渡る。ライブラリ同士をつなぐ共通の受け渡し形式としての NumPy。
+    nodes:
+      - { id: src, kind: files, label: CSV・画像・センサ値 }
+      - { id: pd, ref: pandas, note: to_numpy() }
+      - { id: cv, ref: opencv, note: 画像 = ndarray }
+      - { id: np, ref: numpy, note: ndarray }
+      - { id: sk, ref: scikit-learn, note: "fit(X, y)" }
+      - { id: torch, ref: pytorch, note: from_numpy }
+    edges:
+      - { src -> pd: 表データ }
+      - { src -> cv: 画像 }
+      - pd -> np
+      - cv -> np
+      - np -> sk
+      - { np -> torch: ゼロコピー }
+    points:
+      - torch.from_numpy はメモリを共有する。片方を書き換えるともう片方も変わる
+      - 既定の float64 は深層学習には重い。渡す前に float32 にそろえる
+      - Python の for ループではなくベクトル演算（ブロードキャスト）で書くと桁違いに速い

@@ -1,0 +1,20 @@
+examples:
+  - id: zero-config-site
+    title: Parcel でビルドする静的サイト
+    summary: index.html をエントリに渡すだけで、参照されている TS・CSS・画像を Parcel がたどって変換し、ハッシュ付きファイルとして出力する。
+    nodes:
+      - { id: html, kind: file, label: index.html, note: エントリ }
+      - { id: assets, kind: files, label: TS / CSS / 画像, note: 参照先 }
+      - { id: parcel, ref: parcel, note: 依存解析 }
+      - { id: swc, ref: swc, note: JS 変換 }
+      - { id: dist, kind: files, label: dist/, note: ハッシュ付き }
+      - { id: host, label: Netlify, icon: si:netlify, note: 静的ホスティング }
+    edges:
+      - html -> parcel
+      - assets --> parcel
+      - { parcel <-> swc: JS / TS }
+      - parcel -> dist
+      - { dist -> host: デプロイ }
+    points:
+      - 対象ブラウザは package.json の browserslist で指定し、構文変換の度合いが決まる
+      - .parcel-cache にキャッシュが残る。不可解なビルド結果になったら削除して再ビルドする

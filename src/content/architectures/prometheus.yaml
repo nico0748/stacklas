@@ -1,0 +1,26 @@
+examples:
+  - id: k8s-monitoring
+    direction: down
+    title: Kubernetes のメトリクス監視
+    summary: Prometheus が Kubernetes API でスクレイプ対象を発見し、アプリや node_exporter の /metrics を定期的に pull する。アラートルールの発火は Alertmanager が束ねて通知する。
+    nodes:
+      - { id: app, kind: container, label: アプリ Pod, note: /metrics, group: cluster }
+      - { id: ne, kind: server, label: node_exporter, note: ノード指標, group: cluster }
+      - { id: k8s, ref: kubernetes, note: サービス検出, group: cluster }
+      - { id: prom, ref: prometheus, note: スクレイプ・TSDB, group: cluster }
+      - { id: am, kind: alert, label: Alertmanager, note: 集約・抑制, group: cluster }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: grafana, ref: grafana }
+    groups:
+      - { id: cluster, label: Kubernetes クラスタ }
+    edges:
+      - { k8s --> prom: SD }
+      - { app -> prom: pull }
+      - { ne -> prom: pull }
+      - { prom -> am: アラート }
+      - { am -> pd: 通知 }
+      - { grafana -> prom: PromQL }
+    points:
+      - 構築は kube-prometheus-stack（Helm）で Prometheus Operator ごと入れるのが定番
+      - ラベルに user_id のような値の多いものを入れるとカーディナリティが爆発してメモリを食う
+      - 長期保存や複数クラスタの集約は remote_write で Thanos / Mimir などに逃がす

@@ -1,0 +1,33 @@
+examples:
+  - id: cache-aside
+    title: キャッシュとセッションストア
+    summary: API はまず Redis を見て、無ければ DB から読んで TTL 付きで書き戻す（cache-aside）。セッションやレート制限のカウンタも Redis に置く。
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: api, ref: express, note: API サーバー }
+      - { id: redis, ref: redis, note: キャッシュ・セッション }
+      - { id: pg, ref: postgresql, note: 正のデータ }
+    edges:
+      - { client -> api: HTTPS }
+      - { api -> redis: GET / SET }
+      - { api -> pg: ミス時のみ }
+    points:
+      - 正のデータは DB。Redis は消えても困らない用途に限ると運用が楽
+      - 更新時はキャッシュを消す（書き換えない）方が不整合が起きにくい
+  - id: job-queue
+    title: BullMQ によるジョブキュー
+    summary: API は重い処理をジョブとして Redis に積んですぐ応答し、別プロセスのワーカーが取り出して実行する。失敗時のリトライや遅延実行もキュー側で管理する。
+    nodes:
+      - { id: api, ref: nodejs, note: API サーバー }
+      - { id: queue, ref: redis, note: BullMQ キュー }
+      - { id: worker, kind: worker, label: ワーカー, note: 重い処理 }
+      - { id: mail, kind: email, label: メール送信 }
+      - { id: pg, ref: postgresql, note: 結果を保存 }
+    edges:
+      - { api -> queue: ジョブ投入 }
+      - { queue -> worker: 取り出し }
+      - worker -> mail
+      - worker -> pg
+    points:
+      - キュー用途では maxmemory-policy を noeviction にする（ジョブが勝手に消えないように）
+      - キャッシュ用とキュー用はインスタンスを分けると、退避ポリシーや永続化を別々に設定できる

@@ -91,18 +91,25 @@ nmap -sn 192.168.1.0/24
 
 カテゴリ・タグ・OS・言語の ID は [`src/data/taxonomy.yaml`](src/data/taxonomy.yaml) に定義されたものだけが使えます。新しく必要なら先にそちらへ追加してください。
 
+## 構成例（アーキテクチャ図）
+
+各ツールの詳細ページには、そのツールが実際のシステムのどこに入るかを示す構成例を載せています。`src/content/architectures/<エントリID>.yaml` にノードとエッジを書くだけで、ビルド時に [ELK](https://eclipse.dev/elk/) が自動でレイアウトし、SVG として埋め込みます。図に出てくるほかのツールのページにも「ほかの構成例での登場」として自動で表示されます。書き方は [docs/architecture.md](docs/architecture.md) を参照してください。
+
 ## 構成
 
 ```
 src/
   content/entries/*.md   エントリ（手動データ）
+  content/architectures/*.yaml  構成例（アーキテクチャ図のノードとエッジ）
+  lib/architecture.mjs   構成例のスキーマと検証
+  lib/diagram.mjs        構成例の自動レイアウト（ELK）と SVG 生成
   content.config.ts      コンテンツコレクション定義
   lib/schema.mjs         エントリのスキーマ（Astro と検証スクリプトで共有）
   data/taxonomy.yaml     分類体系（カテゴリ・タグ・OS・言語）
   data/meta.json         自動取得したメタ情報（手で編集しない）
   lib/icons.mjs          アイコンの解決と SVG 生成
 public/icons/            公式ロゴを加工したアイコン画像
-  pages/                 一覧・カテゴリ・詳細・全文検索
+  pages/                 一覧・カテゴリ・詳細・構成例・全文検索
 scripts/
   validate.mjs           データ検証（F-10）
   update-meta.mjs        メタ情報の取得（F-09）

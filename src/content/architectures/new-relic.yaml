@@ -1,0 +1,26 @@
+examples:
+  - id: fullstack-apm
+    title: Web サービスのフルスタック監視
+    summary: ブラウザエージェント・APM エージェント・インフラエージェントがそれぞれ New Relic にデータを送り、NRDB に集約される。NRQL でダッシュボードとアラート条件を作る。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, note: Browser エージェント }
+      - { id: app, ref: spring-boot, note: APM エージェント, group: host }
+      - { id: infra, kind: server, label: ホスト, note: Infra エージェント, group: host }
+      - { id: db, ref: mysql }
+      - { id: nr, ref: new-relic, note: NRDB・NRQL }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: host, label: アプリサーバー }
+    edges:
+      - { browser -> app: HTTPS }
+      - { app -> db: SQL }
+      - { browser --> nr: RUM }
+      - { app --> nr: APM }
+      - { infra --> nr: メトリクス }
+      - { nr -> pd: アラート }
+      - { sre -> nr: NRQL }
+    points:
+      - 分散トレーシングを有効にすると、ブラウザの操作からバックエンドの遅い SQL まで 1 本でつながる
+      - 課金は取り込み GB とフルユーザー数。ログを全部送ると一気に増えるのでドロップルールを使う
+      - エージェントの代わりに OpenTelemetry の OTLP でも送れる

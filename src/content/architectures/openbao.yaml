@@ -1,0 +1,46 @@
+# OpenBao の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ha-raft
+    title: Raft による 3 ノード HA クラスタ
+    summary: 内蔵の Raft ストレージで 3 ノードを組み、1 台が active として書き込みを受け持つ。シールはクラウド KMS に任せて再起動時の手動アンシールをなくす。
+    nodes:
+      - { id: app, kind: container, label: アプリ, note: K8s 認証 }
+      - { id: tf, ref: terraform, note: ポリシー・設定 }
+      - { id: lb, kind: loadbalancer, label: ロードバランサ, note: TLS, group: cluster }
+      - { id: bao1, ref: openbao, note: active, group: cluster }
+      - { id: bao2, ref: openbao, note: standby, group: cluster }
+      - { id: bao3, ref: openbao, note: standby, group: cluster }
+      - { id: kms, kind: secret, label: クラウド KMS, note: auto-unseal }
+      - { id: audit, kind: log, label: 監査ログ, note: SIEM へ }
+    groups:
+      - { id: cluster, label: OpenBao クラスタ }
+    edges:
+      - { app -> lb: API }
+      - { tf -> lb: API }
+      - lb -> bao1
+      - { bao1 <-> bao2: Raft }
+      - { bao1 <-> bao3: Raft }
+      - bao1 --> kms
+      - bao1 -> audit
+    points:
+      - ノード数は 3 か 5（過半数で合意）。外部ストレージ不要でバックアップは Raft スナップショット
+      - Vault 互換 API なので、Terraform の Vault プロバイダや既存のクライアントを流用しやすい
+  - id: pki-cert-manager
+    title: 社内 PKI として cert-manager に証明書を発行
+    summary: OpenBao の PKI エンジンを中間 CA にし、Kubernetes 上の cert-manager が Vault 互換の Issuer で短期の TLS 証明書を申請・更新する。
+    nodes:
+      - { id: root, kind: certificate, label: ルート CA, note: オフライン保管 }
+      - { id: bao, ref: openbao, note: PKI（中間 CA） }
+      - { id: cm, kind: certificate, label: cert-manager, note: Vault Issuer, group: k8s }
+      - { id: tls, ref: kubernetes, label: TLS Secret, group: k8s }
+      - { id: ingress, kind: gateway, label: Ingress, group: k8s }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - root --> bao
+      - { cm -> bao: CSR 署名 }
+      - { cm -> tls: 証明書 }
+      - tls -> ingress
+    points:
+      - 証明書の TTL を短くし、更新は cert-manager に任せる
+      - cert-manager の認証は Kubernetes 認証メソッドで ServiceAccount に紐付ける

@@ -1,0 +1,26 @@
+# direnv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: project-env
+    title: プロジェクトに入ると環境変数とツールが切り替わる
+    summary: cd のたびにシェルフックが direnv を呼び、許可済みの .envrc を評価して環境変数・PATH・仮想環境を差し替える。秘密の値は .env か 1Password CLI から読む。
+    nodes:
+      - { id: shell, kind: terminal, label: zsh, note: direnv hook, group: pc }
+      - { id: direnv, ref: direnv, group: pc }
+      - { id: envrc, kind: file, label: .envrc, note: コミットする, group: pc }
+      - { id: dotenv, kind: file, label: .env, note: gitignore, group: pc }
+      - { id: op, ref: 1password-cli, note: op read, group: pc }
+      - { id: venv, ref: python, note: layout python3, group: pc }
+      - { id: app, kind: code, label: 開発サーバー, group: pc }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { shell -> direnv: cd }
+      - { direnv -> envrc: 評価 }
+      - { envrc -> dotenv: dotenv }
+      - envrc --> op
+      - envrc --> venv
+      - { direnv -> shell: 環境変数 }
+      - shell -> app
+    points:
+      - .envrc を書き換えると再度 direnv allow するまで読み込まれない（意図しない実行を防ぐ）
+      - ディレクトリを出ると変数は元に戻るので、プロジェクト間で値が混ざらない

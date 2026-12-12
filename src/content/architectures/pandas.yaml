@@ -1,0 +1,22 @@
+examples:
+  - id: notebook-etl
+    title: ノートブックでのデータ整形・集計
+    summary: CSV / Excel と業務 DB のデータを pandas に読み込み、結合・整形・集計して、Parquet やレポート用のグラフに出力する。
+    nodes:
+      - { id: files, kind: files, label: CSV / Excel }
+      - { id: pg, ref: postgresql, note: 業務 DB }
+      - { id: sa, ref: sqlalchemy, note: 接続 }
+      - { id: pd, ref: pandas, note: 整形・集計 }
+      - { id: jl, ref: jupyterlab, note: 対話実行 }
+      - { id: out, kind: file, label: Parquet }
+      - { id: chart, kind: chart, label: グラフ }
+    edges:
+      - { files -> pd: read_csv }
+      - pg -> sa
+      - { sa -> pd: read_sql }
+      - jl --> pd
+      - { pd -> out: to_parquet }
+      - pd -> chart
+    points:
+      - 文字列の多い列は category 型や pyarrow バックエンドにするとメモリが大きく減る
+      - メモリに乗らない規模なら Polars や DuckDB に処理を寄せる

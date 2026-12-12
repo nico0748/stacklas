@@ -1,0 +1,27 @@
+# rustup の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: toolchain-pin
+    title: rust-toolchain.toml でツールチェーンを揃える
+    summary: リポジトリの rust-toolchain.toml に版・コンポーネント・ターゲットを書くと、rustup のプロキシが cargo や rustc の呼び出し時に自動で取得して切り替える。
+    nodes:
+      - { id: cfg, kind: config, label: rust-toolchain.toml, note: channel を固定 }
+      - { id: dist, kind: cdn, label: static.rust-lang.org, note: 配布サーバー }
+      - { id: rustup, ref: rustup, note: ~/.cargo/bin のプロキシ, group: local }
+      - { id: cargo, ref: cargo, group: local }
+      - { id: rustc, ref: rust, note: rustc 1.x, group: local }
+      - { id: comp, kind: package, label: clippy / rustfmt, note: component, group: local }
+      - { id: target, kind: package, label: wasm32 ターゲット, note: 標準ライブラリ, group: local }
+      - { id: ci, ref: github-actions, note: 同じ版で検査 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> rustup: 読込 }
+      - { dist -> rustup: DL }
+      - { rustup -> cargo: proxy }
+      - { rustup -> rustc: proxy }
+      - { rustup -> comp: add }
+      - { rustup -> target: add }
+      - { cfg --> ci: 同じ版 }
+    points:
+      - '`cargo +nightly build` のように + 指定で一時的に別のツールチェーンを使える'
+      - target add で入るのは標準ライブラリだけで、クロスコンパイル用のリンカは別途必要なことがある

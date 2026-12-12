@@ -1,0 +1,26 @@
+# conda の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gpu-datasci-env
+    title: environment.yml で GPU 込みの分析環境を再現
+    summary: Miniforge の conda で conda-forge から Python・PyTorch・CUDA ランタイムまでまとめて入れ、JupyterLab から使う。environment.yml を共有すればチームで同じ環境を作れる。
+    nodes:
+      - { id: yml, kind: config, label: environment.yml, note: リポジトリに同梱 }
+      - { id: conda, ref: conda, note: Miniforge, group: ws }
+      - { id: forge, label: conda-forge, icon: si:condaforge, note: チャネル }
+      - { id: env, kind: container, label: conda 環境, note: envs/myenv, group: ws }
+      - { id: torch, ref: pytorch, note: CUDA ビルド, group: ws }
+      - { id: cuda, label: CUDA ランタイム, icon: si:nvidia, note: cuda-version, group: ws }
+      - { id: jupyter, ref: jupyterlab, note: カーネル, group: ws }
+    groups:
+      - { id: ws, label: GPU ワークステーション }
+    edges:
+      - { yml -> conda: env create }
+      - { forge -> conda: バイナリ }
+      - { conda -> env: 構築 }
+      - env -> torch
+      - env -> cuda
+      - { jupyter -> env: ipykernel }
+    points:
+      - 'channels は conda-forge のみにし、Anaconda の defaults を混ぜない（ライセンスと依存衝突の両面で）'
+      - 'GPU ドライバだけはホスト側に必要。CUDA ランタイムは環境ごとに入る'
+      - 'pip は conda で入らないものだけに使い、environment.yml の pip: 節に書く'

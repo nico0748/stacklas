@@ -1,0 +1,28 @@
+examples:
+  - id: affected-ci
+    title: Nx モノレポの affected CI
+    summary: PR ごとに Nx がプロジェクトグラフから変更の影響範囲を求め、影響を受けたアプリとライブラリだけをビルド・テストする。結果は Nx Cloud のリモートキャッシュで共有する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gha, ref: github-actions, note: PR ごと, group: ci }
+      - { id: nx, ref: nx, note: nx affected, group: ci }
+      - { id: cloud, kind: cache, label: Nx Cloud, note: リモートキャッシュ }
+      - { id: web, ref: angular, label: apps/web, group: repo }
+      - { id: api, ref: nestjs, label: apps/api, group: repo }
+      - { id: libs, kind: package, label: libs/shared, group: repo }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: repo, label: モノレポ }
+    edges:
+      - { dev -> gha: push / PR }
+      - gha -> nx
+      - { nx <-> cloud: キャッシュ }
+      - { nx -> web: build / test }
+      - { nx -> api: build / test }
+      - libs --> web
+      - libs --> api
+    points:
+      - affected の基準コミットは nrwl/nx-set-shas アクションで直近の成功コミットに合わせる
+      - キャッシュは入力（ソース・依存・環境変数）のハッシュで決まる。inputs の設定漏れに注意
+      - libs/shared を変えると依存する apps 全部が affected になるので、ライブラリは細かく分ける

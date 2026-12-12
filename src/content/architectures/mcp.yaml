@@ -1,0 +1,24 @@
+examples:
+  - id: host-client-server
+    title: MCP でエージェントに社内ツールをつなぐ
+    summary: ホストアプリ内の MCP クライアントが、ローカル（stdio）とリモート（HTTP）の MCP サーバーに接続し、ツール・リソースを LLM に提供する。
+    nodes:
+      - { id: host, kind: agent, label: ホストアプリ, note: Claude Code 等 }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: local, ref: mcp, label: ローカル MCP サーバー, note: stdio, group: pc }
+      - { id: fs, kind: files, label: ファイル・Git, group: pc }
+      - { id: remote, ref: mcp, label: リモート MCP サーバー, note: HTTP + OAuth }
+      - { id: saas, kind: api, label: SaaS / 社内 API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - host <-> llm
+      - { host -> local: JSON-RPC }
+      - { host -> remote: HTTP }
+      - local -> fs
+      - remote -> saas
+      - remote -> db
+    points:
+      - サーバーを 1 つ作れば Claude Desktop・Cursor・VS Code など複数のクライアントから使える
+      - ツール呼び出しはクライアント側で承認できる。信頼できないサーバーは入れない

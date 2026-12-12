@@ -1,0 +1,26 @@
+# golangci-lint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: go-lint-pipeline
+    title: エディタと CI で同じ .golangci.yml を使う
+    summary: 有効にする Linter とフォーマッタを .golangci.yml に固定し、エディタ・Git フック・CI から同じ版の golangci-lint を呼ぶ。既存コードの指摘は CI で新規分だけに絞る。
+    nodes:
+      - { id: cfg, kind: config, label: .golangci.yml, note: 'version: "2"' }
+      - { id: editor, ref: vscode, note: Go 拡張, group: local }
+      - { id: hook, ref: lefthook, note: pre-commit, group: local }
+      - { id: gcl, ref: golangci-lint, note: 並列実行 }
+      - { id: linters, kind: package, label: 内蔵 Linter 群, note: staticcheck 等 }
+      - { id: cache, kind: cache, label: 解析キャッシュ }
+      - { id: ci, ref: github-actions, note: 公式 action }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> gcl: 設定 }
+      - { editor -> gcl: 保存時 }
+      - { hook -> gcl: run --fix }
+      - { ci -> gcl: only-new-issues }
+      - gcl -> linters
+      - gcl <-> cache
+    points:
+      - 'Linter はバイナリに内蔵されているので、版を CI とローカルで必ず揃える（go install より公式バイナリ推奨）'
+      - 'v1 の設定は `golangci-lint migrate` で v2 形式に変換できる'
+      - '既存コードに導入するときは new-from-rev / only-new-issues で新規の指摘だけ落とす'

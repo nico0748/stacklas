@@ -1,0 +1,26 @@
+# Vitest の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: component-tests
+    title: React コンポーネントのユニットテスト
+    summary: Vite の設定（エイリアス・プラグイン）をそのまま使ってテストを変換し、jsdom 環境のワーカーで Testing Library からコンポーネントを描画・操作する。
+    nodes:
+      - { id: vite, ref: vite, note: vite.config.ts }
+      - { id: tests, kind: test, label: '*.test.tsx' }
+      - { id: vitest, ref: vitest, note: vitest run }
+      - { id: tl, label: Testing Library, icon: si:testinglibrary, note: render / 操作, group: env }
+      - { id: react, ref: react, note: テスト対象, group: env }
+      - { id: report, kind: report, label: カバレッジ, note: v8 }
+      - { id: ci, ref: github-actions }
+    groups:
+      - { id: env, label: jsdom ワーカー }
+    edges:
+      - { vite -> vitest: 設定・変換 }
+      - { tests -> vitest: 収集 }
+      - { vitest -> tl: 実行 }
+      - { tl -> react: render }
+      - { vitest -> report: 出力 }
+      - { ci -> vitest: CI }
+    points:
+      - テストファイルごとに分離されたワーカーで並列実行され、watch では変更に関係するテストだけ再実行される
+      - DOM が不要なロジックは environment を node にすると速い
+      - 実ブラウザで確かめたい場合は Browser Mode（Playwright プロバイダ）を使う

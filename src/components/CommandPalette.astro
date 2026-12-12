@@ -1,0 +1,160 @@
+---
+import Icon from './Icon.astro';
+import { href } from '../lib/data';
+---
+<dialog class="palette" id="palette" aria-label="ツールと構成例を検索" data-index={href('/search-index.json')} data-base={href('')}>
+  <div class="p-box">
+    <div class="p-input">
+      <Icon name="search" size={18} />
+      <input type="text" id="palette-q" placeholder="ツール名・別名・用途で検索（例: k8s, ORM, ポートスキャン）" autocomplete="off" spellcheck="false"
+        role="combobox" aria-expanded="false" aria-label="ツールと構成例を検索" aria-controls="palette-list" aria-autocomplete="list" />
+      <button type="button" class="p-esc" aria-label="閉じる" onclick="this.closest('dialog').close()"><kbd>Esc</kbd></button>
+    </div>
+    <ul class="p-list" id="palette-list" role="listbox" aria-label="検索結果"></ul>
+    <p class="p-foot"><span><kbd>↑</kbd><kbd>↓</kbd> で選択</span><span><kbd>Enter</kbd> で開く</span></p>
+  </div>
+</dialog>
+
+<script>
+  type Item = { t: 'e' | 'a'; id: string; name: string; sub: string; icon?: string; cat: string; text: string; url: string };
+  const dlg = document.getElementById('palette') as HTMLDialogElement;
+  const input = document.getElementById('palette-q') as HTMLInputElement;
+  const list = document.getElementById('palette-list') as HTMLUListElement;
+  const base = dlg.dataset.base ?? '';
+  let items: Item[] | null = null;
+  let shown: Item[] = [];
+  let active = 0;
+
+  const norm = (s: string) =>
+    s.normalize('NFKC').toLowerCase()
+      .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60))
+      .replace(/[\s・\-_.]+/g, ' ');
+
+  async function load() {
+    if (items) return;
+    const res = await fetch(dlg.dataset.index!);
+    const raw: Item[] = await res.json();
+    items = raw.map((i) => ({ ...i, text: norm(i.text) }));
+  }
+
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function render() {
+    const q = norm(input.value).trim();
+    const terms = q.split(' ').filter(Boolean);
+    const pool = items ?? [];
+    if (!terms.length) {
+      shown = pool.filter((i) => i.t === 'e').slice(0, 0);
+    } else {
+      const score = (i: Item) => {
+        const n = norm(i.name);
+        if (n === q) return 0;
+        if (n.startsWith(q)) return 1;
+        if (n.includes(q)) return 2;
+        return i.t === 'e' ? 3 : 4;
+      };
+      const hits = pool.filter((i) => terms.every((t) => i.text.includes(t))).sort((a, b) => score(a) - score(b));
+      // ツールを先に、構成例は名前で一致したもの以外を最大 3 件まで
+      const ents = hits.filter((i) => i.t === 'e').slice(0, 20);
+      const archs = hits.filter((i) => i.t === 'a');
+      const strong = archs.filter((i) => score(i) <= 2);
+      const weak = archs.filter((i) => score(i) > 2).slice(0, Math.max(0, 3 - strong.length));
+      shown = [...ents, ...strong.slice(0, 6), ...weak];
+    }
+    active = 0;
+    const rows = shown.map((i, n) => `
+      <li role="option" id="p-opt-${n}" data-n="${n}" data-cat="${i.cat}" aria-selected="${n === active}">
+        <a href="${esc(i.url)}" tabindex="-1">
+          ${i.t === 'e'
+            ? `<span class="p-ico"><img src="${esc(i.icon ?? '')}" alt="" width="20" height="20" loading="lazy"></span>`
+            : `<span class="p-ico p-arch" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="6" rx="1.5"/><rect x="14" y="15" width="7" height="6" rx="1.5"/><path d="M6.5 9v4a2 2 0 0 0 2 2H14"/></svg></span>`}
+          <span class="p-name">${esc(i.name)}</span>
+          <span class="p-sub">${esc(i.sub)}</span>
+        </a>
+      </li>`);
+    if (q) {
+      rows.push(`<li role="option" id="p-opt-${shown.length}" data-n="${shown.length}" aria-selected="${shown.length === active}" class="p-full">
+        <a href="${base}/search/?q=${encodeURIComponent(input.value)}" tabindex="-1"><span class="p-ico p-arch" aria-hidden="true">⌕</span><span class="p-name">「${esc(input.value)}」をチートシートまで全文検索</span></a></li>`);
+    }
+    list.innerHTML = q ? rows.join('') : '<li class="p-hint">名前の一部、別名（k8s など）、用途（偵察、ORM など）で探せます。構成例のタイトルも検索対象です。</li>';
+    input.setAttribute('aria-activedescendant', q ? `p-opt-${active}` : '');
+    input.setAttribute('aria-expanded', String(!!q));
+  }
+
+  function move(d: number) {
+    const opts = list.querySelectorAll<HTMLLIElement>('[role="option"]');
+    if (!opts.length) return;
+    active = (active + d + opts.length) % opts.length;
+    opts.forEach((o, n) => o.setAttribute('aria-selected', String(n === active)));
+    opts[active].scrollIntoView({ block: 'nearest' });
+    input.setAttribute('aria-activedescendant', `p-opt-${active}`);
+  }
+
+  async function open() {
+    if (dlg.open) return;
+    dlg.showModal();
+    input.value = '';
+    render();
+    await load();
+    render();
+  }
+
+  document.querySelectorAll('[data-open-palette]').forEach((b) => b.addEventListener('click', open));
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
+    if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+      e.preventDefault();
+      open();
+    }
+  });
+  input.addEventListener('input', render);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown') { e.preventDefault(); move(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1); }
+    else if (e.key === 'Enter') {
+      const a = list.querySelector<HTMLAnchorElement>(`[data-n="${active}"] a`);
+      if (a) { e.preventDefault(); location.href = a.href; }
+    }
+  });
+  list.addEventListener('mousemove', (e) => {
+    const li = (e.target as HTMLElement).closest<HTMLLIElement>('[role="option"]');
+    if (!li) return;
+    const n = Number(li.dataset.n);
+    if (n !== active) move(n - active);
+  });
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+</script>
+
+<style>
+  .palette {
+    width: min(640px, calc(100vw - 24px)); max-height: min(560px, calc(100vh - 120px));
+    margin: 12vh auto auto; padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg); overflow: hidden;
+  }
+  .palette[open] { display: flex; animation: pop .14s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.985); } }
+  .palette::backdrop { background: rgba(11, 20, 36, 0.42); backdrop-filter: blur(2px); }
+  .p-box { display: flex; flex-direction: column; width: 100%; min-height: 0; }
+  .p-input { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--faint); }
+  .p-input input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; font-size: 16px; box-shadow: none; }
+  .p-input input:focus { box-shadow: none; }
+  .p-esc { background: none; border: 0; padding: 0; cursor: pointer; }
+  .p-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; min-height: 60px; }
+  .p-list :global(li a) {
+    display: grid; grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none;
+  }
+  .p-list :global(li[aria-selected='true'] a) { background: var(--accent-soft); }
+  .p-list :global(.p-ico) { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: var(--tile-bg); border: 1px solid var(--border); }
+  .p-list :global(.p-ico img) { width: 18px; height: 18px; object-fit: contain; }
+  .p-list :global(.p-arch) { background: var(--surface-2); color: var(--muted); }
+  .p-list :global(.p-name) { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-list :global(.p-sub) { color: var(--muted); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; justify-self: end; }
+  .p-list :global(.p-hint) { padding: 16px 12px; color: var(--muted); font-size: 13.5px; }
+  .p-list :global(.p-full) { border-top: 1px solid var(--border); margin-top: 4px; padding-top: 4px; }
+  .p-list :global(.p-full a) { grid-template-columns: 28px 1fr; }
+  .p-foot { display: flex; gap: 16px; margin: 0; padding: 8px 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--faint); }
+  .p-foot kbd { margin-right: 3px; }
+  @media (max-width: 640px) { .palette { margin-top: 8px; } .p-list :global(.p-sub) { display: none; } }
+</style>

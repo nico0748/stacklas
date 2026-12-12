@@ -1,0 +1,24 @@
+examples:
+  - id: fastapi-sqlalchemy
+    title: FastAPI + SQLAlchemy + Alembic
+    summary: リクエストごとに Session を払い出して ORM で読み書きし、接続はエンジンのプールが管理する。スキーマ変更は Alembic がモデル定義との差分からマイグレーションを作る。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: api, ref: fastapi, note: エンドポイント, group: app }
+      - { id: sa, ref: sqlalchemy, note: Session / ORM, group: app }
+      - { id: driver, kind: package, label: psycopg / asyncpg, note: DB ドライバ, group: app }
+      - { id: pg, ref: postgresql }
+      - { id: alembic, kind: deploy, label: Alembic, note: マイグレーション }
+    groups:
+      - { id: app, label: API サーバー }
+    edges:
+      - { client -> api: HTTPS }
+      - { api -> sa: Depends }
+      - sa -> driver
+      - { driver -> pg: SQL }
+      - { sa --> alembic: metadata }
+      - { alembic -> pg: DDL }
+    points:
+      - async で書くなら AsyncSession + asyncpg。遅延ロードは暗黙 I/O になるので selectinload で明示する
+      - Alembic の autogenerate は下書き。リネームやデータ移行は手で直してからコミットする

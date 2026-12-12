@@ -1,0 +1,41 @@
+examples:
+  - id: proxy-gateway
+    title: 社内共通の LLM ゲートウェイ
+    summary: 各チームのアプリは OpenAI 互換 API で LiteLLM Proxy だけを呼び、Proxy が仮想キーごとの予算・レート制限をかけて各プロバイダやセルフホストのモデルへ振り分ける。
+    nodes:
+      - { id: apps, kind: service, label: 社内アプリ, note: OpenAI SDK }
+      - { id: proxy, ref: litellm, label: LiteLLM Proxy, note: 仮想キー・予算, group: infra }
+      - { id: pg, ref: postgresql, note: キー・利用量, group: infra }
+      - { id: redis, ref: redis, note: レート制限, group: infra }
+      - { id: anthropic, label: Anthropic API, icon: si:anthropic }
+      - { id: vllm, ref: vllm, note: セルフホスト }
+      - { id: obs, ref: langfuse, note: ログ・コスト }
+    groups:
+      - { id: infra, label: 社内 K8s }
+    edges:
+      - { apps -> proxy: OpenAI 互換 }
+      - proxy -> pg
+      - proxy -> redis
+      - proxy -> anthropic
+      - proxy -> vllm
+      - proxy --> obs
+    points:
+      - プロバイダの本物のキーは Proxy だけが持ち、アプリには仮想キーを配る
+      - 複数レプリカで動かすときは Redis を共有しないとレート制限が正しく効かない
+      - PyPI 乗っ取りの前例があるので、イメージ・パッケージはバージョン固定とハッシュ検証を行う
+  - id: sdk-router
+    title: SDK の Router でフォールバック
+    summary: アプリ内で litellm の Router を使い、同じモデル名に複数のデプロイを登録して、障害やレート制限時に別プロバイダへ自動で切り替える。
+    nodes:
+      - { id: app, ref: python, label: Python アプリ }
+      - { id: router, ref: litellm, label: litellm Router, note: リトライ・フォールバック }
+      - { id: primary, label: Anthropic API, icon: si:anthropic, note: 優先 }
+      - { id: backup, label: Gemini API, icon: si:googlegemini, note: 予備 }
+      - { id: local, ref: ollama, note: 開発用 }
+    edges:
+      - { app -> router: completion() }
+      - router -> primary
+      - router --> backup
+      - router --> local
+    points:
+      - プロバイダごとにパラメータの対応差があるので、フォールバック先でも出力を検証する

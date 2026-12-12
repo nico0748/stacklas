@@ -1,0 +1,23 @@
+examples:
+  - id: keras-to-serving
+    title: Keras で学習してサーバーと端末に展開
+    summary: tf.data で読み込んだデータを Keras で学習し、SavedModel として書き出す。サーバーでは TF Serving で提供し、モバイル向けには LiteRT 形式に変換してアプリに同梱する。
+    direction: down
+    nodes:
+      - { id: data, kind: dataset, label: 学習データ, note: tf.data }
+      - { id: tf, ref: tensorflow, note: Keras で学習 }
+      - { id: sm, kind: artifact, label: SavedModel }
+      - { id: serving, label: TF Serving, icon: si:tensorflow, note: REST / gRPC }
+      - { id: backend, kind: service, label: バックエンド }
+      - { id: lite, kind: file, label: .tflite, note: LiteRT }
+      - { id: app, kind: mobile, label: Android アプリ, note: 端末内推論 }
+    edges:
+      - data -> tf
+      - { tf -> sm: export }
+      - sm -> serving
+      - { backend -> serving: 推論要求 }
+      - { sm -> lite: 変換・量子化 }
+      - { lite -> app: 同梱 }
+    points:
+      - 端末向けは量子化（int8 など）でサイズと速度を稼ぐ。変換後に精度を必ず測り直す
+      - Keras 3 はバックエンドを選べるが、TF Serving / LiteRT に出すなら TensorFlow バックエンドで学習する

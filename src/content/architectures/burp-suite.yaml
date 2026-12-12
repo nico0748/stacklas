@@ -1,0 +1,26 @@
+examples:
+  - id: manual-web-assessment
+    title: 手動 Web アプリ診断
+    summary: 診断者のブラウザを Burp のプロキシに通して許可された検証環境のアプリを操作し、記録したリクエストを Repeater で改変して挙動を確かめる。帯域外の反応は Collaborator で拾う。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: Burp 内蔵ブラウザ, group: pc }
+      - { id: burp, ref: burp-suite, note: Proxy :8080, group: pc }
+      - { id: sqlmap, ref: sqlmap, note: -r で再利用, group: pc }
+      - { id: app, kind: target, label: 検証対象 Web アプリ, group: lab }
+      - { id: db, kind: database, label: DB, group: lab }
+      - { id: collab, kind: server, label: Burp Collaborator, note: OAST }
+    groups:
+      - { id: pc, label: 診断者 PC }
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - { browser -> burp: HTTP(S) }
+      - { burp -> app: 改変リクエスト }
+      - app -> db
+      - { burp --> sqlmap: 保存リクエスト }
+      - { sqlmap --> app: 検証 }
+      - { app --> collab: DNS/HTTP }
+      - { burp --> collab: ポーリング }
+    points:
+      - 最初に Target のスコープを設定し、範囲外へのリクエストを送らない・記録しない
+      - Collaborator は SSRF や Blind 系の確認用。社外に出せない案件はプライベート Collaborator を立てる

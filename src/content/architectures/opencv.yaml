@@ -1,0 +1,21 @@
+examples:
+  - id: realtime-camera
+    title: カメラ映像のリアルタイム検出
+    summary: OpenCV で IP カメラのストリームを取り込んでリサイズ・色変換し、物体検出モデルに渡す。結果の枠を描いた映像を表示し、検知イベントを通知する。
+    nodes:
+      - { id: cam, kind: camera, label: IP カメラ }
+      - { id: cv, ref: opencv, note: 取得・前処理, group: edge }
+      - { id: det, ref: ultralytics, note: 物体検出, group: edge }
+      - { id: view, kind: dashboard, label: 監視画面 }
+      - { id: alert, kind: alert, label: 通知 }
+    groups:
+      - { id: edge, label: エッジ端末 }
+    edges:
+      - { cam -> cv: RTSP }
+      - { cv -> det: フレーム }
+      - { det -> view: 描画済み映像 }
+      - { det --> alert: 検知イベント }
+    points:
+      - OpenCV の画像は BGR 順。RGB 前提のモデルに渡す前に変換する
+      - VideoCapture は内部バッファで遅延が溜まる。読み取りを別スレッドにして最新フレームだけ使う
+      - RTSP のデコードは FFmpeg / GStreamer バックエンド次第。ビルド構成を確認する

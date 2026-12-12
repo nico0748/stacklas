@@ -1,0 +1,20 @@
+examples:
+  - id: webpack-migration
+    title: 既存 webpack プロジェクトの高速化
+    summary: webpack の設定とローダー・プラグイン資産をほぼそのまま流用し、バンドラだけ Rspack に差し替える。TS/JSX 変換は babel-loader の代わりに内蔵の SWC ローダーで行う。
+    nodes:
+      - { id: src, kind: code, label: ソースコード }
+      - { id: config, ref: webpack, label: webpack 設定, note: 流用 }
+      - { id: rspack, ref: rspack, note: rspack build }
+      - { id: swc, ref: swc, note: builtin loader }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: cdn, kind: cdn, label: CDN }
+    edges:
+      - src -> rspack
+      - { config -> rspack: 設定 }
+      - rspack <-> swc
+      - rspack -> dist
+      - { dist -> cdn: デプロイ }
+    points:
+      - 多くの webpack プラグインは動くが、内部 API に深く依存するものは非対応なことがある
+      - babel-loader を builtin:swc-loader に置き換えると速度向上の効果が大きい

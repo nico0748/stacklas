@@ -1,0 +1,43 @@
+# tcpdump の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: server-capture
+    title: サーバーでキャプチャし手元の Wireshark で解析
+    summary: GUI の無いサーバー上で tcpdump を使い、条件を絞って pcap に保存してから手元に転送し、Wireshark で詳しく見る定番の流れ。
+    nodes:
+      - { id: client, kind: users, label: クライアント }
+      - { id: nic, kind: network, label: eth0, group: srv }
+      - { id: app, kind: server, label: アプリ, group: srv }
+      - { id: tcpdump, ref: tcpdump, note: -w out.pcap, group: srv }
+      - { id: pcap, kind: file, label: out.pcap }
+      - { id: ws, ref: wireshark, note: 解析, group: pc }
+    groups:
+      - { id: srv, label: 対象サーバー }
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { client -> nic: TCP }
+      - nic -> app
+      - nic --> tcpdump
+      - tcpdump -> pcap
+      - { pcap -> ws: scp }
+    points:
+      - host / port の BPF フィルタで絞らないとディスクがすぐ埋まる。-C / -W でローテーションも
+      - -s でスナップ長を短くするとペイロードを残さずヘッダだけ記録できる
+  - id: k8s-debug
+    title: Kubernetes の Pod の通信をのぞく
+    summary: kubectl debug で tcpdump 入りのエフェメラルコンテナを Pod に追加し、アプリコンテナと同じネットワーク名前空間でキャプチャする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: k8s, ref: kubernetes, note: kubectl debug }
+      - { id: app, kind: container, label: アプリコンテナ, group: pod }
+      - { id: tcpdump, ref: tcpdump, note: デバッグ用コンテナ, group: pod }
+      - { id: ws, ref: wireshark, note: 解析 }
+    groups:
+      - { id: pod, label: Pod（同じ netns） }
+    edges:
+      - dev -> k8s
+      - { k8s -> tcpdump: 追加 }
+      - app --> tcpdump
+      - { tcpdump -> ws: pcap }
+    points:
+      - アプリのイメージに tcpdump を入れなくて済む（nicolaka/netshoot などを使う）
+      - "-w - を kubectl の標準出力経由で手元の Wireshark に直接パイプすることもできる"

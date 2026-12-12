@@ -1,0 +1,41 @@
+examples:
+  - id: data-analysis
+    title: データ分析から機械学習モデルまで
+    summary: JupyterLab で pandas を使ってデータを整形・可視化し、scikit-learn でモデルを学習する。学習済みモデルは API から呼べるようにする。
+    direction: down
+    nodes:
+      - { id: src, kind: dataset, label: CSV / DB }
+      - { id: jl, ref: jupyterlab, note: 探索, group: env }
+      - { id: pandas, ref: pandas, note: 前処理, group: env }
+      - { id: sk, ref: scikit-learn, note: 学習・評価, group: env }
+      - { id: model, kind: model, label: model.joblib }
+      - { id: api, ref: fastapi, note: 推論 API }
+    groups:
+      - { id: env, label: Python 仮想環境 }
+    edges:
+      - { src -> pandas: 読み込み }
+      - jl -> pandas
+      - { pandas -> sk: DataFrame }
+      - sk -> model
+      - { model --> api: ロード }
+    points:
+      - ノートブックで固まった処理は .py モジュールに移して再実行できるようにする
+  - id: project-tooling
+    title: モダンな Python プロジェクトの開発環境
+    summary: uv で Python 本体と依存をロックファイルごと管理し、Ruff で Lint・整形、pytest でテストを CI でも同じ手順で回す。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: uv, ref: uv, note: 依存・venv }
+      - { id: python, ref: python, note: pyproject.toml }
+      - { id: ruff, ref: ruff, note: Lint・整形 }
+      - { id: pytest, ref: pytest, note: テスト }
+      - { id: ci, ref: github-actions, note: uv sync --locked }
+    edges:
+      - dev -> uv
+      - uv -> python
+      - python -> ruff
+      - python -> pytest
+      - ci --> uv
+    points:
+      - uv.lock をコミットしておくと、CI と本番で同じ依存バージョンが入る
+      - システムの Python に直接 pip install せず、プロジェクトごとの仮想環境を使う

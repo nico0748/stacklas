@@ -1,0 +1,25 @@
+examples:
+  - id: order-saga
+    title: 注文処理の Durable Workflow（Saga）
+    summary: API が注文ワークフローを開始し、Worker が決済・在庫引当・通知を Activity として順に実行する。途中で落ちても履歴から再開し、失敗時は補償処理で戻す。
+    nodes:
+      - { id: api, ref: fastapi, note: ワークフロー開始 }
+      - { id: tp, ref: temporal, note: Temporal Service }
+      - { id: db, ref: postgresql, note: イベント履歴 }
+      - { id: worker, kind: worker, label: Worker, note: Workflow / Activity, group: app }
+      - { id: pay, icon: si:stripe, label: Stripe, note: 決済 }
+      - { id: stock, kind: api, label: 在庫 API }
+      - { id: mail, kind: email, label: メール通知 }
+    groups:
+      - { id: app, label: 自社アプリ }
+    edges:
+      - { api -> tp: gRPC }
+      - { tp -> db: 永続化 }
+      - { worker <-> tp: タスクキュー }
+      - { worker -> pay: Activity }
+      - { worker -> stock: Activity }
+      - worker --> mail
+    points:
+      - Workflow コードは決定的に書き、外部呼び出しや乱数・時刻は Activity / SDK の API に任せる
+      - Activity はリトライされる前提なので冪等キーを付ける
+      - Worker がポーリングする方式なので、Temporal Cloud を使っても受信ポートは不要

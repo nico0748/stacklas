@@ -1,0 +1,41 @@
+examples:
+  - id: collector-oss-backends
+    title: Collector で OSS バックエンドへ振り分け
+    summary: アプリは OTel SDK で計装して OTLP を Collector に送るだけにし、Collector がトレースを Jaeger、メトリクスを Prometheus、ログを Loki に振り分ける。
+    nodes:
+      - { id: py, ref: fastapi, note: SDK・自動計装 }
+      - { id: node, ref: nodejs, note: SDK・自動計装 }
+      - { id: col, ref: opentelemetry, note: Collector }
+      - { id: jaeger, ref: jaeger, note: トレース }
+      - { id: prom, ref: prometheus, note: メトリクス }
+      - { id: loki, ref: loki, note: ログ }
+      - { id: grafana, ref: grafana }
+    edges:
+      - { py -> col: OTLP }
+      - { node -> col: OTLP }
+      - { col -> jaeger: OTLP }
+      - { col -> prom: remote write }
+      - { col -> loki: OTLP }
+      - grafana --> jaeger
+      - grafana --> prom
+      - grafana --> loki
+    points:
+      - 送り先・サンプリング・属性の削除は Collector 側の設定で変えられ、アプリの再デプロイが要らない
+      - service.name などのリソース属性を全シグナルで揃えると、バックエンド間で相互に辿れる
+  - id: vendor-migration
+    title: SaaS ベンダーの移行・二重送信
+    summary: 計装を OpenTelemetry に統一しておき、Collector の exporter で Datadog と New Relic に同時送信する。比較期間が終わったら設定から片方を外すだけで移行が終わる。
+    nodes:
+      - { id: app, kind: container, label: アプリ群, note: OTel SDK }
+      - { id: col, ref: opentelemetry, note: Collector }
+      - { id: dd, ref: datadog, note: 移行元 }
+      - { id: nr, ref: new-relic, note: 移行先 }
+      - { id: s3, kind: bucket, label: S3, note: 生データ保管 }
+    edges:
+      - { app -> col: OTLP }
+      - { col -> dd: exporter }
+      - { col -> nr: OTLP }
+      - { col --> s3: アーカイブ }
+    points:
+      - ベンダー独自エージェント固有の機能（プロファイラ等）は OTel では揃わないことがある
+      - 二重送信中は両方に課金されるので、比較期間とサンプリング率を先に決める

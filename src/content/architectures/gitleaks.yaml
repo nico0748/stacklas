@@ -1,0 +1,28 @@
+# Gitleaks の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: precommit-and-ci
+    title: コミット前と CI の二段でシークレット混入を止める
+    summary: 手元では pre-commit フックがステージした差分を Gitleaks で検査し、すり抜けた分は GitHub Actions がプルリクエストのコミットを検査してマージを止める。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: hook, ref: pre-commit, note: git commit 時, group: pc }
+      - { id: gl1, ref: gitleaks, note: ステージ差分, group: pc }
+      - { id: repo, label: GitHub, icon: si:github, note: プルリクエスト }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: gl2, ref: gitleaks, note: PR のコミット, group: ci }
+      - { id: report, kind: report, label: 検出結果, note: SARIF / PR 注釈 }
+    groups:
+      - { id: pc, label: 開発者 PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> hook: commit }
+      - hook -> gl1
+      - { dev -> repo: push }
+      - repo -> gha
+      - gha -> gl2
+      - { gl2 -> report: 失敗で停止 }
+    points:
+      - フックは --no-verify で飛ばせるので、CI 側の検査を必ず残す
+      - 誤検知は .gitleaksignore やベースラインで除外し、ルールは .gitleaks.toml で追加する
+      - 見つかったキーは履歴を書き換えるより先に失効・再発行する

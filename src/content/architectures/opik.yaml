@@ -1,0 +1,26 @@
+examples:
+  - id: trace-and-eval
+    title: RAG アプリのトレースと LLM-as-a-judge 評価
+    summary: アプリの関数に @track を付けて Opik にトレースを送り、ノートブックから Hallucination などの組み込み指標でデータセットを評価する。セルフホスト時は ClickHouse と MySQL を使う。
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: api, ref: fastapi, note: "@track" }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: opik, ref: opik, note: トレース・評価, group: opikg }
+      - { id: ch, label: ClickHouse, icon: si:clickhouse, note: トレース, group: opikg }
+      - { id: db, ref: mysql, note: メタデータ, group: opikg }
+      - { id: nb, ref: jupyterlab, note: evaluate() }
+      - { id: judge, kind: llm, label: 評価用 LLM }
+    groups:
+      - { id: opikg, label: Opik（セルフホスト） }
+    edges:
+      - { user -> api: 質問 }
+      - { api -> llm: プロンプト }
+      - { api --> opik: トレース }
+      - opik -> ch
+      - opik -> db
+      - { nb <-> opik: データセット・結果 }
+      - { nb -> judge: 採点 }
+    points:
+      - LangChain・LlamaIndex・OpenAI SDK などは専用インテグレーションで @track なしでも記録できる
+      - 本番トレースにもオンライン評価ルールで自動採点を掛けられる

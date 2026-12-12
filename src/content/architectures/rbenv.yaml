@@ -1,0 +1,28 @@
+# rbenv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rails-project
+    title: Rails プロジェクトの Ruby 版を固定する
+    summary: .ruby-version に書いた版を rbenv がシム経由で選び、ruby-build でビルドした Ruby の上で Bundler が gem を入れて Rails を動かす。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: .ruby-version, note: '3.4.1' }
+      - { id: shell, label: zsh, icon: si:zsh, note: rbenv init, group: local }
+      - { id: rbenv, ref: rbenv, note: shims, group: local }
+      - { id: build, kind: build, label: ruby-build, note: ソースからビルド, group: local }
+      - { id: ruby, label: Ruby, icon: si:ruby, note: ~/.rbenv/versions, group: local }
+      - { id: bundler, kind: package, label: Bundler, note: Gemfile.lock, group: local }
+      - { id: gems, label: RubyGems.org, icon: si:rubygems }
+      - { id: rails, ref: rails, note: bin/rails, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> rbenv: ruby 実行 }
+      - { cfg -> rbenv: 版を決定 }
+      - { build -> ruby: install }
+      - { rbenv -> ruby: exec }
+      - { ruby -> bundler: bundle install }
+      - { gems -> bundler: gem }
+      - { bundler -> rails: 起動 }
+    points:
+      - rbenv 自体は版の切り替えだけを担い、インストールは ruby-build プラグインが行う
+      - gem は Ruby の版ごとに別管理なので、版を変えたら bundle install し直す

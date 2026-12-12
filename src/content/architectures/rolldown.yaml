@@ -1,0 +1,35 @@
+examples:
+  - id: vite-build
+    title: Vite のプロダクションビルドの中身
+    summary: Vite 8 の vite build は内部で Rolldown を呼び、Oxc で変換したモジュールをチャンク分割・圧縮して dist に書き出す。開発サーバーと同じプラグインがそのまま効く。
+    nodes:
+      - { id: src, kind: code, label: ソースコード }
+      - { id: vite, ref: vite, note: vite build }
+      - { id: rolldown, ref: rolldown, note: バンドル }
+      - { id: oxc, label: Oxc, icon: si:oxc, note: 変換・minify }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: cdn, kind: cdn, label: CDN }
+    edges:
+      - src -> vite
+      - vite -> rolldown
+      - rolldown <-> oxc
+      - rolldown -> dist
+      - { dist -> cdn: デプロイ }
+    points:
+      - Rollup 向けプラグインの多くはそのまま動くが、esbuild / rollupOptions 系の設定名は移行が必要な場合がある
+  - id: tsdown-library
+    title: tsdown による TypeScript ライブラリのビルド
+    summary: tsdown が Rolldown を使って ESM / CJS と型定義を一度に出力し、npm に公開する。tsup からの移行先として使われる。
+    nodes:
+      - { id: src, kind: code, label: src/index.ts }
+      - { id: tsdown, kind: build, label: tsdown, note: ライブラリ用 }
+      - { id: rolldown, ref: rolldown, note: バンドル }
+      - { id: dist, kind: files, label: dist/, note: .mjs .cjs .d.ts }
+      - { id: npm, ref: npm, note: 公開 }
+    edges:
+      - src -> tsdown
+      - tsdown -> rolldown
+      - rolldown -> dist
+      - { dist -> npm: publish }
+    points:
+      - package.json の exports に ESM / CJS / types の各パスを正しく書かないと利用側で解決に失敗する

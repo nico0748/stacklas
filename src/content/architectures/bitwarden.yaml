@@ -1,0 +1,25 @@
+examples:
+  - id: self-hosted-team
+    title: チーム向けセルフホスト Bitwarden
+    summary: Docker で動かす Bitwarden サーバーをリバースプロキシの裏に置き、ブラウザ拡張・モバイル・CLI から同じ Vault を同期する。サーバーには暗号化済みデータだけが保存される。
+    nodes:
+      - { id: ext, kind: browser, label: ブラウザ拡張 }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: cli, kind: terminal, label: bw CLI, note: スクリプト }
+      - { id: proxy, kind: proxy, label: リバースプロキシ, note: TLS 終端, group: host }
+      - { id: bw, ref: bitwarden, note: サーバー, group: host }
+      - { id: db, kind: database, label: SQL Server, note: 暗号化 Vault, group: host }
+      - { id: smtp, kind: email, label: SMTP, note: 招待・2FA }
+    groups:
+      - { id: host, label: Docker ホスト }
+    edges:
+      - { ext -> proxy: HTTPS }
+      - { mobile -> proxy: HTTPS }
+      - { cli -> proxy: HTTPS }
+      - proxy -> bw
+      - { bw -> db: SQL }
+      - bw --> smtp
+    points:
+      - 暗号化・復号はすべてクライアント側。サーバーが漏れてもマスターパスワードなしでは読めない
+      - バックアップは DB と添付ファイル用ボリュームの両方を取る
+      - 招待メールやメール 2FA のために SMTP 設定が実質必須

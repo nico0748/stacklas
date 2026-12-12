@@ -1,0 +1,43 @@
+examples:
+  - id: local-compose
+    title: Docker Compose でローカル開発環境
+    summary: アプリ・DB・キャッシュを compose.yaml にまとめ、`docker compose up` 一発でチーム全員が同じ環境を立ち上げる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: editor, ref: vscode, note: ソース編集 }
+      - { id: docker, ref: docker, note: Compose }
+      - { id: app, kind: container, label: app コンテナ, note: バインドマウント, group: net }
+      - { id: db, ref: postgresql, note: 名前付きボリューム, group: net }
+      - { id: redis, ref: redis, note: キャッシュ, group: net }
+    groups:
+      - { id: net, label: Compose ネットワーク }
+    edges:
+      - dev -> editor
+      - { dev -> docker: compose up }
+      - { editor --> app: ファイル同期 }
+      - docker -> app
+      - { app -> db: サービス名 }
+      - app -> redis
+    points:
+      - コンテナ間はサービス名（db, redis）で名前解決できる
+      - DB のデータは名前付きボリュームに置き、コンテナを作り直しても消えないようにする
+  - id: build-ship
+    title: イメージをビルドしてレジストリ経由でデプロイ
+    summary: CI で Dockerfile からイメージをビルドしてレジストリに push し、本番側は同じイメージを pull して動かす。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, note: Dockerfile }
+      - { id: ci, ref: github-actions, note: docker build }
+      - { id: docker, ref: docker, note: BuildKit }
+      - { id: scan, ref: trivy, note: 脆弱性スキャン }
+      - { id: reg, kind: registry, label: コンテナレジストリ, note: GHCR / ECR }
+      - { id: prod, kind: server, label: 本番ホスト / k8s }
+    edges:
+      - { repo -> ci: push }
+      - ci -> docker
+      - { docker -> scan: イメージ }
+      - { docker -> reg: push }
+      - { reg -> prod: pull }
+    points:
+      - マルチステージビルドでビルド用ツールを本番イメージから除く
+      - タグは latest ではなくコミット SHA などで固定する

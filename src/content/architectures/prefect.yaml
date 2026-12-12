@@ -1,0 +1,24 @@
+examples:
+  - id: hybrid-k8s
+    title: Prefect Cloud ＋自社 Kubernetes のハイブリッド実行
+    summary: CI がデプロイを登録し、自社クラスタ内の worker がワークプールをポーリングしてフローを Pod として実行する。Cloud が扱うのはメタデータだけ。
+    direction: down
+    nodes:
+      - { id: ci, ref: github-actions, note: prefect deploy }
+      - { id: pf, ref: prefect, note: Prefect Cloud }
+      - { id: worker, kind: worker, label: Prefect worker, note: work pool, group: vpc }
+      - { id: pod, ref: kubernetes, note: フロー実行 Pod, group: vpc }
+      - { id: api, kind: api, label: 外部 API }
+      - { id: dwh, icon: si:snowflake, label: Snowflake, group: vpc }
+    groups:
+      - { id: vpc, label: 自社 VPC }
+    edges:
+      - { ci -> pf: デプロイ登録 }
+      - { worker -> pf: ポーリング }
+      - { worker -> pod: Job 作成 }
+      - { pod --> pf: 状態・ログ }
+      - { api -> pod: 取得 }
+      - { pod -> dwh: ロード }
+    points:
+      - worker からの外向き通信だけで動くので、Cloud から VPC への受信ポートは不要
+      - セルフホストなら prefect server ＋ PostgreSQL が Cloud の代わりになる

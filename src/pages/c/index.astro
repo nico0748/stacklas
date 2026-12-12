@@ -1,37 +1,54 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getEntries, taxonomy, label, href } from '../../lib/data';
+import EntryIcon from '../../components/EntryIcon.astro';
+import { getEntries, taxonomy, label, href, getMeta } from '../../lib/data';
 const entries = await getEntries();
-const n = (main: string, sub?: string) =>
-  entries.filter((e) => e.data.category.main === main && (!sub || e.data.category.sub === sub)).length;
+const inCat = (main: string, sub?: string) =>
+  entries.filter((e) => e.data.category.main === main && (!sub || e.data.category.sub === sub));
+// 代表アイコン: スター数の多い順
+const top = (main: string) =>
+  [...inCat(main)].sort((a, b) => (getMeta(b.id).stars?.value ?? -1) - (getMeta(a.id).stars?.value ?? -1)).slice(0, 6);
 ---
 <Base title="カテゴリ">
-  <h1>カテゴリ</h1>
-  <p class="muted">大カテゴリ › 中カテゴリの2階層と、タグの組み合わせで分類しています。</p>
-  <div class="cats">
-    {taxonomy.categories.map((c) => (
-      <section class="cat" data-cat={c.id}>
-        <h2><a href={href(`/c/${c.id}/`)}>{label(c.name)}</a> <span class="muted mono">{n(c.id)}</span></h2>
-        <p class="en muted" lang="en">{c.name.en}</p>
-        <ul>
-          {c.subs.map((s) => (
-            <li><a href={href(`/c/${c.id}/#${s.id}`)}>{label(s.name)}</a> <span class="muted mono">{n(c.id, s.id)}</span></li>
-          ))}
-        </ul>
-      </section>
-    ))}
+  <div class="container">
+    <header class="page-head">
+      <h1>カテゴリ</h1>
+      <p>大カテゴリと中カテゴリの 2 階層に、CLI・OSS・有料などのタグを組み合わせて分類しています。</p>
+    </header>
+    <div class="cats">
+      {taxonomy.categories.filter((c) => inCat(c.id).length).map((c) => (
+        <section class="cat" data-cat={c.id}>
+          <a class="cat-link" href={href(`/c/${c.id}/`)}>
+            <h2><span class="sw" aria-hidden="true"></span>{label(c.name)}</h2>
+            <span class="count num">{inCat(c.id).length}</span>
+          </a>
+          <p class="icons" aria-hidden="true">{top(c.id).map((e) => <EntryIcon entry={e} size={26} />)}</p>
+          <ul>
+            {c.subs.filter((s) => inCat(c.id, s.id).length).map((s) => (
+              <li><a href={href(`/c/${c.id}/#${s.id}`)}>{label(s.name)}</a><span class="num">{inCat(c.id, s.id).length}</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   </div>
 </Base>
 <style>
-  h1 { margin: 0 0 4px; }
-  .cats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 20px; }
-  .cat {
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--cat);
-    border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow);
-  }
-  h2 { font-size: 17px; margin: 0; }
-  h2 a { color: var(--text); text-decoration: none; }
-  .en { margin: 0 0 8px; font-size: 12px; }
-  ul { margin: 0; padding-left: 18px; font-size: 14px; }
-  .mono { font-size: 12px; }
+  .page-head { padding: 56px 0 28px; max-width: 760px; }
+  h1 { margin: 0 0 12px; font-size: clamp(32px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.02em; }
+  .page-head p { margin: 0; color: var(--muted); font-size: 16px; }
+  .cats { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .cat { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; position: relative; overflow: hidden; }
+  .cat::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--cat); }
+  .cat-link { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; text-decoration: none; color: var(--text); }
+  .cat-link:hover h2 { color: var(--accent-ink); }
+  h2 { font-size: 17px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .sw { width: 9px; height: 9px; border-radius: 2px; background: var(--cat); }
+  .count { font-size: 22px; font-weight: 500; color: var(--muted); }
+  .icons { display: flex; gap: 6px; margin: 10px 0 12px; }
+  ul { list-style: none; margin: 0; padding: 10px 0 0; border-top: 1px solid var(--border); font-size: 13.5px; }
+  li { display: flex; justify-content: space-between; padding: 2px 0; }
+  li a { color: var(--text); text-decoration: none; }
+  li a:hover { color: var(--accent); text-decoration: underline; }
+  li .num { color: var(--faint); font-size: 12px; }
 </style>

@@ -1,0 +1,25 @@
+examples:
+  - id: k8s-apm
+    direction: down
+    title: Kubernetes クラスタを Datadog で監視
+    summary: 各ノードに DaemonSet で Datadog Agent を置き、ホスト・コンテナのメトリクスとログ、ddtrace からの APM トレースをまとめて SaaS に送る。アラートは Monitor から PagerDuty へ。
+    nodes:
+      - { id: app, kind: container, label: アプリ Pod, note: ddtrace, group: k8s }
+      - { id: db, ref: postgresql, note: インテグレーション, group: k8s }
+      - { id: agent, kind: worker, label: Datadog Agent, note: DaemonSet, group: k8s }
+      - { id: dd, ref: datadog, note: APM・ログ・メトリクス }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { app -> agent: トレース }
+      - { app --> agent: stdout ログ }
+      - { agent -> db: チェック }
+      - { agent -> dd: HTTPS }
+      - { dd -> pd: Monitor }
+      - { sre -> dd: ダッシュボード }
+    points:
+      - アプリはローカルの Agent（:8126 / UDS）に送り、SaaS への送信は Agent がまとめて行う
+      - ログはインデックス量、APM はホスト数で課金が増える。除外フィルタとサンプリングを最初に決める
+      - unified service tagging（env / service / version）を揃えるとメトリクス・ログ・トレースが相互に飛べる

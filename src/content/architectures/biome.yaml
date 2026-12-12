@@ -1,0 +1,25 @@
+# Biome の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lint-format-pipeline
+    title: エディタ・pre-commit・CI で同じ Biome を回す
+    summary: 1 つの biome.json を、エディタの保存時整形、コミット前のフック、CI のチェックで共有する。ESLint と Prettier の 2 本立てを 1 本にまとめる構成。
+    nodes:
+      - { id: cfg, kind: config, label: biome.json, note: ルール・整形設定 }
+      - { id: editor, ref: vscode, note: Biome 拡張, group: local }
+      - { id: git, ref: git, note: commit, group: local }
+      - { id: hook, label: lefthook, icon: si:lefthook, note: pre-commit, group: local }
+      - { id: biome, ref: biome, note: check / format }
+      - { id: ci, ref: github-actions, note: biome ci }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> biome: 設定 }
+      - { editor -> biome: LSP }
+      - { git -> hook: フック }
+      - { hook -> biome: --staged }
+      - { git -> ci: push }
+      - { ci -> biome: 検査のみ }
+    points:
+      - CI では書き換えない `biome ci` を使い、整形漏れは差分として落とす
+      - pre-commit は `biome check --write --staged` でステージ済みファイルだけを直す
+      - 既存の ESLint / Prettier 設定は `biome migrate eslint` / `biome migrate prettier` で取り込める

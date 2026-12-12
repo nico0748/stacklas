@@ -1,0 +1,40 @@
+examples:
+  - id: ci-remote-cache
+    title: リモートキャッシュを共有するモノレポ CI
+    summary: turbo が package.json の依存関係からタスクグラフを作り、入力のハッシュが同じタスクはリモートキャッシュの成果物で済ませる。手元と CI で同じキャッシュを共有する。
+    direction: down
+    nodes:
+      - { id: dev, kind: laptop, label: 開発者 PC }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: turbo, ref: turborepo, note: turbo run build, group: ci }
+      - { id: ui, kind: package, label: packages/ui, group: ci }
+      - { id: web, ref: nextjs, label: apps/web, group: ci }
+      - { id: cache, label: リモートキャッシュ, icon: si:vercel }
+    groups:
+      - { id: ci, label: CI ランナー（pnpm workspace） }
+    edges:
+      - { gha -> turbo: 実行 }
+      - turbo -> ui
+      - turbo -> web
+      - { ui -> web: 依存 }
+      - { turbo <-> cache: ハッシュ }
+      - dev <-> cache
+    points:
+      - 環境変数がハッシュに入らないとキャッシュが誤ヒットするので、turbo.json の env に列挙する
+      - --filter=...[origin/main] で変更の影響を受けるパッケージだけ実行できる
+  - id: prune-docker
+    title: turbo prune で Docker イメージを作る
+    summary: turbo prune がアプリと依存パッケージだけを out/ に切り出し、Docker のマルチステージビルドで依存インストールの層をキャッシュしやすくする。
+    nodes:
+      - { id: repo, ref: git, label: モノレポ }
+      - { id: turbo, ref: turborepo, note: prune --docker }
+      - { id: out, kind: files, label: out/, note: json + full }
+      - { id: docker, ref: docker, note: マルチステージ }
+      - { id: reg, kind: registry, label: コンテナレジストリ }
+    edges:
+      - repo -> turbo
+      - turbo -> out
+      - { out -> docker: COPY }
+      - { docker -> reg: push }
+    points:
+      - 先に out/json とロックファイルだけ COPY して install すると、ソース変更時も依存の層が再利用される

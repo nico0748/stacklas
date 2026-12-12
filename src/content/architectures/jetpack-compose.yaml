@@ -1,0 +1,21 @@
+examples:
+  - id: android-mvvm
+    title: Jetpack Compose の Android アプリ構成
+    summary: Compose の画面が ViewModel の状態（StateFlow）を購読して再コンポーズし、Repository がローカル DB と API のデータを統合する。
+    nodes:
+      - { id: ui, ref: jetpack-compose, note: 画面 }
+      - { id: vm, kind: code, label: ViewModel, note: StateFlow }
+      - { id: repo, kind: service, label: Repository }
+      - { id: room, ref: sqlite, note: Room }
+      - { id: api, kind: api, label: REST API, note: Retrofit / Ktor }
+      - { id: kt, ref: kotlin, note: コルーチン }
+    edges:
+      - { ui -> vm: イベント }
+      - { vm --> ui: 状態 }
+      - vm -> repo
+      - repo <-> room
+      - { repo -> api: HTTPS }
+      - kt --> vm
+    points:
+      - 状態は ViewModel に持たせ、Composable は表示に専念させる（状態ホイスティング）
+      - Room を単一の情報源にするとオフライン対応しやすい

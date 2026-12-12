@@ -1,0 +1,24 @@
+# x64dbg の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: unpack-lab
+    title: 隔離 VM でのアンパッキングと静的解析
+    summary: スナップショットを取った隔離 Windows VM で x64dbg を使って検体を実行・停止させ、展開後のメモリをダンプして Ghidra で静的解析する。
+    nodes:
+      - { id: sample, kind: malware, label: 検体, note: パック済み }
+      - { id: x64dbg, ref: x64dbg, note: bp VirtualAlloc, group: vm }
+      - { id: dump, kind: file, label: ダンプ PE, note: Scylla で修復, group: vm }
+      - { id: fake, kind: network, label: 偽ネットワーク, note: INetSim 等, group: lab }
+      - { id: ghidra, ref: ghidra, note: 静的解析, group: lab }
+      - { id: yara, ref: yara, note: ルール化 }
+    groups:
+      - { id: lab, label: 隔離された解析ラボ }
+      - { id: vm, label: Windows 解析 VM, group: lab }
+    edges:
+      - sample -> x64dbg
+      - x64dbg --> fake
+      - { x64dbg -> dump: メモリダンプ }
+      - dump -> ghidra
+      - { ghidra -> yara: 特徴 }
+    points:
+      - 解析前に VM のスナップショットを取り、ホストとの共有フォルダ・クリップボードは切る
+      - アンチデバッグ対策には ScyllaHide プラグインがよく使われる

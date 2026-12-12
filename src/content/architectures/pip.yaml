@@ -1,0 +1,46 @@
+# pip の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: venv-requirements
+    title: venv と requirements.txt で依存を入れる
+    summary: プロジェクトごとに venv を作り、その中の pip で requirements.txt の依存を PyPI から site-packages へインストールする基本形。
+    direction: down
+    nodes:
+      - { id: req, kind: config, label: requirements.txt, note: 版を == で固定 }
+      - { id: pypi, label: PyPI, icon: si:pypi, note: wheel / sdist }
+      - { id: cache, kind: cache, label: ~/.cache/pip, note: wheel キャッシュ }
+      - { id: pip, ref: pip, note: .venv の pip, group: venv }
+      - { id: site, kind: storage, label: site-packages, group: venv }
+      - { id: python, ref: python, note: .venv/bin/python, group: venv }
+    groups:
+      - { id: venv, label: .venv（仮想環境） }
+    edges:
+      - { req -> pip: -r }
+      - { pypi -> pip: HTTPS }
+      - pip <-> cache
+      - { pip -> site: install }
+      - { site -> python: import }
+    points:
+      - 'システムの Python に直接入れず、必ず venv を有効化してから（`python -m pip` で呼ぶと取り違えにくい）'
+      - ロックファイルは無いので、推移的依存まで固定したいなら pip freeze や pip-tools / uv を使う
+  - id: docker-build
+    title: Docker イメージのビルドで依存を入れる
+    summary: Dockerfile の中で pip が社内ミラー経由で依存を入れ、アプリ入りのイメージをレジストリへ push する。
+    direction: down
+    nodes:
+      - { id: req, kind: config, label: requirements.txt }
+      - { id: docker, ref: docker, note: docker build }
+      - { id: pip, ref: pip, note: --no-cache-dir, group: build }
+      - { id: mirror, label: JFrog Artifactory, icon: si:jfrog, note: PyPI ミラー }
+      - { id: image, kind: container, label: アプリイメージ, group: build }
+      - { id: registry, kind: registry, label: コンテナレジストリ }
+    groups:
+      - { id: build, label: ビルドステージ }
+    edges:
+      - { req -> docker: COPY }
+      - { docker -> pip: RUN }
+      - { mirror -> pip: --index-url }
+      - { pip -> image: レイヤー }
+      - { image -> registry: push }
+    points:
+      - requirements.txt だけを先に COPY して pip install すると、コード変更時もレイヤーキャッシュが効く
+      - '`--require-hashes` でハッシュ検証すると、ミラー経由でも改ざんを検出できる'

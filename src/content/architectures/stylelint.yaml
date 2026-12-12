@@ -1,0 +1,26 @@
+# Stylelint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: frontend-css-lint
+    title: フロントエンドのスタイルを検査する
+    summary: CSS / SCSS をエディタ保存時・コミット時・CI で Stylelint にかけ、整形は Prettier に任せて役割を分ける。
+    nodes:
+      - { id: css, kind: files, label: '*.css / *.scss', group: local }
+      - { id: vscode, ref: vscode, note: 保存時に fix, group: local }
+      - { id: husky, ref: husky, note: lint-staged, group: local }
+      - { id: ci, ref: github-actions, note: PR 時 }
+      - { id: stylelint, ref: stylelint, note: 規約・エラー検出 }
+      - { id: cfg, kind: config, label: stylelint.config.mjs, note: config-standard }
+      - { id: prettier, ref: prettier, note: 整形を担当 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { css -> vscode: 編集 }
+      - { css -> husky: commit }
+      - { vscode -> stylelint: --fix }
+      - { husky -> stylelint: 変更分 }
+      - { ci -> stylelint: 全ファイル }
+      - { cfg -> stylelint: 設定 }
+      - { css --> prettier: 整形 }
+    points:
+      - v15 で書式系ルールは非推奨（v16 で削除）になったので、見た目の整形は Prettier に任せる
+      - 'SCSS は stylelint-config-standard-scss、Vue / HTML 内の CSS は postcss-html を customSyntax に指定する'

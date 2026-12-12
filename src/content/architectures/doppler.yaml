@@ -1,0 +1,40 @@
+# Doppler の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: local-run
+    title: doppler run でローカル開発に注入
+    summary: doppler setup でディレクトリとプロジェクト・環境を紐付け、doppler run が起動時に最新の値を取得して子プロセスの環境変数に渡す。.env ファイルを配らなくてよい。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: cli, ref: doppler, note: doppler run, group: pc }
+      - { id: app, ref: nodejs, note: npm start, group: pc }
+      - { id: cloud, ref: doppler, label: Doppler, note: dev 環境 }
+      - { id: admin, kind: user, label: 管理者, note: 値を更新 }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { dev -> cli: 実行 }
+      - { cli <-> cloud: HTTPS }
+      - { cli -> app: 環境変数 }
+      - { admin -> cloud: ダッシュボード }
+    points:
+      - 開発者ごとの個人用コンフィグを作れば、共有の dev 値を汚さずに上書きできる
+      - オフラインに備えて暗号化したフォールバックファイルが保存される
+  - id: sync-integrations
+    title: Doppler を正としてクラウドや CI へ同期
+    summary: 値は Doppler の環境（prd など）で一元管理し、連携機能で GitHub Actions・AWS Secrets Manager・Vercel に自動同期する。各実行環境は自分のネイティブな仕組みで読む。
+    nodes:
+      - { id: admin, kind: user, label: 管理者 }
+      - { id: doppler, ref: doppler, note: prd 環境 }
+      - { id: gha, ref: github-actions, note: Actions secrets }
+      - { id: asm, ref: aws-secrets-manager }
+      - { id: vercel, label: Vercel, icon: si:vercel, note: 環境変数 }
+      - { id: ecs, kind: container, label: ECS タスク }
+    edges:
+      - { admin -> doppler: 編集 }
+      - { doppler -> gha: 同期 }
+      - { doppler -> asm: 同期 }
+      - { doppler -> vercel: 同期 }
+      - { asm -> ecs: 起動時に取得 }
+    points:
+      - 同期は Doppler から一方向。同期先で直接編集すると次の同期で上書きされる
+      - 値の変更後、環境変数で読むアプリは再デプロイしないと反映されない

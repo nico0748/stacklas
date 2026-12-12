@@ -1,0 +1,26 @@
+# Volatility 3 の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ir-memory
+    title: インシデント対応でのメモリフォレンジック
+    summary: 侵害が疑われる端末のメモリを取得してハッシュ付きで保全し、解析用ワークステーションで Volatility 3 を使ってプロセス・通信・注入コードを調べる。
+    direction: down
+    nodes:
+      - { id: host, kind: desktop, label: 調査対象の端末 }
+      - { id: acq, kind: worker, label: WinPmem 等, note: メモリ取得 }
+      - { id: mem, kind: evidence, label: mem.raw, note: ハッシュ記録 }
+      - { id: vol, ref: volatility, note: pslist / malfind, group: ws }
+      - { id: yara, ref: yara, note: yarascan, group: ws }
+      - { id: ghidra, ref: ghidra, note: 抽出コード解析, group: ws }
+      - { id: report, kind: report, label: 調査報告 }
+    groups:
+      - { id: ws, label: 解析用ワークステーション }
+    edges:
+      - host -> acq
+      - acq -> mem
+      - mem -> vol
+      - yara --> vol
+      - { vol -> ghidra: ダンプ }
+      - vol -> report
+    points:
+      - 電源を切る前に取得する。再起動するとメモリ上の痕跡は失われる
+      - 解析は原本でなくコピーに対して行い、取得時のハッシュと照合する

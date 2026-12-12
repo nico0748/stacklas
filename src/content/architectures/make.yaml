@@ -1,0 +1,20 @@
+examples:
+  - id: order-scenario
+    title: EC の注文処理シナリオ
+    summary: Shopify の注文 Webhook で Make のシナリオを起動し、Router で分岐して売上シート・CRM・通知メールに振り分ける。
+    nodes:
+      - { id: shop, icon: si:shopify, label: Shopify, note: 注文作成 }
+      - { id: make, ref: make, note: シナリオ, group: cloud }
+      - { id: sheets, icon: si:googlesheets, label: Google Sheets, note: 売上台帳 }
+      - { id: hubspot, icon: si:hubspot, label: HubSpot, note: 顧客更新 }
+      - { id: gmail, icon: si:gmail, label: Gmail, note: 高額注文の通知 }
+    groups:
+      - { id: cloud, label: Make クラウド }
+    edges:
+      - { shop -> make: Webhook }
+      - { make -> sheets: 行追加 }
+      - { make -> hubspot: 更新 }
+      - { make --> gmail: 条件分岐 }
+    points:
+      - モジュール 1 回の実行が 1 オペレーション。Iterator で明細を展開すると件数分消費する
+      - エラーハンドラ（Resume / Break）を付け、失敗分は Incomplete executions から再実行する

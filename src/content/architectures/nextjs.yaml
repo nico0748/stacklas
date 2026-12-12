@@ -1,0 +1,23 @@
+# Next.js の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: fullstack-vercel
+    title: Vercel 上のフルスタック Web アプリ
+    summary: App Router の Server Components から Prisma 経由で PostgreSQL を読み、ページを SSR して返す典型構成。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: edge, kind: cdn, label: Edge Network, group: vercel }
+      - { id: next, ref: nextjs, note: App Router, group: vercel }
+      - { id: prisma, ref: prisma, note: ORM, group: vercel }
+      - { id: db, ref: postgresql, note: マネージド DB }
+      - { id: redis, ref: redis, note: セッション・キャッシュ }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { user -> edge: HTTPS }
+      - edge -> next
+      - { next -> prisma: クエリ }
+      - { prisma -> db: SQL }
+      - next --> redis
+    points:
+      - 静的にできるページはビルド時に生成され、Edge から直接返る
+      - DB 接続は Server Components / Route Handlers の中だけで行う

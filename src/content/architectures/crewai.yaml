@@ -1,0 +1,26 @@
+examples:
+  - id: flow-and-crew
+    title: Flow から Crew を呼んで調査レポートを作る
+    summary: Flow が状態と分岐を管理し、調査が必要なステップで「調査役→執筆役」の Crew を起動する。エージェントは検索ツールや MCP サーバーを使い、結果を Markdown レポートにまとめる。
+    direction: down
+    nodes:
+      - { id: trigger, kind: scheduler, label: API / 定期実行 }
+      - { id: flow, ref: crewai, label: CrewAI Flow, note: 状態・分岐 }
+      - { id: researcher, kind: agent, label: 調査エージェント, group: crew }
+      - { id: writer, kind: agent, label: 執筆エージェント, group: crew }
+      - { id: tools, ref: mcp, note: 検索・社内ツール }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: out, kind: report, label: レポート }
+    groups:
+      - { id: crew, label: Crew（sequential） }
+    edges:
+      - { trigger -> flow: 入力 }
+      - { flow -> researcher: kickoff }
+      - { researcher -> writer: 調査結果 }
+      - researcher -> tools
+      - researcher <-> llm
+      - writer <-> llm
+      - { writer -> out: Markdown }
+    points:
+      - 決まった手順は Flow のコード側に書き、自律性が要る部分だけ Crew に任せるとコストと挙動が安定する
+      - Task に expected_output や Pydantic の出力型を指定すると後段で扱いやすい

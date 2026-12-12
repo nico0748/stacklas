@@ -1,0 +1,24 @@
+examples:
+  - id: tabular-ml
+    title: 表データの予測モデルと推論 API
+    summary: 業務 DB から取った表データで、前処理とモデルを 1 つの Pipeline にまとめて交差検証する。学習済み Pipeline を保存し、推論 API が読み込んで予測を返す。
+    direction: down
+    nodes:
+      - { id: pg, ref: postgresql, note: 学習データ }
+      - { id: pd, ref: pandas, note: 特徴量作成, group: train }
+      - { id: sk, ref: scikit-learn, note: Pipeline + CV, group: train }
+      - { id: model, kind: artifact, label: model.joblib }
+      - { id: api, ref: fastapi, note: 推論 API, group: prod }
+      - { id: client, kind: service, label: 業務システム }
+    groups:
+      - { id: train, label: 学習環境 }
+      - { id: prod, label: 本番 }
+    edges:
+      - { pg -> pd: SQL }
+      - { pd -> sk: "X, y" }
+      - { sk -> model: joblib }
+      - { model -> api: 起動時ロード }
+      - { client -> api: 予測要求 }
+    points:
+      - 前処理（ColumnTransformer）も Pipeline に入れる。リーク防止と、推論時の処理のずれ防止になる
+      - joblib / pickle は学習時と同じ scikit-learn のバージョンで読み込む。信頼できないファイルは読まない

@@ -1,0 +1,27 @@
+# proto の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: prototools
+    title: .prototools でリポジトリのツール版を固定する
+    summary: リポジトリの .prototools に Node.js や pnpm の版を書き、proto が配布元から取得・チェックサム検証してシム経由で切り替える。moon も同じ仕組みでツールチェーンを揃える。
+    nodes:
+      - { id: cfg, kind: config, label: .prototools, note: リポジトリに同梱 }
+      - { id: dist, kind: cdn, label: 配布元, note: nodejs.org など }
+      - { id: plugin, kind: package, label: WASM プラグイン, note: 対応ツール追加 }
+      - { id: proto, ref: proto, note: ~/.proto, group: local }
+      - { id: node, ref: nodejs, note: '22.x', group: local }
+      - { id: pnpm, ref: pnpm, note: '10.x', group: local }
+      - { id: moon, label: moon, icon: si:moonrepo, note: タスク実行, group: local }
+      - { id: ci, ref: github-actions, note: setup-proto }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> proto: 読込 }
+      - { dist -> proto: DL + 検証 }
+      - plugin --> proto
+      - { proto -> node: shim }
+      - { proto -> pnpm: shim }
+      - { moon --> proto: ツール解決 }
+      - { cfg --> ci: 同じ版 }
+    points:
+      - '`proto use` で .prototools に書かれたツールをまとめてインストールできる'
+      - 公式対応外のツールも WASM / TOML プラグインで追加できる

@@ -1,0 +1,24 @@
+examples:
+  - id: triage-handoff
+    title: 受付エージェントから専門エージェントへハンドオフ
+    summary: 受付エージェントが入力ガードレールを通した問い合わせを請求・技術サポートの専門エージェントへ引き渡し、各エージェントはツールや MCP サーバーで社内システムを参照する。会話はセッションに保存し、実行はトレースで追える。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: triage, ref: openai-agents-sdk, label: 受付エージェント, note: Runner + ガードレール }
+      - { id: billing, kind: agent, label: 請求担当 }
+      - { id: tech, kind: agent, label: 技術サポート }
+      - { id: api, kind: llm, label: Responses API }
+      - { id: tools, ref: mcp, note: 社内ツール }
+      - { id: session, ref: sqlite, note: セッション }
+      - { id: trace, kind: monitor, label: トレース }
+    edges:
+      - { user -> triage: 質問 }
+      - { triage -> billing: handoff }
+      - { triage -> tech: handoff }
+      - triage <-> api
+      - tech -> tools
+      - triage --> session
+      - triage --> trace
+    points:
+      - ハンドオフは「会話ごと渡す」、agent.as_tool() は「結果だけ受け取る」。用途で使い分ける
+      - トレースは既定で OpenAI に送られる。機密データを扱う場合は無効化か送り先を変える

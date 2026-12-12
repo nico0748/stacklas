@@ -1,0 +1,24 @@
+examples:
+  - id: upload-thumbnails
+    title: アップロード画像のサムネイル生成
+    summary: アップロードされた原本をストレージに保存し、Celery のワーカーが Pillow で向き補正・リサイズ・WebP 変換をしてから CDN 経由で配信する。
+    direction: down
+    nodes:
+      - { id: uploader, kind: browser, label: 投稿者 }
+      - { id: api, ref: django, note: アップロード受付 }
+      - { id: broker, ref: redis, note: Celery ブローカー }
+      - { id: pil, ref: pillow, note: Celery ワーカー }
+      - { id: bucket, kind: bucket, label: オブジェクトストレージ }
+      - { id: cdn, kind: cdn, label: CDN }
+      - { id: viewer, kind: users, label: 閲覧者 }
+    edges:
+      - { uploader -> api: multipart }
+      - { api -> bucket: 原本 }
+      - { api -> broker: タスク }
+      - broker -> pil
+      - { pil -> bucket: サムネイル }
+      - bucket -> cdn
+      - cdn -> viewer
+    points:
+      - ImageOps.exif_transpose で向きを直し、保存時は EXIF（位置情報）を落とす
+      - 巨大画像による解凍爆弾対策に Image.MAX_IMAGE_PIXELS を残しておく

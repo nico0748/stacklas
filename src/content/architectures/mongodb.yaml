@@ -1,0 +1,24 @@
+examples:
+  - id: node-api-atlas
+    title: Node.js API と MongoDB レプリカセット
+    summary: Express の API が Mongoose 経由でレプリカセットのプライマリに読み書きし、変更は oplog でセカンダリへ複製される。Change Streams で変更を拾ってワーカーが非同期処理する。
+    direction: down
+    nodes:
+      - { id: client, kind: mobile, label: アプリ }
+      - { id: api, ref: express, note: REST API }
+      - { id: odm, label: Mongoose, icon: si:mongoose, note: ODM・検証 }
+      - { id: primary, ref: mongodb, note: Primary, group: rs }
+      - { id: secondary, ref: mongodb, note: Secondary ×2, group: rs }
+      - { id: worker, kind: worker, label: 通知ワーカー }
+    groups:
+      - { id: rs, label: レプリカセット（Atlas） }
+    edges:
+      - { client -> api: HTTPS }
+      - api -> odm
+      - { odm -> primary: 読み書き }
+      - { primary -> secondary: oplog }
+      - { primary --> worker: Change Streams }
+    points:
+      - スキーマレスでもクエリパターンに合わせたインデックス設計は必須
+      - トランザクションと Change Streams はレプリカセット（またはシャード）構成が前提
+      - 埋め込み（サブドキュメント）か参照かは「一緒に読むか」で決める

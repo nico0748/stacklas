@@ -1,0 +1,24 @@
+examples:
+  - id: django-partials
+    title: Django + htmx の部分更新
+    summary: htmx が hx-get / hx-post でリクエストし、Django のビューがテンプレートの断片 HTML を返して画面の一部だけを差し替える。JSON API とフロントのビルドが不要になる。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: page, kind: browser, label: HTML ページ, group: browser }
+      - { id: htmx, ref: htmx, note: hx-* 属性, group: browser }
+      - { id: django, ref: django, note: ビュー }
+      - { id: tpl, kind: document, label: テンプレート, note: 部分 HTML }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - user -> page
+      - page -> htmx
+      - { htmx -> django: HX-Request }
+      - django -> tpl
+      - { django -> db: SQL }
+      - { tpl --> htmx: HTML 断片 }
+    points:
+      - HX-Request ヘッダーで htmx からの要求を見分け、全体ページと断片を出し分ける
+      - POST には CSRF トークンが要る。hx-headers などで送る
+      - 戻るボタンを効かせたい画面は hx-push-url で URL を更新する

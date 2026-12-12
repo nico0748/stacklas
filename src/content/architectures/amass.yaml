@@ -1,0 +1,26 @@
+examples:
+  - id: attack-surface-recon
+    title: 許可された範囲のアタックサーフェス洗い出し
+    summary: 診断契約で許可されたルートドメインを起点に、Amass が CT ログやパッシブ DNS からサブドメインを集めて名前解決し、後段の生存確認・脆弱性スキャンへ渡す。
+    direction: down
+    nodes:
+      - { id: scope, kind: document, label: 許可スコープ, note: ルートドメイン }
+      - { id: sources, kind: api, label: CT ログ・パッシブ DNS, note: API キー }
+      - { id: amass, ref: amass, note: enum, group: box }
+      - { id: dns, kind: dns, label: DNS リゾルバ }
+      - { id: db, ref: sqlite, note: 資産グラフ, group: box }
+      - { id: httpx, ref: httpx-pd, note: 生存確認, group: box }
+      - { id: nuclei, ref: nuclei, note: テンプレ検査, group: box }
+    groups:
+      - { id: box, label: 診断用マシン }
+    edges:
+      - { scope -> amass: -d }
+      - { sources -> amass: 候補名 }
+      - { amass <-> dns: 名前解決 }
+      - { amass -> db: 保存 }
+      - { amass -> httpx: ホスト一覧 }
+      - { httpx -> nuclei: URL }
+    points:
+      - パッシブ収集だけなら対象へ直接通信しない（-passive の扱いは版で異なる）。総当たりやゾーン転送などのアクティブ列挙は許可範囲を確認してから
+      - データソースの API キーを config に入れるかどうかで結果の量が大きく変わる
+      - 結果はスコープ外のドメインも混ざるので、後段に渡す前に絞り込む

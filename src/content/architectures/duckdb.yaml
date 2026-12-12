@@ -1,0 +1,44 @@
+examples:
+  - id: local-analysis
+    title: ノートブックでのローカル分析
+    summary: オブジェクトストレージ上の Parquet や手元の CSV を、DuckDB がそのまま SQL で集計する。結果は Arrow 経由で Polars の DataFrame として受け取り、可視化に回す。
+    nodes:
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: Parquet }
+      - { id: csv, kind: files, label: ローカル CSV, group: pc }
+      - { id: jl, ref: jupyterlab, note: SQL を発行, group: pc }
+      - { id: duck, ref: duckdb, note: プロセス内で集計, group: pc }
+      - { id: pl, ref: polars, note: DataFrame, group: pc }
+      - { id: chart, kind: chart, label: グラフ, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { jl -> duck: SQL }
+      - { s3 -> duck: httpfs }
+      - { csv -> duck: read_csv }
+      - { duck -> pl: Arrow }
+      - pl -> chart
+    points:
+      - サーバー不要。Parquet は必要な列と行グループだけ読むので、リモートでも速い
+      - 結果を Arrow で渡すため、pandas / Polars との受け渡しはほぼゼロコピー
+  - id: batch-aggregation
+    title: 定期実行の集計バッチ
+    summary: CI のスケジュール実行で DuckDB を起動し、本番 DB のレプリカと生ログの Parquet を JOIN して集計し、ダッシュボード用の Parquet を書き出す。
+    direction: down
+    nodes:
+      - { id: gha, ref: github-actions, note: cron, group: ci }
+      - { id: duck, ref: duckdb, note: 集計 SQL, group: ci }
+      - { id: pg, ref: postgresql, note: 読み取りレプリカ }
+      - { id: logs, kind: bucket, label: 生ログ, note: Parquet }
+      - { id: out, kind: bucket, label: 集計済みデータ, note: Parquet }
+      - { id: dash, label: Streamlit, icon: si:streamlit, note: ダッシュボード }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { gha -> duck: 定期起動 }
+      - { pg -> duck: ATTACH }
+      - { logs -> duck: httpfs }
+      - { duck -> out: COPY TO }
+      - out -> dash
+    points:
+      - postgres 拡張で本番 DB を ATTACH し、ログと同じ SQL で JOIN できる
+      - 単一プロセス・単一ライター。複数ジョブから同じ .duckdb ファイルへ同時に書かない

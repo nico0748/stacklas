@@ -1,0 +1,47 @@
+# SOPS の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gitops-flux
+    title: GitOps で暗号化した Secret をクラスタに適用
+    summary: 開発者は age の公開鍵で Secret マニフェストの値だけを暗号化してコミットし、Flux がクラスタ内の秘密鍵で復号して適用する。平文はリポジトリに入らない。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: sops, ref: sops, note: .sops.yaml, group: pc }
+      - { id: repo, label: Git リポジトリ, icon: si:github, note: 暗号化 YAML }
+      - { id: flux, label: Flux, icon: si:flux, note: kustomize-controller, group: cluster }
+      - { id: key, kind: secret, label: age 秘密鍵, note: sops-age Secret, group: cluster }
+      - { id: k8s, ref: kubernetes, note: Secret, group: cluster }
+    groups:
+      - { id: pc, label: 開発者 PC }
+      - { id: cluster, label: Kubernetes クラスタ }
+    edges:
+      - { dev -> sops: sops edit }
+      - { sops -> repo: commit }
+      - { repo -> flux: pull }
+      - key -> flux
+      - { flux -> k8s: 復号して適用 }
+    points:
+      - 暗号化には公開鍵だけで足りるので、開発者 PC に秘密鍵を配らなくてよい
+      - キー名は平文なので、差分レビューで「どの値が変わったか」は追える
+  - id: terraform-kms
+    title: Terraform で KMS 暗号化した値を読む
+    summary: AWS KMS で暗号化した YAML をリポジトリに置き、CI の Terraform が sops プロバイダで復号してリソースの設定値に使う。復号できるのは KMS 権限を持つロールだけ。
+    direction: down
+    nodes:
+      - { id: repo, label: Git リポジトリ, icon: si:github, note: secrets.enc.yaml }
+      - { id: gha, ref: github-actions, note: OIDC ロール, group: ci }
+      - { id: tf, ref: terraform, note: plan / apply, group: ci }
+      - { id: sops, ref: sops, note: sops プロバイダ, group: ci }
+      - { id: kms, kind: secret, label: AWS KMS, note: kms:Decrypt }
+      - { id: cloud, kind: cloud, label: AWS リソース }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { repo -> gha: checkout }
+      - gha -> tf
+      - { tf -> sops: data source }
+      - { sops -> kms: 復号 }
+      - { tf -> cloud: API }
+    points:
+      - 復号した値は Terraform の state に平文で残る。state の暗号化とアクセス制限が必須
+      - .sops.yaml で KMS と age を併記すると、障害時に age 鍵でも復号できる

@@ -1,0 +1,28 @@
+# ShellCheck の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: three-layer-check
+    title: エディタ・コミット・CI の三段で検査する
+    summary: シェルスクリプトを編集中はエディタ拡張で、コミット時は pre-commit で、PR では CI で ShellCheck にかけ、SC コード付きの指摘を返す。
+    direction: down
+    nodes:
+      - { id: script, kind: file, label: deploy.sh, group: local }
+      - { id: vscode, ref: vscode, note: 拡張で即時表示, group: local }
+      - { id: pc, ref: pre-commit, note: コミット時, group: local }
+      - { id: ci, ref: github-actions, note: PR 時 }
+      - { id: sc, ref: shellcheck }
+      - { id: cfg, kind: config, label: .shellcheckrc }
+      - { id: out, kind: report, label: SC 警告, note: SC2086 など }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { script -> vscode: 編集 }
+      - { script -> pc: commit }
+      - { script -> ci: push }
+      - vscode -> sc
+      - pc -> sc
+      - ci -> sc
+      - { cfg -> sc: 設定 }
+      - { sc -> out: 出力 }
+    points:
+      - 'シバン（#!/bin/bash など）で方言を判定する。無い場合は -s bash で指定'
+      - 'source 先も追うなら -x。意図的な箇所は # shellcheck disable=SC2086 で個別に抑制'

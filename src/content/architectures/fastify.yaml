@@ -1,0 +1,25 @@
+examples:
+  - id: schema-api
+    title: JSON Schema 駆動の Fastify API
+    summary: ルートごとの JSON Schema で入力を検証し、レスポンスも高速シリアライズする。同じスキーマから @fastify/swagger で OpenAPI ドキュメントを生成する。
+    nodes:
+      - { id: client, kind: browser, label: SPA / モバイル }
+      - { id: lb, kind: loadbalancer, label: ロードバランサ }
+      - { id: fastify, ref: fastify, note: スキーマ検証, group: app }
+      - { id: plugins, kind: package, label: プラグイン, note: JWT / CORS 等, group: app }
+      - { id: orm, ref: drizzle-orm, note: クエリ, group: app }
+      - { id: db, ref: postgresql }
+      - { id: docs, label: Swagger UI, icon: si:swagger, note: OpenAPI }
+    groups:
+      - { id: app, label: Node.js コンテナ }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> fastify
+      - fastify -> plugins
+      - fastify -> orm
+      - { orm -> db: SQL }
+      - { fastify --> docs: スキーマ }
+    points:
+      - response スキーマに無いフィールドは出力されないので、パスワード等の漏えい防止にもなる
+      - プラグインはカプセル化されるため、全体で共有したい decorate は fastify-plugin で包む
+      - ロガーは Pino 内蔵。リクエスト ID 付きの JSON ログをそのまま収集基盤に流せる

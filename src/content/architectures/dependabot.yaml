@@ -1,0 +1,27 @@
+# Dependabot の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dependency-update-prs
+    title: Dependabot の更新 PR を CI で検証してマージ
+    summary: dependabot.yml の設定に従ってリポジトリのマニフェストを走査し、レジストリの新しい版や脆弱性情報をもとに PR を作る。PR は通常どおり CI で検証してからマージする。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: dependabot.yml, note: 生態系と頻度 }
+      - { id: repo, label: GitHub リポジトリ, icon: si:github, note: lockfile, group: gh }
+      - { id: dbt, ref: dependabot, note: 更新判定, group: gh }
+      - { id: advisory, kind: database, label: Advisory Database, note: 脆弱性情報, group: gh }
+      - { id: npm, ref: npm, note: レジストリ }
+      - { id: pr, kind: code, label: 更新 PR, note: グループ化, group: gh }
+      - { id: ci, ref: github-actions, note: テスト, group: gh }
+    groups:
+      - { id: gh, label: GitHub }
+    edges:
+      - { cfg -> dbt: 設定 }
+      - { repo -> dbt: マニフェスト }
+      - { npm -> dbt: 最新版 }
+      - { advisory --> dbt: アラート }
+      - { dbt -> pr: 作成 }
+      - { pr -> ci: 検証 }
+    points:
+      - 'セキュリティ更新は dependabot.yml がなくても Advisory Database のアラートから PR が来る'
+      - 'groups でマイナー・パッチをまとめないと PR が溢れて放置されがち'
+      - 'Dependabot の PR で動く Actions には通常の Secrets が渡らない（Dependabot secrets を別に設定）'

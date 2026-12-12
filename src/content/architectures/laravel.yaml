@@ -1,0 +1,43 @@
+examples:
+  - id: classic-stack
+    title: Laravel の定番本番構成
+    summary: Nginx から PHP-FPM 上の Laravel にリクエストを渡し、Eloquent で MySQL を操作する。重い処理は Redis のキューに積み、別プロセスのワーカーが実行する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, group: server }
+      - { id: laravel, ref: laravel, note: PHP-FPM, group: server }
+      - { id: db, ref: mysql, note: Eloquent }
+      - { id: redis, ref: redis, note: キュー・キャッシュ }
+      - { id: worker, label: Horizon, icon: si:laravelhorizon, note: キューワーカー, group: server }
+      - { id: mail, kind: email, label: メール送信 }
+    groups:
+      - { id: server, label: アプリサーバー }
+    edges:
+      - { user -> nginx: HTTPS }
+      - { nginx -> laravel: FastCGI }
+      - { laravel -> db: SQL }
+      - { laravel -> redis: ジョブ }
+      - redis -> worker
+      - worker --> mail
+    points:
+      - デプロイ時は config:cache / route:cache を実行し、queue:restart でワーカーに新コードを読ませる
+      - スケジューラは cron で毎分 schedule:run を呼ぶ 1 行だけ登録する
+  - id: inertia-react
+    title: Inertia + React のモダンモノリス
+    summary: ルーティングとデータ取得は Laravel のコントローラが担い、Inertia が props を JSON で React ページに渡す。API を別に設計せずに SPA 風の画面遷移ができる。
+    nodes:
+      - { id: vite, ref: vite, note: アセットビルド }
+      - { id: react, ref: react, note: ページ, group: browser }
+      - { id: inertia, label: Inertia, icon: si:inertia, note: 遷移, group: browser }
+      - { id: laravel, ref: laravel, note: コントローラ }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite --> react: JS / CSS }
+      - react -> inertia
+      - { inertia <-> laravel: XHR / props }
+      - { laravel -> db: SQL }
+    points:
+      - 認可やバリデーションはサーバー側のまま。エラーは props として React に戻る
+      - props はそのままブラウザに出るので、モデルを丸ごと渡さず必要な項目だけ返す

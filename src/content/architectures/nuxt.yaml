@@ -1,0 +1,24 @@
+examples:
+  - id: fullstack-ssr
+    title: Nuxt による SSR フルスタックアプリ
+    summary: Nitro サーバーがページを SSR し、server/api のエンドポイントで Drizzle 経由で DB を読む。クライアントではハイドレーション後に Vue の SPA として動く。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: cdn, kind: cdn, label: CDN }
+      - { id: nuxt, ref: nuxt, note: Nitro / SSR, group: srv }
+      - { id: vue, ref: vue, note: コンポーネント, group: srv }
+      - { id: pinia, label: Pinia, icon: si:pinia, note: 状態管理, group: srv }
+      - { id: orm, ref: drizzle-orm, note: server/api, group: srv }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: srv, label: Node.js サーバー }
+    edges:
+      - { user -> cdn: HTTPS }
+      - cdn -> nuxt
+      - nuxt -> vue
+      - vue -> pinia
+      - nuxt -> orm
+      - { orm -> db: SQL }
+    points:
+      - useFetch / useAsyncData で取ったデータはペイロードに載り、クライアントで再取得されない
+      - routeRules でページごとに SSR / 事前生成 / SPA を切り替えられる

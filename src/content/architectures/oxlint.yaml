@@ -1,0 +1,27 @@
+# Oxlint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: oxlint-then-eslint
+    title: Oxlint を前段に置いて ESLint と併用
+    summary: 速い Oxlint で大半のルールを先に検査し、Oxlint にない型情報付きルールやプラグインだけを ESLint で回す。重複ルールは eslint-plugin-oxlint で ESLint 側を無効化する。
+    nodes:
+      - { id: cfg, kind: config, label: .oxlintrc.json, note: ルール設定 }
+      - { id: hook, ref: husky, note: pre-commit, group: local }
+      - { id: ci, ref: github-actions, note: npm run lint }
+      - { id: oxlint, ref: oxlint, note: 前段・高速 }
+      - { id: eslint, ref: eslint, note: 残りのルール }
+      - { id: plugin, kind: package, label: eslint-plugin-oxlint, note: 重複を無効化 }
+      - { id: ts, ref: typescript, note: 型情報 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> oxlint: 設定 }
+      - hook -> oxlint
+      - ci -> oxlint
+      - { oxlint -> eslint: '成功したら' }
+      - { cfg --> plugin: 読込 }
+      - plugin -> eslint
+      - { ts --> eslint: typed lint }
+    points:
+      - 'scripts は "oxlint && eslint ." の順にすると、軽い指摘で早く落ちる'
+      - 'eslint-plugin-oxlint は .oxlintrc.json を読んで重複ルールを off にできる'
+      - 'ESLint の設定から移すなら @oxlint/migrate で .oxlintrc.json を生成できる'

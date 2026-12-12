@@ -1,0 +1,25 @@
+examples:
+  - id: server-config
+    title: Playbook で複数サーバーを構成管理
+    summary: 管理ノード（CI ランナーや手元 PC）から SSH で各ホストに接続し、ロール単位の Playbook でパッケージ・設定・サービスを冪等に揃える。
+    nodes:
+      - { id: repo, ref: git, note: Playbook・ロール }
+      - { id: ci, ref: github-actions, note: 管理ノード }
+      - { id: ansible, ref: ansible, note: ansible-playbook }
+      - { id: inv, kind: config, label: インベントリ, note: hosts・group_vars }
+      - { id: secret, ref: vault, note: 秘密情報 }
+      - { id: web, kind: server, label: Web サーバー群, group: dc }
+      - { id: db, ref: postgresql, note: DB サーバー, group: dc }
+    groups:
+      - { id: dc, label: 管理対象ホスト }
+    edges:
+      - { repo -> ci: push }
+      - ci -> ansible
+      - inv -> ansible
+      - secret --> ansible
+      - { ansible -> web: SSH }
+      - { ansible -> db: SSH }
+    points:
+      - 対象ホストに必要なのは SSH と Python だけ（エージェント不要）
+      - 本番適用前に --check --diff で差分を確認できる
+      - クラウドの作成は Terraform、OS 内の設定は Ansible と分担するのが定番

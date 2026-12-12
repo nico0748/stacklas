@@ -1,0 +1,26 @@
+# Flake8 の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: tox-lint-env
+    title: tox と pre-commit から Flake8 を回す既存プロジェクト
+    summary: 設定は setup.cfg / .flake8 に置き、プラグインごと pre-commit と tox の lint 環境に入れる。CI は tox -e lint を呼ぶだけにする。
+    nodes:
+      - { id: cfg, kind: config, label: .flake8, note: 'setup.cfg でも可' }
+      - { id: hook, ref: pre-commit, note: コミット時, group: local }
+      - { id: tox, ref: tox, note: 'tox -e lint' }
+      - { id: flake8, ref: flake8, note: Lint }
+      - { id: plugins, kind: package, label: プラグイン, note: bugbear 等 }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: src, kind: code, label: ソースコード, note: .py }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> flake8: 設定 }
+      - { hook -> flake8: 差分ファイル }
+      - { ci -> tox: 実行 }
+      - tox -> flake8
+      - plugins -> flake8
+      - { flake8 -> src: 検査 }
+    points:
+      - 'pyproject.toml は読まないので設定は .flake8 / setup.cfg / tox.ini のどれかに置く'
+      - 'プラグインは pre-commit の additional_dependencies にも書かないとフック側で効かない'
+      - '新規なら同じルールの多くを Ruff で置き換えられる'

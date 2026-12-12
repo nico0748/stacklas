@@ -1,0 +1,23 @@
+examples:
+  - id: rest-api
+    title: Express による REST API サーバー
+    summary: ロードバランサの背後で複数の Express プロセスが動き、ミドルウェアで認証・検証を通してから Prisma 経由で DB に書き込む。セッションは Redis で共有する。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: SPA / モバイル }
+      - { id: lb, kind: loadbalancer, label: ロードバランサ }
+      - { id: express, ref: express, note: ミドルウェア, group: app }
+      - { id: prisma, ref: prisma, note: ORM, group: app }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: セッション }
+    groups:
+      - { id: app, label: Node.js コンテナ }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> express
+      - { express -> prisma: クエリ }
+      - { prisma -> db: SQL }
+      - express <-> redis
+    points:
+      - ミドルウェアは登録順に実行されるので、認証やボディ解析の順番に注意する
+      - プロセスを複数並べる前提で、状態はメモリではなく Redis や DB に置く
