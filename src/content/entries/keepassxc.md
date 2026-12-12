@@ -3,7 +3,7 @@ name:
   en: KeePassXC
 category:
   main: security
-  sub: secrets
+  sub: secret-vault
 tags:
   - oss
   - gui

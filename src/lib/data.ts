@@ -118,6 +118,7 @@ export const href = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/,
 export const categoryColors: Record<string, string> = {
   languages: '#6366f1', web: '#0ea5e9', mobile: '#22c55e', desktop: '#84cc16', data: '#f59e0b',
   ml: '#ec4899', vision: '#d946ef', ai: '#8b5cf6', security: '#ef4444', infra: '#14b8a6', devtools: '#64748b',
+  automation: '#f97316', observability: '#0891b2',
 };
 
 export type IconKind = 'devicon' | 'si' | 'file' | 'auto' | 'monogram';

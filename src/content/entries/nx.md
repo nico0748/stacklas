@@ -1,0 +1,62 @@
+---
+name:
+  en: Nx
+category:
+  main: web
+  sub: build
+tags:
+  - oss
+  - cli
+  - freemium
+icon: si:nx
+summary:
+  ja: Nrwl製のモノレポ向けビルドシステム。プロジェクトグラフから影響範囲（affected）だけを実行し、キャッシュとプラグインで多言語に対応する。リモートキャッシュ・分散実行のNx Cloudは有料プランあり。
+  en: Smart monorepo build system with caching and affected-based task execution.
+links:
+  website: https://nx.dev/
+  repo: https://github.com/nrwl/nx
+sources:
+  github: nrwl/nx
+  npm: nx
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - typescript
+  - rust
+  - javascript
+relations:
+  depends:
+    - nodejs
+---
+
+### はじめる
+
+新しいワークスペースを作成 / 既存リポジトリに追加
+
+```sh
+npx create-nx-workspace@latest
+npx nx@latest init
+```
+
+### タスク実行
+
+1プロジェクトのターゲットを実行
+
+```sh
+npx nx build myapp
+```
+
+全プロジェクト / 変更の影響を受けたものだけ実行
+
+```sh
+npx nx run-many -t build test
+npx nx affected -t test
+```
+
+依存グラフをブラウザで表示
+
+```sh
+npx nx graph
+```
