@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:pandas/pandas-original.svg
 summary:
   ja: 表形式データを扱うPythonの定番ライブラリ。DataFrameで読み込み・集計・結合・可視化前処理を行う。
   en: Data analysis and manipulation library for Python.

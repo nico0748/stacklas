@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - gui
+icon: devicon:jupyter/jupyter-original.svg
 summary:
   ja: ブラウザで動くノートブック環境。コード・実行結果・グラフ・メモを1つのノートブックにまとめられる。
   en: Web-based interactive development environment for notebooks.

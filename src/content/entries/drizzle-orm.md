@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - library
+icon: si:drizzle
 summary:
   ja: SQLに近い書き味の軽量TypeScript ORM。スキーマをTypeScriptで定義し、型推論で安全にクエリを書ける。
   en: Lightweight, SQL-like TypeScript ORM.

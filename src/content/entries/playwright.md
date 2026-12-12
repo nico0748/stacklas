@@ -8,6 +8,7 @@ tags:
   - oss
   - cli
   - framework
+icon: devicon:playwright/playwright-original.svg
 summary:
   ja: Microsoft製のブラウザ自動化・E2Eテストフレームワーク。Chromium・Firefox・WebKitを1つのAPIで操作できる。
   en: Reliable end-to-end testing for modern web apps.

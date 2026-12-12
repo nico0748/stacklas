@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - server
+icon: devicon:nodejs/nodejs-original.svg
 summary:
   ja: V8エンジン上で動くJavaScriptランタイム。サーバーサイドJavaScriptとフロントエンドのツールチェーンの基盤。
   en: JavaScript runtime built on V8.
@@ -25,9 +26,6 @@ platforms:
 languages:
   - javascript
   - typescript
-relations:
-  pairs:
-    - pnpm
 ---
 
 ### よく使うコマンド

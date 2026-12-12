@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:owasp
 summary:
   ja: OWASPのアタックサーフェス調査ツール。パッシブ・アクティブ両方の手法でサブドメインや関連資産を洗い出す。
   en: In-depth attack surface mapping and asset discovery.

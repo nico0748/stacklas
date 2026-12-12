@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:nuxt/nuxt-original.svg
 summary:
   ja: Vueベースのフルスタックフレームワーク。ファイルベースルーティング、SSR、自動インポートなどを提供する。
   en: Full-stack Vue framework.

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:uv
 summary:
   ja: Astral製のRustで書かれた高速なPythonパッケージ・プロジェクトマネージャ。pip・venv・pyenv・pipxの役割をまとめて扱える。
   en: Extremely fast Python package and project manager.

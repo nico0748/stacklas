@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - gui
+icon: devicon:ghidra/ghidra-original.svg
 summary:
   ja: NSAが公開したソフトウェアリバースエンジニアリングツール。逆アセンブル・デコンパイル・スクリプト（Java/Python）による解析ができる。
   en: Software reverse engineering framework by NSA.

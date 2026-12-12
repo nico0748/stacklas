@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:numpy/numpy-original.svg
 summary:
   ja: Pythonの数値計算の基盤となる多次元配列ライブラリ。科学計算・機械学習ライブラリの多くがNumPyの配列を前提にしている。
   en: Fundamental package for scientific computing with Python.

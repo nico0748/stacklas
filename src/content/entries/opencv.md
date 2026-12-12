@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:opencv/opencv-original.svg
 summary:
   ja: 画像処理・コンピュータビジョンの定番ライブラリ。フィルタ、特徴点、カメラ入力、動画処理などを幅広く提供する。
   en: Open source computer vision library.

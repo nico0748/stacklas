@@ -8,6 +8,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:go/go-original.svg
 summary:
   ja: Googleが開発したシンプルなコンパイル言語。単一バイナリを出力でき、並行処理（goroutine）が得意。CLIツールやサーバーで多用される。
   en: Simple compiled language with built-in concurrency.

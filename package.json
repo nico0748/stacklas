@@ -3,6 +3,9 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && pagefind --site dist",
@@ -13,8 +16,10 @@
   },
   "dependencies": {
     "astro": "^7.4.14",
+    "devicon": "^2.18.0",
     "js-yaml": "^5.5.1",
-    "pagefind": "^1.6.0"
+    "pagefind": "^1.6.0",
+    "simple-icons": "^16.40.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

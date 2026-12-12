@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:ansible/ansible-original.svg
 summary:
   ja: エージェントレスの構成管理・自動化ツール。SSHでサーバーに接続し、YAMLのPlaybookで設定を冪等に適用する。
   en: Agentless automation and configuration management.

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - embedded
+icon: devicon:duckdb/duckdb-original.svg
 summary:
   ja: 分析向けの組み込み型カラムナーデータベース。CSVやParquetを直接SQLで集計でき、「分析版SQLite」と呼ばれる。
   en: In-process analytical SQL database.

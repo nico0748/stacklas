@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:sqlalchemy/sqlalchemy-original.svg
 summary:
   ja: Pythonの定番ORM・SQLツールキット。Core（SQL式）とORMの2層構成。マイグレーションはAlembicと組み合わせる。
   en: Python SQL toolkit and ORM.

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:helm/helm-original.svg
 summary:
   ja: Kubernetesのパッケージマネージャ。アプリ一式のマニフェストを「チャート」として配布・設定・アップグレードする。
   en: The package manager for Kubernetes.

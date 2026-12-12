@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - server
+icon: si:vllm
 summary:
   ja: GPU向けの高スループットなLLM推論・サービングエンジン。PagedAttentionで効率よく多数のリクエストをさばく。
   en: High-throughput LLM inference and serving engine.

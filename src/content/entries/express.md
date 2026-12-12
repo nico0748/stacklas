@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:express/express-original.svg
 summary:
   ja: Node.jsの定番Webフレームワーク。ミドルウェアを組み合わせてAPIやWebサーバーを作る。
   en: Minimal Node.js web framework.

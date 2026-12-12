@@ -8,6 +8,7 @@ tags:
   - oss
   - paid
   - framework
+icon: devicon:qt/qt-original.svg
 summary:
   ja: C++製の老舗クロスプラットフォームアプリケーションフレームワーク。デスクトップ、組み込み、モバイルに対応。PythonからはPySide6で使える。
   en: Cross-platform C++ application framework.

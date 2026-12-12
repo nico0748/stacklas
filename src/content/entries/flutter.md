@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:flutter/flutter-original.svg
 summary:
   ja: Googleが開発したクロスプラットフォームUIフレームワーク。Dartで書いたコードからiOS・Android・Web・デスクトップアプリを作れる。
   en: Google's cross-platform UI toolkit (Dart).

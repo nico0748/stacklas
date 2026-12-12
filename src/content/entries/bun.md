@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:bun/bun-original.svg
 summary:
   ja: Zigで書かれた高速なJavaScript/TypeScriptランタイム。パッケージマネージャ・バンドラ・テストランナーを1つに統合している。
   en: Fast all-in-one JavaScript runtime and toolkit.

@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:claude/claude-original.svg
 summary:
   ja: Claude Codeを支えるエージェントの仕組みをライブラリとして使えるAnthropicのSDK。ツール実行、ファイル操作、MCP連携を備えたエージェントを作れる。Python版とTypeScript版がある。
   en: Build agents on the same harness that powers Claude Code.

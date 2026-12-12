@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:deno
 summary:
   ja: Node.jsの作者が開発したセキュアなJavaScript/TypeScriptランタイム。権限は明示的に許可する方式で、フォーマッタやLinterも内蔵。
   en: Secure-by-default JS/TS runtime.

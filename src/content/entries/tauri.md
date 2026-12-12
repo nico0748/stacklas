@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:tauri/tauri-original.svg
 summary:
   ja: Web技術でUIを作り、Rustのバックエンドで動く軽量デスクトップ・モバイルアプリフレームワーク。OSのWebViewを使うのでバイナリが小さい。
   en: Build small, secure desktop and mobile apps with a web frontend.

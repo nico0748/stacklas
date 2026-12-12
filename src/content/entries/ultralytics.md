@@ -11,6 +11,7 @@ category:
 tags:
   - oss
   - library
+icon: si:ultralytics
 summary:
   ja: YOLO系の物体検出・セグメンテーション・姿勢推定モデルを簡単に学習・推論できるライブラリ。ライセンスはAGPL（商用ライセンスあり）。
   en: YOLO models for detection, segmentation and pose.

@@ -9,6 +9,7 @@ tags:
   - freemium
   - saas
   - self-hosted
+icon: si:bitwarden
 summary:
   ja: オープンソースのパスワードマネージャ。クラウド版とセルフホスト版があり、ブラウザ拡張・モバイル・CLIで使える。
   en: Open source password manager.

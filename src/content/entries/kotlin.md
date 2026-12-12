@@ -6,6 +6,7 @@ category:
   sub: language
 tags:
   - oss
+icon: devicon:kotlin/kotlin-original.svg
 summary:
   ja: JetBrainsが開発したJVM言語。Javaと相互運用でき、Android開発の公式推奨言語。Kotlin Multiplatformでマルチプラットフォーム開発もできる。
   en: Modern JVM language, official for Android.
@@ -22,7 +23,4 @@ platforms:
   - android
 languages:
   - kotlin
-relations:
-  pairs:
-    - jetpack-compose
 ---

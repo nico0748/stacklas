@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:opentofu
 summary:
   ja: Terraformのライセンス変更を受けてLinux Foundation傘下で開発されているOSSフォーク。Terraformとほぼ互換のCLI（tofu）。
   en: Open source fork of Terraform.

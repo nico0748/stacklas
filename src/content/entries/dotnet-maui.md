@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:dot-net/dot-net-original.svg
 summary:
   ja: MicrosoftのC#製クロスプラットフォームUIフレームワーク。1つのコードベースでWindows・macOS・iOS・Androidアプリを作る。
   en: .NET Multi-platform App UI.

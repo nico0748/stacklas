@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:esbuild
 summary:
   ja: Goで書かれた非常に高速なJavaScript/TypeScriptバンドラ。多くのツールの内部でも使われている。
   en: Extremely fast JavaScript bundler.

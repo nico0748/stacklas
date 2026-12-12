@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:django/django-plain.svg
 summary:
   ja: 「全部入り」のPython Webフレームワーク。ORM、管理画面、認証、テンプレートなどを標準で備える。
   en: Batteries-included Python web framework.

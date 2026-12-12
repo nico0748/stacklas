@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:prisma/prisma-original.svg
 summary:
   ja: TypeScript向けのORM。スキーマファイルから型安全なクライアントを生成し、マイグレーションも管理する。
   en: Type-safe ORM for Node.js and TypeScript.

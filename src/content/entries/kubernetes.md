@@ -10,6 +10,7 @@ category:
 tags:
   - oss
   - server
+icon: devicon:kubernetes/kubernetes-original.svg
 summary:
   ja: コンテナのデプロイ・スケーリング・自己修復を自動化するオーケストレーションシステム。クラウドネイティブの事実上の標準。
   en: Production-grade container orchestration.
@@ -27,8 +28,6 @@ languages:
 relations:
   depends:
     - docker
-  pairs:
-    - helm
 ---
 
 ### kubectl

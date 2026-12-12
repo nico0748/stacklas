@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load as yamlLoad } from 'js-yaml';
 import metaJson from '../data/meta.json';
+import { resolveIcon } from './icons.mjs';
 
 export type Entry = CollectionEntry<'entries'>;
 type L10n = { ja?: string; en: string };
@@ -112,3 +113,17 @@ export const formatStars = (n?: number) =>
   n == null ? '' : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1)}k` : String(n);
 
 export const href = (path: string) => `${import.meta.env.BASE_URL.replace(/\/$/, '')}${path}`;
+
+/** カテゴリ色（global.css の [data-cat] と揃える） */
+export const categoryColors: Record<string, string> = {
+  languages: '#6366f1', web: '#0ea5e9', mobile: '#22c55e', desktop: '#84cc16', data: '#f59e0b',
+  ml: '#ec4899', vision: '#d946ef', ai: '#8b5cf6', security: '#ef4444', infra: '#14b8a6', devtools: '#64748b',
+};
+
+export type IconKind = 'devicon' | 'si' | 'file' | 'auto' | 'monogram';
+/** 表示用アイコン。devicon / si / 頭文字はビルド時に /icons/gen/<id>.svg を生成する */
+export function iconOf(e: Entry): { src: string; kind: IconKind; value: string } {
+  const r = resolveIcon(e.id, e.data.icon) as { kind: IconKind; value: string };
+  const src = r.kind === 'file' || r.kind === 'auto' ? href(`/icons/${r.value}`) : href(`/icons/gen/${e.id}.svg`);
+  return { ...r, src };
+}

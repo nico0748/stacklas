@@ -9,6 +9,7 @@ category:
 tags:
   - oss
   - library
+icon: devicon:scikitlearn/scikitlearn-original.svg
 summary:
   ja: Pythonの古典的機械学習ライブラリ。分類・回帰・クラスタリング・前処理・評価を統一されたAPI（fit/predict）で扱える。
   en: Machine learning in Python.

@@ -6,6 +6,7 @@ category:
   sub: iac
 tags:
   - cli
+icon: devicon:terraform/terraform-original.svg
 summary:
   ja: HashiCorp製のIaCツール。HCLでクラウド等のリソースを宣言し、plan/applyで差分を適用する。BSLライセンスで、OSSフォークにOpenTofuがある。
   en: Infrastructure as code tool by HashiCorp.

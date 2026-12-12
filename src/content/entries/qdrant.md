@@ -8,6 +8,7 @@ tags:
   - oss
   - server
   - freemium
+icon: si:qdrant
 summary:
   ja: Rust製のベクトルデータベース。フィルタつき近傍検索が得意で、セルフホストとクラウド版がある。
   en: Vector database and similarity search engine written in Rust.

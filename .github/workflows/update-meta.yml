@@ -1,7 +1,7 @@
 name: Update metadata
 
 # F-09: 定期実行で API からメタ情報を取得し src/data/meta.json を更新する。
-# 変更があれば main にコミットし、Cloudflare Pages の Git 連携が再ビルド・デプロイする。
+# 変更があれば main にコミットし、Vercel の Git 連携が再ビルド・デプロイする。
 on:
   schedule:
     - cron: '0 18 * * *' # 毎日 03:00 JST

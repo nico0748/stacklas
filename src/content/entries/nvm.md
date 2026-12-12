@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: si:nvm
 summary:
   ja: Node.jsのバージョンを切り替えるシェルスクリプト製のツール。.nvmrcでプロジェクトのバージョンを固定できる。
   en: Node Version Manager.

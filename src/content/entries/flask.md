@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - framework
+icon: devicon:flask/flask-original.svg
 summary:
   ja: 軽量なPython Webフレームワーク。最小構成から始めて拡張機能で必要な機能を足していく。
   en: Lightweight Python WSGI framework.

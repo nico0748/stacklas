@@ -6,6 +6,7 @@ category:
   sub: vector
 tags:
   - oss
+icon: devicon:postgresql/postgresql-original.svg
 summary:
   ja: PostgreSQLにベクトル型と近傍検索を追加する拡張機能。既存のPostgreSQLでRAGなどの埋め込み検索ができる。
   en: Vector similarity search for Postgres.

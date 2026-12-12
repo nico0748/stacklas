@@ -7,6 +7,7 @@ category:
 tags:
   - oss
   - cli
+icon: devicon:eslint/eslint-original.svg
 summary:
   ja: JavaScript/TypeScriptの定番Linter。ルールとプラグインでバグや好ましくない書き方を検出する。v9からFlat Config（eslint.config.js）が標準。
   en: Pluggable JavaScript linter.
