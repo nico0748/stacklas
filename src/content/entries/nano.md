@@ -3,13 +3,13 @@ name:
   en: GNU nano
 aliases:
   - nano
+icon: si:gnu
 category:
   main: devtools
   sub: editor
 tags:
   - oss
   - cli
-icon: devicon:nano/nano-original.svg
 summary:
   ja: 小さく覚えやすいターミナル用テキストエディタ（C製、GPL-3.0）。画面下部に操作キーが常に表示され、モードのないシンプルな操作で設定ファイルの編集やコミットメッセージの入力に向く。多くのLinuxディストリビューションで既定のエディタとして入っている。構文ハイライト、検索・置換、取り消しに対応。
   en: GNU nano, a small and friendly text editor.
