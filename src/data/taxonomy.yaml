@@ -182,3 +182,19 @@ languages:
   - { id: vlang, name: V }
   - { id: odin, name: Odin }
   - { id: smalltalk, name: Smalltalk }
+  - { id: assembly, name: Assembly }
+  - { id: scratch, name: Scratch }
+  - { id: scheme, name: Scheme }
+  - { id: glsl, name: GLSL }
+  - { id: hlsl, name: HLSL }
+  - { id: wgsl, name: WGSL }
+  - { id: systemverilog, name: Verilog / SystemVerilog }
+  - { id: vhdl, name: VHDL }
+  - { id: webassembly, name: WebAssembly }
+  - { id: lean, name: Lean }
+  - { id: raku, name: Raku }
+  - { id: coffeescript, name: CoffeeScript }
+  - { id: abap, name: ABAP }
+  - { id: apex, name: Apex }
+  - { id: forth, name: Forth }
+  - { id: rocq, name: Rocq }

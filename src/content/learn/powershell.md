@@ -167,7 +167,7 @@ $tools | Group-Object Lang | Select-Object Name, Count             # 言語ご�
 $tools | Select-Object Name, @{ Name = "K"; Expression = { $_.Stars / 1000 } } |
     ForEach-Object { "$($_.Name)=$($_.K)" }                        # pwsh=48 / pester=3.2 / vscode=170
 
-Get-ChildItem $PSHOME -File | Get-Member -MemberType Property | Select-Object -First 3 Name  # Attributes / CreationTime / CreationTimeUtc
+$tools[0] | Get-Member -MemberType NoteProperty       # Lang / Name / Stars（どんなプロパティがあるか調べる）
 ```
 
 `$_`（または `$PSItem`）は、パイプラインで今処理しているオブジェクトです。どんなプロパティを持つかは `Get-Member` で調べられます。`Format-*` は表示用なので、パイプラインの最後でだけ使います。

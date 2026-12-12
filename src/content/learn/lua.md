@@ -308,7 +308,7 @@ local ok2, msg = pcall(function()
   local value = assert(tonumber("abc"), "変換に失敗")   -- 偽ならエラー
   return value
 end)
-print(ok2, msg)                               -- false	（場所）: 変換に失敗
+print(ok2, msg)                               -- false	変換に失敗（版によっては先頭に場所が付く）
 ```
 
 `error` の第 2 引数を省略すると、メッセージの先頭に「ファイル名:行番号:」が付きます。`xpcall(f, debug.traceback)` を使うとスタックトレース付きでエラーを受け取れます。

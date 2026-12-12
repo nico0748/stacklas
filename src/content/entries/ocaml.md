@@ -8,7 +8,7 @@ tags:
   - oss
 icon: devicon:ocaml/ocaml-original.svg
 summary:
-  ja: 強い静的型付けと型推論を備えた、実用重視の関数型言語。ネイティブコードへの高速なコンパイルが特徴で、Jane Streetの取引システム、Semgrep・Infer・Flowなどの静的解析ツール、Rocq（旧Coq）に使われている。2026年6月の5.5ではモジュールを関数の引数に渡せるようになり、Stringに検索・置換の関数が増えた。
+  ja: 強い静的型付けと型推論を備えた、実用重視の関数型言語。ネイティブコードへの高速なコンパイルが特徴で、Jane Streetの取引システム、Semgrep・Infer・Flowなどの静的解析ツール、Rocq（旧Coq）に使われている。2026年6月の5.5では、引数に受け取ったモジュールに戻り値の型が依存する関数（modular explicits）が書けるようになり、Stringに検索・置換の関数が増えた。
   en: An industrial-strength functional programming language with an emphasis on expressiveness and safety.
 links:
   website: https://ocaml.org/

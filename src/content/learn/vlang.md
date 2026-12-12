@@ -461,10 +461,10 @@ v test .          # *_test.v をすべて実行
 
 ### よく使う標準ライブラリ
 
-`os`・`json`・`time`・`math` などは追加のインストールなしで使えます。JSON は構造体の定義から自動で変換されます。
+`os`・`json2`・`time`・`math` などは追加のインストールなしで使えます。JSON は構造体の定義から自動で変換されます（以前の `json` モジュールは削除され、`json2` に置き換わりました）。
 
 ```v
-import json
+import json2
 import os
 import time
 
@@ -475,12 +475,12 @@ struct Tool {
 
 fn main() {
 	tools := [Tool{'v', 37000}, Tool{'vlang-ui', 2300}]
-	text := json.encode(tools)
+	text := json2.encode(tools)
 	println(text) // [{"name":"v","stars":37000},{"name":"vlang-ui","stars":2300}]
 
 	os.write_file('tools.json', text) or { panic(err) }
 	data := os.read_file('tools.json') or { panic(err) }
-	decoded := json.decode([]Tool, data) or { panic(err) }
+	decoded := json2.decode[[]Tool](data) or { panic(err) }
 	println(decoded[0].name) // v
 
 	println(os.args) // コマンドライン引数

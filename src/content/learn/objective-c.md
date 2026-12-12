@@ -49,7 +49,7 @@ int main(void) {
         NSString *none = nil;
 
         NSLog(@"%ld %.1f %d %@", (long)count, price, ok, title); // 3 1.5 1 Stacklas
-        NSLog(@"%ld %.1f %ld", 7 / 2, 7 / 2.0, 7 % 2L);          // 3 3.5 1
+        NSLog(@"%d %.1f %d", 7 / 2, 7 / 2.0, 7 % 2);            // 3 3.5 1
         NSLog(@"%@ %@", anything, none);                         // Stacklas (null)
 
         NSNumber *n = @42;                // 数値をオブジェクトに包む（ボクシング）

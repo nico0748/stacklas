@@ -233,7 +233,7 @@ main(_) ->
     io:format("~p ~p~n", [maps:get(age, Older), maps:size(WithMail)]),  % 21 3
     io:format("~p~n", [lists:sort(maps:keys(User))]),     % [age,name]（キーの順序は決まっていない）
     Doubled = maps:map(fun(_K, V) -> V * 2 end, #{a => 1, b => 2}),
-    io:format("~p~n", [Doubled]),                         % #{a => 2,b => 4}
+    io:format("~p~n", [Doubled]),                         % #{a => 2,b => 4}（表示順はキーの順とは限らない）
     io:format("~p~n", [maps:is_key(name, User)]),         % true
 
     U = #user{name = "Bob"},                              % レコードの生成

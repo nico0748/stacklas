@@ -11,7 +11,7 @@ tags:
   - oss
 icon: devicon:haskell/haskell-original.svg
 summary:
-  ja: 遅延評価と強力な型推論を備えた純粋関数型言語。副作用を型（IO）で分けて扱うのが特徴で、金融系のバックエンド、Pandoc・ShellCheckなどのツール、コンパイラや型システムの研究に使われる。標準処理系GHCは2025年12月の9.14で初めて長期サポート（LTS）版の扱いになり、2026年12月に9.14.2が出た。
+  ja: 遅延評価と強力な型推論を備えた純粋関数型言語。副作用を型（IO）で分けて扱うのが特徴で、金融系のバックエンド、Pandoc・ShellCheckなどのツール、コンパイラや型システムの研究に使われる。標準処理系GHCは2025年12月の9.14で初めて長期サポート（LTS）版の扱いになった。
   en: An advanced, purely functional programming language with lazy evaluation and type inference.
 links:
   website: https://www.haskell.org/

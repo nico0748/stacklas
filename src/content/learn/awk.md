@@ -208,7 +208,7 @@ awk 'BEGIN {
   s = "Hello, AWK World"
   print length(s)                     # 16
   print substr(s, 8, 3)               # AWK（8 文字目から 3 文字）
-  print index(s, "World")             # 13（見つからなければ 0）
+  print index(s, "World")             # 12（見つからなければ 0）
   print toupper(s), tolower("ABC")    # HELLO, AWK WORLD abc
   t = s; n = gsub(/o/, "0", t)        # すべて置換（置換した数を返す）
   print t, n                          # Hell0, AWK W0rld 2

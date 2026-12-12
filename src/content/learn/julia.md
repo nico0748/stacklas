@@ -296,7 +296,7 @@ end
 
 sum_squares(10)                 # 1 回目はコンパイルを含む
 @time sum_squares(10^7)         # 実行時間とメモリ割り当てを表示
-@code_warntype sum_squares(10)  # 型が推論できていない箇所を調べる
+@code_warntype sum_squares(10)  # 型が推論できていない箇所を調べる（REPL 用。スクリプトでは using InteractiveUtils が必要）
 ```
 
 - 重い処理はトップレベルに書かず、関数の中に入れる

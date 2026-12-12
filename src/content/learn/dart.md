@@ -236,7 +236,7 @@ void main() {
   print(nums.map((n) => n * n).toList());        // [1, 4, 9, 25]
   print(nums.where((n) => n.isOdd).toList());    // [1, 3, 5]
   print(nums.reduce((a, b) => a + b));           // 11
-  print(nums.fold(0, (sum, n) => sum + n));      // 11
+  print(nums.fold<int>(0, (sum, n) => sum + n));      // 11
   print(nums.any((n) => n > 4));                 // true
   print(nums.sublist(1, 3));                     // [2, 3]
 

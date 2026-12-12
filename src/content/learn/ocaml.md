@@ -318,7 +318,7 @@ let () =
   Printf.printf "%b\n" (StringMap.mem "Cid" ages)  (* false *)
 ```
 
-OCaml 5.5 からは、モジュールをファンクターでなく普通の関数の引数として渡す書き方もできるようになりました。
+OCaml 5.5 からは、関数がモジュールを明示的な引数として受け取り、その型で戻り値の型を決められる「モジュール依存関数（modular explicits）」も使えます。
 
 ### 並列処理（Domain）
 

@@ -8,7 +8,7 @@ tags:
   - oss
 icon: devicon:crystal/crystal-original.svg
 summary:
-  ja: Ruby に似た読みやすい文法のまま、静的型付けと LLVM によるネイティブコンパイルで高速に動く言語。型推論で型注釈をほとんど書かずに済み、null の扱い漏れもコンパイル時に検出する。Web API や CLI ツールで使われ、2026年10月の 1.22 では型付きの定数宣言が入り、aarch64 Linux が Tier 1 サポートになった。
+  ja: Ruby に似た読みやすい文法のまま、静的型付けと LLVM によるネイティブコンパイルで高速に動く言語。型推論で型注釈をほとんど書かずに済み、null の扱い漏れもコンパイル時に検出する。Web API や CLI ツールで使われ、2026年10月の 1.22 では全ターゲットでネイティブのイベントループが使われるようになり、aarch64 Linux が Tier 1 サポートになった。
   en: A language for humans and computers, with Ruby-inspired syntax and statically type-checked native compilation.
 links:
   website: https://crystal-lang.org/
