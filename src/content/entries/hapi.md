@@ -16,7 +16,6 @@ summary:
 links:
   website: https://hapi.dev/
   repo: https://github.com/hapijs/hapi
-  docs: https://hapi.dev/tutorials/
 sources:
   github: hapijs/hapi
   npm: '@hapi/hapi'

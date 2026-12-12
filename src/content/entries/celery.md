@@ -13,7 +13,6 @@ summary:
   ja: Python の分散タスクキューの定番。関数を @app.task にするだけで、Redis や RabbitMQ をブローカーにしてワーカーで非同期実行でき、リトライ、定期実行（celery beat）、chain・group・chord によるワークフロー（Canvas）を備える。Django・Flask・FastAPI のバックグラウンド処理で広く使われ、Airflow の CeleryExecutor の土台でもある。BSD-3-Clause。
   en: Distributed task queue.
 links:
-  website: https://celeryq.dev/
   repo: https://github.com/celery/celery
   docs: https://docs.celeryq.dev/
 sources:

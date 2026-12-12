@@ -18,7 +18,6 @@ summary:
 links:
   website: https://tanstack.com/table
   repo: https://github.com/TanStack/table
-  docs: https://tanstack.com/table/latest/docs/introduction
 sources:
   github: TanStack/table
   npm: '@tanstack/react-table'

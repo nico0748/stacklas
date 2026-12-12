@@ -12,7 +12,6 @@ summary:
   ja: 設定をほぼ持たないKotlin用のLinter兼フォーマッタ。Kotlin公式のコーディング規約に沿ってチェックし、--formatで自動修正する。設定は.editorconfigで行い、Gradleプラグイン（ktlint-gradle・Spotless）経由で使われることも多い。
   en: An anti-bikeshedding Kotlin linter with built-in formatter.
 links:
-  website: https://pinterest.github.io/ktlint/
   repo: https://github.com/pinterest/ktlint
 sources:
   github: pinterest/ktlint

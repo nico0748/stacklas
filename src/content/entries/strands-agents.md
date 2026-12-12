@@ -18,7 +18,6 @@ summary:
 links:
   website: https://strandsagents.com/
   repo: https://github.com/strands-agents/harness-sdk
-  docs: https://strandsagents.com/docs/user-guide/quickstart/overview/
 sources:
   github: strands-agents/harness-sdk
   pypi: strands-agents

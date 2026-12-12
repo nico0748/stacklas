@@ -15,7 +15,7 @@ summary:
   ja: Microsoft 365・Power Platform と統合されたローコードのAIエージェント開発サービス（旧 Power Virtual Agents）。指示・ナレッジ（SharePoint・Web・ファイル）・トピック・ツール（Power Automate・コネクタ・MCP）を組み合わせ、Teams や Web に公開できる。利用量に応じた有料。
   en: Low-code platform to build AI agents for Microsoft 365 and beyond.
 links:
-  website: https://www.microsoft.com/microsoft-copilot/microsoft-copilot-studio
+  website: https://www.microsoft.com/en-us/microsoft-365-copilot/microsoft-copilot-studio
   docs: https://learn.microsoft.com/microsoft-copilot-studio/
 license: Proprietary
 platforms:

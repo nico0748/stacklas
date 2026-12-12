@@ -15,7 +15,6 @@ summary:
   ja: Googleが開発した初代Angular（1.x系）。双方向データバインディングとディレクティブでSPAを作る。2021年末で公式サポートが終了（EOL）しており新規採用は非推奨。後継のAngular（2以降）とは別物で、移行は実質的に作り直しになる。
   en: AngularJS — HTML enhanced for web apps (end of life).
 links:
-  website: https://angularjs.org/
   repo: https://github.com/angular/angular.js
   docs: https://docs.angularjs.org/
 sources:
