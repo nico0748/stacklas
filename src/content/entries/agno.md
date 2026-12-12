@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Python製のエージェントフレームワーク兼運用基盤（旧phidata）。エージェント・チーム・ワークフロー、メモリ・ナレッジ（RAG）、ツール・MCP連携を備え、AgentOSでエージェントをAPI／MCPサーバーとして常駐化できる。管理UI（os.agno.com）はホスト型。既定で匿名テレメトリを送る（AGNO_TELEMETRY=false で無効化）。Apache-2.0。
   en: The programming language for agentic software.
+useCases:
+  - メモリやRAG付きのPythonエージェントを手早く作りたいとき
+  - 作ったエージェントをAgentOSでAPIやMCPサーバーとして常駐させたいとき
+  - 複数エージェントのチームやワークフローを組みたいとき
 links:
   website: https://agno.com/
   repo: https://github.com/agno-agi/agno

@@ -12,6 +12,10 @@ icon: si:langflow
 summary:
   ja: Python 製のビジュアルな AI エージェント・RAG 構築ツール。コンポーネントを Python で拡張でき、フローは API・MCP サーバーとして公開できる。DataStax 経由で現在は IBM 傘下。MIT ライセンス。
   en: Low-code tool for building and deploying AI-powered agents and workflows.
+useCases:
+  - ビジュアルにAIエージェントやRAGのフローを組みたいとき
+  - Pythonで独自コンポーネントを書いてフローに組み込みたいとき
+  - 作ったフローをAPIやMCPサーバーとして公開したいとき
 links:
   website: https://www.langflow.org/
   repo: https://github.com/langflow-ai/langflow

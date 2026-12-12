@@ -11,6 +11,10 @@ tags:
 summary:
   ja: Spotify 製の、Python でバッチジョブのパイプラインを組むライブラリ。Task クラスに requires（依存）・output（成果物）・run を書くと依存関係を解決し、成果物が既にあるタスクは再実行しない冪等な実行を行う。中央スケジューラ（luigid）の UI で依存グラフを確認できる。スケジュール機能は持たず cron などと組み合わせる。Apache-2.0。新規採用は Airflow などが主流だが、今も保守され既存の利用は多い。
   en: Python module that helps you build complex pipelines of batch jobs.
+useCases:
+  - Pythonでバッチジョブの依存関係を書いて順に実行したいとき
+  - 成果物が既にあるタスクを飛ばして再実行したいとき
+  - 既存のLuigiパイプラインを保守・拡張するとき
 links:
   repo: https://github.com/spotify/luigi
   docs: https://luigi.readthedocs.io/

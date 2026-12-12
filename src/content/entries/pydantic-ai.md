@@ -14,6 +14,10 @@ icon: si:pydantic
 summary:
   ja: Pydanticチーム製の型安全なPython向けエージェントフレームワーク。出力をPydanticモデルで検証し、依存性注入・ツール・MCP・Temporalによる耐久実行に対応。モデル非依存でLogfire（OpenTelemetry）で計測できる。MITライセンス。
   en: AI Agent Framework, the Pydantic way.
+useCases:
+  - LLMの出力をPydanticモデルで検証しながら型安全に扱いたいとき
+  - FastAPIのような書き心地でPythonのエージェントを作りたいとき
+  - Logfireでエージェントの動作を計測・可視化したいとき
 links:
   website: https://pydantic.dev/docs/ai/
   repo: https://github.com/pydantic/pydantic-ai

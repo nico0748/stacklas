@@ -17,6 +17,10 @@ icon: devicon:redux/redux-original.svg
 summary:
   ja: アプリ全体の状態を1つのストアで予測可能に管理する状態管理ライブラリ。現在は公式のRedux Toolkit（createSlice・configureStore・RTK Query）で書くのが標準で、DevToolsによるタイムトラベルデバッグが強み。React以外でも使える。
   en: A predictable state container for JavaScript apps.
+useCases:
+  - 大規模なアプリの状態を 1 つのストアで予測可能に管理したいとき
+  - DevTools のタイムトラベルで状態の変化を追いたいとき
+  - RTK Query で API のキャッシュも状態管理に含めたいとき
 links:
   website: https://redux.js.org/
   repo: https://github.com/reduxjs/redux

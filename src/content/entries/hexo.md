@@ -15,6 +15,10 @@ icon: si:hexo
 summary:
   ja: Node.js製のブログ向け静的サイトジェネレーター。Markdownで記事を書き、豊富なテーマとプラグインでサイトを生成してGitHub Pagesなどへデプロイできる。日本語・中国語圏の個人ブログや技術ブログで広く使われている。
   en: A fast, simple & powerful blog framework, powered by Node.js.
+useCases:
+  - Markdown で書いた技術ブログを GitHub Pages に公開したいとき
+  - 豊富なテーマから選んで個人ブログを作りたいとき
+  - Node.js 環境でブログ向けの静的サイトを生成したいとき
 links:
   website: https://hexo.io/
   repo: https://github.com/hexojs/hexo

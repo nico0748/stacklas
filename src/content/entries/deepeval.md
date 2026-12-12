@@ -14,6 +14,10 @@ tags:
 summary:
   ja: LLM アプリのユニットテスト・評価フレームワーク。pytest と同じ感覚でテストケースを書き、G-Eval・回答関連性・忠実性（faithfulness）・ハルシネーションなどの指標を LLM-as-a-judge で計測できる。RAG・エージェント・会話の評価にも対応し、レッドチーミングは姉妹プロジェクトの DeepTeam で行う。Confident AI が開発し、結果は同社のクラウドでも閲覧できる。Apache-2.0。
   en: The LLM Evaluation Framework.
+useCases:
+  - pytestと同じ感覚でLLMアプリのテストを書きたいとき
+  - RAGの回答の忠実性やハルシネーションを指標で測りたいとき
+  - LLMアプリの品質評価をCIに組み込みたいとき
 links:
   website: https://deepeval.com/
   repo: https://github.com/confident-ai/deepeval

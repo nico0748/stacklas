@@ -16,6 +16,10 @@ icon: si:sonatype
 summary:
   ja: Sonatype製のアーティファクトリポジトリ。Maven・npm・PyPI・NuGet・Dockerなどのプライベートリポジトリとプロキシ（キャッシュ）をセルフホストで提供する。3.77以降のバイナリ配布はCommunity Edition（無料、PostgreSQL対応、コンポーネント数などの上限あり）と有償のProになり、OSS版バイナリは終了した（EPLのコアのソースはnexus-publicで公開継続）。
   en: Universal artifact repository manager.
+useCases:
+  - 社内向けのMavenやnpmのプライベートリポジトリを自前で立てたいとき
+  - 外部レジストリをキャッシュしてビルドを安定・高速化したいとき
+  - Dockerイメージなど複数形式の成果物をセルフホストで管理したいとき
 links:
   website: https://www.sonatype.com/products/sonatype-nexus-repository
   repo: https://github.com/sonatype/nexus-public

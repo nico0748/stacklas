@@ -16,6 +16,10 @@ icon: devicon:payloadcms/payloadcms-original.svg
 summary:
   ja: TypeScriptで設定を書くヘッドレスCMS兼アプリフレームワーク。v3からNext.jsアプリ内に直接組み込む形になり、管理画面・REST/GraphQL API・型安全なLocal APIを提供する。DBはPostgreSQL・MongoDB・SQLiteに対応。MITライセンスで、2025年にFigmaが買収した。
   en: The Next.js headless CMS and app framework.
+useCases:
+  - Next.js アプリの中に管理画面付きの CMS を組み込みたいとき
+  - TypeScript のコードでコンテンツの型と API を定義したいとき
+  - セルフホストできる MIT の CMS を PostgreSQL で動かしたいとき
 links:
   website: https://payloadcms.com/
   repo: https://github.com/payloadcms/payload

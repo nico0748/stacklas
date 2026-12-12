@@ -14,6 +14,10 @@ tags:
 summary:
   ja: エンタープライズ統合パターン（EIP）を実装した Java の統合フレームワーク。300 以上のコンポーネントで HTTP・Kafka・JMS・ファイル・DB・SaaS などをつなぐ「ルート」を Java・YAML・XML の DSL で書き、Spring Boot や Quarkus の上で動かす。Camel JBang で単一ファイルからすぐ試せる。Apache-2.0。
   en: Open source integration framework that lets you quickly integrate systems consuming or producing data.
+useCases:
+  - KafkaやJMS、ファイル、DBなど異なるシステムをJavaでつなぎたいとき
+  - エンタープライズ統合パターンに沿って連携処理を書きたいとき
+  - Spring BootやQuarkusのアプリにデータ連携ルートを組み込みたいとき
 links:
   website: https://camel.apache.org/
   repo: https://github.com/apache/camel

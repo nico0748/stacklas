@@ -13,6 +13,10 @@ icon: si:aiohttp
 summary:
   ja: asyncio用の非同期HTTPクライアント兼サーバーフレームワーク。クライアントとしては多数のリクエストを並行処理するスクレイピングやAPI連携で、サーバーとしてはWebSocket対応の軽量Webアプリで使われる。
   en: Asynchronous HTTP client/server framework for asyncio and Python.
+useCases:
+  - Python で多数の HTTP リクエストを並行して送りたいとき
+  - asyncio ベースで WebSocket 対応の軽量サーバーを作りたいとき
+  - 非同期のスクレイピングや API 連携を書きたいとき
 links:
   website: https://docs.aiohttp.org/
   repo: https://github.com/aio-libs/aiohttp

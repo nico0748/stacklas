@@ -15,6 +15,10 @@ icon: devicon:solidjs/solidjs-original.svg
 summary:
   ja: 仮想DOMを使わず、シグナルによる細粒度リアクティビティでDOMを直接更新するUIライブラリ。JSXで書けReactに近い書き味だが、コンポーネント関数は一度しか実行されない。2026年に2.0が安定版となり、メタフレームワークはSolidStart。
   en: Simple and performant reactivity for building user interfaces.
+useCases:
+  - React に近い JSX で仮想 DOM なしの高速な UI を作りたいとき
+  - 細粒度のリアクティビティで必要な部分だけ更新したいとき
+  - SolidStart でフルスタックアプリを作りたいとき
 links:
   website: https://www.solidjs.com/
   repo: https://github.com/solidjs/solid

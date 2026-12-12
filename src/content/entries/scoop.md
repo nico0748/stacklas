@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Windows向けのコマンドライン用インストーラ。管理者権限なしでユーザーのホーム配下にアプリを入れ、PATHを汚さずシムで管理する。開発者向けのCLIツールが充実しており、bucket（extras・versionsなど）を追加してGUIアプリや旧バージョンも扱える。
   en: A command-line installer for Windows.
+useCases:
+  - 管理者権限がないWindows環境で開発ツールを入れたいとき
+  - WindowsでCLIツールをユーザーのホーム配下にまとめて管理したいとき
+  - bucketを追加して特定の旧バージョンのツールを入れたいとき
 links:
   website: https://scoop.sh/
   repo: https://github.com/ScoopInstaller/Scoop

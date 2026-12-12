@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Go 製の開発者向けヘルスチェック兼ステータスページ。YAML にエンドポイントと条件（ステータスコード・応答時間・レスポンス本文・証明書の期限など）を書くだけで監視し、Slack・PagerDuty・Discord などへ通知する。HTTP 以外に TCP・ICMP・DNS も扱える。Apache-2.0。
   en: Automated developer-oriented status page.
+useCases:
+  - YAML にエンドポイントと条件を書くだけでヘルスチェックしたいとき
+  - ステータスコードや証明書の期限まで条件にして監視したいとき
+  - 監視設定を Git でコードとして管理したいとき
 links:
   website: https://gatus.io/
   repo: https://github.com/TwiN/gatus

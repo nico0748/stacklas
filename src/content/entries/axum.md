@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Tokioチームが開発するRustのWebフレームワーク。マクロに頼らずエクストラクターとトレイトでハンドラーを書き、ミドルウェアはTower/tower-httpのエコシステムをそのまま使える。現在Rustで最も使われているWebフレームワークの一つ（アイコンは親プロジェクトのTokio）。
   en: HTTP routing and request handling library for Rust that focuses on ergonomics and modularity.
+useCases:
+  - Tokio ベースで Rust の Web API を書きたいとき
+  - Tower のミドルウェアを再利用してサーバーを組み立てたいとき
+  - マクロに頼らない型安全なハンドラーで Rust のサーバーを作りたいとき
 links:
   repo: https://github.com/tokio-rs/axum
   docs: https://docs.rs/axum

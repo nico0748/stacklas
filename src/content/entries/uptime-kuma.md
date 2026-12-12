@@ -14,6 +14,10 @@ icon: si:uptimekuma
 summary:
   ja: セルフホスト型の死活監視ツール。HTTP(S)・TCP・Ping・DNS・Docker コンテナなどを監視し、Slack・Discord・メール等へ通知、ステータスページも公開できる。MIT。
   en: A fancy self-hosted monitoring tool.
+useCases:
+  - 自宅サーバーや VPS で Web 画面から死活監視を設定したいとき
+  - サービスが落ちたら Slack や Discord に通知したいとき
+  - セルフホストでステータスページを公開したいとき
 links:
   website: https://uptime.kuma.pet/
   repo: https://github.com/louislam/uptime-kuma

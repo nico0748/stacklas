@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Git リポジトリ・CI・Slack などに漏れたシークレットを検出する SaaS。公開 GitHub 全体の監視や、500 種以上の検出器と有効性チェック、インシデント管理を備える。CLI の ggshield（MIT）でローカル・pre-commit・CI からスキャンでき、API キーで GitGuardian の検出エンジンを呼び出す。小規模チーム向けの無料枠あり。
   en: Secrets detection and remediation platform; ggshield is its CLI.
+useCases:
+  - 社内のリポジトリや Slack に漏れたシークレットを継続監視したいとき
+  - 公開 GitHub 上に自社の鍵が漏れていないか監視したいとき
+  - 検出したシークレットの対応をインシデントとして管理したいとき
 links:
   website: https://www.gitguardian.com/
   repo: https://github.com/GitGuardian/ggshield

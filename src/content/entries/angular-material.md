@@ -15,6 +15,10 @@ icon: devicon:angularmaterial/angularmaterial-original.svg
 summary:
   ja: Angularチームが開発するMaterial Design（M3）準拠の公式UIコンポーネントライブラリ。アクセシビリティ・国際化・テーマ機能を備え、振る舞いだけを提供するComponent Dev Kit（CDK）も含む。Angularアプリの標準的な選択肢。
   en: Material Design components for Angular.
+useCases:
+  - Angular アプリに公式の UI コンポーネントを使いたいとき
+  - Material Design に沿った画面を作りたいとき
+  - CDK で見た目を持たない振る舞いだけを使いたいとき
 links:
   website: https://material.angular.dev/
   repo: https://github.com/angular/components

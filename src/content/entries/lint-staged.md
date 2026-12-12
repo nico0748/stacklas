@@ -11,6 +11,10 @@ icon: devicon:git/git-original.svg
 summary:
   ja: Gitでステージされたファイルだけに対してLinterやフォーマッタを実行するツール。pre-commitフックから呼び出し、変更したファイルだけを高速にチェック・自動修正する。Huskyとの組み合わせが定番。
   en: Run tasks like formatters and linters against staged git files.
+useCases:
+  - ステージしたファイルだけに Linter やフォーマッタをかけたいとき
+  - 大きなリポジトリでもコミット前のチェックを速く済ませたいとき
+  - Husky の pre-commit フックから自動修正を走らせたいとき
 links:
   repo: https://github.com/lint-staged/lint-staged
   docs: https://github.com/lint-staged/lint-staged#readme

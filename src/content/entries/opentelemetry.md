@@ -16,6 +16,10 @@ icon: devicon:opentelemetry/opentelemetry-original.svg
 summary:
   ja: トレース・メトリクス・ログを収集・送信するためのベンダー中立な仕様・SDK・Collector 群。OTLP で Jaeger・Prometheus・各種 SaaS へ送れる。CNCF プロジェクト、Apache-2.0。
   en: High-quality, ubiquitous, and portable telemetry to enable effective observability.
+useCases:
+  - 特定ベンダーに縛られずにアプリを計装したいとき
+  - トレース・メトリクス・ログの送信先を後から切り替えたいとき
+  - Collector でテレメトリを受けて複数の宛先へ振り分けたいとき
 links:
   website: https://opentelemetry.io/
   repo: https://github.com/open-telemetry/opentelemetry-collector

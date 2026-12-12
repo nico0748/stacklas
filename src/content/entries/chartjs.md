@@ -15,6 +15,10 @@ icon: devicon:chartjs/chartjs-original.svg
 summary:
   ja: Canvasに描画するシンプルなチャートライブラリ。棒・折れ線・円・レーダーなど8種類の基本グラフを少ない設定で描け、アニメーションとレスポンシブ対応が標準。手軽さから管理画面やブログで広く使われている。
   en: Simple yet flexible JavaScript charting library for the modern web.
+useCases:
+  - 管理画面に棒グラフや折れ線グラフを手軽に表示したいとき
+  - 少ない設定でアニメーション付きのグラフを描きたいとき
+  - ブログ記事にシンプルなグラフを埋め込みたいとき
 links:
   website: https://www.chartjs.org/
   repo: https://github.com/chartjs/Chart.js

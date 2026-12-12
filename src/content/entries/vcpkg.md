@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Microsoft製のC/C++ライブラリマネージャ。数千のライブラリをソースからビルドして導入し、CMakeやMSBuildと統合できる。vcpkg.json（マニフェスト）で依存を宣言し、ビルド済みバイナリのキャッシュにも対応。Windows・Linux・macOSで使える。
   en: C++ Library Manager for Windows, Linux, and MacOS.
+useCases:
+  - Visual StudioのC++プロジェクトにライブラリを簡単に追加したいとき
+  - CMakeプロジェクトの依存ライブラリをマニフェストで宣言したいとき
+  - Windows・Linux・macOSで同じC++ライブラリ構成をそろえたいとき
 links:
   website: https://vcpkg.io/
   repo: https://github.com/microsoft/vcpkg

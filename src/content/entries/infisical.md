@@ -13,6 +13,10 @@ tags:
 summary:
   ja: オープンソースのシークレット管理プラットフォーム。環境ごとのシークレット管理、CLI による注入、Kubernetes Operator、動的シークレット、証明書管理、シークレットスキャンを備える。セルフホスト可。本体は MIT、ee ディレクトリは商用ライセンス。
   en: Open-source platform for secrets, certificates, and privileged access management.
+useCases:
+  - シークレット管理をオープンソースでセルフホストしたいとき
+  - 環境ごとのシークレットを CLI でアプリに注入したいとき
+  - Kubernetes へのシークレット配布もまとめて管理したいとき
 links:
   website: https://infisical.com/
   repo: https://github.com/Infisical/infisical

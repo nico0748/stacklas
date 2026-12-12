@@ -13,6 +13,10 @@ icon: devicon:llvm/llvm-original.svg
 summary:
   ja: LLVMプロジェクトのC/C++/Objective-C向けコードフォーマッタ。LLVM・Google・Chromium・Mozillaなどの既定スタイルを基に.clang-formatで細かく設定でき、Java・JavaScript・Protocol Buffersにも対応する。C/C++の事実上の標準フォーマッタ。
   en: A tool to format C/C++/Java/JavaScript/JSON/Objective-C/Protobuf/C# code.
+useCases:
+  - C/C++ のコードの書式をチームで統一したいとき
+  - Google や LLVM のスタイルに沿って自動整形したいとき
+  - Protocol Buffers の定義ファイルも同じ設定で整形したいとき
 links:
   website: https://clang.llvm.org/docs/ClangFormat.html
   repo: https://github.com/llvm/llvm-project

@@ -11,6 +11,10 @@ icon: devicon:ghidra/ghidra-original.svg
 summary:
   ja: NSAが公開したソフトウェアリバースエンジニアリングツール。逆アセンブル・デコンパイル・スクリプト（Java/Python）による解析ができる。
   en: Software reverse engineering framework by NSA.
+useCases:
+  - 無料でバイナリを逆アセンブル・デコンパイルして解析したいとき
+  - CTF のリバースエンジニアリング問題を解きたいとき
+  - マルウェア検体の処理をスクリプトで自動解析したいとき
 links:
   website: https://ghidra-sre.org/
   repo: https://github.com/NationalSecurityAgency/ghidra

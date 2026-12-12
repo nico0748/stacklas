@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Chakra UIチームが作る、ビルド時にアトミックCSSを生成するCSS-in-JS。css()やパターン・レシピを型安全なオブジェクト記法で書き、デザイントークンとテーマを扱える。実行時にスタイルを注入しないためServer Componentsとも使える。2026年9月のv2でOxcベースのRustエンジンになり大幅に高速化した。
   en: Build modern websites using build time and type-safe CSS-in-JS.
+useCases:
+  - Server Components でも使える型安全な CSS-in-JS を使いたいとき
+  - デザイントークンとレシピでデザインシステムを作りたいとき
+  - Tailwind のクラス文字列ではなくオブジェクト記法でスタイルを書きたいとき
 links:
   website: https://panda-css.com/
   repo: https://github.com/chakra-ui/panda

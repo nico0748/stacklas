@@ -16,6 +16,10 @@ tags:
 summary:
   ja: AutoGen 0.2系の開発者らが立ち上げたコミュニティ主導のマルチエージェントフレームワーク（旧AutoGenフォーク）。v1.0で新API（import ag2、Agent）に刷新され、旧API（import autogen、ConversableAgent等）は ag2-classic に分離。v1.0は旧APIと非互換のため、既存コードは ag2-classic に固定する。Apache-2.0。
   en: "AG2 (formerly AutoGen): The Open-Source AgentOS."
+useCases:
+  - AutoGen 0.2系の書き方を引き継いでマルチエージェントを作りたいとき
+  - 既存のAutoGen 0.2系コードをag2-classicで動かし続けたいとき
+  - コミュニティ主導のPython製マルチエージェント基盤を使いたいとき
 links:
   website: https://ag2.ai/
   repo: https://github.com/ag2ai/ag2

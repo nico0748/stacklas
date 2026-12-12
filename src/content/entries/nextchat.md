@@ -14,6 +14,10 @@ tags:
 summary:
   ja: 軽量で高速なChatGPT風チャットUI（旧ChatGPT-Next-Web、Next.js製、MIT）。Vercelへのワンクリックデプロイで自分専用のWebアプリを手軽に立てられることで広まり、OpenAI・Claude・Gemini・DeepSeekなどのAPIに対応し、プロンプトのテンプレート（マスク）、MCP、PWA、Tauri製の小さなデスクトップアプリを備える。アクセスパスワード（CODE）で公開範囲を制限できる。SaaS版と企業向け版もある。
   en: Light and fast AI assistant, with Claude, DeepSeek, GPT and Gemini support.
+useCases:
+  - Vercelにワンクリックで自分専用のChatGPT風Webアプリを立てたいとき
+  - アクセスパスワードで限られた人にだけAIチャットを公開したいとき
+  - 軽量なデスクトップアプリで各社のAPIを使いたいとき
 links:
   website: https://nextchat.club/
   repo: https://github.com/ChatGPTNextWeb/NextChat

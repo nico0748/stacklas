@@ -11,6 +11,10 @@ icon: si:esbuild
 summary:
   ja: Goで書かれた非常に高速なJavaScript/TypeScriptバンドラ。多くのツールの内部でも使われている。
   en: Extremely fast JavaScript bundler.
+useCases:
+  - TypeScript を設定なしで一瞬でバンドルしたいとき
+  - CLI ツールや Lambda 関数を 1 ファイルにまとめたいとき
+  - 既存のビルドが遅くて開発サイクルを速くしたいとき
 links:
   website: https://esbuild.github.io/
   repo: https://github.com/evanw/esbuild

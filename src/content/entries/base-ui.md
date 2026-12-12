@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Radix UI・Material UI・Floating UIの作者陣が作る、スタイルなしのReactコンポーネントライブラリ。アクセシビリティと操作性を担い、見た目はTailwindや素のCSSで自由に付けられる。2025年12月にv1.0。shadcn/uiの新規既定の土台（2026年7月〜）。
   en: Unstyled UI components for building accessible web apps and design systems.
+useCases:
+  - 見た目を自由に付けられるアクセシブルな React 部品を使いたいとき
+  - shadcn/ui の土台を Base UI で構成したいとき
+  - Tailwind でスタイルを付けたヘッドレス UI を作りたいとき
 links:
   website: https://base-ui.com/
   repo: https://github.com/mui/base-ui

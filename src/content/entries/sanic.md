@@ -14,6 +14,10 @@ icon: si:sanic
 summary:
   ja: async/awaitで書くPythonの高速なWebサーバー兼フレームワーク。ASGIサーバーを別に用意せず自前のサーバーで本番運用でき、マルチワーカー・WebSocket・ストリーミングを標準で扱える。
   en: Build fast. Run fast.
+useCases:
+  - ASGI サーバーを別に用意せず非同期な Python の API を本番運用したいとき
+  - Python で WebSocket やストリーミングを扱うサーバーを書きたいとき
+  - マルチワーカーで Python の Web サーバーを手軽にスケールさせたいとき
 links:
   website: https://sanic.dev/
   repo: https://github.com/sanic-org/sanic

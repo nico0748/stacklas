@@ -11,6 +11,10 @@ icon: si:lefthook
 summary:
   ja: Evil Martians製のGo製Gitフックマネージャ。単一バイナリで言語を問わず使え、lefthook.ymlにコマンドを書くと並列実行やステージ済みファイルの絞り込みができる。
   en: Fast and powerful Git hooks manager for any type of projects.
+useCases:
+  - Node.js 以外のプロジェクトでも Git フックを管理したいとき
+  - 複数のチェックを並列に動かしてコミット前の待ち時間を減らしたいとき
+  - モノレポで言語の違うツールのフックを1つの YAML で管理したいとき
 links:
   website: https://lefthook.dev/
   repo: https://github.com/evilmartians/lefthook

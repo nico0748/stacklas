@@ -13,6 +13,10 @@ icon: devicon:neovim/neovim-original.svg
 summary:
   ja: Vimを近代化したモーダルテキストエディタ。Luaによる設定、組み込みLSPクライアント、Tree-sitterを備える。
   en: Hyperextensible Vim-based text editor.
+useCases:
+  - Lua で設定を書いてエディタを自分好みに作り込みたいとき
+  - ターミナル上で LSP の補完や定義ジャンプを使いたいとき
+  - Vim のキー操作のままモダンなプラグイン環境に移りたいとき
 links:
   website: https://neovim.io/
   repo: https://github.com/neovim/neovim

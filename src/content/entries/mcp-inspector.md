@@ -16,6 +16,10 @@ icon: si:modelcontextprotocol
 summary:
   ja: MCP公式のサーバー検証・デバッグツール。Web UI・CLI・TUIでツール/リソース/プロンプトの一覧や呼び出しを試せる。v2で構成が刷新（プロキシ廃止、ポート6274のみ、サーバー一覧は ~/.mcp-inspector/mcp.json）。v1は2027年1月1日でサポート終了。ライセンスはMITからApache-2.0へ移行中。
   en: Visual testing tool for MCP servers.
+useCases:
+  - 自作のMCPサーバーのツールを手動で呼び出して確認したいとき
+  - MCPサーバーの不具合をクライアントなしでデバッグしたいとき
+  - CLIでMCPサーバーの動作確認を自動化したいとき
 links:
   website: https://modelcontextprotocol.io/docs/tools/inspector
   repo: https://github.com/modelcontextprotocol/inspector

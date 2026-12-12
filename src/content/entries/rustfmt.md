@@ -13,6 +13,10 @@ icon: devicon:rust/rust-original.svg
 summary:
   ja: Rustの公式フォーマッタ。Rust公式スタイルガイドに沿って整形し、rustupのコンポーネントとして配布される。cargo fmtから呼び出すのが一般的で、rustfmt.tomlで行幅などを調整できる（一部の設定はnightly限定）。
   en: Format Rust code.
+useCases:
+  - Rust のコードを公式スタイルに統一したいとき
+  - cargo fmt で CI に書式チェックを入れたいとき
+  - 行幅などの整形ルールを rustfmt.toml で調整したいとき
 links:
   repo: https://github.com/rust-lang/rustfmt
   docs: https://rust-lang.github.io/rustfmt/

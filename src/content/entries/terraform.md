@@ -10,6 +10,10 @@ icon: devicon:terraform/terraform-original.svg
 summary:
   ja: HashiCorp製のIaCツール。HCLでクラウド等のリソースを宣言し、plan/applyで差分を適用する。BSLライセンスで、OSSフォークにOpenTofuがある。
   en: Infrastructure as code tool by HashiCorp.
+useCases:
+  - AWSなどのクラウドリソースをコードで管理したいとき
+  - インフラ変更の影響をplanで確認してから適用したいとき
+  - 複数のクラウドやSaaSの設定を同じ書き方で管理したいとき
 links:
   website: https://www.terraform.io/
   repo: https://github.com/hashicorp/terraform

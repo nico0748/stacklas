@@ -15,6 +15,9 @@ icon: si:primevue
 summary:
   ja: PrimeTek社のVue向けUIコンポーネント集。データテーブル・チャート・フォームなど90以上の部品を持つ。2026年7月のv5から独自のPrimeUI License（個人・小規模組織・非営利は無償、それ以外は有料）になりOSSではない。v4まではMIT。
   en: Next-generation UI component suite for Vue.
+useCases:
+  - Vue で業務アプリ向けの部品を一通り揃えたいとき
+  - 既存の PrimeVue v4 以前のアプリを保守したいとき
 links:
   website: https://primevue.dev/
 sources:

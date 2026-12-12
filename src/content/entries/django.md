@@ -11,6 +11,10 @@ icon: devicon:django/django-plain.svg
 summary:
   ja: 「全部入り」のPython Webフレームワーク。ORM、管理画面、認証、テンプレートなどを標準で備える。
   en: Batteries-included Python web framework.
+useCases:
+  - 管理画面付きの Web アプリを Python で素早く作りたいとき
+  - ORM や認証を標準機能で揃えて開発を始めたいとき
+  - コンテンツ管理が中心の中〜大規模サイトを作りたいとき
 links:
   website: https://www.djangoproject.com/
   repo: https://github.com/django/django

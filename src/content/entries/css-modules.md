@@ -14,6 +14,10 @@ icon: si:cssmodules
 summary:
   ja: クラス名をファイル単位のローカルスコープにするCSSの書き方（仕様）。*.module.css をJavaScriptからimportすると一意なクラス名に変換されるため、名前の衝突を気にせず普通のCSSが書ける。Vite・Next.js・webpack（css-loader）などが標準で対応している。
   en: CSS files in which all class names and animation names are scoped locally by default.
+useCases:
+  - コンポーネントごとにクラス名の衝突を避けて普通の CSS を書きたいとき
+  - CSS-in-JS を使わずにスタイルをスコープ化したいとき
+  - Next.js や Vite で追加ライブラリなしにスタイルを分けたいとき
 links:
   repo: https://github.com/css-modules/css-modules
   docs: https://github.com/css-modules/css-modules#readme

@@ -11,6 +11,10 @@ tags:
 summary:
   ja: Netflix 発の、データサイエンス・ML／AI のワークフローを Python で書くためのフレームワーク。FlowSpec のステップをローカルで実行し、デコレータでそのまま AWS Batch や Kubernetes の計算資源にスケールさせ、Argo Workflows・Step Functions・Airflow 向けに本番デプロイできる。成果物と実行履歴を自動でバージョン管理する。商用版は Outerbounds が提供。Apache-2.0。
   en: Build, manage and deploy AI/ML systems.
+useCases:
+  - ローカルで書いたMLワークフローをそのままクラウドの計算資源に移したいとき
+  - 実験の成果物と実行履歴を自動でバージョン管理したいとき
+  - データサイエンティストが書いたフローをArgoやStep Functionsで本番運用したいとき
 links:
   website: https://metaflow.org/
   repo: https://github.com/Netflix/metaflow

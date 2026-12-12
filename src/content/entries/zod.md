@@ -14,6 +14,10 @@ icon: si:zod
 summary:
   ja: TypeScriptファーストのスキーマ検証ライブラリ。スキーマを1回書けば実行時の検証と静的な型（z.infer）が両方得られ、APIリクエスト・フォーム入力・環境変数・LLMの出力など外部から来るデータを安全に扱える。tRPC・React Hook Form・AI SDKなど多くのライブラリが入力スキーマとして採用しており、Zod 4ではJSON Schemaへの変換や軽量版のzod/miniも使える。
   en: TypeScript-first schema validation with static type inference.
+useCases:
+  - API リクエストやフォーム入力を実行時に検証して型も得たいとき
+  - 環境変数が正しく設定されているか起動時にチェックしたいとき
+  - LLM の出力を決まった形式か検証したいとき
 links:
   website: https://zod.dev/
   repo: https://github.com/colinhacks/zod

@@ -17,6 +17,10 @@ icon: si:hotwire
 summary:
   ja: JSONではなくHTMLをサーバーから送ってページを更新する手法と、そのためのライブラリ群（Turbo・Stimulus）。Turbo Drive/Frames/Streamsで部分更新やリアルタイム更新を行い、Stimulusで小さなJSの振る舞いをHTMLに付ける。Rails 7以降の標準フロントエンド。
   en: An alternative approach to building modern web applications without using much JavaScript by sending HTML instead of JSON over the wire.
+useCases:
+  - Rails で SPA を作らずに画面の部分更新をしたいとき
+  - サーバーから HTML を送ってリアルタイム更新したいとき
+  - Stimulus で HTML に小さな振る舞いを付けたいとき
 links:
   website: https://hotwired.dev/
   repo: https://github.com/hotwired/turbo

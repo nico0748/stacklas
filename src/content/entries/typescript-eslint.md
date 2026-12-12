@@ -13,6 +13,10 @@ tags:
 summary:
   ja: ESLintでTypeScriptを解析・Lintするためのパーサーとルール集。TypeScriptの型情報を使ったルール（未処理のPromiseや危険なanyの検出など）が使えるのが特徴で、TypeScriptプロジェクトでESLintを使う場合の事実上の標準。
   en: Powerful static analysis for JavaScript and TypeScript.
+useCases:
+  - 既存のESLintプラグイン資産を活かしてTypeScriptを検査したいとき
+  - awaitし忘れたPromiseなど型情報が必要なバグをLintで防ぎたいとき
+  - anyの乱用をルールで制限して型安全性を保ちたいとき
 links:
   website: https://typescript-eslint.io/
   repo: https://github.com/typescript-eslint/typescript-eslint

@@ -13,6 +13,10 @@ icon: devicon:pypi/pypi-original.svg
 summary:
   ja: Python標準のパッケージインストーラ（PyPA）。PyPIなどからパッケージを入れる基本ツールで、仮想環境（venv）と組み合わせて使う。ロックファイルやプロジェクト管理の機能はないため、それらが必要ならuv・Poetry・PDMなどを使う。
   en: The Python package installer.
+useCases:
+  - PyPIからPythonパッケージを手早くインストールしたいとき
+  - venvで作った仮想環境にrequirements.txtの依存を入れたいとき
+  - 追加ツールなしで標準の仕組みだけでPythonの依存を入れたいとき
 links:
   website: https://pip.pypa.io/
   repo: https://github.com/pypa/pip

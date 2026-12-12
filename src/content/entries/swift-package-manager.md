@@ -15,6 +15,10 @@ icon: devicon:swift/swift-original.svg
 summary:
   ja: Swift公式のパッケージマネージャ兼ビルドツール。Package.swiftに依存とターゲットを書き、swift build／swift testでビルド・テストする。Xcodeにも統合されており、CocoaPodsの読み取り専用化を受けてiOSライブラリの配布先の主流になっている。
   en: The Package Manager for the Swift Programming Language.
+useCases:
+  - iOSアプリに外部のSwiftライブラリを追加したいとき
+  - 自作のSwiftライブラリをパッケージとして配布したいとき
+  - CocoaPodsからの依存管理の移行先が必要なとき
 links:
   website: https://www.swift.org/documentation/package-manager/
   repo: https://github.com/swiftlang/swift-package-manager

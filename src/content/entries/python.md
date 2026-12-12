@@ -10,6 +10,10 @@ icon: devicon:python/python-original.svg
 summary:
   ja: 読みやすさを重視した汎用スクリプト言語。Web、データ分析、機械学習、自動化、セキュリティツールまで幅広く使われる。
   en: General-purpose language emphasizing readability.
+useCases:
+  - データ分析や機械学習のコードを書きたいとき
+  - 日々の作業を自動化する小さなスクリプトを書きたいとき
+  - セキュリティツールや検証スクリプトを手早く作りたいとき
 links:
   website: https://www.python.org/
   repo: https://github.com/python/cpython

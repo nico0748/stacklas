@@ -17,6 +17,10 @@ icon: devicon:amazonwebservices/amazonwebservices-original.svg
 summary:
   ja: AWS Labsが公開しているAWS用MCPサーバー群（awslabs/mcp）。AWS API・ドキュメント・DB・サーバーレス・コスト・Bedrock AgentCoreなど数十種があり、多くはuvxで起動する。2026年5月に後継の Agent Toolkit for AWS が公開され、一部は非推奨化済み。AWSホストのマネージド版 AWS MCP Server もある。Apache-2.0。
   en: Open source MCP servers for AWS.
+useCases:
+  - AIエージェントからAWSのドキュメントやAPIを扱わせたいとき
+  - AWSのコストやリソース状況をAIに調べさせたいとき
+  - Bedrock AgentCoreなどAWS向けの開発をAIに手伝わせたいとき
 links:
   docs: https://docs.aws.amazon.com/aws-mcp/latest/userguide/what-is-mcp-server.html
   repo: https://github.com/awslabs/mcp

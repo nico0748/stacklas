@@ -14,6 +14,10 @@ icon: devicon:ruby/ruby-original.svg
 summary:
   ja: Ruby製のMake風タスクランナー。RakefileにRubyのDSLでタスクと依存関係を書く。Rubyに同梱（bundled gem）されており、Railsのタスク（db:migrateなど）やgemのビルド・テストの定番。
   en: A make-like build utility for Ruby.
+useCases:
+  - Railsでdb:migrateなどのタスクを実行したり独自タスクを足したいとき
+  - Rubyで書いた定型作業をタスクとして呼び出せるようにしたいとき
+  - gemのビルドやテストの手順をまとめたいとき
 links:
   website: https://ruby.github.io/rake/
   repo: https://github.com/ruby/rake

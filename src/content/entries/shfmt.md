@@ -13,6 +13,10 @@ icon: devicon:bash/bash-original.svg
 summary:
   ja: Go製のシェルスクリプトフォーマッタ（mvdan/shの一部）。POSIX sh・Bash・mkshを解析して整形し、.editorconfigのインデント設定にも従う。ShellCheckと組み合わせて使うのが定番。BSD-3-Clauseライセンス。
   en: A shell parser, formatter, and interpreter with bash support; includes shfmt.
+useCases:
+  - シェルスクリプトのインデントや書式を統一したいとき
+  - ShellCheck と組み合わせてシェルの品質を揃えたいとき
+  - .editorconfig の設定に合わせてシェルを整形したいとき
 links:
   repo: https://github.com/mvdan/sh
   docs: https://github.com/mvdan/sh/blob/master/cmd/shfmt/shfmt.1.scd

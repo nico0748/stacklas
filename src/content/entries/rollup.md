@@ -13,6 +13,10 @@ icon: devicon:rollup/rollup-original.svg
 summary:
   ja: ES Modulesを前提にしたJavaScriptバンドラ。Tree shakingの先駆けで、ライブラリのビルドに定番。Vite 7まではプロダクションビルドに使われていた（Vite 8以降はRolldown）。
   en: Next-generation ES module bundler.
+useCases:
+  - Tree shaking の効いた npm ライブラリをバンドルしたいとき
+  - ESM と CJS など複数形式のライブラリを出力したいとき
+  - Vite 7 以前のプロダクションビルドをプラグインで調整したいとき
 links:
   website: https://rollupjs.org/
   repo: https://github.com/rollup/rollup

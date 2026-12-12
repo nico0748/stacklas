@@ -14,6 +14,10 @@ icon: si:google
 summary:
   ja: Google Research製のベクトル類似検索ライブラリ。異方性ベクトル量子化（AVQ）と木による絞り込みで、内積・ユークリッド距離の近似最近傍探索を高速に行う。Python（任意でTensorFlow）API。PyPIのwheelはLinux（x86はAVX/FMA必須、ARM）向けのみ。google-researchモノレポ内で公開、Apache-2.0。
   en: Scalable Nearest Neighbor search library.
+useCases:
+  - Linux 環境で内積ベースの近似最近傍探索を高速化したいとき
+  - Faiss と精度・速度を比べて ANN ライブラリを選びたいとき
+  - TensorFlow の推薦モデルと組み合わせて類似検索したいとき
 links:
   repo: https://github.com/google-research/google-research/tree/master/scann
   docs: https://github.com/google-research/google-research/blob/master/scann/docs/algorithms.md

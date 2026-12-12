@@ -16,6 +16,10 @@ icon: devicon:chrome/chrome-original.svg
 summary:
   ja: Chrome DevToolsチーム公式の、コーディングエージェントに実際のChromeを操作・調査させるMCPサーバー兼CLI。Puppeteerによる操作に加え、パフォーマンストレース、ネットワーク・コンソール確認、スクリーンショットなどを提供する。使用統計の送信が既定で有効（--no-usage-statistics で無効化）。Apache-2.0。
   en: Chrome DevTools for coding agents, as an MCP server and CLI.
+useCases:
+  - コーディングエージェントに実際のChromeで画面を確認させたいとき
+  - AIにパフォーマンストレースを取らせて遅い原因を調べたいとき
+  - コンソールエラーやネットワーク通信をAIに確認させたいとき
 links:
   repo: https://github.com/ChromeDevTools/chrome-devtools-mcp
   docs: https://github.com/ChromeDevTools/chrome-devtools-mcp/blob/main/docs/configuration.md

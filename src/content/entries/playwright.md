@@ -12,6 +12,10 @@ icon: devicon:playwright/playwright-original.svg
 summary:
   ja: Microsoft製のブラウザ自動化・E2Eテストフレームワーク。Chromium・Firefox・WebKitを1つのAPIで操作できる。
   en: Reliable end-to-end testing for modern web apps.
+useCases:
+  - WebアプリのE2EテストをChromium・Firefox・WebKitで回したいとき
+  - ブラウザ操作を自動化して定型作業やスクレイピングをしたいとき
+  - ブラウザ操作を記録してテストコードの雛形を作りたいとき
 links:
   website: https://playwright.dev/
   repo: https://github.com/microsoft/playwright

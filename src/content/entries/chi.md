@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Go標準のnet/httpと完全互換の軽量ルーター。http.Handlerをそのまま使えるため標準ライブラリ寄りの構成を好む場合の定番で、ルートのグループ化・サブルーター・豊富なミドルウェア（chi/middleware）を備える。
   en: Lightweight, idiomatic and composable router for building Go HTTP services.
+useCases:
+  - Go の標準 net/http の流儀のままルーティングを整理したいとき
+  - 既存の http.Handler やミドルウェアをそのまま使いたいとき
+  - 依存を増やさずに軽量な Go の API サーバーを作りたいとき
 links:
   website: https://go-chi.io/
   repo: https://github.com/go-chi/chi

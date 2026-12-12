@@ -10,6 +10,10 @@ tags:
 summary:
   ja: コマンドラインのパケットキャプチャツール。サーバー上で手早く通信を記録し、pcapをWiresharkで解析する流れが定番。
   en: Command-line packet analyzer.
+useCases:
+  - GUI のないサーバー上で通信をキャプチャしたいとき
+  - 特定ポートやホストの通信だけを手早く記録したいとき
+  - pcap に保存して後で Wireshark で解析したいとき
 links:
   website: https://www.tcpdump.org/
   repo: https://github.com/the-tcpdump-group/tcpdump

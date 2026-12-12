@@ -14,6 +14,10 @@ icon: devicon:azure/azure-original.svg
 summary:
   ja: Microsoft Azure のシークレット・暗号鍵・証明書の管理サービス。Microsoft Entra ID（RBAC）でアクセス制御し、HSM で保護された鍵やマネージド ID 経由のアクセスに対応する。操作数に応じた従量課金。
   en: Safeguard cryptographic keys and other secrets used by cloud apps and services.
+useCases:
+  - Azure 上のアプリのシークレットや証明書を一元管理したいとき
+  - マネージド ID でキーを使わずに Key Vault にアクセスしたいとき
+  - HSM で保護された暗号鍵を使う必要があるとき
 links:
   website: https://azure.microsoft.com/products/key-vault
   docs: https://learn.microsoft.com/azure/key-vault/

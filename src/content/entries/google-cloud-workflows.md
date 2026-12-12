@@ -14,6 +14,10 @@ icon: devicon:googlecloud/googlecloud-original.svg
 summary:
   ja: Google Cloud のサーバーレスなワークフローオーケストレーションサービス。YAML か JSON で手順を書き、Cloud Run・Cloud Run functions・BigQuery などの Google Cloud API や任意の HTTP API を、分岐・並列・リトライ付きで順に呼び出す。コネクタで認証付きの API 呼び出しを簡潔に書け、Cloud Scheduler や Eventarc から起動できる。実行ステップ数に応じた従量課金（無料枠あり）。
   en: Orchestrate Google Cloud and HTTP-based API services with serverless workflows.
+useCases:
+  - Cloud RunやBigQueryのAPI呼び出しを順番につなぎたいとき
+  - サーバーを持たずにGoogle Cloud上で分岐やリトライ付きの処理を組みたいとき
+  - Cloud Schedulerから定期的に一連のAPI処理を実行したいとき
 links:
   website: https://cloud.google.com/workflows
   docs: https://cloud.google.com/workflows/docs

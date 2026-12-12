@@ -15,6 +15,10 @@ icon: devicon:materialui/materialui-original.svg
 summary:
   ja: GoogleのMaterial Designを実装したReactコンポーネントライブラリ（MUI社）。コンポーネント数とテーマ機能が豊富で業務アプリで広く使われる。コアはMITだが、データグリッド・日付ピッカー等のMUI XはPro/Premiumが有料ライセンス。
   en: Comprehensive React component library that implements Google's Material Design.
+useCases:
+  - Material Design に沿った React の業務アプリを作りたいとき
+  - テーマで全体の色やフォントを一括で変えたいとき
+  - データグリッドや日付ピッカーが必要な画面を作りたいとき
 links:
   website: https://mui.com/material-ui/
   repo: https://github.com/mui/material-ui

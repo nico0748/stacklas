@@ -11,6 +11,10 @@ icon: devicon:yaml/yaml-original.svg
 summary:
   ja: YAMLファイルの構文エラーに加え、キーの重複・インデント・行の長さ・truthy値などのスタイルを検査するPython製Linter。Kubernetesマニフェスト・Ansible・CI設定の検査に広く使われる。GPL-3.0ライセンス。
   en: A linter for YAML files.
+useCases:
+  - KubernetesマニフェストのYAMLのキー重複やインデント崩れを検出したいとき
+  - AnsibleのPlaybookをコミット前に構文チェックしたいとき
+  - CI設定ファイルのYAMLの書き方をチームで統一したいとき
 links:
   website: https://yamllint.readthedocs.io/
   repo: https://github.com/adrienverge/yamllint

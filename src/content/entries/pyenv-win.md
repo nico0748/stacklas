@@ -12,6 +12,10 @@ tags:
 summary:
   ja: pyenvのWindows移植版。複数のPythonをインストールし、グローバル／ディレクトリごと（.python-version）に切り替えられる。コマンド体系はpyenvとほぼ同じだが別プロジェクトで、WSLではなくネイティブWindows向け。アイコンは本家pyenvのものを代用。
   en: pyenv for Windows. Simple Python version management.
+useCases:
+  - ネイティブのWindowsで複数のPythonバージョンを切り替えたいとき
+  - Windowsでもpyenvと同じコマンド体系でPythonを管理したいとき
+  - .python-versionでWindows上のプロジェクトのPythonを固定したいとき
 links:
   repo: https://github.com/pyenv-win/pyenv-win
 sources:

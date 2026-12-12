@@ -15,6 +15,10 @@ icon: si:googlecloud
 summary:
   ja: Google Cloud のマネージドなシークレット保管サービス。シークレットをバージョン管理し、IAM でアクセス制御、Cloud Run・GKE・Cloud Functions から環境変数やボリュームとして参照できる。従量課金（無料枠あり）。
   en: Store API keys, passwords, certificates, and other sensitive data.
+useCases:
+  - Cloud Run や GKE に環境変数やボリュームでシークレットを渡したいとき
+  - Google Cloud 上のシークレットをバージョン管理したいとき
+  - IAM でシークレットごとにアクセス権を絞りたいとき
 links:
   website: https://cloud.google.com/security/products/secret-manager
   docs: https://cloud.google.com/secret-manager/docs

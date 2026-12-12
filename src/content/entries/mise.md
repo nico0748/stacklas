@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Rust製のポリグロットなツールバージョン管理（asdfの代替）。Node・Python・Goなどを1つのmise.tomlで管理し、環境変数やタスクも扱える。
   en: Polyglot tool version manager, env and task runner.
+useCases:
+  - Node・Python・Goなどのバージョンを1つの設定ファイルで管理したいとき
+  - asdfから移行してより高速なバージョン管理を使いたいとき
+  - ディレクトリごとに環境変数やタスクも合わせて切り替えたいとき
 links:
   website: https://mise.jdx.dev/
   repo: https://github.com/jdx/mise

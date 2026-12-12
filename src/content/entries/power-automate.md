@@ -16,6 +16,10 @@ tags:
 summary:
   ja: Microsoft 365・Dynamics 365・Azure と密に連携するワークフロー自動化サービス（旧 Microsoft Flow）。API 連携の「クラウドフロー」と、Windows の画面操作を自動化する RPA の「デスクトップフロー」を GUI で作れ、Copilot で自然言語からフローを作ることもできる。クラウドフローは Microsoft 365 のライセンスで標準コネクタが使え、プレミアムコネクタは有料。Power Automate for desktop は Windows 11 に標準で入っている。
   en: Automate processes across apps and services with cloud flows and desktop flows.
+useCases:
+  - Teams や SharePoint の定型作業を自動化したいとき
+  - Windows の画面操作を伴う定型作業を RPA で自動化したいとき
+  - Outlook のメール受信をきっかけに承認フローを回したいとき
 links:
   website: https://www.microsoft.com/power-platform/products/power-automate
   docs: https://learn.microsoft.com/power-automate/

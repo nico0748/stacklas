@@ -17,6 +17,10 @@ tags:
 summary:
   ja: OpenAIのコーディングエージェント。ローカルで動くCodex CLI（Rust製、Apache-2.0）を中心に、VS Code・Cursorなど向けIDE拡張、デスクトップアプリ（Codex app）、クラウドでタスクを並列実行するCodex Web、GitHubのPRレビューまで同じエージェントで使える。サンドボックスと承認モードで実行範囲を制御し、AGENTS.md・MCP・Agent Skillsに対応。ChatGPTのプランでサインインするかAPIキーで使う。
   en: Lightweight coding agent that runs in your terminal.
+useCases:
+  - ChatGPTのプランのままコーディングエージェントを使いたいとき
+  - サンドボックスで実行範囲を制限しながらAIにコマンドを実行させたいとき
+  - 複数のタスクをクラウドで並列に実行させたいとき
 links:
   website: https://developers.openai.com/codex
   repo: https://github.com/openai/codex

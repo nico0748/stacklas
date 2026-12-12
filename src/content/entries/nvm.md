@@ -11,6 +11,10 @@ icon: si:nvm
 summary:
   ja: Node.jsのバージョンを切り替えるシェルスクリプト製のツール。.nvmrcでプロジェクトのバージョンを固定できる。
   en: Node Version Manager.
+useCases:
+  - プロジェクトごとに異なるNode.jsのバージョンを切り替えたいとき
+  - .nvmrcでチームのNode.jsバージョンをそろえたいとき
+  - 古いNode.jsで動く既存プロジェクトを手元で動かしたいとき
 links:
   repo: https://github.com/nvm-sh/nvm
 sources:

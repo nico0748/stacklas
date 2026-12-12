@@ -14,6 +14,10 @@ icon: devicon:newrelic/newrelic-original.svg
 summary:
   ja: APM・インフラ・ログ・ブラウザ監視を統合した商用オブザーバビリティ SaaS。データ取り込み量とユーザー数で課金され、無料枠あり。NRQL で全テレメトリを横断検索できる。
   en: Full-stack observability platform with APM, infrastructure, logs and more.
+useCases:
+  - アプリの APM で遅いトランザクションや外部呼び出しを調べたいとき
+  - NRQL で全テレメトリを横断して集計したいとき
+  - 無料枠の範囲で商用のオブザーバビリティ SaaS を試したいとき
 links:
   website: https://newrelic.com/
   docs: https://docs.newrelic.com/

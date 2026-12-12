@@ -17,6 +17,10 @@ icon: si:camunda
 summary:
   ja: BPMN 2.0 でモデリングした業務プロセスを実行するプロセスオーケストレーション基盤。クラウドネイティブなエンジン Zeebe を中心に、Operate（監視）・Tasklist（人のタスク）・Optimize（分析）・Connectors を備え、AI エージェントをプロセスに組み込む機能もある。Camunda 8 の主要コンポーネントは Camunda License 1.0 で、セルフマネージドの本番利用には商用ライセンスが必要（クライアント SDK などは Apache-2.0）。旧来の Camunda 7 Community Edition は 2025年10月で終了。
   en: Agentic orchestration platform for business processes built on BPMN and DMN.
+useCases:
+  - BPMNで描いた業務プロセスをそのまま実行したいとき
+  - 人の承認タスクを含む業務フローを管理したいとき
+  - 業務プロセスの実行状況を監視・分析したいとき
 links:
   website: https://camunda.com/
   repo: https://github.com/camunda/camunda

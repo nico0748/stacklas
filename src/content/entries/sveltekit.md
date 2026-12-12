@@ -15,6 +15,10 @@ icon: devicon:svelte/svelte-original.svg
 summary:
   ja: Svelte公式のアプリケーションフレームワーク（Next.js / NuxtのSvelte版）。ファイルベースルーティング、SSR/SSG、サーバー側のload・form actionsを備え、アダプタで各種環境へデプロイできる。2026年10月の3.0で設定はViteプラグイン側に移った。
   en: Web development, streamlined.
+useCases:
+  - Svelte で SSR や SSG のサイトを作りたいとき
+  - form actions でサーバー側のフォーム処理を書きたいとき
+  - アダプタで Vercel や Node.js などにデプロイしたいとき
 links:
   website: https://svelte.dev/
   repo: https://github.com/sveltejs/kit

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Tailwind CSSのユーティリティクラスで作られたUIコンポーネント集。モーダル・ドロップダウンなどの動きは付属のJavaScriptとdata属性で付け、React・Vue・Svelte・Angular向けのラッパーもある。コンポーネント本体はMITで、追加のブロック集などは有料版（Flowbite Pro）。
   en: Open-source UI component library based on Tailwind CSS.
+useCases:
+  - Tailwind CSS で作られた UI 部品をコピーして使いたいとき
+  - data 属性だけでモーダルやドロップダウンを動かしたいとき
+  - React や Vue などフレームワークを問わず同じデザインを使いたいとき
 links:
   website: https://flowbite.com/
   repo: https://github.com/themesberg/flowbite

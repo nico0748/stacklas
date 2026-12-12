@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Netflix 発のワークフロー／マイクロサービス・オーケストレーションエンジン。JSON で定義したワークフローのタスク（HTTP 呼び出し、ワーカー、分岐、待機、人の承認、AI エージェントなど）を状態を永続化しながら実行する Durable Execution 基盤。Netflix のリポジトリは 2023年末に開発を終了し、現在は Orkes とコミュニティが conductor-oss として開発している。Apache-2.0。
   en: Open-source durable execution for workflows, microservices, and AI agents. Created at Netflix.
+useCases:
+  - マイクロサービスの呼び出しを状態を永続化しながらつなぎたいとき
+  - JSONで定義したワークフローに人の承認や待機を組み込みたいとき
+  - 言語を問わないワーカーでDurable Executionを実現したいとき
 links:
   website: https://conductor-oss.org/
   repo: https://github.com/conductor-oss/conductor

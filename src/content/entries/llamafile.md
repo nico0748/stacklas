@@ -14,6 +14,10 @@ tags:
 summary:
   ja: LLMを重みごと単一の実行ファイルにして配布・実行するツール。llama.cppとCosmopolitan Libcにより同じファイルがLinux・macOS・Windows・BSDで動き、TUIチャット・Web UI・OpenAI互換APIを提供する。Mozilla.aiが開発（旧 Mozilla-Ocho/llamafile）。Windowsは4GB超の実行ファイル不可。Apache-2.0。
   en: Distribute and run LLMs with a single file.
+useCases:
+  - モデルを1つの実行ファイルにして配布したいとき
+  - OSを問わず同じファイルでローカルLLMを動かしたいとき
+  - 環境構築なしでローカルLLMのWeb UIを立ち上げたいとき
 links:
   website: https://docs.mozilla.ai/llamafile
   repo: https://github.com/mozilla-ai/llamafile

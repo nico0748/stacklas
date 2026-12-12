@@ -15,6 +15,10 @@ icon: si:prefect
 summary:
   ja: 普通の Python 関数にデコレータを付けるだけでリトライ・キャッシュ・スケジュール・監視付きのワークフローにできるオーケストレーター。セルフホストのサーバーとマネージドの Prefect Cloud がある。Apache-2.0。
   en: Workflow orchestration framework for building resilient data pipelines in Python.
+useCases:
+  - 既存のPython関数にデコレータを付けてワークフロー化したいとき
+  - スクリプトにリトライやスケジュール、監視を後付けしたいとき
+  - DAGを意識せずにPythonらしくデータパイプラインを書きたいとき
 links:
   website: https://www.prefect.io/
   repo: https://github.com/PrefectHQ/prefect

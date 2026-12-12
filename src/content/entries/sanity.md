@@ -17,6 +17,10 @@ icon: devicon:sanity/sanity-original.svg
 summary:
   ja: コンテンツをホスティング型のContent Lakeに保存し、Reactで自由にカスタマイズできる編集画面（Sanity Studio、MIT）を組み合わせるヘッドレスCMS。独自クエリ言語GROQやGraphQLで取得でき、リアルタイム共同編集に対応する。データ保存部分はSaaS（無料枠あり）。
   en: The Content Operating System.
+useCases:
+  - 編集画面を React で自社の運用に合わせて作り込みたいとき
+  - 複数人でコンテンツをリアルタイムに共同編集したいとき
+  - GROQ で必要なフィールドだけを絞ってコンテンツを取得したいとき
 links:
   website: https://www.sanity.io/
   repo: https://github.com/sanity-io/sanity

@@ -15,6 +15,10 @@ icon: devicon:vim/vim-original.svg
 summary:
   ja: viを拡張したモーダルテキストエディタの定番。ノーマル・挿入・ビジュアルなどのモードとキー操作の組み合わせで素早く編集でき、ほぼすべてのUnix系環境に入っているためサーバー作業でも欠かせない。Vim9 scriptによる設定・プラグイン、GUI版（gVim・MacVim）もある。作者のBram Moolenaarが2023年に亡くなった後はコミュニティが開発を継続。Vimライセンス（GPL互換のチャリティウェア）。
   en: The ubiquitous, highly configurable text editor.
+useCases:
+  - SSH 先のサーバーで追加インストールなしにファイルを編集したいとき
+  - キーボードだけで素早くテキストを編集したいとき
+  - 最小限の環境やコンテナ内で設定ファイルを直したいとき
 links:
   website: https://www.vim.org/
   repo: https://github.com/vim/vim

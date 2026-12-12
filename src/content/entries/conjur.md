@@ -17,6 +17,10 @@ tags:
 summary:
   ja: CyberArk のマシン向けシークレット管理・アプリケーション ID 基盤。YAML のポリシーでホスト・ユーザー・権限を定義し、Kubernetes・CI/CD・クラウドのワークロード認証（JWT・IAM など）と組み合わせてシークレットを配布する。2026年に Palo Alto Networks が CyberArk を買収し、商用版は Idira Secrets Manager（SaaS／Self-Hosted）に改称された。オープンソース版の Conjur（LGPL-3.0）は更新が鈍っている。
   en: Secrets management and application identity for modern infrastructure.
+useCases:
+  - YAML のポリシーでワークロードごとのシークレット権限を定義したいとき
+  - Kubernetes や CI/CD のワークロードを認証してシークレットを配りたいとき
+  - CyberArk 製品を使う企業でマシン向けのシークレット管理を揃えたいとき
 links:
   website: https://www.conjur.org/
   repo: https://github.com/cyberark/conjur

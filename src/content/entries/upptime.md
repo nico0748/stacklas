@@ -12,6 +12,10 @@ icon: si:upptime
 summary:
   ja: GitHub Actions・Issues・Pages だけで動くサーバーレスな稼働監視とステータスページ。テンプレートリポジトリから作り、`.upptimerc.yml` に URL を書くと数分おきにチェックして応答時間を記録し、障害時は Issue を自動で起票する。サーバー不要・無料で始められる。MIT。
   en: Uptime monitor and status page powered by GitHub Actions, Issues, and Pages.
+useCases:
+  - サーバーを用意せずに GitHub だけで稼働監視を始めたいとき
+  - 障害を GitHub の Issue として自動で記録したいとき
+  - GitHub Pages で無料のステータスページを公開したいとき
 links:
   website: https://upptime.js.org/
   repo: https://github.com/upptime/upptime

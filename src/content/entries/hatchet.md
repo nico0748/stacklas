@@ -12,6 +12,10 @@ tags:
 summary:
   ja: PostgreSQL を土台にしたバックグラウンドタスク・ワークフローのオーケストレーション基盤。タスクキュー、DAG、Durable Execution（耐障害な長時間処理）、リトライ、レート制限、同時実行制御、cron を備え、AI エージェントの実行基盤にも使われる。Python・TypeScript・Go・Ruby の SDK があり、Celery や BullMQ、Temporal の代替として位置付けられる。マネージドの Hatchet Cloud もある。MIT。
   en: Platform for orchestrating background tasks, AI agents, and durable workflows at scale.
+useCases:
+  - PostgreSQLだけでタスクキューとワークフローを運用したいとき
+  - AIエージェントの長時間処理を耐障害に実行したいとき
+  - Celeryから同時実行制御付きの基盤に移りたいとき
 links:
   website: https://hatchet.run/
   repo: https://github.com/hatchet-dev/hatchet

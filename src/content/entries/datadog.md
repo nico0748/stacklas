@@ -14,6 +14,10 @@ icon: devicon:datadog/datadog-original.svg
 summary:
   ja: メトリクス・APM・ログ・RUM・セキュリティ監視を一つにまとめた商用 SaaS。エージェントを入れるだけで多数のインテグレーションが使える。ホスト数・データ量課金なのでコストに注意。
   en: Cloud monitoring and security platform for infrastructure, applications and logs.
+useCases:
+  - インフラ・APM・ログを1つの SaaS で横断的に監視したいとき
+  - エージェントを入れるだけで AWS や DB などの監視を始めたいとき
+  - 監視基盤の運用を自前でせずにマネージドに任せたいとき
 links:
   website: https://www.datadoghq.com/
   docs: https://docs.datadoghq.com/

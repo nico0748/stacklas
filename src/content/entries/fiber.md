@@ -14,6 +14,10 @@ icon: devicon:fiber/fiber-original.svg
 summary:
   ja: Expressに似たAPIを持つGoのWebフレームワーク。標準のnet/httpではなく高速なfasthttp上に作られており、ゼロアロケーション志向で高いスループットを出せる。現行はv3（net/httpハンドラーとの互換レイヤーあり）。
   en: Express inspired web framework written in Go.
+useCases:
+  - Express に近い書き方で Go の Web API を作りたいとき
+  - fasthttp ベースで高いスループットを狙いたいとき
+  - Node.js から Go へ移行するチームでバックエンドを書きたいとき
 links:
   website: https://gofiber.io/
   repo: https://github.com/gofiber/fiber

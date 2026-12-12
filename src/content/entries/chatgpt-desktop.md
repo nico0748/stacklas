@@ -15,6 +15,10 @@ icon: file:openai-agents-sdk.svg
 summary:
   ja: OpenAIのChatGPT公式デスクトップアプリ（macOS・Windows）。ショートカットで呼び出すチャットバー、画面やスクリーンショットの共有、音声会話、VS Code・Xcode・ターミナルなど他のアプリの内容を読んで答える連携を備え、Web版と同じ会話履歴・プロジェクト・GPTsを使える。コネクタで外部サービスにつなげ、開発者モードではリモートMCPサーバーも追加できる。無料プランと有料プランがあり、プロプライエタリ。
   en: The official ChatGPT desktop app for macOS and Windows.
+useCases:
+  - 作業中にショートカットでChatGPTをすぐ呼び出したいとき
+  - VS Codeやターミナルの内容を読ませて質問したいとき
+  - Web版と同じ会話履歴やプロジェクトをデスクトップで使いたいとき
 links:
   website: https://chatgpt.com/download
   docs: https://help.openai.com/

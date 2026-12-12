@@ -13,6 +13,10 @@ icon: devicon:javascript/javascript-original.svg
 summary:
   ja: ブラウザが標準で実行するスクリプト言語で、Node.js・Deno・Bunによりサーバーやツールでも使われる。言語仕様はEcma InternationalのTC39がECMAScriptとして策定し、毎年6月ごろに新しい版（ES2025など）が承認される。型が欲しい場合はTypeScriptで書いてJavaScriptへ変換するのが一般的。
   en: The programming language of the web, standardized as ECMAScript.
+useCases:
+  - ブラウザで動くWebページに動きや対話性を加えたいとき
+  - フロントエンドとサーバーを同じ言語で書きたいとき
+  - ビルドなしで手早く動くスクリプトを書きたいとき
 links:
   website: https://tc39.es/ecma262/
   repo: https://github.com/tc39/ecma262

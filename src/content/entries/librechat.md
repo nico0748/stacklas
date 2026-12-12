@@ -11,6 +11,10 @@ tags:
 summary:
   ja: OpenAI・Anthropic・Google・Azure・AWS Bedrock・Ollama など複数の LLM を一つの UI で使えるオープンソースの ChatGPT 代替。マルチユーザー認証（OAuth・LDAP など）、エージェント、MCP、コードインタープリター、ファイル検索（RAG）を備え、librechat.yaml でカスタムエンドポイントを追加できる。2025年11月に ClickHouse が買収。MIT。
   en: Enhanced ChatGPT clone with agents, MCP and multi-provider support for self-hosting.
+useCases:
+  - 社内向けにChatGPT風のチャットを複数LLM対応でセルフホストしたいとき
+  - OAuthやLDAPでログインさせるマルチユーザーのAIチャットを立てたいとき
+  - librechat.yamlで独自のLLMエンドポイントを追加したいとき
 links:
   website: https://www.librechat.ai/
   repo: https://github.com/danny-avila/LibreChat

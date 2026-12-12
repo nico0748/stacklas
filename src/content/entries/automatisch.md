@@ -11,6 +11,9 @@ tags:
 summary:
   ja: Zapier のオープンソース代替を掲げるノーコードの業務自動化ツール。Slack・GitHub・Google スプレッドシートなどの連携をフローとして組み、データを自社サーバーに置いたまま運用できる。Community Edition は AGPL-3.0 で、ファイル名に .ee. を含む部分は商用の Enterprise ライセンス。
   en: The open source Zapier alternative.
+useCases:
+  - データを自社サーバーに置いたままノーコードで業務を自動化したいとき
+  - SlackやGoogleスプレッドシートの連携をZapier以外で組みたいとき
 links:
   website: https://automatisch.io/
   repo: https://github.com/automatisch/automatisch

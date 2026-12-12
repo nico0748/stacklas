@@ -13,6 +13,10 @@ icon: devicon:rider/rider-original.svg
 summary:
   ja: JetBrainsのクロスプラットフォーム.NET統合開発環境。ReSharperのコード解析とIntelliJプラットフォームを組み合わせ、C#・F#・ASP.NET Core・Blazor・.NET MAUI・WPFの開発、デバッガ、プロファイラ、テストを扱う。UnityとUnreal Engineのゲーム開発でも定番。Windows以外でもVisual Studio並みの.NET開発ができる。2024年から非商用利用は無料で、商用はサブスクリプション。プロプライエタリ。
   en: Fast and powerful cross-platform .NET IDE.
+useCases:
+  - Mac や Linux で C# と .NET のアプリを本格的に開発したいとき
+  - Unity や Unreal Engine のゲーム開発に IDE を使いたいとき
+  - ReSharper のコード解析を軽快な IDE で使いたいとき
 links:
   website: https://www.jetbrains.com/rider/
   docs: https://www.jetbrains.com/help/rider/

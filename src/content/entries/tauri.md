@@ -11,6 +11,10 @@ icon: devicon:tauri/tauri-original.svg
 summary:
   ja: Web技術でUIを作り、Rustのバックエンドで動く軽量デスクトップ・モバイルアプリフレームワーク。OSのWebViewを使うのでバイナリが小さい。
   en: Build small, secure desktop and mobile apps with a web frontend.
+useCases:
+  - Web 技術でバイナリの小さいデスクトップアプリを作りたいとき
+  - Electron よりメモリ使用量を抑えたアプリを配布したいとき
+  - Rust のバックエンド処理を持つデスクトップアプリを作りたいとき
 links:
   website: https://tauri.app/
   repo: https://github.com/tauri-apps/tauri

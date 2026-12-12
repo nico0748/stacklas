@@ -11,6 +11,10 @@ icon: devicon:sqlite/sqlite-original.svg
 summary:
   ja: ファイル1つで動く組み込み型のリレーショナルデータベース。サーバー不要で、モバイルアプリやローカルツールで広く使われる。
   en: Self-contained, serverless SQL database engine.
+useCases:
+  - サーバーを立てずにアプリ内へ小さなデータベースを組み込みたいとき
+  - モバイルアプリやデスクトップアプリでローカルにデータを保存したいとき
+  - テストやプロトタイプで手軽に SQL を使いたいとき
 links:
   website: https://sqlite.org/
   docs: https://sqlite.org/docs.html

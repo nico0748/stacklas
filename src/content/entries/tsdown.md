@@ -10,6 +10,10 @@ tags:
 summary:
   ja: VoidZero（Rolldownチーム）製の、Rolldownベースのライブラリ向けバンドラ。tsupとほぼ互換の設定でESM/CJSの同時出力と型定義（.d.ts）生成ができ、tsupの後継として公式に移行が推奨されている。Vite+のvp packの中身でもある。
   en: The elegant bundler for libraries powered by Rolldown.
+useCases:
+  - TypeScript ライブラリを ESM/CJS と型定義付きで出力したいとき
+  - tsup の設定を活かしたまま後継ツールへ移行したいとき
+  - Rolldown ベースで npm パッケージのビルドを速くしたいとき
 links:
   website: https://tsdown.dev/
   repo: https://github.com/rolldown/tsdown

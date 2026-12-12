@@ -11,6 +11,10 @@ icon: si:stylelint
 summary:
   ja: CSS/SCSS/Lessなどのスタイルシート向けLinter。エラーや規約違反を検出し、多くのルールは自動修正できる。共有設定とプラグインで拡張可能。
   en: A mighty CSS linter that helps you avoid errors and enforce conventions.
+useCases:
+  - CSS や SCSS の書き間違いや規約違反を検出したいとき
+  - チームでスタイルシートの書き方を統一したいとき
+  - プロパティの並び順などをプラグインでチェックしたいとき
 links:
   website: https://stylelint.io/
   repo: https://github.com/stylelint/stylelint

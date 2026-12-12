@@ -17,6 +17,10 @@ icon: si:nvidia
 summary:
   ja: NVIDIA製のLLM推論最適化ライブラリ。NVIDIA GPU向けの専用カーネル、インフライトバッチ、ページドKVキャッシュ、FP8/FP4量子化、投機的デコード、マルチGPU並列を備え、Python LLM APIとOpenAI互換サーバー trtllm-serve で使える。NVIDIA GPU専用。大部分はApache-2.0（一部NVIDIAライセンス）。
   en: TensorRT LLM provides users with an easy-to-use Python API to define Large Language Models and support state-of-the-art optimizations to perform inference efficiently on NVIDIA GPUs.
+useCases:
+  - NVIDIA GPUでLLM推論の性能を限界まで引き出したいとき
+  - FP8やFP4の量子化で推論コストを下げたいとき
+  - 複数GPUにまたがる大規模モデルをサービングしたいとき
 links:
   website: https://developer.nvidia.com/tensorrt-llm
   repo: https://github.com/NVIDIA/TensorRT-LLM

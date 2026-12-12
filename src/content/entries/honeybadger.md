@@ -13,6 +13,10 @@ icon: si:honeybadger
 summary:
   ja: エラー監視・稼働監視（Uptime）・Cron／ハートビート監視・ログ分析（Insights）をまとめた開発者向け SaaS。Ruby on Rails コミュニティで定番で、Python・JavaScript・PHP・Elixir・Go などにも SDK がある。料金体系がシンプルで小規模チームに人気。SDK は MIT、サービスは有料（無料プランあり）。
   en: Error tracking, uptime and cron monitoring for developers.
+useCases:
+  - Railsアプリのエラーをシンプルな料金体系で監視したいとき
+  - エラー監視とCronジョブの死活監視を1つのサービスで済ませたいとき
+  - 小規模チームで稼働監視も含めた監視をまとめたいとき
 links:
   website: https://www.honeybadger.io/
   repo: https://github.com/honeybadger-io/honeybadger-ruby

@@ -15,6 +15,10 @@ icon: devicon:graphql/graphql-plain.svg
 summary:
   ja: APIのためのクエリ言語と、その実行方法を定めた仕様。サーバーは型付きのスキーマを公開し、クライアントは1つのエンドポイントに必要なフィールドだけを書いたクエリを送るので、取りすぎ・取り足りなさを防ぎ、関連データも1回のリクエストでまとめて取得できる。2015年にFacebookが公開し、現在はLinux Foundation傘下のGraphQL Foundationのもとで仕様が策定されている。
   en: A query language and specification for APIs.
+useCases:
+  - 画面ごとに必要なフィールドだけを API から取得したいとき
+  - 関連データを1回のリクエストでまとめて取りたいとき
+  - 型付きのスキーマで API の仕様をクライアントと共有したいとき
 links:
   website: https://graphql.org/
   repo: https://github.com/graphql/graphql-spec

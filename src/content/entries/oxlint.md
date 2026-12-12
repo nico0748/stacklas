@@ -13,6 +13,10 @@ icon: si:oxc
 summary:
   ja: Oxc（VoidZero）プロジェクトのRust製JavaScript/TypeScript Linter。ESLintの主要ルールを実装し50〜100倍高速。ESLintと併用もでき、同プロジェクトにフォーマッタoxfmtもある。
   en: High-performance linter for JavaScript and TypeScript, part of the Oxc project.
+useCases:
+  - 大規模な JS/TS コードの Lint 時間を短くしたいとき
+  - ESLint と併用して高速なルールだけ先に検査したいとき
+  - 設定なしで ESLint の主要ルールをすぐ使いたいとき
 links:
   website: https://oxc.rs/docs/guide/usage/linter
   repo: https://github.com/oxc-project/oxc

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 定番のJavaScriptミニファイア（圧縮・難読化ツール）。uglify-esのフォークとしてES2015以降の構文に対応し、webpackの既定の圧縮処理（terser-webpack-plugin）など多くのツールの内部で使われている。BSD-2-Clauseライセンス。
   en: JavaScript parser, mangler and compressor toolkit for ES6+.
+useCases:
+  - 本番用の JavaScript を圧縮してファイルサイズを減らしたいとき
+  - webpack の圧縮オプションを細かく調整したいとき
+  - 変数名を短縮してコードを読みにくくしたいとき
 links:
   website: https://terser.org/
   repo: https://github.com/terser/terser

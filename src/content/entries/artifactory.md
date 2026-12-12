@@ -16,6 +16,10 @@ icon: si:jfrog
 summary:
   ja: JFrog製のユニバーサルなアーティファクトリポジトリ。npm・PyPI・Maven・NuGet・Dockerイメージ・Helmチャートなど多数の形式を1か所でホスト・プロキシ（キャッシュ）し、ビルド成果物の管理や配布に使う。商用製品で、クラウド版とセルフホスト版がある。操作はJFrog CLI（jf）から行える。
   en: Universal artifact repository manager for all your binaries and packages.
+useCases:
+  - npm・Maven・Dockerイメージなどの社内成果物を1か所で管理したいとき
+  - 外部レジストリをプロキシしてビルドの依存取得を安定させたいとき
+  - 商用サポート付きのリポジトリ基盤をクラウドで使いたいとき
 links:
   website: https://jfrog.com/artifactory/
   docs: https://docs.jfrog.com/artifactory/

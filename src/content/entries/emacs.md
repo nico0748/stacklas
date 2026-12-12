@@ -15,6 +15,10 @@ icon: devicon:emacs/emacs-original.svg
 summary:
   ja: GNUプロジェクトの拡張可能なテキストエディタ。Emacs Lispでほぼすべての挙動を書き換えられ、エディタというより作業環境として使われる。Org mode（アウトライン・タスク管理・文書作成）、Magit（Git操作）、組み込みのLSPクライアントEglot、Tree-sitter対応などを備える。ターミナルとGUIの両方で動く。GPL-3.0-or-later。
   en: An extensible, customizable, free/libre text editor — and more.
+useCases:
+  - エディタの挙動を Lisp で自分好みに作り込みたいとき
+  - Org mode でタスク管理やメモ・文書作成をまとめたいとき
+  - Magit で Git 操作をキーボード中心に素早く行いたいとき
 links:
   website: https://www.gnu.org/software/emacs/
   repo: https://github.com/emacs-mirror/emacs

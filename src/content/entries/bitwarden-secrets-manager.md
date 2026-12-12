@@ -15,6 +15,10 @@ icon: si:bitwarden
 summary:
   ja: Bitwarden の開発者・インフラ向けシークレット管理サービス。マシンアカウントのアクセストークンで認証し、bws CLI や SDK、CI 連携からシークレットを取得・注入する。パスワードマネージャとは別製品で、無料プランあり。bws は Bitwarden SDK License（OSI 準拠ではない）。
   en: Secrets management for developers and DevOps teams.
+useCases:
+  - CI やサーバーからマシンアカウントでシークレットを取得したいとき
+  - Bitwarden を使っている組織で開発用のシークレット管理も揃えたいとき
+  - 無料プランから開発者向けシークレット管理を試したいとき
 links:
   website: https://bitwarden.com/products/secrets-manager/
   repo: https://github.com/bitwarden/sdk-sm

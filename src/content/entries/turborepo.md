@@ -13,6 +13,10 @@ icon: si:turborepo
 summary:
   ja: Vercel製のJavaScript/TypeScriptモノレポ向けビルドシステム。タスクの依存関係に沿った並列実行と、ローカル/リモートキャッシュで再ビルドを省く。Rust製。
   en: High-performance build system for JavaScript and TypeScript codebases.
+useCases:
+  - JavaScript のモノレポでタスクを依存順に並列実行したいとき
+  - Vercel のリモートキャッシュで CI のビルドを省きたいとき
+  - Nx より設定の少ない構成でモノレポのビルドを速くしたいとき
 links:
   website: https://turborepo.dev/
   repo: https://github.com/vercel/turborepo

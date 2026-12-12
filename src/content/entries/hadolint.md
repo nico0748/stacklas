@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Dockerfileのベストプラクティス違反を検出するLinter。DL3008（aptのバージョン未固定）などのDLルールに加え、RUN命令内のシェルをShellCheckで検査する。Haskell製、GPL-3.0ライセンス。
   en: Dockerfile linter, validate inline bash, written in Haskell.
+useCases:
+  - Dockerfile のベストプラクティス違反を検出したいとき
+  - apt のバージョン未固定などのビルドの不安定要因を見つけたいとき
+  - RUN 命令内のシェルスクリプトもまとめて検査したいとき
 links:
   repo: https://github.com/hadolint/hadolint
   docs: https://github.com/hadolint/hadolint#readme

@@ -16,6 +16,10 @@ icon: devicon:amazonwebservices/amazonwebservices-original.svg
 summary:
   ja: Amazon が提供するシェア最大級のパブリッククラウド。EC2（仮想マシン）・S3（オブジェクトストレージ）・Lambda・RDS・DynamoDB など200以上のサービスを世界各地のリージョンで従量課金で使える。権限は IAM で管理し、操作は AWS CLI（aws コマンド）や CloudFormation・CDK・Terraform などの IaC で行う。
   en: Amazon's cloud computing platform offering 200+ services.
+useCases:
+  - 仮想マシンやストレージなどのインフラを従量課金で使いたいとき
+  - 世界各地のリージョンにサービスを展開したいとき
+  - IAMで細かく権限を管理しながらクラウドを運用したいとき
 links:
   website: https://aws.amazon.com/
   repo: https://github.com/aws/aws-cli

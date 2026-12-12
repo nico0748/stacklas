@@ -15,6 +15,10 @@ icon: si:task
 summary:
   ja: Go製のタスクランナー／ビルドツール。Taskfile.ymlにYAMLでタスクを書き、依存関係、sources/generatesによる変更検知でのスキップ、変数やインクルードに対応する。単一バイナリでクロスプラットフォーム。
   en: A fast, cross-platform build tool inspired by Make, designed for modern workflows.
+useCases:
+  - よく使う開発コマンドをYAMLでタスクとしてまとめたいとき
+  - ソースに変更がないときはビルドタスクをスキップさせたいとき
+  - Makefileの癖を避けてWindowsでも同じタスク定義を動かしたいとき
 links:
   website: https://taskfile.dev/
   repo: https://github.com/go-task/task

@@ -11,6 +11,10 @@ icon: devicon:docker/docker-original.svg
 summary:
   ja: アプリと依存関係をコンテナイメージにまとめて、どこでも同じように動かすためのプラットフォーム。開発環境の再現やデプロイの基本。
   en: Platform for building and running containers.
+useCases:
+  - 開発環境をチーム全員で同じ状態に再現したいとき
+  - アプリを依存ごとイメージにして本番へ持っていきたいとき
+  - DBやRedisをローカルに手軽に立ち上げたいとき
 links:
   website: https://www.docker.com/
   repo: https://github.com/moby/moby

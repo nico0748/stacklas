@@ -13,6 +13,10 @@ icon: si:bitwarden
 summary:
   ja: オープンソースのパスワードマネージャ。クラウド版とセルフホスト版があり、ブラウザ拡張・モバイル・CLIで使える。
   en: Open source password manager.
+useCases:
+  - オープンソースのパスワードマネージャを無料から使いたいとき
+  - 家族やチームでパスワードを共有したいとき
+  - パスワード保管庫をセルフホストで運用したいとき
 links:
   website: https://bitwarden.com/
   repo: https://github.com/bitwarden/clients

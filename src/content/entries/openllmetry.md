@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Traceloop が開発する OpenTelemetry ベースの LLM アプリ計装ライブラリ群。OpenAI・Anthropic・Bedrock などの LLM、LangChain・LlamaIndex、ベクトル DB の呼び出しを自動でスパン化し、Jaeger・Datadog・Honeycomb など任意の OTel 対応バックエンドに送れる。2026 年 3 月に Traceloop が ServiceNow に買収されたが、OpenLLMetry は OSS のまま継続すると表明している。Apache-2.0。
   en: Open-source observability for your GenAI or LLM application, based on OpenTelemetry.
+useCases:
+  - LLM呼び出しを既存のOpenTelemetry基盤で監視したいとき
+  - DatadogやHoneycombにLLMアプリのトレースを送りたいとき
+  - LangChainやベクトルDBの呼び出しを自動でスパン化したいとき
 links:
   website: https://www.traceloop.com/openllmetry
   repo: https://github.com/traceloop/openllmetry

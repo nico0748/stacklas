@@ -16,6 +16,10 @@ icon: si:huggingface
 summary:
   ja: Hugging FaceのWebチャットUI（SvelteKit製、Apache-2.0）で、HuggingChat（hf.co/chat）の本体。OpenAI互換API専用の作りで、OPENAI_BASE_URLを向けるだけでHugging Face Inference Providers・llama.cppサーバー・Ollama・OpenRouterなどのモデル一覧（/models）を読み込んで使える。会話履歴やユーザー設定はMongoDBに保存し、MongoDB同梱のDockerイメージもある。
   en: Open source codebase powering the HuggingChat app.
+useCases:
+  - OpenAI互換APIのモデルにHuggingChat風のWeb UIを付けたいとき
+  - llama.cppサーバーやOllamaのモデルをブラウザから使えるようにしたいとき
+  - 会話履歴をMongoDBに保存するチャットUIをセルフホストしたいとき
 links:
   website: https://huggingface.co/chat
   repo: https://github.com/huggingface/chat-ui

@@ -13,6 +13,10 @@ icon: si:rubocop
 summary:
   ja: Rubyの定番Linter兼フォーマッタ。Rubyスタイルガイドに基づく数百のCop（ルール）を持ち、多くを自動修正できる。rubocop-rails・rubocop-rspecなどの拡張があり、Rails 7.2以降の新規アプリにはrubocop-rails-omakaseが標準で入る。
   en: A Ruby static code analyzer and formatter, based on the community Ruby style guide.
+useCases:
+  - Ruby のコードをスタイルガイドに沿って自動修正したいとき
+  - Rails アプリでチームの書き方を統一したいとき
+  - rubocop-rspec などで RSpec のテストコードも検査したいとき
 links:
   website: https://rubocop.org/
   repo: https://github.com/rubocop/rubocop

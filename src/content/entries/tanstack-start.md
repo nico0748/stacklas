@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 型安全なTanStack Routerを土台にしたReact・Solid向けフルスタックフレームワーク。SSR・ストリーミング・サーバー関数（createServerFn）を備え、Vite（またはRsbuild）でビルドして各種ランタイムにデプロイできる。2026年10月に1.0が安定版になった。
   en: Full-stack React and Solid framework powered by TanStack Router.
+useCases:
+  - 型安全なルーティングで React のフルスタックアプリを作りたいとき
+  - Next.js 以外の選択肢で SSR とサーバー関数を使いたいとき
+  - Vite ベースで様々なランタイムにデプロイしたいとき
 links:
   website: https://tanstack.com/start
   repo: https://github.com/TanStack/router

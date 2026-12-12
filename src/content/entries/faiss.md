@@ -15,6 +15,10 @@ icon: si:meta
 summary:
   ja: Meta（FAIR）製の高速な近傍探索・クラスタリングライブラリ。フラット・IVF・HNSW・PQなど多数のインデックスを持ち、GPU（CUDA/cuVS）で数十億ベクトルを扱える。DBではなくライブラリなので永続化やフィルタは自前で組む。C++製でPythonバインディングあり、MITライセンス。
   en: A library for efficient similarity search and clustering of dense vectors.
+useCases:
+  - 数十億規模のベクトルを GPU で高速に近傍検索したいとき
+  - IVF や PQ などのインデックスを比較検証したいとき
+  - DB を使わず Python コードに近傍探索を直接組み込みたいとき
 links:
   website: https://faiss.ai/
   repo: https://github.com/facebookresearch/faiss

@@ -15,6 +15,10 @@ icon: devicon:claudecode/claudecode-original.svg
 summary:
   ja: Anthropic製のエージェント型コーディングツール。ターミナルでコードベースを読み、ファイル編集・コマンド実行・git操作まで自律的に進める。VS Code・JetBrains拡張、デスクトップアプリ、Web版もあり、サブエージェント、フック、MCP、Agent Skills、プラグイン、CLAUDE.md によるプロジェクト指示に対応。Stack Overflow 2026年調査で最も使われているAIエージェント。利用にはClaudeの有料プランかAPIキーが必要で、本体はプロプライエタリ。
   en: Agentic coding tool that lives in your terminal, understands your codebase, and helps you code faster.
+useCases:
+  - ターミナルからコードベース全体を読ませて実装やリファクタを任せたいとき
+  - CLAUDE.mdやフックでチームのルールに沿ってAIに作業させたいとき
+  - MCPやサブエージェントを組み合わせて開発作業を自動化したいとき
 links:
   website: https://claude.com/product/claude-code
   repo: https://github.com/anthropics/claude-code

@@ -14,6 +14,10 @@ icon: devicon:nodered/nodered-original.svg
 summary:
   ja: ブラウザ上でノードを配線してフローを作るローコード開発ツール。IoT・MQTT・HTTP API の連携に強く、Raspberry Pi などでも動く。OpenJS Foundation のプロジェクトで Apache-2.0。
   en: Low-code programming for event-driven applications.
+useCases:
+  - MQTT でセンサーデータを受けて処理する IoT のフローを作りたいとき
+  - Raspberry Pi 上で機器制御や連携処理をローコードで組みたいとき
+  - HTTP API を受け口にした簡単な連携処理をブラウザで作りたいとき
 links:
   website: https://nodered.org/
   repo: https://github.com/node-red/node-red

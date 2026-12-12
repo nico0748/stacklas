@@ -11,6 +11,10 @@ icon: devicon:go/go-original.svg
 summary:
   ja: gofmtより厳しいGoフォーマッタ。gofmtの結果と互換を保ったまま、空行や複合リテラル、変数宣言などに追加のルールを適用する。gopls・golangci-lintのフォーマッタとしても有効化できる。BSD-3-Clauseライセンス。
   en: A stricter gofmt.
+useCases:
+  - gofmt より厳しいルールで Go の書式をさらに揃えたいとき
+  - 空行や変数宣言の書き方まで Go のコードを統一したいとき
+  - gopls や golangci-lint の設定で厳格なフォーマッタを有効にしたいとき
 links:
   repo: https://github.com/mvdan/gofumpt
   docs: https://github.com/mvdan/gofumpt#readme

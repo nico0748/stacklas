@@ -10,6 +10,10 @@ tags:
 summary:
   ja: pass 互換のチーム向けパスワードマネージャ CLI。GPG（または age）で暗号化したシークレットを Git で同期し、複数ストアのマウント、受信者（メンバー）管理、OTP、テンプレート、ブラウザ連携を備える。Go 製で MIT。
   en: The slightly more awesome standard unix password manager for teams.
+useCases:
+  - GPG で暗号化したパスワードを Git でチームと共有したいとき
+  - pass の運用を引き継ぎつつメンバー管理や複数ストアを使いたいとき
+  - ターミナルからパスワードや OTP を取り出したいとき
 links:
   website: https://www.gopass.pw/
   repo: https://github.com/gopasspw/gopass

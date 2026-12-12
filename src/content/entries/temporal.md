@@ -15,6 +15,10 @@ icon: si:temporal
 summary:
   ja: 障害やデプロイを挟んでも処理を最後までやり切る「Durable Execution」基盤。ワークフローを通常のコード（Go・Java・TypeScript・Python・.NET など）で書き、状態の永続化・リトライ・タイマーをサーバーが担う。Uber の Cadence 由来。MIT。マネージドの Temporal Cloud は有料。
   en: Durable execution platform for resilient applications.
+useCases:
+  - 決済や注文など途中で落ちても最後までやり切る処理を書きたいとき
+  - 数日から数か月続く業務フローを通常のコードで実装したいとき
+  - マイクロサービス間の処理をリトライやタイマー付きで確実につなぎたいとき
 links:
   website: https://temporal.io/
   repo: https://github.com/temporalio/temporal

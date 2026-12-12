@@ -14,6 +14,10 @@ icon: devicon:chakraui/chakraui-original.svg
 summary:
   ja: スタイルプロップとデザイントークンで組み立てるReact向けコンポーネントライブラリ。v3でArk UI（Zag.js）ベースに作り直され、v2とはAPIが大きく異なる。CLIでスニペット（Provider・ラッパー）を生成して使う。
   en: Chakra UI is a component system for building SaaS products with speed.
+useCases:
+  - スタイルプロップで React の画面を素早く組み立てたいとき
+  - デザイントークンでテーマを揃えたいとき
+  - 既存の Chakra UI v2 アプリを v3 へ移行したいとき
 links:
   website: https://chakra-ui.com/
   repo: https://github.com/chakra-ui/chakra-ui

@@ -15,6 +15,10 @@ tags:
 summary:
   ja: AWS の分散トレーシングサービス。Lambda・API Gateway・ECS などのリクエストを追跡し、サービスマップとレイテンシ分布を CloudWatch コンソールで表示する。X-Ray SDK とデーモンは 2026 年 2 月 25 日からメンテナンスモード（セキュリティ修正のみ）になり、計装は OpenTelemetry（AWS Distro for OpenTelemetry など）への移行が推奨されている。
   en: Analyze and debug production, distributed applications.
+useCases:
+  - Lambda や API Gateway をまたぐリクエストの遅延を追いたいとき
+  - AWS 上のサービス間の呼び出しをサービスマップで確認したいとき
+  - 既存の X-Ray 計装を保守しつつ OpenTelemetry への移行を検討するとき
 links:
   website: https://aws.amazon.com/xray/
   docs: https://docs.aws.amazon.com/xray/

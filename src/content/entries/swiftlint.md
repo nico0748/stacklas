@@ -11,6 +11,10 @@ icon: devicon:swift/swift-original.svg
 summary:
   ja: Swiftのスタイルと規約を検査するLinter。200以上のルールを持ち、一部は自動修正できる。Xcodeのビルドフェーズ・Swift Package Managerのビルドツールプラグインとして組み込むのが定番。Realm（現MongoDB）発のプロジェクト。
   en: A tool to enforce Swift style and conventions.
+useCases:
+  - iOSアプリのSwiftコードのスタイルをチームで統一したいとき
+  - Xcodeのビルド時に規約違反を警告として表示させたいとき
+  - プルリクエストのCIでSwiftの規約違反を自動チェックしたいとき
 links:
   website: https://realm.github.io/SwiftLint/
   repo: https://github.com/realm/SwiftLint

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: RPA（ロボティック・プロセス・オートメーション）の代表的な製品。Studio で画面操作・Excel・メール・API 呼び出しを組み合わせたワークフローを作り、ロボットに実行させ、Orchestrator（Automation Cloud）でスケジュール実行・監視する。AI エージェントを組み込む Agentic Automation にも対応。個人・小規模向けの無料プランがあり、企業利用は有料。日本企業での導入も多い。
   en: Platform for agentic automation and RPA.
+useCases:
+  - 業務システムの画面操作や Excel 作業を RPA で自動化したいとき
+  - 社内で多数のロボットをスケジュール実行・監視したいとき
+  - API のない古い業務アプリを含めた定型業務を自動化したいとき
 links:
   website: https://www.uipath.com/
   docs: https://docs.uipath.com/

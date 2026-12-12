@@ -16,6 +16,10 @@ icon: si:notion
 summary:
   ja: Notion公式のホスト型MCPサーバー。https://mcp.notion.com/mcp にOAuthで接続し、ユーザーの権限でワークスペース検索、Markdownでのページ読み書き、データベース操作をエージェントから行える。旧ローカル版（@notionhq/notion-mcp-server、MIT）は積極保守されておらず、リモート版が推奨。
   en: Notion's official hosted MCP server.
+useCases:
+  - AIエージェントからNotionのページを検索・編集させたいとき
+  - Notionのデータベースをエージェントに更新させたいとき
+  - サーバーを立てずにOAuthだけでNotionをAIにつなぎたいとき
 links:
   website: https://developers.notion.com/docs/mcp
   repo: https://github.com/makenotion/notion-mcp-server

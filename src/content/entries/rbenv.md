@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Rubyのバージョンを切り替える定番ツール。.ruby-versionでプロジェクトごとに固定でき、インストールはruby-buildプラグインで行う。pyenvはrbenvをもとに作られている。
   en: Manage your app's Ruby environment.
+useCases:
+  - プロジェクトごとに異なるRubyのバージョンを使い分けたいとき
+  - .ruby-versionでチームのRubyバージョンをそろえたいとき
+  - シェルへの影響が少ない方法でRubyを切り替えたいとき
 links:
   repo: https://github.com/rbenv/rbenv
 sources:

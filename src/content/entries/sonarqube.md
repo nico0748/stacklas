@@ -20,6 +20,10 @@ icon: devicon:sonarqube/sonarqube-original.svg
 summary:
   ja: Sonar社のコード品質・セキュリティ解析プラットフォーム。多数の言語のバグ・脆弱性・コードスメルを継続的に検出し、品質ゲートでマージを止められる。無料のCommunity Build（LGPL-3.0）、有料のSonarQube Server、SaaSのSonarQube Cloud（旧SonarCloud）、IDE拡張（旧SonarLint）がある。
   en: Continuous inspection of code quality and security.
+useCases:
+  - 多言語のバグや脆弱性・コードスメルを継続的に検出したいとき
+  - 品質ゲートで基準を満たさないコードのマージを止めたいとき
+  - 自社サーバーでコード品質のダッシュボードを運用したいとき
 links:
   website: https://www.sonarsource.com/products/sonarqube/
   repo: https://github.com/SonarSource/sonarqube

@@ -18,6 +18,10 @@ icon: devicon:influxdb/influxdb-original.svg
 summary:
   ja: メトリクス・イベント・IoT データ向けの時系列データベース。現行の InfluxDB 3 は Rust 製（Arrow／Parquet／DataFusion 基盤）で SQL と InfluxQL を使う。OSS 版 Core は MIT / Apache-2.0、高可用構成は商用版。1.x／2.x と API が異なり、Flux は 3 では使えない。
   en: Scalable datastore for metrics, events, and real-time analytics.
+useCases:
+  - IoT センサーのデータを時系列で保存して集計したいとき
+  - 時系列データを SQL で問い合わせたいとき
+  - Telegraf で集めたメトリクスの保存先を用意したいとき
 links:
   website: https://www.influxdata.com/
   repo: https://github.com/influxdata/influxdb

@@ -11,6 +11,10 @@ icon: si:dotenv
 summary:
   ja: .env ファイルの内容を process.env に読み込む Node.js の定番ライブラリ。設定や API キーをコードから分離する Twelve-Factor App の慣習を広めた。Node.js 20.6 以降は --env-file オプションで標準でも読み込めるが、今も利用は非常に多い。.env は平文なので Git にコミットしない（暗号化したい場合は同じ作者の dotenvx）。BSD-2-Clause。
   en: Loads environment variables from .env for Node.js projects.
+useCases:
+  - Node.js アプリで .env の設定値を process.env に読み込みたいとき
+  - API キーなどの設定をソースコードから分離したいとき
+  - 古い Node.js でも .env を読み込む必要があるとき
 links:
   repo: https://github.com/motdotla/dotenv
   docs: https://github.com/motdotla/dotenv#readme

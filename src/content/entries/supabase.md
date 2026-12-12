@@ -17,6 +17,10 @@ icon: devicon:supabase/supabase-original.svg
 summary:
   ja: PostgreSQLを中心にしたオープンソースのBaaS。DB・自動生成API・認証・ストレージ・リアルタイム購読・Edge Functions・pgvectorによるベクトル検索をまとめて提供する。Firebaseの代替として使われ、マネージド版（無料枠あり）とセルフホストを選べる。
   en: The Postgres development platform.
+useCases:
+  - PostgreSQL ベースで認証付きのバックエンドを素早く用意したいとき
+  - Firebase の代わりに SQL で扱える BaaS を使いたいとき
+  - pgvector でアプリにベクトル検索を組み込みたいとき
 links:
   website: https://supabase.com/
   repo: https://github.com/supabase/supabase

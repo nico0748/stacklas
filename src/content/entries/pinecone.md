@@ -11,6 +11,10 @@ tags:
 summary:
   ja: フルマネージドのサーバーレス型ベクトルデータベース（SaaS）。インフラ運用なしでベクトル検索・メタデータフィルタ・統合埋め込み/リランキングが使える。本体はプロプライエタリで、無料のStarterプランと従量課金プランがある（SDKはOSS）。
   en: Fully managed vector database for AI applications.
+useCases:
+  - インフラを運用せずにベクトル検索を本番投入したいとき
+  - サーバーレスの従量課金で小さく RAG を始めたいとき
+  - 埋め込み生成やリランキングもマネージドに任せたいとき
 links:
   website: https://www.pinecone.io/
   docs: https://docs.pinecone.io/

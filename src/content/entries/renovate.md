@@ -15,6 +15,10 @@ icon: si:renovate
 summary:
   ja: 依存関係の更新PRを自動作成するボット。npm・PyPI・Docker・GitHub Actions・Terraformなど多数のエコシステムとGitHub/GitLab/Bitbucketなど複数のプラットフォームに対応し、グルーピングや自動マージを細かく設定できる。Mend社のGitHub Appで手軽に使えるほか、セルフホストも可能。ライセンスはAGPL-3.0。
   en: Automated dependency updates. Multi-platform and multi-language.
+useCases:
+  - Dockerイメージなど多数のエコシステムの依存更新PRを自動で作りたいとき
+  - GitLabやBitbucketのリポジトリで依存更新を自動化したいとき
+  - 依存更新PRのグループ化や自動マージを細かく制御したいとき
 links:
   website: https://docs.renovatebot.com/
   repo: https://github.com/renovatebot/renovate

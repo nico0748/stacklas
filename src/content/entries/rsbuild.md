@@ -10,6 +10,10 @@ tags:
 summary:
   ja: ByteDance製の、Rspackを基盤としたWebアプリ向けビルドツール。webpack・Create React Appに近い機能を少ない設定で提供し、React・Vue・Svelteなどをプラグインで扱う。2026年4月の2.0でESM専用になった。ライブラリ向けの姉妹ツールとしてRslibがある。
   en: The Rspack-based build tool. It's fast, out-of-the-box and extensible.
+useCases:
+  - Create React App から少ない設定で移行したいとき
+  - Rspack の速さを最小限の設定で使いたいとき
+  - webpack 相当の機能を保ったまま React や Vue のビルドを速くしたいとき
 links:
   website: https://rsbuild.rs/
   repo: https://github.com/web-infra-dev/rsbuild

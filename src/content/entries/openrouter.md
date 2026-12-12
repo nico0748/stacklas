@@ -16,6 +16,10 @@ icon: si:openrouter
 summary:
   ja: 400以上のLLM（OpenAI・Anthropic・Google・オープンウェイト各社など）を1つのAPIキーとOpenAI互換エンドポイントで呼べる統合APIサービス。プロバイダ間の自動フォールバック・ルーティング、利用量の一元課金、無料モデル枠がある。本体はプロプライエタリなSaaSで、公式SDKはApache-2.0。
   en: A unified API to access hundreds of AI models through a single endpoint.
+useCases:
+  - 1つのAPIキーで多数のLLMを試し比べたいとき
+  - プロバイダ障害時に自動で別のプロバイダへ切り替えたいとき
+  - 複数社のLLM利用料をまとめて支払いたいとき
 links:
   website: https://openrouter.ai/
   repo: https://github.com/OpenRouterTeam/typescript-sdk

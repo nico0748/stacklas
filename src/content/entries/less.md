@@ -14,6 +14,10 @@ icon: devicon:less/less-plain-wordmark.svg
 summary:
   ja: 変数・ミックスイン・ネスト・演算を持つCSSプリプロセッサ。JavaScriptで実装されており、Bootstrap 3やAnt Design v4までの標準スタイルに使われていた。新規ではSassや素のCSSが選ばれることが多いが、既存プロジェクトで今も使われる。Apache-2.0。
   en: Leaner CSS — a backwards-compatible language extension for CSS.
+useCases:
+  - 既存の Less で書かれたスタイルを保守したいとき
+  - Ant Design v4 以前のテーマ変数を上書きしたいとき
+  - 変数やミックスインで古いプロジェクトの CSS を整理したいとき
 links:
   website: https://lesscss.org/
   repo: https://github.com/less/less.js

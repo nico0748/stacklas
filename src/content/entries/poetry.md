@@ -11,6 +11,10 @@ icon: devicon:poetry/poetry-original.svg
 summary:
   ja: Pythonの依存管理とパッケージングをpyproject.tomlとpoetry.lockでまとめて扱うツール。2.0でPEP 621の[project]テーブルに対応し、`poetry shell`はプラグインに分離された。新規プロジェクトでは高速なuvも有力な選択肢。
   en: Python packaging and dependency management made easy.
+useCases:
+  - Pythonライブラリの依存管理からPyPI公開までをまとめて行いたいとき
+  - poetry.lockでチーム全員の依存バージョンをそろえたいとき
+  - Poetryで管理されている既存のPythonプロジェクトを保守するとき
 links:
   website: https://python-poetry.org/
   repo: https://github.com/python-poetry/poetry

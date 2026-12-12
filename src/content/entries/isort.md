@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Pythonのimport文をアルファベット順に並べ、標準ライブラリ・サードパーティ・自プロジェクトのセクションに分けて整理するツール。profile = "black" でBlackと共存でき、同等の機能はRuffのIルール（--select I）にもある。
   en: A Python utility / library to sort imports alphabetically and automatically separate them into sections and by type.
+useCases:
+  - Python の import 文をセクションごとに自動で並べ替えたいとき
+  - Black と共存させて import の順序も統一したいとき
+  - Ruff に移行せず既存の isort 設定を使い続けたいとき
 links:
   website: https://pycqa.github.io/isort/
   repo: https://github.com/PyCQA/isort

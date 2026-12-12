@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Rust公式のビルドツール兼パッケージマネージャ。Cargo.tomlで依存（crates.io）を管理し、ビルド・テスト・ドキュメント生成・公開まで1つのコマンドで行える。通常はrustupでRustと一緒に入る。
   en: The Rust package manager.
+useCases:
+  - Rustプロジェクトのビルド・テスト・依存管理を1つのコマンドで行いたいとき
+  - crates.ioのライブラリを自分のRustプロジェクトに追加したいとき
+  - 自作のRustクレートをcrates.ioに公開したいとき
 links:
   website: https://doc.rust-lang.org/cargo/
   repo: https://github.com/rust-lang/cargo

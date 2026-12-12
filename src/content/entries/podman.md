@@ -11,6 +11,10 @@ icon: devicon:podman/podman-original.svg
 summary:
   ja: デーモン不要・ルートレスで動くコンテナエンジン。Docker互換のCLIを持ち、Pod単位の管理もできる。
   en: Daemonless, rootless container engine.
+useCases:
+  - root権限なしでコンテナを安全に動かしたいとき
+  - 常駐デーモンなしでDocker互換のコマンドを使いたいとき
+  - 複数コンテナをPod単位でまとめて管理したいとき
 links:
   website: https://podman.io/
   repo: https://github.com/containers/podman

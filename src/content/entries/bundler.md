@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Rubyアプリケーションの依存関係マネージャ。Gemfileに使うgemを書き、Gemfile.lockで全員・全環境のバージョンをそろえる。Railsなどほぼ全てのRubyプロジェクトで使われ、RubyGemsと同じリポジトリで開発されている。
   en: Manage your Ruby application's gem dependencies.
+useCases:
+  - Railsアプリで使うgemのバージョンをチーム全員でそろえたいとき
+  - Gemfile.lockで本番とローカルの依存を一致させたいとき
+  - プロジェクトごとに異なるバージョンのgemを使い分けたいとき
 links:
   website: https://bundler.io/
   repo: https://github.com/rubygems/rubygems

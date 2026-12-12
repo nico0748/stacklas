@@ -11,6 +11,10 @@ icon: devicon:rust/rust-original.svg
 summary:
   ja: Rust公式のツールチェーンインストーラ。stable/beta/nightlyの切り替え、クロスコンパイル用ターゲットやclippy・rustfmtなどのコンポーネントの追加、プロジェクト単位のrust-toolchain.tomlによる固定ができる。
   en: The Rust toolchain installer.
+useCases:
+  - Rustのstableとnightlyを切り替えて使いたいとき
+  - 組み込みやWASM向けのクロスコンパイル用ターゲットを追加したいとき
+  - rust-toolchain.tomlでプロジェクトのRustバージョンを固定したいとき
 links:
   website: https://rustup.rs/
   repo: https://github.com/rust-lang/rustup

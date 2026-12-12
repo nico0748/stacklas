@@ -12,6 +12,10 @@ tags:
 summary:
   ja: イベント駆動のバックグラウンドジョブ・ワークフロー基盤。関数を自社アプリの中に書いて HTTP で公開しておくと、Inngest がイベントやスケジュールに応じて呼び出し、step.run・step.sleep・step.waitForEvent の結果を保存しながら Durable に実行する。Next.js などのサーバーレス環境と相性が良く、ローカルでは Dev Server で確認できる。SDK は Apache-2.0、サーバーと CLI は SSPL（3年後に Apache-2.0 で公開される DOSP 付き）。マネージドクラウド（無料枠あり）とセルフホストがある。
   en: Event-driven durable execution platform for background jobs and workflows.
+useCases:
+  - Next.jsなどサーバーレス環境で長時間のバックグラウンド処理を動かしたいとき
+  - イベントをきっかけに複数ステップの処理を確実に実行したいとき
+  - ワークフローの途中でスリープや外部イベント待ちをしたいとき
 links:
   website: https://www.inngest.com/
   repo: https://github.com/inngest/inngest

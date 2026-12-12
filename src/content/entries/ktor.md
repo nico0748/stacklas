@@ -14,6 +14,10 @@ icon: devicon:ktor/ktor-original.svg
 summary:
   ja: JetBrains製のKotlin用非同期Webフレームワーク。コルーチンベースで、ルーティングや機能をDSLとプラグインで組み立てる。サーバーとHTTPクライアント（Kotlin Multiplatform対応）の両方を提供する。
   en: Create asynchronous client and server applications in Kotlin.
+useCases:
+  - Kotlin のコルーチンで非同期な Web API を書きたいとき
+  - Spring Boot より軽量な Kotlin のサーバーを立てたいとき
+  - Kotlin Multiplatform のアプリで共通の HTTP クライアントを使いたいとき
 links:
   website: https://ktor.io/
   repo: https://github.com/ktorio/ktor

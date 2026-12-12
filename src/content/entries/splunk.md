@@ -18,6 +18,10 @@ icon: si:splunk
 summary:
   ja: ログ・マシンデータの収集・検索・分析を行う商用プラットフォーム。独自の検索言語 SPL で集計・相関分析・ダッシュボード・アラートを作り、SIEM（Splunk Enterprise Security）としても広く使われる。オンプレの Splunk Enterprise と SaaS の Splunk Cloud Platform があり、2024 年に Cisco が買収。データ取り込み量やワークロードに応じた課金で高額になりやすい。
   en: The platform for searching, monitoring and analyzing machine-generated data.
+useCases:
+  - 大量のマシンデータを SPL で相関分析してダッシュボード化したいとき
+  - 企業の SOC で SIEM としてセキュリティログを分析したいとき
+  - オンプレとクラウドどちらでも使える商用ログ基盤を選びたいとき
 links:
   website: https://www.splunk.com/
   docs: https://help.splunk.com/

@@ -14,6 +14,10 @@ icon: si:preact
 summary:
   ja: React互換APIを持つ約3KBの軽量UIライブラリ。preact/compat経由で多くのReact向けライブラリをそのまま使え、状態管理にはSignals（@preact/signals）も使える。バンドルサイズを抑えたい場面や埋め込みウィジェットで定番。
   en: Fast 3kB React alternative with the same modern API.
+useCases:
+  - React に近い書き方でバンドルサイズを小さくしたいとき
+  - 他社サイトに埋め込む軽量なウィジェットを作りたいとき
+  - Signals で細かく状態を更新したいとき
 links:
   website: https://preactjs.com/
   repo: https://github.com/preactjs/preact

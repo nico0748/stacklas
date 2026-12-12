@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Python製の高速でわかりやすいビルドシステム。meson.buildに独自の簡潔なDSLでビルドを書き、Ninjaをバックエンドに使う。C/C++を中心にRust・Fortranなども扱え、GNOME・systemd・GStreamer・Mesaなどで採用されている。依存はpkg-configやWrapDBで解決する。
   en: Meson is a project to create the best possible next-generation build system.
+useCases:
+  - C/C++プロジェクトのビルド設定を簡潔なDSLで書きたいとき
+  - Ninjaをバックエンドにネイティブコードを高速にビルドしたいとき
+  - GNOMEなどMesonを採用したOSSのビルドに関わるとき
 links:
   website: https://mesonbuild.com/
   repo: https://github.com/mesonbuild/meson

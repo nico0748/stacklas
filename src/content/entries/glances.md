@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Python 製のクロスプラットフォームなシステム監視ツール。CPU・メモリ・ディスク・ネットワーク・センサー・コンテナ・プロセスを 1 画面に表示し、Web UI・REST API・クライアント／サーバーモードを持つ。InfluxDB・Prometheus など多数の出力先へのエクスポートにも対応。LGPL-3.0。
   en: A top/htop alternative for GNU/Linux, BSD, macOS and Windows operating systems.
+useCases:
+  - 1つの画面でサーバーのリソースやコンテナの状況を確認したいとき
+  - リモートのマシンの状態を Web UI や REST API で見たいとき
+  - 収集したメトリクスを InfluxDB や Prometheus へ送りたいとき
 links:
   website: https://nicolargo.github.io/glances/
   repo: https://github.com/nicolargo/glances

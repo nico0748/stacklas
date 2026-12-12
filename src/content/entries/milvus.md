@@ -15,6 +15,10 @@ icon: si:milvus
 summary:
   ja: 大規模向けのクラウドネイティブなベクトルデータベース。分散構成でKubernetes上に数十億ベクトルまで水平スケールでき、単一マシン用のStandaloneや pip で入るMilvus Liteもある。LF AI & Data Foundation のプロジェクト（主開発はZilliz、マネージド版はZilliz Cloud）。Go/C++製、Apache-2.0。
   en: High-performance, cloud-native vector database built for scalable vector ANN search.
+useCases:
+  - 数十億ベクトル規模の検索を Kubernetes 上でスケールさせたいとき
+  - Milvus Lite で試作した検索を本番の分散構成へ移したいとき
+  - 大規模な類似画像検索や推薦の基盤を自前で運用したいとき
 links:
   website: https://milvus.io/
   repo: https://github.com/milvus-io/milvus

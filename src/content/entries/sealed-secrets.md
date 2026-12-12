@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Kubernetes の Secret をクラスタの公開鍵で暗号化した SealedSecret リソースに変換し、Git に安全にコミットできるようにする仕組み。復号できるのはクラスタ内のコントローラーだけなので、Argo CD・Flux などの GitOps と組み合わせやすい。kubeseal CLI とコントローラーからなる。bitnami-labs（Bitnami、現 Broadcom）で開発され Apache-2.0。
   en: A Kubernetes controller and tool for one-way encrypted Secrets.
+useCases:
+  - Kubernetes の Secret を暗号化して Git にコミットしたいとき
+  - Argo CD や Flux の GitOps でシークレットも宣言的に管理したいとき
+  - 外部のシークレットストアを使わずにクラスタ内で完結させたいとき
 links:
   repo: https://github.com/bitnami-labs/sealed-secrets
 sources:

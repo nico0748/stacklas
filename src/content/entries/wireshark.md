@@ -11,6 +11,10 @@ icon: si:wireshark
 summary:
   ja: 定番のGUIパケットアナライザ。キャプチャしたパケットをプロトコルごとに分解して表示し、フィルタやストリーム追跡で通信を解析する。CLI版はtshark。
   en: The world's most popular network protocol analyzer.
+useCases:
+  - キャプチャしたパケットをプロトコルごとに詳しく解析したいとき
+  - 通信の不具合の原因を TCP ストリームを追って調べたいとき
+  - ネットワークの学習でプロトコルの中身を目で見たいとき
 links:
   website: https://www.wireshark.org/
   repo: https://github.com/wireshark/wireshark

@@ -12,6 +12,10 @@ tags:
 summary:
   ja: 「atom」単位で状態を定義して組み合わせるReact向けの軽量状態管理ライブラリ。useStateに近い書き味で、派生atomや非同期atomも作れ、使われているatomの変更だけが再描画される。Zustandと同じpmndrs製。
   en: Primitive and flexible state management for React.
+useCases:
+  - React で useState に近い書き味のまま状態を共有したいとき
+  - 状態を小さな atom 単位で組み合わせて管理したいとき
+  - 必要な部分だけを再描画させたいとき
 links:
   website: https://jotai.org/
   repo: https://github.com/pmndrs/jotai

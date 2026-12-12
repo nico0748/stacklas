@@ -11,6 +11,10 @@ icon: devicon:llvm/llvm-original.svg
 summary:
   ja: LLVMプロジェクトのClangベースのC/C++向けLinter。バグの可能性（bugprone）、モダンなC++への書き換え（modernize）、C++ Core Guidelines、性能などのチェックを持ち、一部は自動修正できる。compile_commands.jsonでビルド設定を読み込んで解析する。
   en: A clang-based C++ "linter" tool.
+useCases:
+  - C++ のバグになりやすい書き方を静的に検出したいとき
+  - 古い C++ コードをモダンな書き方へ自動で書き換えたいとき
+  - C++ Core Guidelines への準拠をチェックしたいとき
 links:
   website: https://clang.llvm.org/extra/clang-tidy/
   docs: https://clang.llvm.org/extra/clang-tidy/checks/list.html

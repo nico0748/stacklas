@@ -11,6 +11,10 @@ tags:
 summary:
   ja: Posit（RStudioの開発元）による、PythonとRのデータサイエンス向け次世代IDE。Code OSS（VS Codeのオープンソース部分）をベースに、言語ごとのコンソール、変数ビュー、データエクスプローラ、プロットペイン、Quarto・Jupyterノートブック、Shiny・Streamlitなどのアプリ実行を統合し、VS Code互換の拡張（Open VSX）も使える。AIアシスタントも内蔵。ソース公開型のElastic License 2.0で、無料で使える。
   en: A next-generation data science IDE for Python and R.
+useCases:
+  - Python と R の両方でデータ分析を1つの IDE で行いたいとき
+  - 変数ビューやデータエクスプローラで DataFrame を確かめたいとき
+  - RStudio の使い勝手と VS Code の拡張を両立したいとき
 links:
   website: https://positron.posit.co/
   repo: https://github.com/posit-dev/positron

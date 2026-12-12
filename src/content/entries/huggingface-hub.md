@@ -20,6 +20,10 @@ icon: si:huggingface
 summary:
   ja: Hugging Face公式のHubクライアント（Pythonライブラリと hf CLI）。モデル・データセットのダウンロード／アップロード、リポジトリ管理に加え、InferenceClientで各社の推論プロバイダ（Inference Providers）をOpenAI風APIで呼べる。旧CLI名 huggingface-cli は hf に置き換え。Apache-2.0。
   en: The official CLI and Python client for the Hugging Face Hub.
+useCases:
+  - Hugging Faceのモデルやデータセットをコマンドでダウンロードしたいとき
+  - 学習したモデルをHubのリポジトリにアップロードしたいとき
+  - 複数の推論プロバイダをOpenAI風のAPIで呼びたいとき
 links:
   website: https://huggingface.co/
   repo: https://github.com/huggingface/huggingface_hub
