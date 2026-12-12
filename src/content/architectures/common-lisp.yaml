@@ -1,0 +1,20 @@
+examples:
+  - id: repl-driven-server
+    title: 動いている SBCL に REPL から接続して開発する
+    summary: Web アプリを SBCL の上で動かしたまま、Emacs から SLY（Swank プロトコル）で接続し、関数を書き換えては評価して動作を確かめる。Lisp ならではの対話的な開発スタイル。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: proxy, label: nginx, icon: si:nginx, note: TLS 終端 }
+      - { id: app, ref: common-lisp, label: SBCL プロセス, note: Hunchentoot で HTTP }
+      - { id: db, ref: postgresql, note: Postmodern で接続 }
+      - { id: emacs, ref: emacs, note: SLY / SLIME }
+      - { id: ql, kind: registry, label: Quicklisp, note: ライブラリ配布 }
+    edges:
+      - { user -> proxy: HTTPS }
+      - { proxy -> app: HTTP }
+      - { app -> db: SQL }
+      - { emacs <-> app: Swank（SSH トンネル） }
+      - { ql --> app: ql:quickload }
+    points:
+      - 実行中のプロセスに関数やクラスを再定義でき、再起動せずに変更が反映される（本番で使うときは慎重に）
+      - sb-ext:save-lisp-and-die で、読み込んだライブラリごと 1 つの実行ファイルにして配布もできる

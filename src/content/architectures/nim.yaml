@@ -1,0 +1,40 @@
+examples:
+  - id: native-cli
+    title: C 経由でネイティブの CLI ツールを作る
+    summary: Nim のコンパイラがソースを C のコードに変換し、GCC や Clang がそれを機械語にする。依存の少ない単一バイナリになるので、そのまま配布できる。
+    nodes:
+      - { id: src, kind: code, label: main.nim }
+      - { id: nimble, kind: package, label: nimble, note: 依存パッケージ }
+      - { id: nim, ref: nim, note: nim c -d:release, group: build }
+      - { id: csrc, ref: c, label: 生成された C コード, note: nimcache/, group: build }
+      - { id: cc, kind: build, label: GCC / Clang, group: build }
+      - { id: bin, kind: artifact, label: 実行ファイル }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - src -> nim
+      - nimble --> nim
+      - nim -> csrc
+      - csrc -> cc
+      - cc -> bin
+    points:
+      - C コンパイラの最適化がそのまま効くので、Python に似た書き心地でも C に近い速度が出る
+      - 既存の C ライブラリは importc で宣言するだけで呼び出せる
+  - id: fullstack
+    title: フロントエンドとバックエンドを Nim で書く
+    summary: 同じ型定義を共有しつつ、ブラウザ側は nim js で JavaScript に、サーバー側は nim c でネイティブバイナリにする。SQLite にデータを保存する小さな Web アプリの構成。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: front, ref: nim, label: フロントエンド, note: nim js（Karax など） }
+      - { id: shared, kind: code, label: 共通の型定義 }
+      - { id: back, ref: nim, label: API サーバー, note: nim c（Jester など） }
+      - { id: db, ref: sqlite }
+    edges:
+      - browser -> front
+      - { front -> back: JSON / HTTP }
+      - shared --> front
+      - shared --> back
+      - { back -> db: SQL }
+    points:
+      - when defined(js) で、ブラウザ向けとネイティブ向けの処理をひとつのモジュールの中で切り替えられる
+      - JSON の変換は std/json の to と %* で型付きのオブジェクトと相互に行える

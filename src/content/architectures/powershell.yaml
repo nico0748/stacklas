@@ -1,0 +1,41 @@
+examples:
+  - id: m365-automation
+    title: Azure Automation で動く Microsoft 365 の管理スクリプト
+    summary: Azure Automation のスケジュールで PowerShell の Runbook を毎朝実行する。マネージド ID で Microsoft Graph にサインインし、Entra ID のユーザーとライセンスを棚卸しして CSV レポートを Blob Storage に保存し、担当者にメールで知らせる。
+    nodes:
+      - { id: sched, kind: scheduler, label: スケジュール, note: 毎朝 7:00, group: azure }
+      - { id: runbook, ref: powershell, label: Runbook, note: PowerShell 7 ランタイム, group: azure }
+      - { id: mi, kind: auth, label: マネージド ID, group: azure }
+      - { id: graph, kind: api, label: Microsoft Graph, note: Microsoft.Graph モジュール }
+      - { id: entra, kind: users, label: Entra ID のユーザー }
+      - { id: blob, kind: bucket, label: Blob Storage, note: report.csv, group: azure }
+      - { id: mail, kind: email, label: 管理者 }
+    groups:
+      - { id: azure, label: Azure }
+    edges:
+      - sched -> runbook
+      - { runbook -> mi: Connect-MgGraph -Identity }
+      - { runbook -> graph: Get-MgUser }
+      - graph -> entra
+      - { runbook -> blob: Export-Csv }
+      - { runbook --> mail: Send-MgUserMail }
+    points:
+      - マネージド ID を使うと、スクリプトにパスワードやクライアントシークレットを書かずに済む
+      - 取得したユーザーはオブジェクトのまま Where-Object・Select-Object で絞り込み、そのまま CSV に書き出せる
+  - id: module-ci
+    title: PowerShell モジュールのテストと公開
+    summary: モジュールのコードを push すると、GitHub Actions の Windows / Linux ランナーで PSScriptAnalyzer の静的解析と Pester のテストを実行し、タグを付けたときに PowerShell Gallery へ公開する。
+    nodes:
+      - { id: code, ref: powershell, label: MyModule.psm1, note: .psd1 マニフェスト }
+      - { id: ci, ref: github-actions, note: shell pwsh }
+      - { id: lint, kind: code, label: PSScriptAnalyzer, note: 静的解析 }
+      - { id: pester, kind: test, label: Pester, note: Invoke-Pester }
+      - { id: gallery, kind: registry, label: PowerShell Gallery, note: Publish-PSResource }
+    edges:
+      - { code -> ci: push }
+      - ci -> lint
+      - ci -> pester
+      - { ci -> gallery: タグで公開 }
+    points:
+      - GitHub Actions のランナーには PowerShell 7 が入っていて、shell に pwsh を指定すると OS をまたいで同じスクリプトを使える
+      - Pester は Describe / It / Should で書く PowerShell 標準のテストフレームワーク

@@ -1,0 +1,44 @@
+examples:
+  - id: flutter-multiplatform
+    title: Flutter で作るマルチプラットフォームアプリ
+    summary: Dart で書いた 1 つのコードベースを Flutter で iOS・Android・Web 向けにビルドする。認証・データベース・プッシュ通知は Firebase の SDK（FlutterFire）を Dart から呼び出す。
+    nodes:
+      - { id: code, ref: dart, label: lib/*.dart, note: UI とロジック }
+      - { id: flutter, ref: flutter, note: ビルド }
+      - { id: ios, kind: mobile, label: iOS アプリ, note: AOT コンパイル }
+      - { id: android, kind: mobile, label: Android アプリ, note: AOT コンパイル }
+      - { id: web, kind: browser, label: Web アプリ, note: JS / Wasm }
+      - { id: firebase, ref: firebase, note: Auth / Firestore / FCM }
+    edges:
+      - code -> flutter
+      - flutter -> ios
+      - flutter -> android
+      - flutter -> web
+      - { ios <-> firebase: SDK }
+      - { android <-> firebase: SDK }
+      - { web --> firebase: SDK }
+    points:
+      - 開発中は JIT でホットリロードし、リリースビルドでは AOT コンパイルしたネイティブコードを配布する
+      - Flutter SDK のバージョンは FVM でプロジェクトごとに固定できる
+  - id: dart-server
+    title: Dart で書くバックエンド API
+    summary: Shelf で書いた Dart の HTTP サーバーを dart compile exe で単一バイナリにして、小さなコンテナイメージでクラウドに置く。アプリと同じ言語でモデルクラスやバリデーションを共有できる。
+    nodes:
+      - { id: app, kind: mobile, label: Flutter アプリ }
+      - { id: run, label: Cloud Run, icon: si:googlecloud, group: gcp }
+      - { id: api, ref: dart, label: API サーバー, note: Shelf, group: gcp }
+      - { id: db, ref: postgresql }
+      - { id: docker, ref: docker, note: dart compile exe }
+      - { id: shared, kind: package, label: 共有パッケージ, note: モデル・検証 }
+    groups:
+      - { id: gcp, label: Google Cloud }
+    edges:
+      - { app -> run: HTTPS / JSON }
+      - run -> api
+      - { api -> db: SQL }
+      - { docker --> run: デプロイ }
+      - shared --> api
+      - shared --> app
+    points:
+      - AOT コンパイルしたバイナリは起動が速く、スケールしてもコールドスタートが短い
+      - pub のワークスペース機能で、アプリ・サーバー・共有パッケージを 1 つのリポジトリにまとめられる

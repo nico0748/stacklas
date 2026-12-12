@@ -1,0 +1,34 @@
+examples:
+  - id: simulation-research
+    title: 数値シミュレーションの研究環境
+    summary: ノートブックでモデルを試作し、微分方程式や最適化のパッケージを組み合わせて Julia で計算する。大きな計算は同じコードのまま計算クラスタに投げ、結果をグラフにまとめる。
+    nodes:
+      - { id: nb, ref: jupyterlab, note: 試作・可視化 }
+      - { id: julia, ref: julia, note: Project.toml で環境を固定 }
+      - { id: pkgs, kind: package, label: SciML / JuMP, note: 微分方程式・最適化 }
+      - { id: hpc, kind: server, label: 計算クラスタ, note: Distributed・MPI }
+      - { id: plot, kind: chart, label: グラフ, note: Makie / Plots }
+    edges:
+      - nb -> julia
+      - julia -> pkgs
+      - { julia -> hpc: 大規模計算 }
+      - { hpc -> plot: 結果 }
+    points:
+      - Manifest.toml まで共有すると、論文の計算をまったく同じ依存バージョンで再現できる
+      - GPU では CUDA.jl などを使い、同じ配列演算のコードを GPU で実行できる
+  - id: package-release
+    title: Julia パッケージの開発と公開
+    summary: Project.toml を持つパッケージを GitHub で開発し、GitHub Actions でテストとドキュメント生成を行う。公開時は General レジストリに登録し、誰でも Pkg で追加できるようにする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: pkg, ref: julia, label: MyPackage.jl, note: src/ と test/ }
+      - { id: ci, ref: github-actions, note: Pkg.test・Documenter }
+      - { id: docs, kind: document, label: ドキュメント, note: GitHub Pages }
+      - { id: registry, kind: registry, label: General レジストリ, note: Registrator で登録 }
+    edges:
+      - dev -> pkg
+      - { pkg -> ci: push }
+      - ci -> docs
+      - { ci --> registry: 新バージョンを登録 }
+    points:
+      - 依存パッケージの対応バージョンは Project.toml の [compat] に書く

@@ -1,0 +1,48 @@
+examples:
+  - id: messaging-cluster
+    title: Erlang 製チャットサーバーのクラスタ
+    summary: MongooseIM や ejabberd のような Erlang 製のメッセージングサーバーを複数ノードでクラスタにし、モバイルアプリの常時接続を受ける。ノード同士は分散 Erlang で直接メッセージをやり取りする。
+    nodes:
+      - { id: app, kind: mobile, label: モバイルアプリ }
+      - { id: lb, kind: loadbalancer, label: ロードバランサー }
+      - { id: n1, ref: erlang, label: チャットノード 1, note: 接続ごとに 1 プロセス, group: cluster }
+      - { id: n2, ref: erlang, label: チャットノード 2, group: cluster }
+      - { id: mnesia, kind: database, label: Mnesia, note: セッション表（メモリ上）, group: cluster }
+      - { id: db, ref: postgresql, note: メッセージ履歴 }
+      - { id: push, kind: event, label: プッシュ通知, note: APNs / FCM }
+    groups:
+      - { id: cluster, label: Erlang クラスタ }
+    edges:
+      - { app -> lb: XMPP / WebSocket }
+      - lb -> n1
+      - lb -> n2
+      - { n1 <-> n2: 分散 Erlang }
+      - n1 <-> mnesia
+      - { n1 -> db: 履歴を保存 }
+      - { n2 --> push: オフライン時 }
+    points:
+      - 相手が別ノードにいても、Pid にメッセージを送るだけで届く
+      - コードをホットスワップでき、接続を切らずにバージョンアップできる
+  - id: otp-supervision
+    title: OTP アプリケーションの監視ツリー
+    summary: アプリケーションの下に Supervisor を木の形に並べ、実際の処理は gen_server などのワーカープロセスが担う。ワーカーが落ちると Supervisor が決められた戦略で再起動する。
+    direction: down
+    nodes:
+      - { id: app, ref: erlang, label: my_app（application） }
+      - { id: top, kind: service, label: トップ Supervisor, note: one_for_one }
+      - { id: cache, kind: worker, label: cache_server, note: gen_server }
+      - { id: poolsup, kind: service, label: pool_sup, note: simple_one_for_one }
+      - { id: w1, kind: worker, label: 接続ワーカー 1 }
+      - { id: w2, kind: worker, label: 接続ワーカー 2 }
+      - { id: ext, kind: database, label: 外部 DB }
+    edges:
+      - { app -> top: 起動 }
+      - { top -> cache: 監視 }
+      - { top -> poolsup: 監視 }
+      - poolsup -> w1
+      - poolsup -> w2
+      - w1 --> ext
+      - w2 --> ext
+    points:
+      - 「エラーは無理に処理せず落として、Supervisor に再起動させる」（Let it crash）が基本の考え方
+      - rebar3 new app で application と Supervisor の雛形が作られる

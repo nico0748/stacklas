@@ -1,0 +1,42 @@
+examples:
+  - id: raylib-game
+    title: 同梱の Raylib を使ったゲーム開発
+    summary: Odin には Raylib や SDL のバインディングが vendor パッケージとして同梱されている。ゲームロジックを Odin で書き、デスクトップ向けのネイティブバイナリと、ブラウザ向けの WebAssembly を同じコードから作る。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: odin, ref: odin, note: ゲームロジック }
+      - { id: raylib, label: Raylib, icon: si:raylib, note: vendor:raylib }
+      - { id: gl, label: OpenGL, icon: si:opengl }
+      - { id: desktop, kind: desktop, label: デスクトップ, note: Windows / macOS / Linux }
+      - { id: wasm, kind: artifact, label: WebAssembly, note: -target:js_wasm32 }
+      - { id: browser, kind: browser, label: ブラウザ }
+    edges:
+      - dev -> odin
+      - { odin -> raylib: 描画・入力 }
+      - raylib -> gl
+      - gl -> desktop
+      - odin --> wasm
+      - wasm --> browser
+    points:
+      - 1 フレーム分の一時データは context.temp_allocator に置き、フレームの最後に free_all でまとめて捨てる
+      - '#soa の配列を使うと、構造体の配列をフィールドごとの配列として並べられ、キャッシュ効率が上がる'
+  - id: hot-reload
+    title: ゲームロジックのホットリロード
+    summary: ゲーム本体を共有ライブラリとしてビルドし、ホスト側の実行ファイルが変更を検知して読み込み直す。ゲームを止めずにコードの修正を反映できる、Odin のゲーム開発でよく使われる構成。
+    nodes:
+      - { id: src, kind: code, label: game パッケージ }
+      - { id: odin, ref: odin, note: -build-mode:dll, group: build }
+      - { id: lib, kind: artifact, label: game.so / game.dll, group: build }
+      - { id: host, ref: odin, label: ホスト実行ファイル, note: core:dynlib, group: run }
+      - { id: mem, kind: storage, label: ゲームの状態, note: ホストが保持, group: run }
+    groups:
+      - { id: build, label: 再ビルド }
+      - { id: run, label: 実行中のプロセス }
+    edges:
+      - { src -> odin: 保存 }
+      - odin -> lib
+      - { lib -> host: 再読み込み }
+      - host <-> mem
+    points:
+      - ゲームの状態をホスト側のメモリに置いたまま、ロジックだけを差し替える
+      - 構造体のレイアウトを変えたときは状態を作り直す必要がある

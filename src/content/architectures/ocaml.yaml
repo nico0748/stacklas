@@ -1,0 +1,43 @@
+examples:
+  - id: ocaml-analyzers-ci
+    title: OCaml 製の静的解析エンジンを CI で動かす
+    summary: Semgrep の解析コア、Meta の Infer、Flow の型検査器はいずれも OCaml で書かれている。プルリクエストごとに CI でこれらを実行し、脆弱性や null 参照の疑いを指摘する。
+    nodes:
+      - { id: pr, ref: git, label: プルリクエスト }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: semgrep, ref: semgrep, note: パターンで脆弱性検出 }
+      - { id: infer, ref: infer, note: Java / C の null 参照など }
+      - { id: flow, ref: flow, note: JavaScript の型検査 }
+      - { id: ocaml, ref: ocaml, note: 解析エンジンの実装言語 }
+      - { id: report, kind: report, label: 検出結果 }
+    edges:
+      - { pr -> ci: push }
+      - ci -> semgrep
+      - ci -> infer
+      - ci -> flow
+      - ocaml --> semgrep
+      - ocaml --> infer
+      - ocaml --> flow
+      - semgrep -> report
+      - infer -> report
+      - flow -> report
+    points:
+      - バリアント型とパターンマッチで構文木を安全に扱えるため、コンパイラや解析器の実装に向く
+      - ネイティブコードにコンパイルされ、大きなコードベースでも高速に解析できる
+  - id: dream-web
+    title: Dream で作る OCaml の Web サーバー
+    summary: opam で依存を入れ、dune でネイティブバイナリにビルドしてコンテナで動かす。Web フレームワーク Dream が HTTP と WebSocket を受け、Caqti で PostgreSQL に接続する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: app, ref: ocaml, label: Dream アプリ, note: ネイティブバイナリ }
+      - { id: db, ref: postgresql, note: Caqti で接続 }
+      - { id: build, kind: build, label: opam + dune, note: 依存解決とビルド }
+      - { id: image, ref: docker, label: コンテナイメージ }
+    edges:
+      - { user -> app: HTTPS / WebSocket }
+      - { app -> db: SQL }
+      - { build -> image: dune build }
+      - { image --> app: 配備 }
+    points:
+      - OCaml 5 のマルチコア対応（Domain）と Eio などのライブラリで、並列・非同期の処理も書ける
+      - opam のロックファイル（opam lock）で依存のバージョンを固定できる

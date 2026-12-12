@@ -1,0 +1,22 @@
+examples:
+  - id: elm-spa
+    title: Elm で作るシングルページアプリ
+    summary: Elm のコードを Vite のプラグイン経由でビルドし、出来上がった JavaScript を CDN から配信する。ブラウザでは The Elm Architecture でアプリが動き、localStorage などブラウザの機能はポートで JavaScript に頼む。
+    nodes:
+      - { id: src, ref: elm, label: src/Main.elm }
+      - { id: vite, ref: vite, note: elm make を呼ぶ }
+      - { id: cdn, kind: cdn, label: CDN, note: 静的ファイル配信 }
+      - { id: app, ref: elm, label: Elm アプリ, note: Model / update / view, group: browser }
+      - { id: js, ref: javascript, label: ポート側の JS, note: localStorage など, group: browser }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { src -> vite: ビルド }
+      - { vite -> cdn: main.js }
+      - { cdn -> app: 読み込み }
+      - { app <-> js: ポート }
+      - { app -> api: HTTP / JSON }
+    points:
+      - 外から来た JSON はデコーダで型付きの値に変換し、失敗も Result として扱うので実行時例外が出にくい
+      - elm make --optimize の出力をさらに terser などで圧縮すると、配信サイズを小さくできる

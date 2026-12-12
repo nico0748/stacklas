@@ -1,0 +1,41 @@
+examples:
+  - id: servant-api
+    title: Servant で型から組み立てる Web API
+    summary: API の仕様を Haskell の型として書き、その型からサーバー・OpenAPI 定義・クライアントを導く構成。Nix で依存ごと再現可能にビルドし、コンテナイメージにして配備する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: api, ref: haskell, label: Servant API, note: Warp で HTTP を受ける }
+      - { id: db, ref: postgresql, note: hasql / persistent }
+      - { id: spec, label: OpenAPI 定義, icon: si:openapiinitiative, note: API の型から生成 }
+      - { id: nix, ref: nix, note: 再現可能なビルド }
+      - { id: image, ref: docker, label: コンテナイメージ }
+    edges:
+      - { client -> api: HTTPS / JSON }
+      - { api -> db: SQL }
+      - api --> spec
+      - { nix -> image: ビルド }
+      - { image --> api: 配備 }
+    points:
+      - エンドポイントの型と実装が食い違うとコンパイルが通らないため、仕様と実装がずれない
+      - 副作用は IO の中に閉じ込め、ビジネスロジックは純粋な関数として単体テストしやすくする
+  - id: haskell-tools-ci
+    title: Haskell 製の静的解析ツールを CI で使う
+    summary: シェルスクリプト用の ShellCheck と Dockerfile 用の hadolint はどちらも Haskell で書かれている。GHC が出力した単体のバイナリを CI に置くだけで、プルリクエストごとに検査できる。
+    nodes:
+      - { id: repo, ref: git, label: プルリクエスト }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: sc, ref: shellcheck, note: '*.sh を検査' }
+      - { id: hl, ref: hadolint, note: Dockerfile を検査 }
+      - { id: ghc, ref: haskell, label: GHC / cabal, note: ツール自体のビルド }
+      - { id: report, kind: report, label: 指摘コメント }
+    edges:
+      - { repo -> ci: push }
+      - ci -> sc
+      - ci -> hl
+      - { ghc --> sc: 静的バイナリ }
+      - { ghc --> hl: 静的バイナリ }
+      - sc -> report
+      - hl -> report
+    points:
+      - パーサーコンビネーター（Parsec など）は言語処理系やリンターの実装で Haskell が選ばれる理由の 1 つ
+      - Pandoc（文書変換）も Haskell 製で、同じように単体バイナリで配布されている

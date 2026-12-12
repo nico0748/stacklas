@@ -1,0 +1,39 @@
+examples:
+  - id: winforms-lob
+    title: Windows フォームの社内業務アプリ
+    summary: 社員の PC で動く VB の Windows フォームアプリから、社内の SQL Server に ADO.NET で接続して受発注データを読み書きする。.NET Framework 4.8 で作られた既存アプリを、最新の .NET（LTS 版）へ移して保守を続ける例が多い。
+    nodes:
+      - { id: users, kind: users, label: 社員 }
+      - { id: app, ref: visual-basic, label: 業務アプリ, note: Windows フォーム, group: pc }
+      - { id: runtime, kind: package, label: .NET 10 ランタイム, group: pc }
+      - { id: db, label: SQL Server, icon: devicon:microsoftsqlserver/microsoftsqlserver-original.svg, note: 受発注データ }
+      - { id: share, kind: storage, label: ファイルサーバー, note: 帳票・CSV }
+      - { id: ide, ref: visual-studio, note: フォームデザイナー }
+    groups:
+      - { id: pc, label: Windows PC }
+    edges:
+      - users -> app
+      - { runtime --> app: 実行 }
+      - { app -> db: ADO.NET }
+      - { app --> share: CSV 出力 }
+      - { ide --> app: 開発・発行 }
+    points:
+      - .NET Framework 4.8 は Windows に同梱されてサポートが続くが、新しい .NET へ移すと性能改善や長期のセキュリティ更新を受けられる
+      - 新しく書くコードは Option Strict On にして、暗黙の型変換による実行時エラーを防ぐ
+  - id: vb-csharp-mix
+    title: VB のライブラリと C# の Web API の混在構成
+    summary: 長年使ってきた計算ロジックを VB のクラスライブラリとして残したまま、新しい Web API や画面は C# で作る。どちらも同じ .NET のアセンブリになるので、プロジェクト参照でそのまま呼び出せる。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: api, ref: aspnet-core, label: Web API, note: C# で新規開発 }
+      - { id: cs, ref: csharp, note: 新しいコード }
+      - { id: lib, ref: visual-basic, label: 計算ライブラリ, note: 既存の VB コード }
+      - { id: db, label: SQL Server, icon: devicon:microsoftsqlserver/microsoftsqlserver-original.svg }
+    edges:
+      - { browser -> api: HTTPS }
+      - { cs --> api: 実装 }
+      - { api -> lib: プロジェクト参照 }
+      - { lib -> db: SQL }
+    points:
+      - VB と C# は 1 つのソリューションに同居でき、段階的に C# へ書き換えていける
+      - ASP.NET Core の Razor ページや Blazor は C# 専用なので、画面側は C# で書く

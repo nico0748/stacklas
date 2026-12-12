@@ -1,0 +1,37 @@
+examples:
+  - id: openresty-gateway
+    title: OpenResty の Lua で作る API ゲートウェイ
+    summary: Nginx に LuaJIT を組み込んだ OpenResty で、リクエストごとに Lua スクリプトを実行する。API キーの検証とレート制限を Redis で行い、通過したリクエストだけを後ろの API サーバーへ転送する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: nginx, label: OpenResty, icon: devicon:nginx/nginx-original.svg, note: Nginx + LuaJIT, group: gw }
+      - { id: lua, ref: lua, label: access.lua, note: access_by_lua_file, group: gw }
+      - { id: redis, ref: redis, note: キーごとのカウンタ }
+      - { id: api, kind: api, label: API サーバー }
+    groups:
+      - { id: gw, label: ゲートウェイ }
+    edges:
+      - { client -> nginx: HTTPS }
+      - nginx -> lua
+      - { lua -> redis: INCR / EXPIRE }
+      - { nginx -> api: proxy_pass }
+    points:
+      - Lua のコードはワーカーごとに読み込まれ、ノンブロッキングの cosocket で Redis と通信するため Nginx のイベントループを止めない
+      - Redis 側でも EVAL で Lua スクリプトを実行でき、複数のコマンドをまとめて原子的に処理できる
+  - id: neovim-config
+    title: Lua で書く Neovim の設定
+    summary: Neovim は LuaJIT を内蔵していて、設定ファイル init.lua とプラグインを Lua で書ける。プラグインマネージャーが Git からプラグインを取得し、組み込みの LSP クライアントが言語サーバーとつながる。
+    nodes:
+      - { id: init, ref: lua, label: init.lua, note: ~/.config/nvim }
+      - { id: nvim, ref: neovim, note: LuaJIT 内蔵 }
+      - { id: pm, kind: package, label: lazy.nvim, note: プラグイン管理 }
+      - { id: repo, ref: git, label: プラグインのリポジトリ }
+      - { id: lsp, kind: server, label: 言語サーバー, note: lua_ls など }
+    edges:
+      - { init -> nvim: 起動時に読み込み }
+      - nvim -> pm
+      - { pm -> repo: git clone }
+      - { nvim <-> lsp: LSP }
+    points:
+      - Neovim や OpenResty が使う LuaJIT は Lua 5.1 互換なので、5.4・5.5 で入った整数型や global 宣言は使えない
+      - vim.keymap.set や vim.opt など、Neovim の API は vim テーブルにまとまっている

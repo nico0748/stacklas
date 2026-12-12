@@ -1,0 +1,34 @@
+examples:
+  - id: python-acceleration
+    title: Python アプリの重い処理を Mojo で高速化
+    summary: 既存の Python アプリはそのままに、数値計算のループなど時間のかかる部分だけを Mojo で書き、Python から呼べる拡張モジュールとして読み込む。Mojo 側は SIMD で CPU のベクトル命令を使う。
+    nodes:
+      - { id: data, kind: dataset, label: 入力データ }
+      - { id: py, ref: python, note: アプリ本体 }
+      - { id: mojo, ref: mojo, note: 拡張モジュール }
+      - { id: cpu, kind: device, label: CPU, note: SIMD・並列化 }
+      - { id: uv, ref: uv, note: mojo パッケージを管理 }
+    edges:
+      - data -> py
+      - { py -> mojo: import }
+      - mojo -> cpu
+      - uv --> py
+    points:
+      - まず Python のプロファイラで遅い関数を特定し、そこだけを置き換える
+      - Mojo からも Python.import_module() で NumPy などの既存ライブラリを使える
+  - id: max-inference
+    title: MAX と Mojo の GPU カーネルによる LLM 推論
+    summary: Modular の MAX がオープンなモデルの重みを読み込み、OpenAI 互換の API として推論サーバーを立てる。行列演算やアテンションなどのカーネルは Mojo で書かれており、NVIDIA・AMD などの GPU 向けにコンパイルされる。
+    nodes:
+      - { id: app, kind: api, label: アプリ, note: OpenAI 互換クライアント }
+      - { id: serve, kind: server, label: MAX Serve, note: 推論サーバー }
+      - { id: kernels, ref: mojo, label: Mojo カーネル, note: GPU 向けにコンパイル }
+      - { id: gpu, label: GPU, icon: si:nvidia }
+      - { id: hub, ref: huggingface-hub, note: モデルの重み }
+    edges:
+      - { app -> serve: HTTP }
+      - serve -> kernels
+      - kernels -> gpu
+      - { hub --> serve: ダウンロード }
+    points:
+      - 同じ Mojo のコードから、ベンダーごとの CUDA や ROCm を書き分けずに GPU カーネルを生成できる

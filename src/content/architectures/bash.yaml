@@ -1,0 +1,42 @@
+examples:
+  - id: container-entrypoint
+    title: コンテナのエントリポイントスクリプト
+    summary: コンテナの起動時に Bash の entrypoint.sh が環境変数を検証し、DB の起動を待ってからマイグレーションを流し、最後に exec でアプリ本体に置き換わる。
+    nodes:
+      - { id: k8s, ref: kubernetes, note: Pod の起動 }
+      - { id: entry, ref: bash, label: entrypoint.sh, note: set -euo pipefail, group: container }
+      - { id: migrate, kind: database, label: マイグレーション, group: container }
+      - { id: app, kind: server, label: アプリ本体, note: exec で PID 1 に, group: container }
+      - { id: db, ref: postgresql }
+      - { id: secret, kind: secret, label: 環境変数, note: DATABASE_URL など }
+    groups:
+      - { id: container, label: コンテナ }
+    edges:
+      - k8s -> entry
+      - { secret --> entry: 検証 }
+      - { entry -> db: 起動を待つ }
+      - entry -> migrate
+      - { entry -> app: exec }
+    points:
+      - 最後に exec "$@" とすると、シェルがアプリに置き換わり、停止シグナル（SIGTERM）がアプリに直接届く
+      - ShellCheck を CI で回しておくと、引用符の付け忘れによる単語分割などのバグを防げる
+  - id: ci-deploy
+    title: CI から呼ぶデプロイスクリプト
+    summary: GitHub Actions のジョブが scripts/deploy.sh を実行し、Docker イメージをビルドしてレジストリに push したあと、サーバーに SSH して新しいイメージで再起動する。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ }
+      - { id: ci, ref: github-actions, note: run ステップ }
+      - { id: sh, ref: bash, label: scripts/deploy.sh }
+      - { id: docker, ref: docker, note: build / push }
+      - { id: registry, kind: registry, label: コンテナレジストリ }
+      - { id: server, kind: server, label: 本番サーバー }
+    edges:
+      - { repo -> ci: push }
+      - ci -> sh
+      - sh -> docker
+      - { docker -> registry: push }
+      - { sh -> server: ssh }
+      - { registry --> server: pull }
+    points:
+      - 手元と CI で同じスクリプトを使えるので、YAML に長いコマンドを書かずに済む
+      - GitHub Actions の run ステップは既定で bash -e で実行される

@@ -1,0 +1,34 @@
+examples:
+  - id: model-based-design
+    title: 制御ソフトのモデルベース開発
+    summary: MATLAB で制御アルゴリズムを設計・解析し、Simulink でプラントと組み合わせたシミュレーションを繰り返す。検証したモデルから組み込み向けの C コードを自動生成し、マイコンに書き込む。
+    nodes:
+      - { id: matlab, ref: matlab, note: アルゴリズム設計 }
+      - { id: simulink, kind: pipeline, label: Simulink, note: モデル・シミュレーション }
+      - { id: codegen, kind: code, label: 生成された C コード, note: Embedded Coder }
+      - { id: mcu, label: マイコン, icon: si:stmicroelectronics, note: ECU・組み込み機器 }
+      - { id: test, kind: test, label: HIL テスト }
+    edges:
+      - { matlab -> simulink: パラメーター }
+      - simulink -> codegen
+      - { codegen -> mcu: 書き込み }
+      - mcu -> test
+      - { test --> simulink: 結果を反映 }
+    points:
+      - 実機の前にシミュレーション上で試験できるため、自動車や航空の制御開発で標準的な進め方になっている
+  - id: analysis-ci
+    title: 解析コードのテストと配布
+    summary: 計測データを解析する MATLAB のコードを Git で管理し、GitHub Actions 上で matlab.unittest のテストを実行する。完成した解析処理は MATLAB Compiler でライセンス不要のアプリや Python パッケージにして配布する。
+    nodes:
+      - { id: data, kind: dataset, label: 計測データ, note: CSV / MAT }
+      - { id: matlab, ref: matlab, note: 解析・可視化 }
+      - { id: repo, ref: git, note: .m ファイル }
+      - { id: ci, ref: github-actions, note: matlab -batch でテスト }
+      - { id: app, kind: package, label: 配布用アプリ, note: MATLAB Compiler }
+    edges:
+      - { data -> matlab: readtable / load }
+      - { matlab -> repo: commit }
+      - repo -> ci
+      - { ci --> app: ビルド }
+    points:
+      - R2026b からライブスクリプトもプレーンテキストの .m で保存されるため、差分レビューがしやすい

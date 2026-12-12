@@ -1,0 +1,46 @@
+examples:
+  - id: laravel-fpm
+    title: Nginx + PHP-FPM で動く Laravel アプリ
+    summary: Nginx が静的ファイルを返し、PHP のリクエストは FastCGI で PHP-FPM に渡す。Laravel は MySQL を読み書きし、メール送信などの重い処理は Redis のキューに積んでワーカーが処理する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: devicon:nginx/nginx-original.svg, note: 静的ファイル }
+      - { id: fpm, ref: php, label: PHP-FPM, note: OPcache 有効, group: app }
+      - { id: laravel, ref: laravel, group: app }
+      - { id: db, ref: mysql }
+      - { id: redis, ref: redis, note: キュー・キャッシュ }
+      - { id: worker, kind: worker, label: queue:work, note: php artisan }
+    groups:
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { user -> nginx: HTTPS }
+      - { nginx -> fpm: FastCGI }
+      - fpm -> laravel
+      - { laravel -> db: SQL }
+      - { laravel -> redis: ジョブ投入 }
+      - redis -> worker
+      - { worker --> db: SQL }
+    points:
+      - PHP はリクエストごとに状態をリセットする「シェアードナッシング」なので、セッションやキャッシュは Redis などの外部に置く
+      - OPcache がコンパイル済みのコードをメモリに保持するため、2 回目以降のリクエストはパースが不要になる
+  - id: php-ci
+    title: Composer プロジェクトの品質チェック
+    summary: push すると GitHub Actions が composer install で依存を入れ、PHPStan の静的解析、PHP CS Fixer の整形チェック、PHPUnit のテストを順に実行する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: code, ref: php, label: src/*.php, note: declare(strict_types=1) }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: composer, ref: composer, note: composer.lock }
+      - { id: phpstan, ref: phpstan, note: 静的解析 }
+      - { id: fixer, ref: php-cs-fixer, note: PER-CS }
+      - { id: test, kind: test, label: PHPUnit }
+    edges:
+      - dev -> code
+      - { code -> ci: push }
+      - { ci -> composer: install }
+      - composer -> phpstan
+      - composer -> fixer
+      - composer -> test
+    points:
+      - composer.lock をコミットすると、CI と本番で同じバージョンのパッケージが入る
+      - PHPStan のレベルは 0 から少しずつ上げ、既存の警告はベースラインファイルに逃がして新しいコードだけ厳しくできる

@@ -1,0 +1,43 @@
+examples:
+  - id: spring-api
+    title: Spring Boot で作る業務 API（Kubernetes）
+    summary: Java 25 の JVM 上で Spring Boot の REST API を動かし、PostgreSQL に業務データを保存する。注文確定などのイベントは Kafka に流して、ほかのサービスが非同期に受け取る。
+    nodes:
+      - { id: client, kind: browser, label: Web / モバイル }
+      - { id: ingress, kind: gateway, label: Ingress, group: k8s }
+      - { id: app, ref: spring-boot, note: REST API, group: k8s }
+      - { id: jvm, ref: java, label: JVM（Java 25）, note: 仮想スレッド, group: k8s }
+      - { id: db, ref: postgresql, note: JDBC / JPA }
+      - { id: cache, ref: redis, note: セッション・キャッシュ }
+      - { id: kafka, label: Apache Kafka, icon: si:apachekafka, note: イベント }
+    groups:
+      - { id: k8s, label: Kubernetes Pod }
+    edges:
+      - { client -> ingress: HTTPS }
+      - ingress -> app
+      - { jvm --> app: 実行 }
+      - { app -> db: SQL }
+      - { app -> cache: GET/SET }
+      - { app --> kafka: publish }
+    points:
+      - spring.threads.virtual.enabled=true で、リクエスト処理を仮想スレッドで動かせる（Spring Boot 3.2 以降）
+      - コンテナでは -XX:MaxRAMPercentage でヒープをメモリ制限に合わせ、起動の速さが要るなら GraalVM のネイティブイメージや CDS も選べる
+  - id: maven-ci
+    title: Maven による CI ビルドと成果物の公開
+    summary: push されたコードを GitHub Actions で JDK を用意して mvn verify にかけ、テストと静的解析を通った JAR を社内の Nexus リポジトリへ公開する。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: push / PR }
+      - { id: ci, ref: github-actions, note: setup-java }
+      - { id: maven, ref: maven, note: ./mvnw verify }
+      - { id: javac, ref: java, label: JDK, note: javac・JUnit }
+      - { id: lint, ref: spotbugs, note: バグパターン検出 }
+      - { id: nexus, ref: nexus-repository, note: mvn deploy }
+    edges:
+      - repo -> ci
+      - ci -> maven
+      - { maven -> javac: コンパイル・テスト }
+      - maven -> lint
+      - { maven -> nexus: JAR を公開 }
+    points:
+      - Maven Wrapper（mvnw）をリポジトリに入れておくと、CI と手元で同じ Maven のバージョンを使える
+      - 依存の脆弱性は Dependabot や OWASP Dependency-Check でも定期的に確認する

@@ -1,0 +1,20 @@
+examples:
+  - id: lang-dsl
+    title: '#lang で独自の DSL を作って動かす'
+    summary: 設定やテスト記述用の小さな言語を Racket のリーダーとマクロで定義し、ファイル先頭の #lang 行で選ばせる。DSL のファイルは普通の Racket モジュールとしてコンパイルされ、実行される。
+    nodes:
+      - { id: src, kind: file, label: rules.rkt, note: '#lang mydsl で始まる' }
+      - { id: lang, ref: racket, label: mydsl 言語, note: リーダー + マクロ }
+      - { id: raco, ref: racket, label: raco make, note: 展開・コンパイル }
+      - { id: zo, kind: artifact, label: compiled/*.zo }
+      - { id: run, kind: terminal, label: racket rules.rkt }
+      - { id: pkg, kind: registry, label: pkgs.racket-lang.org, note: 言語をパッケージで配布 }
+    edges:
+      - { src -> lang: '#lang mydsl' }
+      - lang -> raco
+      - raco -> zo
+      - { zo -> run: 実行 }
+      - { pkg --> lang: raco pkg install }
+    points:
+      - マクロは構文オブジェクト（位置情報付き）を変換するので、DSL のエラーも元のファイルの行で報告できる
+      - Typed Racket や教育用の言語（Beginning Student など）も、同じ #lang の仕組みで作られている

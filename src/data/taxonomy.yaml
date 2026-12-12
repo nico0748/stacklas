@@ -146,3 +146,39 @@ languages:
   - { id: shell, name: Shell }
   - { id: hcl, name: HCL }
   - { id: yaml, name: YAML }
+  - { id: perl, name: Perl }
+  - { id: r, name: R }
+  - { id: julia, name: Julia }
+  - { id: elixir, name: Elixir }
+  - { id: erlang, name: Erlang }
+  - { id: gleam, name: Gleam }
+  - { id: haskell, name: Haskell }
+  - { id: ocaml, name: OCaml }
+  - { id: fsharp, name: "F#" }
+  - { id: clojure, name: Clojure }
+  - { id: scala, name: Scala }
+  - { id: groovy, name: Groovy }
+  - { id: zig, name: Zig }
+  - { id: nim, name: Nim }
+  - { id: crystal, name: Crystal }
+  - { id: objective-c, name: Objective-C }
+  - { id: fortran, name: Fortran }
+  - { id: cobol, name: COBOL }
+  - { id: common-lisp, name: Common Lisp }
+  - { id: racket, name: Racket }
+  - { id: prolog, name: Prolog }
+  - { id: matlab, name: MATLAB }
+  - { id: dlang, name: D }
+  - { id: ada, name: Ada }
+  - { id: pascal, name: Pascal }
+  - { id: visual-basic, name: Visual Basic }
+  - { id: solidity, name: Solidity }
+  - { id: elm, name: Elm }
+  - { id: haxe, name: Haxe }
+  - { id: tcl, name: Tcl }
+  - { id: awk, name: AWK }
+  - { id: powershell, name: PowerShell }
+  - { id: mojo, name: Mojo }
+  - { id: vlang, name: V }
+  - { id: odin, name: Odin }
+  - { id: smalltalk, name: Smalltalk }

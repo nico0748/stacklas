@@ -1,0 +1,40 @@
+examples:
+  - id: log-pipeline
+    title: シェルのパイプラインでアクセスログを集計
+    summary: Nginx のアクセスログを tail や zcat で流し込み、AWK でステータスコードや応答時間の列を取り出して集計する。結果を sort で並べ替え、障害調査のレポートや監視のしきい値チェックに使う。
+    nodes:
+      - { id: nginx, label: Nginx, icon: devicon:nginx/nginx-original.svg }
+      - { id: log, kind: log, label: access.log }
+      - { id: sh, ref: bash, label: zcat / tail -F, note: パイプライン }
+      - { id: awk, ref: awk, note: 列の抽出と集計 }
+      - { id: sort, kind: terminal, label: sort / head }
+      - { id: report, kind: report, label: 集計結果 }
+      - { id: alert, kind: alert, label: しきい値超えの通知 }
+    edges:
+      - { nginx -> log: 書き出し }
+      - log -> sh
+      - { sh -> awk: 標準入力 }
+      - awk -> sort
+      - sort -> report
+      - { awk --> alert: 5xx が多いとき }
+    points:
+      - AWK は 1 行ずつ処理するので、巨大なログでもメモリをほとんど使わずに集計できる
+      - 連想配列で「キーごとの件数・合計」を作り、END ブロックでまとめて出力するのが定番の形
+  - id: csv-report
+    title: CI で CSV からレポートを作る
+    summary: ベンチマークやテストの結果を CSV で出力し、CI のジョブの中で AWK がしきい値と比較して Markdown の表を作る。悪化があれば終了ステータスでジョブを失敗させる。
+    nodes:
+      - { id: ci, ref: github-actions, note: ジョブ }
+      - { id: bench, kind: test, label: ベンチマーク }
+      - { id: csv, kind: dataset, label: results.csv }
+      - { id: awk, ref: awk, label: check.awk, note: exit 1 で失敗 }
+      - { id: md, kind: document, label: Markdown の表 }
+    edges:
+      - ci -> bench
+      - bench -> csv
+      - { csv -> awk: -F, }
+      - { awk -> md: ジョブサマリー }
+      - { awk --> ci: 終了ステータス }
+    points:
+      - END ブロックで exit 1 を返すと、シェルや CI から失敗として扱える
+      - 引用符で囲まれたカンマを含む CSV は、gawk 5.3 以降の --csv オプションで正しく分割できる

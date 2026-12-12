@@ -1,0 +1,39 @@
+examples:
+  - id: hpc-simulation
+    title: スーパーコンピューターでの気象シミュレーション
+    summary: 観測データから作った初期値を、Fortran で書かれた数値モデルが MPI と OpenMP で多数のノードに分けて計算する。結果は NetCDF 形式で保存し、Python で可視化する。
+    nodes:
+      - { id: obs, kind: dataset, label: 観測データ }
+      - { id: sched, kind: scheduler, label: ジョブスケジューラー, note: Slurm など }
+      - { id: model, ref: fortran, label: 数値予報モデル, note: MPI + OpenMP, group: hpc }
+      - { id: lapack, kind: package, label: BLAS / LAPACK, group: hpc }
+      - { id: out, kind: storage, label: 計算結果, note: NetCDF }
+      - { id: viz, ref: jupyterlab, note: 可視化 }
+    groups:
+      - { id: hpc, label: 計算ノード群 }
+    edges:
+      - { obs -> model: 初期値 }
+      - { sched -> model: ジョブ投入 }
+      - model -> lapack
+      - model -> out
+      - { out -> viz: xarray で読み込み }
+    points:
+      - 領域を分割して各プロセスが担当し、境界の値だけを MPI で隣のプロセスと交換する
+      - ノード内は OpenMP や do concurrent でスレッド並列にし、GPU 向けには OpenACC を使う例も多い
+  - id: python-f2py
+    title: Python から Fortran の計算カーネルを呼ぶ
+    summary: 計算の重いループを Fortran で書き、NumPy 付属の f2py で拡張モジュールにする。Python 側からは NumPy 配列をそのまま渡して呼び出せる。
+    nodes:
+      - { id: f90, ref: fortran, label: 計算カーネル, note: kernel.f90 }
+      - { id: f2py, kind: build, label: f2py, note: numpy.f2py }
+      - { id: so, kind: artifact, label: 拡張モジュール, note: .so / .pyd }
+      - { id: numpy, ref: numpy, note: 配列を受け渡し }
+      - { id: python, ref: python, note: 解析スクリプト }
+    edges:
+      - f90 -> f2py
+      - f2py -> so
+      - { python -> so: import }
+      - numpy <-> so
+    points:
+      - Fortran の配列は列優先なので、NumPy 側は order="F" の配列を渡すとコピーが発生しない
+      - intent(in) / intent(out) の指定から、Python 側の引数と戻り値が自動で決まる

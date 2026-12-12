@@ -1,0 +1,40 @@
+examples:
+  - id: jenkins-gradle
+    title: Jenkins Pipeline と Gradle の CI
+    summary: リポジトリに置いた Jenkinsfile（Groovy の DSL）が CI の手順を決め、Gradle が build.gradle（同じく Groovy の DSL）に従ってビルド・テストする。テストは Groovy 製のフレームワーク Spock で書く。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: Jenkinsfile・build.gradle }
+      - { id: jenkins, label: Jenkins, icon: devicon:jenkins/jenkins-original.svg, note: Pipeline }
+      - { id: groovy, ref: groovy, label: Groovy DSL, note: 手順・ビルド定義 }
+      - { id: gradle, ref: gradle, note: ./gradlew build }
+      - { id: spock, kind: test, label: Spock, note: given / when / then }
+      - { id: repo-out, ref: nexus-repository, note: 成果物 }
+    edges:
+      - { repo -> jenkins: Webhook }
+      - { groovy --> jenkins: Jenkinsfile }
+      - { jenkins -> gradle: sh }
+      - { groovy --> gradle: build.gradle }
+      - gradle -> spock
+      - { gradle -> repo-out: publish }
+    points:
+      - Jenkins の Pipeline はサンドボックス内で Groovy を実行し、許可されていないメソッドの呼び出しは管理者の承認が要る
+      - Gradle の新規プロジェクトは Kotlin DSL が既定だが、Groovy DSL も引き続きサポートされている
+  - id: grails-app
+    title: Grails の Web アプリケーション
+    summary: Groovy の Web フレームワーク Grails で作る業務アプリ。中身は Spring Boot の上に乗っており、ドメインクラスを書くと GORM が PostgreSQL のテーブルとの対応を自動で作る。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: grails, label: Grails, icon: devicon:grails/grails-original.svg, note: コントローラー・GSP, group: app }
+      - { id: code, ref: groovy, label: ドメインクラス, note: GORM, group: app }
+      - { id: boot, ref: spring-boot, note: 土台, group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Grails アプリ（JVM） }
+    edges:
+      - { user -> grails: HTTPS }
+      - grails -> code
+      - { boot --> grails: 実行基盤 }
+      - { code -> db: SQL }
+    points:
+      - Grails は Apache Software Foundation のプロジェクトになり、2025 年 10 月の Apache Grails 7 で Spring Boot 3 系に対応した
+      - ドメインクラスの動的ファインダー（findByEmail など）は Groovy のメタプログラミングで実現されている

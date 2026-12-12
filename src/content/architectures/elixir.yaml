@@ -1,0 +1,46 @@
+examples:
+  - id: phoenix-liveview
+    title: Phoenix LiveView のリアルタイム Web アプリ
+    summary: 画面の状態をサーバー側の軽量プロセスで持ち、変更の差分だけを WebSocket でブラウザへ送る構成。重い処理は Oban のジョブにして PostgreSQL 経由で非同期に実行する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: lb, kind: loadbalancer, label: ロードバランサー }
+      - { id: phx, label: Phoenix LiveView, icon: devicon:phoenix/phoenix-original.svg, note: 接続ごとに 1 プロセス, group: beam }
+      - { id: ex, ref: elixir, note: OTP の監視ツリー, group: beam }
+      - { id: pubsub, kind: stream, label: Phoenix.PubSub, note: ノード間で更新を配信, group: beam }
+      - { id: oban, kind: worker, label: Oban, note: バックグラウンドジョブ, group: beam }
+      - { id: db, ref: postgresql, note: Ecto で読み書き }
+      - { id: mail, kind: email, label: メール送信 API }
+    groups:
+      - { id: beam, label: BEAM ノード（複数台でクラスタ） }
+    edges:
+      - { user -> lb: HTTPS }
+      - { lb <-> phx: WebSocket }
+      - { ex --> phx: 起動・再起動 }
+      - { phx <-> pubsub: 更新通知 }
+      - { phx -> db: SQL }
+      - { db -> oban: ジョブを取得 }
+      - { oban -> mail: 送信 }
+    points:
+      - 1 接続 = 1 プロセスなので、数万の同時接続でも 1 台のサーバーで扱える
+      - プロセスが異常終了しても Supervisor が再起動し、ほかの接続には影響しない
+      - mix release で作ったリリースを Docker イメージにして配布するのが一般的
+  - id: broadway-pipeline
+    title: Broadway によるメッセージ処理パイプライン
+    summary: RabbitMQ に溜まったイベントを Broadway が並列に取り出して加工し、まとめて PostgreSQL に書き込む。処理が追いつかないときは取り出す量を自動で絞る（背圧制御）。
+    nodes:
+      - { id: apps, kind: service, label: 各サービス, note: イベントを発行 }
+      - { id: mq, label: RabbitMQ, icon: si:rabbitmq }
+      - { id: broadway, ref: elixir, label: Broadway パイプライン, note: 並列処理・バッチ化 }
+      - { id: db, ref: postgresql, note: 集計結果 }
+      - { id: bucket, kind: bucket, label: オブジェクトストレージ, note: 生データの保管 }
+      - { id: prom, ref: prometheus, note: telemetry のメトリクス }
+    edges:
+      - { apps -> mq: AMQP }
+      - { mq -> broadway: 取り出し・ack }
+      - { broadway -> db: 一括 INSERT }
+      - broadway --> bucket
+      - { broadway --> prom: メトリクス }
+    points:
+      - 失敗したメッセージだけを再送・破棄でき、パイプライン全体は止まらない
+      - Broadway は Kafka・Amazon SQS・Google Cloud Pub/Sub のプロデューサーにも対応している

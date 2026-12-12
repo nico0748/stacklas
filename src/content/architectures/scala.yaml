@@ -1,0 +1,43 @@
+examples:
+  - id: spark-batch
+    title: Spark で動く Scala のデータ処理バッチ
+    summary: オブジェクトストレージに溜まったログを、Scala で書いた Spark ジョブが分散処理で集計し、Delta Lake のテーブルに書き出す。ジョブの起動と再実行は Airflow が日次で管理する。
+    nodes:
+      - { id: raw, kind: bucket, label: Amazon S3, note: 生ログ（JSON） }
+      - { id: airflow, ref: airflow, note: 日次スケジュール }
+      - { id: job, ref: scala, label: Spark ジョブ, note: Dataset API, group: cluster }
+      - { id: spark, label: Apache Spark, icon: devicon:apachespark/apachespark-original.svg, note: 分散実行, group: cluster }
+      - { id: delta, label: Delta Lake, icon: si:delta, note: 集計テーブル }
+      - { id: bi, kind: dashboard, label: BI ダッシュボード }
+    groups:
+      - { id: cluster, label: Spark クラスター }
+    edges:
+      - { airflow -> job: spark-submit }
+      - job -> spark
+      - { raw -> spark: 読み込み }
+      - { spark -> delta: 書き出し }
+      - { delta -> bi: SQL }
+    points:
+      - Spark 4 は Scala 2.13 でビルドされているので、ジョブも Scala 2.13 で書いてバージョンをそろえる
+      - case class で行の型を定義すると、列名の打ち間違いをコンパイル時に見つけられる
+  - id: typelevel-api
+    title: Cats Effect と http4s の Web API
+    summary: 型安全な関数型ライブラリ群（Typelevel）で組む Scala 3 のバックエンド。http4s で HTTP を受け、Doobie で PostgreSQL に問い合わせ、sbt でコンテナイメージにしてデプロイする。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: http, kind: server, label: http4s, note: HTTP サーバー, group: jvm }
+      - { id: app, ref: scala, label: アプリ本体, note: Cats Effect, group: jvm }
+      - { id: db, ref: postgresql, note: Doobie で接続 }
+      - { id: build, kind: build, label: sbt, note: sbt-native-packager }
+      - { id: image, ref: docker, note: コンテナイメージ }
+    groups:
+      - { id: jvm, label: JVM プロセス }
+    edges:
+      - { client -> http: HTTPS }
+      - http -> app
+      - { app -> db: SQL }
+      - { build --> image: Docker/publish }
+      - { image --> app: 実行 }
+    points:
+      - 副作用を IO 型に閉じ込めるので、リトライやタイムアウト、並行実行を合成しやすい
+      - 依存ライブラリは Scala のバージョンごとにビルドされるため、sbt の %% でそろえて取り込む

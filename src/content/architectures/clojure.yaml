@@ -1,0 +1,42 @@
+examples:
+  - id: fullstack-clj
+    title: Clojure と ClojureScript のフルスタック Web アプリ
+    summary: サーバーは Ring と Reitit で HTTP を受け、next.jdbc で PostgreSQL に問い合わせる。画面は ClojureScript で書き、shadow-cljs で JavaScript にコンパイルする。データはどちらも EDN / Transit のマップでやり取りする。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: cljs, ref: clojure, label: ClojureScript, note: Reagent / re-frame }
+      - { id: shadow, kind: build, label: shadow-cljs, note: JS にコンパイル }
+      - { id: api, ref: clojure, label: API サーバー, note: Ring・Reitit, group: server }
+      - { id: jvm, ref: java, label: JVM, group: server }
+      - { id: db, ref: postgresql, note: next.jdbc・HoneySQL }
+    groups:
+      - { id: server, label: サーバー（JVM） }
+    edges:
+      - { cljs -> shadow: コンパイル }
+      - { shadow -> browser: JS バンドル }
+      - { browser -> api: HTTP / Transit }
+      - { jvm --> api: 実行 }
+      - { api -> db: SQL }
+    points:
+      - クエリは HoneySQL で Clojure のマップとして組み立てられるので、条件の追加や合成をデータ操作として書ける
+      - サーバーとブラウザでデータの形（マップとキーワード）がそろうため、検証ロジックを .cljc ファイルで共有できる
+  - id: repl-driven
+    title: REPL 駆動開発のワークフロー
+    summary: エディタから nREPL 経由で起動中のアプリに接続し、関数を 1 つずつ評価し直しながら開発する。アプリを再起動せずに挙動を確かめられるのが Clojure の開発スタイルの中心にある。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: editor, ref: vscode, note: Calva 拡張 }
+      - { id: emacs, ref: emacs, note: CIDER }
+      - { id: nrepl, kind: network, label: nREPL, note: 評価の受け口 }
+      - { id: app, ref: clojure, label: 起動中のアプリ, note: deps.edn }
+      - { id: clojars, kind: registry, label: Clojars, note: Maven Central も }
+    edges:
+      - dev -> editor
+      - dev --> emacs
+      - { editor -> nrepl: 式を送る }
+      - { emacs --> nrepl: 式を送る }
+      - { nrepl <-> app: 評価・結果 }
+      - { clojars --> app: ライブラリ }
+    points:
+      - 開発中は Integrant や Component でシステムの起動・停止を関数にしておき、REPL から (reset) で作り直す
+      - Clojure 1.12 の add-lib を使えば、REPL を止めずに依存ライブラリを追加できる
