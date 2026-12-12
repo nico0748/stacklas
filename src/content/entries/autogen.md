@@ -15,6 +15,9 @@ tags:
 summary:
   ja: Microsoft Research発のマルチエージェントフレームワーク。現在は保守終了（READMEでアーカイブを宣言し、バグ・セキュリティ修正も行わない。最終版は autogen-agentchat 0.7.5）。新規は後継のMicrosoft Agent Frameworkを推奨。旧0.2系を引き継いだコミュニティフォークは AG2。
   en: A framework for building multi-agent AI applications (archived; successor is Microsoft Agent Framework).
+useCases:
+  - 既存のAutoGenコードを保守しながら移行先を検討するとき
+  - Microsoft Agent Frameworkへの移行前に既存の動作を確認したいとき
 links:
   website: https://microsoft.github.io/autogen/
   repo: https://github.com/microsoft/autogen

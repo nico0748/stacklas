@@ -11,6 +11,10 @@ icon: devicon:nextjs/nextjs-original.svg
 summary:
   ja: Reactベースのフルスタックフレームワーク。SSR・SSG・App Router・Server Componentsなどを備える。
   en: Full-stack React framework.
+useCases:
+  - React で SSR や SSG を使ったサイトを作りたいとき
+  - フロントエンドと API を 1 つのプロジェクトで書きたいとき
+  - Server Components でクライアントの JavaScript を減らしたいとき
 links:
   website: https://nextjs.org/
   repo: https://github.com/vercel/next.js

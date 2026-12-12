@@ -11,6 +11,10 @@ icon: devicon:rust/rust-original.svg
 summary:
   ja: Rust製のプラグイン型コードフォーマッタ。TypeScript/JavaScript・JSON・Markdown・TOML・Dockerfileなどを、Wasmプラグインとして追加した言語ごとに高速に整形する。Deno（deno fmt）やTypeScript本体のリポジトリで使われている。
   en: Pluggable and configurable code formatting platform written in Rust.
+useCases:
+  - Markdown・JSON・TOML なども含めて高速に整形したいとき
+  - Wasm プラグインで必要な言語だけのフォーマッタを組みたいとき
+  - Prettier より速いフォーマッタをモノレポで使いたいとき
 links:
   website: https://dprint.dev/
   repo: https://github.com/dprint/dprint

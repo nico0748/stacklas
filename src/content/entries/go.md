@@ -12,6 +12,10 @@ icon: devicon:go/go-original.svg
 summary:
   ja: Googleが開発したシンプルなコンパイル言語。単一バイナリを出力でき、並行処理（goroutine）が得意。CLIツールやサーバーで多用される。
   en: Simple compiled language with built-in concurrency.
+useCases:
+  - 単一バイナリで配布できるCLIツールを作りたいとき
+  - 並行処理の多いAPIサーバーやネットワークサービスを書きたいとき
+  - コンテナで動かす軽量なバックエンドを作りたいとき
 links:
   website: https://go.dev/
   repo: https://github.com/golang/go

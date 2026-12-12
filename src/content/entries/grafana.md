@@ -16,6 +16,10 @@ icon: devicon:grafana/grafana-original.svg
 summary:
   ja: Prometheus・Loki・Elasticsearch・各種DBなど多数のデータソースを可視化するダッシュボード／アラート基盤。AGPLv3。マネージド版の Grafana Cloud もある。
   en: The open and composable observability and data visualization platform.
+useCases:
+  - Prometheus などのメトリクスをダッシュボードで可視化したいとき
+  - 複数のデータソースを1つの画面にまとめて表示したいとき
+  - メトリクスの閾値を超えたら Slack などへアラートを送りたいとき
 links:
   website: https://grafana.com/oss/grafana/
   repo: https://github.com/grafana/grafana

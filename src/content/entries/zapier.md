@@ -12,6 +12,10 @@ icon: si:zapier
 summary:
   ja: 数千の SaaS をノーコードでつなぐ iPaaS の代表格。トリガー → アクションの「Zap」で自動化を組み、AI ステップやエージェント機能もある。無料プランはタスク数・機能に制限があるクラウド専用サービス。
   en: Automate workflows across thousands of apps without code.
+useCases:
+  - プログラミングなしで SaaS 同士をすぐにつなぎたいとき
+  - フォーム回答をスプレッドシートや Slack に自動で流したいとき
+  - 対応アプリの多さを優先して非エンジニアが自動化を作りたいとき
 links:
   website: https://zapier.com/
   docs: https://help.zapier.com/

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Go向けの定番静的解析ツール。バグの可能性（SA）、簡略化（S）、スタイル（ST）、非推奨APIの利用などを誤検知の少ないルールで検出する。go vetより踏み込んだチェックを行い、gopls（Goの言語サーバー）やgolangci-lintにも組み込まれている。
   en: The advanced Go linter.
+useCases:
+  - go vet より踏み込んだ Go のバグ検出をしたいとき
+  - Go の非推奨 API の利用を見つけて置き換えたいとき
+  - 誤検知の少ない静的解析を Go の CI に入れたいとき
 links:
   website: https://staticcheck.dev/
   repo: https://github.com/dominikh/go-tools

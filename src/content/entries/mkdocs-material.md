@@ -14,6 +14,10 @@ icon: si:materialformkdocs
 summary:
   ja: Python製SSG・MkDocs向けのテーマで、Markdownから検索・タブ・注記ブロック付きのドキュメントサイトを作れる定番構成。開発チームは後継の「Zensical」に移っており、2027年5月5日にEOL（それまでは重大な修正とセキュリティ更新のみ）。
   en: Documentation that simply works.
+useCases:
+  - Markdown で検索付きのドキュメントサイトを作りたいとき
+  - Python プロジェクトのドキュメントを手軽に公開したいとき
+  - 既存の MkDocs サイトの後継ツールへの移行を検討したいとき
 links:
   website: https://squidfunk.github.io/mkdocs-material/
   repo: https://github.com/squidfunk/mkdocs-material

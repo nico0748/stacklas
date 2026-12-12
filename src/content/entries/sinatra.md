@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Rubyで小さなWebアプリやAPIを数行で書けるDSL。Rackの上で動き、ルートとブロックを書くだけで始められるため、Railsほどの機能が要らないAPI・管理ツール・プロトタイプで使われる。多くの言語の軽量フレームワーク（Express・Flaskなど）に影響を与えた。
   en: Classy web-development dressed in a DSL.
+useCases:
+  - Ruby で数行の小さな API や Webhook の受け口を作りたいとき
+  - Rails ほどの機能が要らない社内向け管理ツールを作りたいとき
+  - Ruby で Web アプリのプロトタイプを素早く試したいとき
 links:
   website: https://sinatrarb.com/
   repo: https://github.com/sinatra/sinatra

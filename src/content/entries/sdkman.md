@@ -13,6 +13,10 @@ tags:
 summary:
   ja: JDKやGradle・Maven・Kotlin・Scalaなど、JVM系のSDKを複数バージョン並行して入れ替えられるツール。プロジェクトごとの指定は.sdkmanrcで行う。現行CLIはBash製で、コマンドをRustで書き直す新プロジェクト（sdkman-cli-native）への移行が進んでいる。
   en: The Software Development Kit Manager.
+useCases:
+  - 複数のJDKバージョンを入れて切り替えたいとき
+  - GradleやMaven・KotlinなどJVM系ツールをまとめて導入したいとき
+  - .sdkmanrcでプロジェクトごとのJDKバージョンを固定したいとき
 links:
   website: https://sdkman.io/
   repo: https://github.com/sdkman/sdkman-cli

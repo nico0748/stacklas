@@ -15,6 +15,10 @@ tags:
 summary:
   ja: OpenTelemetry ネイティブのオールインワン・オブザーバビリティ基盤。APM・分散トレース・ログ・メトリクス・ダッシュボード・アラートを 1 つの UI で扱い、保存先に ClickHouse を使う。Datadog／New Relic の OSS 代替としてよく挙がる。セルフホストは Foundry（foundryctl）で導入し、クラウド版もある。MIT（ee/ ディレクトリは商用ライセンス）。
   en: Open-source, OpenTelemetry-native observability platform with logs, metrics, and traces in a single app.
+useCases:
+  - Datadog のような APM とログをセルフホストの OSS で揃えたいとき
+  - OpenTelemetry で計装したアプリのトレースを1つの UI で見たいとき
+  - トレース・ログ・メトリクスを相互に行き来して原因を追いたいとき
 links:
   website: https://signoz.io/
   repo: https://github.com/SigNoz/signoz

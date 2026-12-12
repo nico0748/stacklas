@@ -14,6 +14,10 @@ icon: devicon:vercel/vercel-original.svg
 summary:
   ja: Vercel製の、Node.jsプロジェクトを依存パッケージごと1つのJavaScriptファイルにまとめるコンパイラ。node_modulesを同梱せずに配布できるため、JavaScriptで書くGitHub Actionsのビルドやサーバーレス関数で定番。内部ではwebpackを使う。
   en: Compile a Node.js project into a single file.
+useCases:
+  - JS 製の GitHub Actions を node_modules なしで配布したいとき
+  - サーバーレス関数を依存ごと 1 ファイルにまとめたいとき
+  - Node.js の CLI を単一ファイルで配りたいとき
 links:
   repo: https://github.com/vercel/ncc
   docs: https://github.com/vercel/ncc#readme

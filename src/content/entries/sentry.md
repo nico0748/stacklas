@@ -16,6 +16,10 @@ icon: devicon:sentry/sentry-original.svg
 summary:
   ja: 例外・クラッシュをスタックトレース付きで集約するエラー監視サービス。パフォーマンス計測・セッションリプレイ・Cron 監視もある。本体は FSL-1.1-Apache-2.0（2 年後に Apache-2.0 へ移行する Fair Source で、競合サービス提供は不可）、SDK は MIT。
   en: Developer-first error tracking and performance monitoring.
+useCases:
+  - 本番で起きた例外をスタックトレース付きで把握したいとき
+  - フロントエンドとバックエンドのエラーをまとめて監視したいとき
+  - セッションリプレイでエラー発生時のユーザー操作を見たいとき
 links:
   website: https://sentry.io/
   repo: https://github.com/getsentry/sentry

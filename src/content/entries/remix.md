@@ -16,6 +16,9 @@ icon: devicon:remix/remix-original.svg
 summary:
   ja: Web標準のRequest/Responseを土台にしたフルスタックTypeScriptフレームワーク。2026年10月の3.0で、React非依存のUIランタイム・型付きルーター・DB・セッション・認証を remix パッケージ1つにまとめた。Remix v2の機能はReact Router v7以降に統合済み。
   en: The Remix web framework — a full-stack TypeScript framework built on web APIs.
+useCases:
+  - Web 標準の Request/Response でフルスタックアプリを書きたいとき
+  - ルーター・DB・認証を 1 パッケージでまとめて使いたいとき
 links:
   website: https://remix.run/
   repo: https://github.com/remix-run/remix

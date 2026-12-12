@@ -16,6 +16,10 @@ icon: devicon:vercel/vercel-original.svg
 summary:
   ja: Next.js の開発元によるフロントエンド・フルスタック向けのホスティング。Git リポジトリを連携すると push ごとにビルドしてプレビュー URL を発行し、本番ブランチへのマージで本番に反映される。Next.js・Astro・SvelteKit・Nuxt などをほぼ設定なしで認識し、静的ファイルは CDN から、サーバー処理は Vercel Functions で動かす。無料の Hobby プランは非商用向け。このサイトも Vercel にデプロイしている。
   en: Frontend cloud for deploying web apps with Git-based preview deployments.
+useCases:
+  - Next.jsアプリを設定ほぼなしでデプロイしたいとき
+  - プルリクエストごとにプレビューURLを発行して確認したいとき
+  - 個人の非商用サイトを無料でホスティングしたいとき
 links:
   website: https://vercel.com/
   repo: https://github.com/vercel/vercel

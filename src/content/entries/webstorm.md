@@ -11,6 +11,10 @@ icon: devicon:webstorm/webstorm-original.svg
 summary:
   ja: JetBrainsのJavaScript・TypeScript向け統合開発環境。React・Vue・Angular・Node.jsなどの補完とリファクタリング、ESLint・Prettier連携、npmスクリプトの実行、ブラウザ・Node.jsのデバッガ、テストランナー（Jest・Vitestなど）を設定なしで使える。2024年から非商用利用は無料で、商用はサブスクリプション。JetBrains AIを統合。プロプライエタリ。
   en: The JavaScript and TypeScript IDE.
+useCases:
+  - React や Vue のフロントエンドを設定なしの IDE で開発したいとき
+  - Node.js やブラウザの JavaScript をデバッガで追いたいとき
+  - TypeScript の大規模なコードを安全にリファクタリングしたいとき
 links:
   website: https://www.jetbrains.com/webstorm/
   docs: https://www.jetbrains.com/help/webstorm/

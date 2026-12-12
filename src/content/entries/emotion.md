@@ -14,6 +14,10 @@ tags:
 summary:
   ja: JavaScriptの中でスタイルを書くCSS-in-JSライブラリ。css propとstyled APIを持ち、MUI（v5以降）の既定スタイルエンジンとして広く使われている。実行時にスタイルを生成する方式のため、React Server Componentsでは使えずクライアントコンポーネントにする必要がある。
   en: CSS-in-JS library designed for high performance style composition.
+useCases:
+  - MUI のスタイルをカスタマイズしたいとき
+  - props に応じて JavaScript の中でスタイルを切り替えたいとき
+  - css prop でコンポーネントに直接スタイルを書きたいとき
 links:
   website: https://emotion.sh/
   repo: https://github.com/emotion-js/emotion

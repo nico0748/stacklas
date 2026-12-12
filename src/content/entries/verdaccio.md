@@ -12,6 +12,10 @@ icon: si:verdaccio
 summary:
   ja: Node.js製の軽量なプライベートnpmレジストリ兼プロキシ。社内パッケージの公開先や、npmjs.orgのキャッシュ（アップリンク）として使える。設定ファイル1つで動き、npm・pnpm・Yarnからそのまま使える。モノレポのローカル公開テストにも便利。
   en: A lightweight Node.js private proxy registry.
+useCases:
+  - 社内限定のnpmパッケージを置くレジストリを手軽に立てたいとき
+  - モノレポのパッケージを本番公開前にローカルで公開テストしたいとき
+  - npmjs.orgのキャッシュを置いてインストールを安定させたいとき
 links:
   website: https://verdaccio.org/
   repo: https://github.com/verdaccio/verdaccio

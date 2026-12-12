@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Stanford NLP発の「プロンプトを書く代わりにプログラムする」LLMフレームワーク。入出力のシグネチャとモジュールで処理を組み、GEPA・MIPROv2などのオプティマイザがプロンプトや少数例を自動で最適化する。MITライセンス。
   en: The framework for programming—rather than prompting—language models.
+useCases:
+  - プロンプトを手で調整せずにオプティマイザで改善したいとき
+  - LLMの処理をシグネチャとモジュールでプログラムとして組みたいとき
+  - 評価データに合わせて少数例を自動で選ばせたいとき
 links:
   website: https://dspy.ai/
   repo: https://github.com/stanfordnlp/dspy

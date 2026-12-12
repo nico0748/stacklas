@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Browserbase製のブラウザエージェント用SDK（TypeScript・Python）。通常のブラウザ自動化コードの中で act()（自然言語で操作）・extract()（スキーマで構造化抽出）・observe()（セレクタを返す）をLLMに任せられ、サイト変更に強い。ローカルChromeでもBrowserbaseのクラウドブラウザでも動く。MIT。
   en: The SDK for browser agents.
+useCases:
+  - 既存のブラウザ自動化コードの一部だけをLLMに任せたいとき
+  - サイトの変更に強いスクレイピングをスキーマ付きで書きたいとき
+  - Browserbaseのクラウドブラウザでエージェントを動かしたいとき
 links:
   website: https://stagehand.dev/
   repo: https://github.com/browserbase/stagehand

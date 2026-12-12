@@ -14,6 +14,10 @@ icon: si:rollbar
 summary:
   ja: アプリのエラーをリアルタイムに収集・グルーピングして通知する商用 SaaS。デプロイ追跡やテレメトリ（直前の操作ログ）付きで原因を追える。SDK は MIT だがサービス本体はプロプライエタリ。
   en: Real-time error tracking and debugging for developers.
+useCases:
+  - 本番アプリのエラーをリアルタイムに集約して通知を受けたいとき
+  - どのデプロイでエラーが増えたかを追跡したいとき
+  - エラー直前の操作ログから原因を調べたいとき
 links:
   website: https://rollbar.com/
   repo: https://github.com/rollbar/rollbar.js

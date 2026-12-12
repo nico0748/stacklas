@@ -16,6 +16,10 @@ icon: si:reactquery
 summary:
   ja: サーバーから取得したデータのキャッシュ・再取得・同期を担うデータ取得ライブラリ（旧React Query）。ローディング/エラー状態、バックグラウンド更新、ミューテーション後の無効化などを宣言的に書ける。React・Vue・Solid・Svelte・Angular版がある。
   en: Powerful asynchronous state management, server-state utilities and data fetching.
+useCases:
+  - API データのキャッシュとローディング状態を管理したいとき
+  - 更新後に関連データを自動で再取得したいとき
+  - React 以外の Vue や Svelte でも同じ方法でデータ取得したいとき
 links:
   website: https://tanstack.com/query
   repo: https://github.com/TanStack/query

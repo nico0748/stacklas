@@ -14,6 +14,10 @@ icon: devicon:composer/composer-original.svg
 summary:
   ja: PHPの標準的な依存関係マネージャ。composer.jsonに依存を書き、Packagistから取得してcomposer.lockで固定し、PSR-4のオートローダを生成する。LaravelやSymfonyのプロジェクト作成にも使う。
   en: Dependency Manager for PHP.
+useCases:
+  - PHPプロジェクトの依存ライブラリをPackagistから導入したいとき
+  - LaravelやSymfonyの新規プロジェクトを作成したいとき
+  - PSR-4のオートローダで自作クラスを自動読み込みしたいとき
 links:
   website: https://getcomposer.org/
   repo: https://github.com/composer/composer

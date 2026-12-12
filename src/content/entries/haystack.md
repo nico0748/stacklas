@@ -14,6 +14,10 @@ icon: si:haystack
 summary:
   ja: deepset製のLLMアプリ・RAG構築用Pythonフレームワーク。検索・ランキング・生成などのコンポーネントをパイプラインでつなぎ、ツールを使うAgentも作れる。Hayhooksでパイプラインを REST API や MCP サーバーとして公開できる。Apache-2.0。
   en: Open-source AI orchestration framework for building production-ready LLM applications.
+useCases:
+  - 検索とランキングと生成を組み合わせたRAGパイプラインを作りたいとき
+  - 作ったパイプラインをREST APIやMCPサーバーとして公開したいとき
+  - 部品を差し替えながら本番向けの検索システムを組みたいとき
 links:
   website: https://haystack.deepset.ai/
   repo: https://github.com/deepset-ai/haystack

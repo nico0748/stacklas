@@ -17,6 +17,10 @@ icon: devicon:angular/angular-original.svg
 summary:
   ja: Googleが開発するTypeScript前提のフルスタックなフロントエンドフレームワーク。ルーティング・フォーム・DI・テストまで公式に揃い、Signalsとスタンドアロンコンポーネントが標準。旧AngularJS（1.x）とは別物。
   en: The web development framework for building modern apps.
+useCases:
+  - 大規模な業務アプリを公式の構成で統一して作りたいとき
+  - ルーティングやフォーム・DI を外部ライブラリなしで揃えたいとき
+  - TypeScript 前提でチーム開発のルールを揃えたいとき
 links:
   website: https://angular.dev/
   repo: https://github.com/angular/angular

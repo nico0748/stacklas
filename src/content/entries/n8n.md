@@ -16,6 +16,10 @@ icon: devicon:n8n/n8n-original.svg
 summary:
   ja: ノードをつないでAPI連携・業務自動化・AIエージェントを組めるワークフロー自動化ツール。セルフホスト可能だがライセンスはフェアコードの Sustainable Use License（OSI 準拠の OSS ではなく、自社サービスとしての再販・ホスティング提供などに制限）で、.ee ファイルは別の Enterprise ライセンス。
   en: Fair-code workflow automation platform with native AI capabilities.
+useCases:
+  - API 連携や業務自動化を自社サーバーでセルフホストしたいとき
+  - LLM を使った AI エージェントのワークフローをノードで組みたいとき
+  - Zapier のタスク課金を気にせず大量のフローを回したいとき
 links:
   website: https://n8n.io/
   repo: https://github.com/n8n-io/n8n

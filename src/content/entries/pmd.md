@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Javaを中心とした静的解析ツール。未使用変数・空のcatch・過度な複雑さなどのコード上の問題を検出し、コピペ検出器CPDも同梱する。Apex（Salesforce）・Kotlin・JavaScriptなど他言語のルールもある。GradleとMavenに標準的なプラグインがある。
   en: An extensible multilanguage static code analyzer.
+useCases:
+  - Java の未使用変数や空の catch などの問題を検出したいとき
+  - CPD でコピペされた重複コードを見つけたいとき
+  - Salesforce の Apex コードを静的解析したいとき
 links:
   website: https://pmd.github.io/
   repo: https://github.com/pmd/pmd

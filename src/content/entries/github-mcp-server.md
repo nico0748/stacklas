@@ -14,6 +14,10 @@ icon: devicon:github/github-original.svg
 summary:
   ja: GitHub公式のMCPサーバー。リポジトリ・Issue・PR・Actions・コードスキャン結果などをAIエージェントから操作できる。GitHubがホストするリモート版（OAuth/PAT）と、Dockerやバイナリで動かすローカル版がある。toolsets や読み取り専用モードで権限を絞れる。Go製、MITライセンス。
   en: GitHub's official MCP Server.
+useCases:
+  - AIエージェントからGitHubのIssueやPRを操作させたいとき
+  - Actionsの失敗やコードスキャン結果をAIに調べさせたいとき
+  - 読み取り専用モードでAIにリポジトリを安全に参照させたいとき
 links:
   repo: https://github.com/github/github-mcp-server
 sources:

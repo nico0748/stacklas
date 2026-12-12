@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Google の Firebase に含まれるモバイルアプリ向けクラッシュレポート。iOS・Android・Flutter・Unity のクラッシュと非致命的エラーを自動収集し、影響ユーザー数やバージョン別に優先度付けできる。無料で使え、Google Analytics と連携するとクラッシュ直前の操作ログも見られる。モバイルのクラッシュ収集では事実上の定番。
   en: Crash reporting for Apple, Android, Flutter and Unity apps.
+useCases:
+  - モバイルアプリのクラッシュを無料で収集したいとき
+  - 影響ユーザー数の多いクラッシュから優先して直したいとき
+  - Google Analyticsと連携してクラッシュ直前の操作を確認したいとき
 links:
   website: https://firebase.google.com/products/crashlytics
   docs: https://firebase.google.com/docs/crashlytics

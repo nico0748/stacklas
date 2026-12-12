@@ -16,6 +16,10 @@ icon: devicon:nestjs/nestjs-original.svg
 summary:
   ja: TypeScriptでサーバーサイドアプリを構築するNode.jsフレームワーク。Angular風のモジュール・DI・デコレーターで構成し、HTTP層はExpress（既定）かFastifyを選べる。GraphQL・WebSocket・マイクロサービスも公式モジュールで扱える。
   en: A progressive Node.js framework for building efficient and scalable server-side applications.
+useCases:
+  - TypeScript で DI とモジュール構成の大規模なバックエンドを作りたいとき
+  - Angular に慣れたチームでサーバーサイドも同じ設計で書きたいとき
+  - GraphQL や WebSocket を公式モジュールで同じアプリに載せたいとき
 links:
   website: https://nestjs.com/
   repo: https://github.com/nestjs/nest

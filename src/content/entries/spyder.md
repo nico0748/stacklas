@@ -13,6 +13,10 @@ icon: devicon:spyder/spyder-original.svg
 summary:
   ja: 科学技術計算・データ分析向けのPython IDE（Python製、MIT）。MATLABやRStudioに近い画面構成で、エディタ、IPythonコンソール、変数エクスプローラ（配列・DataFrameの表示）、プロット、プロファイラ、デバッガを備え、`# %%` で区切ったセル単位の実行ができる。Anacondaに同梱され、単体のインストーラーもある。
   en: The Scientific Python Development Environment.
+useCases:
+  - MATLAB に近い画面で Python の科学技術計算をしたいとき
+  - 変数エクスプローラで配列や DataFrame の中身を確かめたいとき
+  - セル単位でコードを実行しながら分析を進めたいとき
 links:
   website: https://www.spyder-ide.org/
   repo: https://github.com/spyder-ide/spyder

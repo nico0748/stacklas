@@ -14,6 +14,10 @@ tags:
 summary:
   ja: 型ヒントを中心に設計されたPythonのASGIフレームワーク（旧Starlite）。入力検証・シリアライズ（msgspec/Pydantic/attrs）・OpenAPI生成・依存性注入・DTO・SQLAlchemy連携などを標準で備え、FastAPIの代替として使われる。
   en: Effortlessly build performant APIs.
+useCases:
+  - 型ヒントから入力検証と OpenAPI を自動で得たい Python の API を作りたいとき
+  - FastAPI の代わりに DTO や DI が標準装備の ASGI を使いたいとき
+  - msgspec で高速にシリアライズする API を作りたいとき
 links:
   website: https://litestar.dev/
   repo: https://github.com/litestar-org/litestar

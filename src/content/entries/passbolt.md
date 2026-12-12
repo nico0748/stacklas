@@ -13,6 +13,10 @@ icon: si:passbolt
 summary:
   ja: チームでの共有を前提にしたオープンソースのパスワードマネージャ。OpenPGP によるエンドツーエンド暗号化で、ユーザー・グループごとに共有権限を細かく設定でき、監査ログ・SSO・API を備える。ルクセンブルク発で、セルフホストの Community Edition（AGPL-3.0）と有料の Pro・Cloud 版がある。
   en: Open source password manager for teams.
+useCases:
+  - チームでパスワードを共有して権限を細かく管理したいとき
+  - 共有パスワードへのアクセスを監査ログで追跡したいとき
+  - 社内サーバーにセルフホストしてパスワード共有基盤を作りたいとき
 links:
   website: https://www.passbolt.com/
   repo: https://github.com/passbolt/passbolt_api

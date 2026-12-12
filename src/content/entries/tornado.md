@@ -12,6 +12,10 @@ tags:
 summary:
   ja: FriendFeedで生まれたPythonのWebフレームワーク兼非同期ネットワークライブラリ。ノンブロッキングI/Oで多数の長時間接続（ロングポーリング・WebSocket）を扱うのが得意で、Jupyter Serverなどの基盤にも使われている。
   en: A Python web framework and asynchronous networking library.
+useCases:
+  - Python で多数の WebSocket やロングポーリング接続を捌きたいとき
+  - 非同期ネットワーク処理を Python のサーバーに組み込みたいとき
+  - Jupyter Server などの Tornado 製ソフトを拡張したいとき
 links:
   website: https://www.tornadoweb.org/
   repo: https://github.com/tornadoweb/tornado

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: JVM向けのフルスタックフレームワーク。DIやAOPをリフレクションではなくコンパイル時に解決するため起動が速くメモリ消費が少なく、マイクロサービスやサーバーレス、GraalVMネイティブイメージに向く。Java・Kotlin・Groovyで書ける。
   en: A modern, JVM-based, full-stack framework for building modular, easily testable microservice and serverless applications.
+useCases:
+  - 起動が速くメモリの少ない Java のマイクロサービスを作りたいとき
+  - サーバーレス環境で JVM アプリのコールドスタートを短くしたいとき
+  - GraalVM でネイティブイメージ化しやすい JVM アプリを作りたいとき
 links:
   website: https://micronaut.io/
   repo: https://github.com/micronaut-projects/micronaut-core

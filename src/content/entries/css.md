@@ -13,6 +13,10 @@ icon: si:css
 summary:
   ja: HTMLの見た目（レイアウト・色・文字・アニメーション）を指定するスタイルシート言語。W3CのCSSワーキンググループがモジュールごとに仕様を策定しており、「CSS3」のような一括の版はない。ネスト・コンテナクエリ・:has()・カスケードレイヤーなど、以前はプリプロセッサやJavaScriptが必要だった機能を主要ブラウザが標準で扱える。
   en: Style sheet language for describing the presentation of web documents.
+useCases:
+  - Web ページのレイアウトや色・文字の見た目を指定したいとき
+  - コンテナクエリや :has() でプリプロセッサなしにスタイルを書きたいとき
+  - カスケードレイヤーでスタイルの優先順位を整理したいとき
 links:
   website: https://www.w3.org/Style/CSS/
   repo: https://github.com/w3c/csswg-drafts

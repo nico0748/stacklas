@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Pythonで書くテスト・タスク自動化ツール。noxfile.pyにセッションを関数として定義し、複数のPythonバージョンの隔離環境でテストやリントを実行する。仮想環境のバックエンドにuvも使える。toxの代替。
   en: Flexible test automation for Python.
+useCases:
+  - 複数のPythonバージョンでテストを自動実行したいとき
+  - テストやリントの手順をPythonコードで柔軟に書きたいとき
+  - 設定ファイルより条件分岐などを自由に書けるtoxの代わりが欲しいとき
 links:
   website: https://nox.thea.codes/
   repo: https://github.com/wntrblm/nox

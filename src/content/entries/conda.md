@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 言語に依存しないバイナリパッケージと環境のマネージャ。PythonだけでなくCUDAやC/C++ライブラリも含めて環境を作れ、データサイエンス分野で広く使われる。conda自体はBSDライセンスだが、Anaconda社のdefaultsチャネルは一定規模以上の組織での利用に有償契約が必要になるため、conda-forgeチャネルのみを使うMiniforgeが無難。
   en: A system-level, binary package and environment manager running on all major operating systems and platforms.
+useCases:
+  - CUDAやC/C++ライブラリを含むPython環境をまとめて構築したいとき
+  - データ分析用にプロジェクトごとの独立した環境を作りたいとき
+  - Miniforgeでconda-forgeだけを使う環境を組織で運用したいとき
 links:
   website: https://docs.conda.io/
   repo: https://github.com/conda/conda

@@ -14,6 +14,10 @@ icon: devicon:yarn/yarn-original.svg
 summary:
   ja: Node.js向けパッケージマネージャ。1.x系（Classic）はメンテナンスモードで、npmの`yarn`パッケージは今も1.xを指す。2.x以降（Berry、現行4.x）はPlug'n'Playやプラグイン、ワークスペースが特徴で、package.jsonの`packageManager`でプロジェクトごとに版を固定する。次期Yarn 6はRustで書き直し中。
   en: Fast, reliable, and secure dependency management.
+useCases:
+  - Plug'n'Playでnode_modulesを使わない依存管理をしたいとき
+  - Yarnのワークスペースで複数パッケージのモノレポを管理したいとき
+  - Yarn 1系で管理されている既存のNode.jsプロジェクトを保守するとき
 links:
   website: https://yarnpkg.com/
   repo: https://github.com/yarnpkg/berry

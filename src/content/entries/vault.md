@@ -14,6 +14,10 @@ icon: devicon:vault/vault-original.svg
 summary:
   ja: シークレット（APIキー・DB認証情報・証明書）を一元管理するツール。動的シークレットやアクセスポリシー、監査ログを備える。BSLライセンス。
   en: Secrets management and data protection.
+useCases:
+  - アプリごとに短命な DB 認証情報を動的に発行したいとき
+  - API キーや証明書をポリシーと監査ログ付きで一元管理したいとき
+  - 社内 PKI を立てて証明書を自動発行したいとき
 links:
   website: https://www.hashicorp.com/products/vault
   repo: https://github.com/hashicorp/vault

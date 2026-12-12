@@ -11,6 +11,10 @@ icon: devicon:duckdb/duckdb-original.svg
 summary:
   ja: 分析向けの組み込み型カラムナーデータベース。CSVやParquetを直接SQLで集計でき、「分析版SQLite」と呼ばれる。
   en: In-process analytical SQL database.
+useCases:
+  - 手元の CSV や Parquet をサーバーなしで SQL 集計したいとき
+  - Python のノートブックで大きめのデータを高速に分析したいとき
+  - SQLite では遅い集計クエリをローカルで回したいとき
 links:
   website: https://duckdb.org/
   repo: https://github.com/duckdb/duckdb

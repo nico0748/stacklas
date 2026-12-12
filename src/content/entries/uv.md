@@ -11,6 +11,10 @@ icon: si:uv
 summary:
   ja: Astral製のRustで書かれた高速なPythonパッケージ・プロジェクトマネージャ。pip・venv・pyenv・pipxの役割をまとめて扱える。
   en: Extremely fast Python package and project manager.
+useCases:
+  - Pythonの依存インストールや仮想環境の作成を高速にしたいとき
+  - pip・pyenv・pipxの役割を1つのツールにまとめたいとき
+  - CIでPythonの環境構築にかかる時間を短縮したいとき
 links:
   website: https://docs.astral.sh/uv/
   repo: https://github.com/astral-sh/uv

@@ -15,6 +15,10 @@ icon: devicon:shadcn/shadcn-original.svg
 summary:
   ja: CLIでコンポーネントのソースを自分のプロジェクトへコピーして使うReact向けコンポーネント集。Tailwind CSSで装飾し、土台はRadix UIかBase UIを選べる（2026年7月から新規の既定はBase UI）。独自レジストリでも配布できる。
   en: A set of beautifully designed components that you can customize, extend, and build on.
+useCases:
+  - コンポーネントのソースを自分で改造しながら使いたいとき
+  - Tailwind CSS で統一した React の UI を作りたいとき
+  - 社内向けのコンポーネントを独自レジストリで配布したいとき
 links:
   website: https://ui.shadcn.com/
   repo: https://github.com/shadcn-ui/ui

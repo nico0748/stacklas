@@ -12,6 +12,10 @@ icon: devicon:androidstudio/androidstudio-original.svg
 summary:
   ja: GoogleのAndroid公式統合開発環境。JetBrainsのIntelliJプラットフォームをベースに、Kotlin・Java・Jetpack Composeの編集とプレビュー、Gradleビルド、エミュレータ、Layout Inspector、プロファイラ、Play向けのビルド署名を備える。AIアシスタント・エージェントのGemini in Android Studioを内蔵。無料で使える（ソースの大部分はApache-2.0）。
   en: The official IDE for Android app development.
+useCases:
+  - Kotlin と Jetpack Compose で Android アプリを開発したいとき
+  - エミュレータで複数の Android 端末の表示を確認したいとき
+  - Google Play に公開する署名付きビルドを作りたいとき
 links:
   website: https://developer.android.com/studio
   docs: https://developer.android.com/studio/intro

@@ -16,6 +16,10 @@ icon: devicon:azure/azure-original.svg
 summary:
   ja: Azure の監視基盤。メトリクス・ログ（Log Analytics ワークスペース）・アラートを担い、APM の Application Insights やマネージド Prometheus／Grafana を含む。ログは KQL（Kusto Query Language）で検索する。アプリの計装には Azure Monitor OpenTelemetry Distro が推奨されている。
   en: Collect, analyze, and act on telemetry data from your Azure and on-premises environments.
+useCases:
+  - Azure 上の VM やアプリのメトリクスとログを一元監視したいとき
+  - Log Analytics に集めたログを KQL で分析したいとき
+  - Application Insights で Web アプリの性能やエラーを追いたいとき
 links:
   website: https://azure.microsoft.com/products/monitor
   docs: https://learn.microsoft.com/azure/azure-monitor/

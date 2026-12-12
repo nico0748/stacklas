@@ -13,6 +13,10 @@ icon: si:knip
 summary:
   ja: JavaScript/TypeScriptプロジェクトの未使用ファイル・未使用export・未使用（または未宣言）の依存パッケージを検出するツール。Next.js・Vite・Vitestなど多数のツール用プラグインで設定ファイルからエントリを自動認識し、モノレポにも対応する。
   en: Find and fix unused dependencies, exports and files in your JavaScript and TypeScript projects.
+useCases:
+  - JS/TS プロジェクトの未使用ファイルや export を削除したいとき
+  - package.json に残った不要な依存パッケージを見つけたいとき
+  - モノレポ全体のデッドコードを洗い出したいとき
 links:
   website: https://knip.dev/
   repo: https://github.com/webpro-nl/knip

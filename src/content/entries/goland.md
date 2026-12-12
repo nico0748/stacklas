@@ -11,6 +11,10 @@ icon: devicon:goland/goland-original.svg
 summary:
   ja: JetBrainsのGo向け統合開発環境。型に基づく補完・リファクタリング・静的検査、Goモジュールの管理、go testの実行とカバレッジ、Delveによるデバッガ、gofmt・goimports・golangci-lint連携を備え、Web・データベース・Docker・Kubernetesのツールも含む。有料のサブスクリプション製品（学生・OSS向けの無料ライセンスあり）。JetBrains AIを統合。
   en: The complete IDE crafted for Go developers.
+useCases:
+  - Go の大規模なコードを型に基づいて安全にリファクタリングしたいとき
+  - Delve のデバッガやテストカバレッジを IDE で使いたいとき
+  - Go のバックエンドと DB・Docker を1つの IDE で扱いたいとき
 links:
   website: https://www.jetbrains.com/go/
   docs: https://www.jetbrains.com/help/go/

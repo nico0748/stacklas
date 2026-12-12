@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Google スプレッドシート・Gmail・カレンダー・ドライブなど Google Workspace を JavaScript で自動化できるクラウドのスクリプト環境。時間主導やフォーム送信のトリガーで定期処理・業務フローを組め、Web アプリや API としても公開できる。無料で使えるが実行時間などの割り当て上限がある。ローカル開発には公式 CLI の clasp を使う。
   en: Cloud-based JavaScript platform to automate and extend Google Workspace.
+useCases:
+  - Googleスプレッドシートの集計や転記を自動化したいとき
+  - フォーム送信をきっかけにメール通知などを送りたいとき
+  - Google Workspace上で簡単な社内Webアプリを作りたいとき
 links:
   website: https://www.google.com/script/start/
   repo: https://github.com/google/clasp

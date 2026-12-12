@@ -14,6 +14,10 @@ icon: devicon:go/go-original.svg
 summary:
   ja: Goに標準で付属する公式フォーマッタ。設定項目を持たずGoコードの書式を一つに統一するため、Goではほぼ全員が使う。import文の追加・削除・整列も行うgoimports（golang.org/x/tools）と併用されることが多い。
   en: Gofmt formats Go programs.
+useCases:
+  - Go のコードを公式の書式に統一したいとき
+  - エディタの保存時に Go のコードを自動整形したいとき
+  - goimports と併用して import の整理も自動化したいとき
 links:
   website: https://pkg.go.dev/cmd/gofmt
   repo: https://github.com/golang/go

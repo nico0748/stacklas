@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 旧 LobeChat。多数の LLM プロバイダーに対応した AI チャット／エージェントのワークスペースで、エージェントマーケット、ナレッジベース（RAG）、MCP プラグイン、画像生成、マルチユーザーを備え、デザイン性の高い UI が特徴。クラウド版のほか Docker Compose でセルフホストできる。ライセンスは Apache-2.0 をベースに条件を加えた LobeHub Community License。
   en: Modern AI chat and agent workspace that supports many LLM providers.
+useCases:
+  - 見た目の良いAIチャットワークスペースをチームで使いたいとき
+  - エージェントマーケットから用途別のアシスタントを探して使いたいとき
+  - Docker ComposeでマルチユーザーのAIチャットをセルフホストしたいとき
 links:
   website: https://lobehub.com/
   repo: https://github.com/lobehub/lobehub

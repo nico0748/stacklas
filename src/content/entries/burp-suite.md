@@ -14,6 +14,10 @@ icon: devicon:burpsuite/burpsuite-original.svg
 summary:
   ja: PortSwigger製のWebアプリ診断ツール。プロキシでリクエストを捕まえ、Repeater・Intruderなどで手動診断する。無料のCommunity版と有料のProfessional版がある。
   en: Web application security testing toolkit.
+useCases:
+  - 診断を依頼された Web アプリのリクエストを捕まえて手動で改変したいとき
+  - Repeater でパラメータを変えながら挙動を確かめたいとき
+  - CTF の Web 問題で通信を観察・改ざんしたいとき
 links:
   website: https://portswigger.net/burp
   docs: https://portswigger.net/burp/documentation

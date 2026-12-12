@@ -15,6 +15,10 @@ tags:
 summary:
   ja: ノートブック風の UI でデータパイプラインを作るオープンソースのツール（Mage OSS）。Python・SQL・R のブロック（データローダー・トランスフォーマー・エクスポーター）をつないで ETL を書き、スケジュール実行・ログ・データのプレビュー・dbt 連携を備える。Apache-2.0。エンタープライズ向け機能や AI 支援は有料の Mage Pro。
   en: Build modern data pipelines locally — fast, visual, and production-ready.
+useCases:
+  - ノートブック感覚でETLパイプラインを作りたいとき
+  - PythonとSQLのブロックを組み合わせてデータ処理を書きたいとき
+  - データをプレビューしながらパイプラインを開発したいとき
 links:
   website: https://www.mage.ai/
   repo: https://github.com/mage-ai/mage-ai

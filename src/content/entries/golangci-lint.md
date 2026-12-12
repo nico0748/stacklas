@@ -10,6 +10,10 @@ tags:
 summary:
   ja: 多数のGo向けLinterを並列実行してまとめるランナー。キャッシュで高速、v2からgofmt・goimportsなどのフォーマッタも統合。GPL-3.0ライセンス。
   en: Fast linters runner for Go.
+useCases:
+  - 多数の Go 向け Linter を1コマンドでまとめて実行したいとき
+  - CI で Go コードの静的解析をキャッシュ付きで高速に回したいとき
+  - Lint とフォーマッタの設定を1つのファイルで管理したいとき
 links:
   website: https://golangci-lint.run/
   repo: https://github.com/golangci/golangci-lint

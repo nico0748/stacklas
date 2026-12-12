@@ -13,6 +13,10 @@ tags:
 summary:
   ja: C/C++向けの静的解析ツール。未定義動作・メモリリーク・範囲外アクセス・nullポインタ参照など、コンパイラが見逃すバグを誤検知を抑えて検出する。GUI版もある。本体はGPL-3.0で、MISRA・CERT対応などを含む商用版Cppcheck Premiumもある。
   en: Static analysis of C/C++ code.
+useCases:
+  - C/C++ のメモリリークや範囲外アクセスを静的に検出したいとき
+  - コンパイラの警告では見つからないバグを誤検知少なく探したいとき
+  - MISRA などの規格対応を検討する組み込み開発で解析したいとき
 links:
   website: https://cppcheck.sourceforge.io/
   repo: https://github.com/danmar/cppcheck

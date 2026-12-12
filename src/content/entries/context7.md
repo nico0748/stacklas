@@ -17,6 +17,10 @@ icon: si:upstash
 summary:
   ja: Upstash製の、ライブラリの最新・バージョン別ドキュメントとコード例をコーディングエージェントに渡すサービス。MCPサーバー（resolve-library-id・query-docs）か、スキル＋ctx7 CLIで使い、プロンプトに「use context7」と書く。APIキーなしでも使え、無料キーで制限が緩和される。MCPサーバー・CLIはMIT、バックエンドは非公開。
   en: Up-to-date docs for AI agents.
+useCases:
+  - コーディングエージェントに最新のライブラリのドキュメントを参照させたいとき
+  - AIが古いAPIでコードを書くのを防ぎたいとき
+  - バージョン別のコード例をプロンプトに渡したいとき
 links:
   website: https://context7.com/
   repo: https://github.com/upstash/context7

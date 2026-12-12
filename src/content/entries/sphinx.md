@@ -15,6 +15,10 @@ icon: si:sphinx
 summary:
   ja: Python公式ドキュメントにも使われているドキュメント生成ツール。reStructuredText（MyST拡張でMarkdownも可）からHTML・PDFなどを生成し、autodocでdocstringからAPIリファレンスを作れる。Read the Docsと組み合わせて使われることが多い。
   en: The Sphinx documentation generator.
+useCases:
+  - Python ライブラリの API リファレンスを docstring から作りたいとき
+  - Read the Docs でドキュメントを公開したいとき
+  - 同じ原稿から HTML と PDF のドキュメントを出力したいとき
 links:
   website: https://www.sphinx-doc.org/
   repo: https://github.com/sphinx-doc/sphinx

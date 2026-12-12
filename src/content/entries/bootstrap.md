@@ -14,6 +14,10 @@ icon: devicon:bootstrap/bootstrap-original.svg
 summary:
   ja: 12カラムのグリッドと、ボタン・フォーム・ナビ・モーダルなどのコンポーネントを持つ定番のCSSフレームワーク。クラスを付けるだけでレスポンシブな画面を作れ、管理画面や業務システムで今も非常に広く使われている。v5からjQuery不要。
   en: The most popular HTML, CSS, and JS library in the world.
+useCases:
+  - デザイナーなしで管理画面や業務システムの見た目を整えたいとき
+  - クラスを付けるだけでレスポンシブなレイアウトを作りたいとき
+  - モーダルやフォームなど定番の部品をすぐ使いたいとき
 links:
   website: https://getbootstrap.com/
   repo: https://github.com/twbs/bootstrap

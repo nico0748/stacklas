@@ -13,6 +13,10 @@ icon: si:drizzle
 summary:
   ja: SQLに近い書き味の軽量TypeScript ORM。スキーマをTypeScriptで定義し、型推論で安全にクエリを書ける。
   en: Lightweight, SQL-like TypeScript ORM.
+useCases:
+  - SQL に近い書き方のまま TypeScript で型安全にクエリしたいとき
+  - Cloudflare Workers などで軽量な ORM を使いたいとき
+  - Prisma のようなコード生成なしでスキーマを TS で管理したいとき
 links:
   website: https://orm.drizzle.team/
   repo: https://github.com/drizzle-team/drizzle-orm

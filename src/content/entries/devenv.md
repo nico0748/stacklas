@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Cachix製の、Nixで宣言的な開発環境を作るツール。devenv.nixに言語・パッケージ・サービス（PostgreSQLなど）・プロセス・タスクを書き、devenv shellで入る。2.0で対話的なTUI・Rust製のプロセスマネージャ・評価キャッシュが入り高速になった。Nixの事前インストールが必要。
   en: Fast, Declarative, Reproducible, and Composable Developer Environments using Nix.
+useCases:
+  - 言語とPostgreSQLなどのサービスをまとめて開発環境として定義したいとき
+  - Nixを使ってチームの開発環境を宣言的に再現したいとき
+  - 開発用のプロセスやタスクも含めて環境を1ファイルで管理したいとき
 links:
   website: https://devenv.sh/
   repo: https://github.com/cachix/devenv

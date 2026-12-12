@@ -15,6 +15,10 @@ icon: si:thanos
 summary:
   ja: Prometheus に長期保存・複数クラスタ横断のグローバルクエリ・高可用性を後付けするコンポーネント群。サイドカーが TSDB ブロックを S3／GCS などのオブジェクトストレージへ送り、Querier が複数の Prometheus とストレージをまとめて PromQL で検索する。CNCF Incubating、Apache-2.0。
   en: Highly available Prometheus setup with long term storage capabilities.
+useCases:
+  - 既存の Prometheus にオブジェクトストレージへの長期保存を後付けしたいとき
+  - 複数クラスタの Prometheus を1つのクエリでまとめて見たいとき
+  - Prometheus を冗長構成にして高可用性を確保したいとき
 links:
   website: https://thanos.io/
   repo: https://github.com/thanos-io/thanos

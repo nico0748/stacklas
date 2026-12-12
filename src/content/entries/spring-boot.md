@@ -15,6 +15,10 @@ icon: si:springboot
 summary:
   ja: Spring Frameworkの設定を自動構成で省き、組み込みサーバー入りの単体実行可能なアプリを作るJava/Kotlinの定番フレームワーク。Webの他にData・Security・Actuatorなどをstarter依存で追加する。現行は4.x（Java 17以上）。
   en: Spring Boot helps you to create Spring-powered, production-grade applications and services with absolute minimum fuss.
+useCases:
+  - Java で業務システムの Web API を定番構成で作りたいとき
+  - 組み込みサーバー入りの単体 JAR としてアプリを配布したいとき
+  - Spring Security や Actuator で認証と監視を後から足したいとき
 links:
   website: https://spring.io/projects/spring-boot
   repo: https://github.com/spring-projects/spring-boot

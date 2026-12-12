@@ -16,6 +16,10 @@ icon: devicon:motion/motion-original.svg
 summary:
   ja: React・JavaScript・Vue向けのアニメーションライブラリ（旧Framer Motion）。animate・exit・layoutなどのpropsを書くだけで、宣言的にアニメーションやレイアウト遷移、ジェスチャーを付けられる。ハードウェアアクセラレーションを使うハイブリッドエンジンを持つ。
   en: A modern animation library for JavaScript, React and Vue.
+useCases:
+  - React のコンポーネントに宣言的にアニメーションを付けたいとき
+  - 要素の削除時やレイアウト変化をなめらかに見せたいとき
+  - ドラッグなどのジェスチャー操作を付けたいとき
 links:
   website: https://motion.dev/
   repo: https://github.com/motiondivision/motion

@@ -13,6 +13,10 @@ icon: si:htop
 summary:
   ja: ターミナルで動く対話型のプロセスビューア。CPU・メモリ・スワップの使用率をメーターで表示し、プロセスの並べ替え・検索・ツリー表示・kill・nice 値の変更をキー操作で行える。top の定番の代替で、多くの Linux ディストリビューションに標準パッケージがある。GPLv2。
   en: An interactive process viewer.
+useCases:
+  - サーバーで重いプロセスを見つけてその場で kill したいとき
+  - top より見やすくプロセスをツリー表示・検索したいとき
+  - SSH 先の Linux で手早く CPU とメモリの使用状況を確認したいとき
 links:
   website: https://htop.dev/
   repo: https://github.com/htop-dev/htop

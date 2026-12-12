@@ -11,6 +11,10 @@ icon: devicon:prisma/prisma-original.svg
 summary:
   ja: TypeScript向けのORM。スキーマファイルから型安全なクライアントを生成し、マイグレーションも管理する。
   en: Type-safe ORM for Node.js and TypeScript.
+useCases:
+  - スキーマファイルから型安全な DB クライアントを生成したいとき
+  - Node.js アプリのマイグレーションを宣言的に管理したいとき
+  - TypeScript のバックエンドで補完の効く DB アクセスを書きたいとき
 links:
   website: https://www.prisma.io/
   repo: https://github.com/prisma/prisma

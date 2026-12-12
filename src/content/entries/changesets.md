@@ -13,6 +13,10 @@ tags:
 summary:
   ja: npmパッケージ（特にモノレポ）のバージョン管理とCHANGELOG生成のツール。変更ごとにMarkdownの「changeset」を書いておき、リリース時にまとめてsemverのバージョンを上げ、CHANGELOGを更新して公開する。GitHub Actions用のchangesets/actionでリリースPRを自動化できる。
   en: A way to manage your versioning and changelogs with a focus on monorepos.
+useCases:
+  - モノレポ内の複数npmパッケージのバージョンをまとめて上げたいとき
+  - 変更内容からCHANGELOGを自動で生成したいとき
+  - GitHub Actionsでリリース用のPRを自動作成したいとき
 links:
   repo: https://github.com/changesets/changesets
 sources:

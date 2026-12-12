@@ -16,6 +16,10 @@ tags:
 summary:
   ja: 大量データを扱う業務アプリ向けの高機能データグリッド。ソート・フィルター・編集・仮想スクロールなどを備え、React・Angular・Vue・素のJavaScriptで使える。Community版はMITで、行グループ化・ピボット・Excel出力などはEnterprise版（商用ライセンス）の機能。
   en: The best JavaScript Data Table for building enterprise applications.
+useCases:
+  - 大量データの表を業務アプリに表示したいとき
+  - Excel のように表の中で編集やフィルターをしたいとき
+  - ピボットや行グループ化が必要な分析画面を作りたいとき
 links:
   website: https://www.ag-grid.com/
   repo: https://github.com/ag-grid/ag-grid

@@ -15,6 +15,10 @@ icon: devicon:apacheairflow/apacheairflow-original.svg
 summary:
   ja: Python で DAG（タスクの依存グラフ）を書いてスケジュール実行・監視するワークフローオーケストレーターの定番。ETL やデータパイプラインに広く使われ、Airflow 3 で Task SDK や新 UI が入った。Apache-2.0。
   en: Platform to programmatically author, schedule, and monitor workflows.
+useCases:
+  - PythonでETLの依存関係を書いて定期実行したいとき
+  - 多数のデータパイプラインを1か所で監視・再実行したいとき
+  - 豊富なプロバイダ連携を使ってクラウドのデータ処理を組みたいとき
 links:
   website: https://airflow.apache.org/
   repo: https://github.com/apache/airflow

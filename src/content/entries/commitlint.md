@@ -11,6 +11,10 @@ icon: si:commitlint
 summary:
   ja: コミットメッセージが規約（Conventional Commitsなど）に沿っているかを検査するツール。HuskyやLefthookのcommit-msgフックやCIで使い、semantic-releaseなどの自動リリース・変更履歴生成の前提を整える。
   en: Lint commit messages.
+useCases:
+  - コミットメッセージを Conventional Commits の形式に揃えたいとき
+  - semantic-release で自動リリースや変更履歴の生成をしたいとき
+  - commit-msg フックで規約外のコミットを弾きたいとき
 links:
   website: https://commitlint.js.org/
   repo: https://github.com/conventional-changelog/commitlint

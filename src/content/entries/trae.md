@@ -16,6 +16,10 @@ icon: si:trae
 summary:
   ja: ByteDance製のAIコードエディタ（VS Codeベース）。チャットと補完に加え、要件から実装・プレビュー・デプロイまで任せる自律モード「SOLO」、カスタムエージェント、MCP、プロジェクトルールを備える。VS Code・Cursorの設定や拡張を取り込める。グローバル版（trae.ai）と中国版（trae.cn）があり、無料プランと有料プランがあるプロプライエタリ製品。研究用の別プロジェクトとしてCLIエージェントのTrae Agent（MIT）も公開している。
   en: The real AI engineer — adaptive AI IDE by ByteDance.
+useCases:
+  - 要件から実装やプレビューまで AI に自律的に任せたいとき
+  - VS Code や Cursor の設定を引き継いで AI エディタを試したいとき
+  - MCP やカスタムエージェントで AI 開発環境を拡張したいとき
 links:
   website: https://www.trae.ai/
   docs: https://docs.trae.ai/

@@ -13,6 +13,10 @@ icon: si:gin
 summary:
   ja: Go製の高速なHTTP Webフレームワーク。httprouter由来の高速ルーティングにミドルウェア・JSONバインディング・バリデーションを加えたもので、GoのREST API構築で最もよく使われる。
   en: Gin is a high-performance HTTP web framework written in Go.
+useCases:
+  - Go で REST API を素早く作りたいとき
+  - JSON のバインディングとバリデーションを手軽に使いたいとき
+  - 情報量の多い定番フレームワークで Go の Web 開発を始めたいとき
 links:
   website: https://gin-gonic.com/
   repo: https://github.com/gin-gonic/gin

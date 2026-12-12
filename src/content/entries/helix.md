@@ -14,6 +14,10 @@ icon: devicon:helix/helix-original.svg
 summary:
   ja: Rust製の「ポストモダン」なモーダルエディタ。Kakoune由来の「選択してから操作する」キー操作で、マルチカーソルが基本。LSPとTree-sitterが組み込まれ、設定やプラグインなしで補完・定義ジャンプ・構文単位の選択が使える。設定はTOMLファイル1つ。MPL-2.0。
   en: A post-modern modal text editor.
+useCases:
+  - プラグイン設定なしで LSP 付きのモーダルエディタを使いたいとき
+  - マルチカーソル中心の選択してから操作する編集を試したいとき
+  - Neovim の設定管理に疲れてすぐ使えるエディタが欲しいとき
 links:
   website: https://helix-editor.com/
   repo: https://github.com/helix-editor/helix

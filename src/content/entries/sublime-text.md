@@ -14,6 +14,10 @@ icon: si:sublimetext
 summary:
   ja: 軽快さで知られるクロスプラットフォームのテキストエディタ（C++製）。巨大なファイルも素早く開け、マルチカーソル、Goto Anything、コマンドパレットを広めた存在。Pythonでプラグインを書け、Package Controlで拡張を追加する。プロプライエタリで、期限なしの評価利用ができるが継続利用にはライセンス購入が必要。
   en: A sophisticated text editor for code, markup and prose.
+useCases:
+  - 巨大なログファイルも素早く開いて編集したいとき
+  - マルチカーソルで大量の行を一括編集したいとき
+  - Electron ベースのエディタより軽いエディタが欲しいとき
 links:
   website: https://www.sublimetext.com/
   docs: https://www.sublimetext.com/docs/

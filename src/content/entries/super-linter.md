@@ -13,6 +13,10 @@ icon: devicon:githubactions/githubactions-original.svg
 summary:
   ja: 多数の言語・形式のLinterやフォーマッタを1つのコンテナにまとめ、GitHub Actionsからそのまま実行できるツール。変更ファイルだけを検査し、ステータスチェックやPRコメントで報告する。元はGitHub社のgithub/super-linterで、現在はsuper-linter/super-linterで独立して開発されている。
   en: Combination of multiple linters to run as a GitHub Action or standalone.
+useCases:
+  - GitHub Actions に多言語の Linter をまとめて導入したいとき
+  - PR の変更ファイルだけを多数の Linter で検査したいとき
+  - Linter ごとの環境構築なしでリポジトリ全体を検査したいとき
 links:
   repo: https://github.com/super-linter/super-linter
   docs: https://github.com/super-linter/super-linter#readme

@@ -12,6 +12,10 @@ tags:
 summary:
   ja: ML・データパイプラインや AI エージェントを純粋な Python でオーケストレーションする Kubernetes ベースの基盤。タスクごとのコンテナイメージ・リソース指定、キャッシュ、型付きの入出力、並列実行を備える。Flyte 2（Python SDK は flyte パッケージ）が GA となり、Flyte 1（flytekit）も保守されている。LF AI & Data Foundation の Graduated プロジェクトで Apache-2.0。マネージド版は Union.ai。
   en: Reliably orchestrate ML pipelines, models, and agents at scale — in pure Python.
+useCases:
+  - MLパイプラインのタスクごとにコンテナやGPUを指定したいとき
+  - 型付きの入出力とキャッシュで再現性のあるML実験を回したいとき
+  - Kubernetes上でPythonのワークフローを大規模に並列実行したいとき
 links:
   website: https://flyte.org/
   repo: https://github.com/flyteorg/flyte

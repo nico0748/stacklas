@@ -14,6 +14,10 @@ icon: devicon:alpinejs/alpinejs-original.svg
 summary:
   ja: HTMLに x-data / x-on / x-show などの属性を書くだけで状態やイベント処理を足せる軽量JavaScriptフレームワーク。ビルド不要でscriptタグ1行から使え、サーバーレンダリングのページに少しだけ動きを付ける用途で定番。
   en: A rugged, minimal framework for composing JavaScript behavior in your markup.
+useCases:
+  - サーバーレンダリングのページにちょっとした動きを付けたいとき
+  - ビルドなしで script タグ 1 行から状態管理を足したいとき
+  - Laravel や Rails のテンプレートにドロップダウンやタブを付けたいとき
 links:
   website: https://alpinejs.dev/
   repo: https://github.com/alpinejs/alpine

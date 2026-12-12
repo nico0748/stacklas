@@ -15,6 +15,10 @@ icon: si:fluentbit
 summary:
   ja: C で書かれた軽量・高速なログ／メトリクス／トレースのプロセッサ兼フォワーダ。ノードやコンテナからログを集め、Loki・Elasticsearch・S3・各種 SaaS へ転送する。Kubernetes の DaemonSet 用途で定番。CNCF Graduated（Fluentd プロジェクト傘下）、Apache-2.0。
   en: Fast and lightweight logs, metrics and traces processor and forwarder.
+useCases:
+  - Kubernetesの各ノードからコンテナログを集めたいとき
+  - リソースの限られた環境で軽量にログを転送したいとき
+  - ログをLokiやS3など複数の宛先に振り分けたいとき
 links:
   website: https://fluentbit.io/
   repo: https://github.com/fluent/fluent-bit

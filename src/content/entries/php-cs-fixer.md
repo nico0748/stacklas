@@ -14,6 +14,10 @@ tags:
 summary:
   ja: PHPのコーディング規約違反を自動修正するフォーマッタ。PSR-12やPER-CS、Symfonyなどのルールセットを組み合わせて設定する。Laravel標準のLaravel Pintも内部でこれを使っている。
   en: A tool to automatically fix PHP Coding Standards issues.
+useCases:
+  - PHP のコードを PSR-12 や PER-CS に自動で整形したいとき
+  - Symfony のルールセットでコードスタイルを揃えたいとき
+  - ルールを細かく組み合わせて独自の PHP 規約を作りたいとき
 links:
   website: https://cs.symfony.com/
   repo: https://github.com/PHP-CS-Fixer/PHP-CS-Fixer

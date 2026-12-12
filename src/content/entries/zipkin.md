@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Twitter 発の分散トレーシングシステム。収集・保存・検索 UI を備え、Java 界隈で長く使われ、B3 ヘッダーも広く対応している。保存先はメモリ・Cassandra・Elasticsearch・MySQL。OpenTelemetry の Zipkin エクスポーターは 2025 年 12 月に非推奨となり、新規は OTLP 推奨。Apache-2.0。
   en: A distributed tracing system.
+useCases:
+  - B3 ヘッダーを使う既存の Java サービスでトレースを集めたいとき
+  - シンプルな UI で分散トレースを検索したいとき
+  - Spring 系のアプリで手軽に分散トレーシングを始めたいとき
 links:
   website: https://zipkin.io/
   repo: https://github.com/openzipkin/zipkin

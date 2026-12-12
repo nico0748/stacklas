@@ -12,6 +12,10 @@ icon: si:coderabbit
 summary:
   ja: AIによるプルリクエストの自動コードレビューSaaS。GitHub・GitLab・Azure DevOps・Bitbucketと連携し、変更の要約・行単位の指摘・修正提案を投稿し、Linterや静的解析の結果も取り込む。CLI・IDE拡張でコミット前のレビューもできる。OSSのパブリックリポジトリは無料。
   en: AI-powered code reviews for pull requests, IDEs and CLI.
+useCases:
+  - PR に AI の自動レビューコメントを付けたいとき
+  - 少人数のチームでレビュー待ちの時間を減らしたいとき
+  - コミット前に CLI や IDE で AI レビューを受けたいとき
 links:
   website: https://www.coderabbit.ai/
   docs: https://docs.coderabbit.ai/

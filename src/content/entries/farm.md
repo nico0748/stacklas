@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Rust製のWebビルドツール。Viteと互換性のあるプラグインとHMRを持ち、部分バンドリングと永続キャッシュで大規模プロジェクトの起動・ビルドを高速化する。2026年11月に2.0が公開された。
   en: Extremely fast Vite-compatible web build tool written in Rust.
+useCases:
+  - 大規模なフロントエンドの起動やビルドを Rust 製ツールで速くしたいとき
+  - Vite のプラグイン資産を使いながら別のビルドツールを試したいとき
+  - 永続キャッシュで再ビルドの時間を短くしたいとき
 links:
   website: https://farmfe.org/
   repo: https://github.com/farm-fe/farm

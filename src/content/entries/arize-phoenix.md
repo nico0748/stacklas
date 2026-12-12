@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Arize AI 製の LLM アプリ向けトレース・評価・実験ツール。OpenTelemetry と OpenInference 計装に基づき、ローカル1コマンドで起動できる。Elastic License 2.0（ソース公開だがマネージドサービスとしての提供は不可）。
   en: Open-source AI observability and evaluation platform.
+useCases:
+  - LLMアプリのトレースをローカルで手軽に確認したいとき
+  - OpenTelemetryベースでLLMアプリを計装したいとき
+  - RAGの回答品質を評価して実験を比較したいとき
 links:
   website: https://phoenix.arize.com/
   repo: https://github.com/Arize-ai/phoenix

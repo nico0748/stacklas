@@ -15,6 +15,10 @@ icon: si:docusaurus
 summary:
   ja: Meta製のドキュメントサイト向け静的サイトジェネレーター。MarkdownとMDX（React）で書け、バージョン管理・多言語化・全文検索（Algolia）・ブログを標準で備える。OSSプロジェクトの公式ドキュメントで広く使われている。
   en: Easy to maintain open source documentation websites.
+useCases:
+  - OSS プロジェクトの公式ドキュメントサイトを作りたいとき
+  - バージョンごとのドキュメントを管理したいとき
+  - MDX で React コンポーネントを埋め込んだ文書を書きたいとき
 links:
   website: https://docusaurus.io/
   repo: https://github.com/facebook/docusaurus

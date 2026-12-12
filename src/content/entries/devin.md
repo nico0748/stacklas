@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Cognition AI の自律型AIソフトウェアエンジニア（SaaS）。クラウド上の専用環境（シェル・エディタ・ブラウザ）で、チケットやSlackでの依頼から調査・実装・テストを進めてPRを作り、複数セッションを並列に動かせる。GitHub・GitLab・Slack・Linear・Jiraと連携し、リポジトリを解説するDeepWikiも提供。CognitionはWindsurfを2025年7月に買収し、エディタ側からDevinにタスクを任せる連携もある。従量課金の有料サービス。
   en: The AI software engineer.
+useCases:
+  - SlackやJiraのチケットから実装とPR作成までAIに任せたいとき
+  - クラウド上で複数のタスクを並列にAIエンジニアへ割り振りたいとき
+  - DeepWikiで知らないリポジトリの構造を把握したいとき
 links:
   website: https://devin.ai/
   docs: https://docs.devin.ai/

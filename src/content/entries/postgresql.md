@@ -14,6 +14,10 @@ icon: devicon:postgresql/postgresql-original.svg
 summary:
   ja: 高機能なオープンソースのリレーショナルデータベース。JSON、全文検索、拡張機能（pgvectorなど）が充実している。
   en: Advanced open source relational database.
+useCases:
+  - 本格的な Web サービスのメイン DB を OSS で構築したいとき
+  - JSON 列や全文検索を RDB の中でまとめて扱いたいとき
+  - pgvector などの拡張で DB の機能を足したいとき
 links:
   website: https://www.postgresql.org/
   repo: https://github.com/postgres/postgres

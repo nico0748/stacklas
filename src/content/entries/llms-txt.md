@@ -14,6 +14,9 @@ tags:
 summary:
   ja: WebサイトがLLM向けに要点とMarkdown版ドキュメントへのリンクをまとめるファイル形式の提案。ルートに /llms.txt を置き、H1のサイト名、引用ブロックの概要、H2ごとのリンク一覧を書く。Answer.AIのJeremy Howardが2024年に提案。正式な標準ではないが開発者向けドキュメントで広く採用されている。Apache-2.0。
   en: The /llms.txt file, helping language models use your website.
+useCases:
+  - 自社の開発者向けドキュメントをLLMに読みやすくしたいとき
+  - AIツールにサイトの要点とリンクをまとめて渡したいとき
 links:
   website: https://llmstxt.org/
   repo: https://github.com/AnswerDotAI/llms-txt

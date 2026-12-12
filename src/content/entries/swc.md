@@ -14,6 +14,10 @@ icon: si:swc
 summary:
   ja: Rust製の高速なJavaScript/TypeScriptコンパイラ。Babelの代替としてトランスパイルや最小化を行い、Next.js・Rspack・Parcel・Denoなどの内部で使われている。
   en: Rust-based platform for the Web - a super-fast TypeScript/JavaScript compiler.
+useCases:
+  - Babel のトランスパイルを高速な Rust 製ツールに置き換えたいとき
+  - Jest などのテストで TypeScript 変換を速くしたいとき
+  - JavaScript の最小化をビルドの中で高速に行いたいとき
 links:
   website: https://swc.rs/
   repo: https://github.com/swc-project/swc

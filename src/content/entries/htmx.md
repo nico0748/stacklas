@@ -14,6 +14,10 @@ icon: devicon:htmx/htmx-original.svg
 summary:
   ja: HTML属性（hx-get / hx-post / hx-swap など）だけでAJAX・部分更新を行う軽量ライブラリ。サーバーがHTML断片を返す設計で、任意のバックエンドと組み合わせられる。2026年8月にfetchベースのv4が出たが、npmのlatestは当面v2（v4はnextタグ）。
   en: High power tools for HTML.
+useCases:
+  - SPA を作らずにサーバーレンダリングのページを部分更新したいとき
+  - Django や Go などのバックエンドに動的な UI を足したいとき
+  - JavaScript をほぼ書かずに AJAX 処理を実装したいとき
 links:
   website: https://htmx.org/
   repo: https://github.com/bigskysoftware/htmx

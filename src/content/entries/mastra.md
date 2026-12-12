@@ -14,6 +14,10 @@ tags:
 summary:
   ja: TypeScript製のAIエージェント・ワークフローフレームワーク。エージェント、ワークフロー、RAG、メモリ、評価、MCPサーバー作成を備え、ローカルのMastra Studioで動作確認できる。Apache-2.0だが ee/ ディレクトリのエンタープライズ機能は別ライセンス。
   en: TypeScript framework for building AI agents and workflows.
+useCases:
+  - TypeScriptでAIエージェントとワークフローを作りたいとき
+  - Mastra Studioでエージェントの動作をローカルで確認したいとき
+  - 自作のツールをMCPサーバーとして公開したいとき
 links:
   website: https://mastra.ai/
   repo: https://github.com/mastra-ai/mastra

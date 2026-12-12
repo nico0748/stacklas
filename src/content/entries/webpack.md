@@ -11,6 +11,10 @@ icon: devicon:webpack/webpack-original.svg
 summary:
   ja: 長年の定番JavaScriptモジュールバンドラ。ローダーとプラグインの豊富なエコシステムが強み。新規プロジェクトではViteやRspack（webpack互換API）が選ばれることが多い。
   en: A bundler for JavaScript and friends.
+useCases:
+  - 既存の webpack プロジェクトのビルド設定を保守したいとき
+  - 特殊なローダーやプラグインが必要なビルドを組みたいとき
+  - Module Federation で複数アプリを組み合わせたいとき
 links:
   website: https://webpack.js.org/
   repo: https://github.com/webpack/webpack

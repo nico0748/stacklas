@@ -10,6 +10,10 @@ tags:
 summary:
   ja: mise の作者 jdx による Rust 製シークレット管理 CLI（2025年公開、活発に開発中）。fnox.toml に「どこにシークレットがあるか」を書き、age 等で暗号化した値や 1Password・Bitwarden・AWS/GCP/Azure の各シークレットストアから取得して環境変数として注入する。プロファイル、シェル連携、MCP サーバーにも対応。MIT。
   en: Encrypted or remote secret manager.
+useCases:
+  - 暗号化した値と外部ストアのシークレットを1つの設定ファイルで扱いたいとき
+  - mise を使っている環境でシークレットも同じ流儀で管理したいとき
+  - 1Password や AWS のシークレットを環境変数として注入したいとき
 links:
   website: https://fnox.jdx.dev/
   repo: https://github.com/jdx/fnox

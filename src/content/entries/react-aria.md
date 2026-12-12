@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Adobeが開発する、アクセシビリティと国際化（多言語・日付・右から左表記）に強いReact用のヘッドレスUIライブラリ。スタイル無しのReact Aria Componentsと低レベルのフック群があり、Adobeのデザインシステム React Spectrum やHeroUIの土台になっている。Apache-2.0。
   en: Build accessible design systems and component libraries.
+useCases:
+  - 国際化と右から左表記に対応した React の UI を作りたいとき
+  - アクセシビリティ要件の厳しいデザインシステムを作りたいとき
+  - フック単位で UI の振る舞いを細かく組み立てたいとき
 links:
   website: https://react-spectrum.adobe.com/react-aria/index.html
   repo: https://github.com/adobe/react-spectrum

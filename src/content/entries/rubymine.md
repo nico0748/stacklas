@@ -11,6 +11,10 @@ icon: devicon:rubymine/rubymine-original.svg
 summary:
   ja: JetBrainsのRuby・Ruby on Rails向け統合開発環境。Rubyの補完・リファクタリング・型推論（RBS対応）、Railsのモデル・ビュー・コントローラ間の移動、Bundler・Rake、RSpec・Minitest、デバッガ、RuboCop連携を備える。2025年から非商用利用は無料で、商用はサブスクリプション。プロプライエタリ。
   en: The Ruby on Rails IDE.
+useCases:
+  - Rails アプリのモデルやビュー間を素早く移動しながら開発したいとき
+  - RSpec や Minitest を IDE から実行・デバッグしたいとき
+  - Ruby のコードを型推論付きで安全にリファクタリングしたいとき
 links:
   website: https://www.jetbrains.com/ruby/
   docs: https://www.jetbrains.com/help/ruby/

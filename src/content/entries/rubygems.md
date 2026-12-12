@@ -14,6 +14,10 @@ icon: si:rubygems
 summary:
   ja: Rubyに標準で付属するパッケージマネージャ（gemコマンド）と公開レジストリrubygems.org。gemのインストール・ビルド・公開を行う。アプリの依存はふつうBundler（Gemfile）で管理し、gemコマンドはツールのインストールやgemの公開に使う。
   en: Library packaging and distribution for Ruby.
+useCases:
+  - Ruby製のCLIツールをgemコマンドでインストールしたいとき
+  - 自作のgemをビルドしてrubygems.orgに公開したいとき
+  - Gemfileを使わずに手元で単発のgemを試したいとき
 links:
   website: https://rubygems.org/
   repo: https://github.com/rubygems/rubygems

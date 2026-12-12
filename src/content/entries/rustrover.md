@@ -11,6 +11,10 @@ icon: devicon:jetbrains/jetbrains-original.svg
 summary:
   ja: JetBrainsのRust向け統合開発環境（2024年に正式版）。マクロ展開を含む補完・リファクタリング・型推論の表示、Cargoの実行とテスト、デバッガ、Clippy・rustfmt連携、Web・データベースのツールを備える。従来のIntelliJ Rustプラグインの後継。非商用利用は無料で、商用はサブスクリプション。プロプライエタリ（アイコンはJetBrainsのロゴ）。
   en: A powerful IDE for Rust.
+useCases:
+  - Rust のマクロ展開や型を確認しながら開発したいとき
+  - Cargo のテストやデバッガを IDE で統合して使いたいとき
+  - IntelliJ Rust プラグインから専用 IDE へ移行したいとき
 links:
   website: https://www.jetbrains.com/rust/
   docs: https://www.jetbrains.com/help/rust/

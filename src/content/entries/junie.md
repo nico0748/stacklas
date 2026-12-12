@@ -13,6 +13,10 @@ tags:
 summary:
   ja: JetBrains製のコーディングエージェント。当初はIntelliJ系IDEのプラグインだったが、2026年3月にLLMを選ばないJunie CLI（ベータ）を公開し、現在はCLIを土台にターミナル・IDE・CI/CD・GitHub/GitLabで動く。JetBrains AIのクレジットで使うほか、Anthropic・OpenAI・Google・xAI・OpenRouterなどの自前のAPIキーや、LiteLLM・Ollama経由のローカルモデルも使える。プラン・デバッグ・コードレビューなどのモードを持ち、JetBrains Airの各画面からも使える。プロプライエタリ。
   en: An LLM-agnostic coding agent built for real-world development, by JetBrains.
+useCases:
+  - JetBrains IDEに組み込まれたコーディングエージェントを使いたいとき
+  - JetBrains AIのクレジットか自前のAPIキーでエージェントを動かしたいとき
+  - CI/CDやGitHub・GitLab上でAIにコードレビューさせたいとき
 links:
   website: https://junie.jetbrains.com/
   repo: https://github.com/JetBrains/junie

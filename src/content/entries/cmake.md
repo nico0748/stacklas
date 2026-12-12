@@ -14,6 +14,10 @@ icon: devicon:cmake/cmake-original.svg
 summary:
   ja: C/C++の事実上の標準ビルドシステム生成ツール。CMakeLists.txtからNinja・Makefile・Visual Studio・Xcodeなどのビルドファイルを生成する。テスト（CTest）、インストール、パッケージ作成（CPack）、プリセット（CMakePresets.json）にも対応。CMake 4.0で3.5未満との互換性が削除された。
   en: CMake is a cross-platform, open-source build system generator.
+useCases:
+  - C/C++プロジェクトをWindows・macOS・Linuxでビルドできるようにしたいとき
+  - Visual StudioやXcodeのプロジェクトファイルを生成したいとき
+  - C++ライブラリにCTestのテストやCPackのパッケージ作成を付けたいとき
 links:
   website: https://cmake.org/
   repo: https://github.com/Kitware/CMake

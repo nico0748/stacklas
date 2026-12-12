@@ -14,6 +14,10 @@ icon: devicon:visualstudio/visualstudio-original.svg
 summary:
   ja: Microsoftの統合開発環境（Windows用）。C#・.NET・C++の開発、デバッガ、プロファイラ、デザイナー、テスト、Git連携を1つにまとめ、ASP.NET Core・WPF・WinForms・.NET MAUI・Unreal/Unityのゲーム開発などで使われる。最新版はVisual Studio 2026で、GitHub Copilotを統合。個人・小規模チーム・OSS向けの無料版Communityと、有料のProfessional・Enterpriseがある。Mac版は2024年に終了。
   en: The comprehensive IDE for .NET and C++ developers on Windows.
+useCases:
+  - Windows で C# や .NET の本格的なアプリを開発したいとき
+  - WPF や WinForms のデスクトップアプリをデザイナーで作りたいとき
+  - C++ のネイティブアプリをプロファイラ付きでデバッグしたいとき
 links:
   website: https://visualstudio.microsoft.com/
   docs: https://learn.microsoft.com/visualstudio/

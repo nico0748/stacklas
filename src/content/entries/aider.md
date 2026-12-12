@@ -12,6 +12,10 @@ tags:
 summary:
   ja: ターミナルで動くAIペアプログラミングツールの草分け（Python製、Apache-2.0）。リポジトリ全体のマップを作って文脈に使い、変更をわかりやすいメッセージで自動コミットするので git で簡単に取り消せる。LiteLLM経由でClaude・GPT・Gemini・DeepSeek・ローカルモデルなどほぼ任意のLLMを使え、エディタのコメントを拾うwatchモードもある。2026年は開発ペースが落ちている。
   en: AI pair programming in your terminal.
+useCases:
+  - ターミナルでAIに編集させ変更をgitコミット単位で取り消せるようにしたいとき
+  - ローカルモデルを含む好きなLLMでペアプログラミングしたいとき
+  - エディタにコメントを書くだけでAIに修正を頼みたいとき
 links:
   website: https://aider.chat/
   repo: https://github.com/Aider-AI/aider

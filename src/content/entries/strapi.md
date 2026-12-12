@@ -15,6 +15,10 @@ icon: si:strapi
 summary:
   ja: Node.js製のセルフホスト型ヘッドレスCMS。管理画面でコンテンツ型を定義するとREST/GraphQL APIが自動で作られ、権限管理・多言語・メディア管理を備える。Community EditionはMITだが、SSOなど一部はEnterprise版（有料）の機能。マネージドのStrapi Cloudもある。
   en: The leading open-source headless CMS.
+useCases:
+  - 自社サーバーでヘッドレス CMS をセルフホストしたいとき
+  - 管理画面でコンテンツ型を作るだけで REST/GraphQL API を用意したいとき
+  - 多言語サイトのコンテンツを権限付きで管理したいとき
 links:
   website: https://strapi.io/
   repo: https://github.com/strapi/strapi

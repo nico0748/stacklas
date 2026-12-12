@@ -10,6 +10,10 @@ tags:
 summary:
   ja: pycodestyle・pyflakes・mccabeをまとめたPyCQAの定番Python Linter。プラグインで拡張できる。pyproject.tomlには標準では対応せず、多くのルールはRuffで置き換え可能。
   en: The modular source code checker - pep8, pyflakes and co.
+useCases:
+  - Python コードの PEP 8 違反や未使用 import を検出したいとき
+  - 既存の Flake8 プラグインを使った検査を続けたいとき
+  - setup.cfg ベースの古い Python プロジェクトに Lint を入れたいとき
 links:
   website: https://flake8.pycqa.org/
   repo: https://github.com/PyCQA/flake8

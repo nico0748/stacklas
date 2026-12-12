@@ -14,6 +14,10 @@ icon: devicon:jupyter/jupyter-original.svg
 summary:
   ja: ブラウザで動くノートブック環境。コード・実行結果・グラフ・メモを1つのノートブックにまとめられる。
   en: Web-based interactive development environment for notebooks.
+useCases:
+  - データ分析の試行錯誤をコードと結果を並べて進めたいとき
+  - グラフや説明付きで分析結果を共有したいとき
+  - 機械学習の実験をブラウザ上で対話的に回したいとき
 links:
   website: https://jupyter.org/
   repo: https://github.com/jupyterlab/jupyterlab

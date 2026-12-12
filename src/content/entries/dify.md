@@ -13,6 +13,10 @@ icon: si:dify
 summary:
   ja: チャットボット・RAG・AIエージェント・ワークフローを GUI で組み、API として公開できる LLM アプリ開発基盤。ナレッジベース、プラグイン、MCP 連携を備える。Apache-2.0 を改変した独自ライセンスで、マルチテナント SaaS としての提供やロゴ・著作権表示の削除に制限がある。
   en: Production-ready platform for agentic workflow development.
+useCases:
+  - 社内文書を使うRAGチャットボットをGUIで作りたいとき
+  - LLMを使った業務ワークフローをノーコードで組んでAPI公開したいとき
+  - 非エンジニアとAIアプリのプロンプトを一緒に調整したいとき
 links:
   website: https://dify.ai/
   repo: https://github.com/langgenius/dify

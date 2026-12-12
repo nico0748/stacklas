@@ -11,6 +11,10 @@ tags:
 summary:
   ja: labring（Sealosの開発元）製のAIエージェント・ナレッジベース構築プラットフォーム。文書の取り込み・ベクトル化によるRAGと可視化ワークフローを備え、アプリはOpenAI互換APIで呼べる。DockerやSealosでセルフホスト可。Apache-2.0に追加条件を付けた独自ライセンス（SaaS提供・ロゴ削除に制限）。
   en: AI agent building platform with data processing, model invocation and visual Flow workflow orchestration.
+useCases:
+  - 社内文書を取り込んだナレッジベースQ&Aを作りたいとき
+  - 作ったAIアプリをOpenAI互換APIで既存システムから呼びたいとき
+  - ワークフローを可視化しながらRAGの処理を調整したいとき
 links:
   website: https://fastgpt.io/
   repo: https://github.com/labring/FastGPT

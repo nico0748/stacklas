@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Prometheus メトリクスを水平スケール・マルチテナント・長期保存するための分散 TSDB。Cortex から派生して Grafana Labs が開発し、Grafana Cloud Metrics の基盤でもある。3.0（2025年11月）で Kafka を挟んで書き込みと読み出しを分離する ingest storage アーキテクチャと新クエリエンジン（MQE）を導入。AGPLv3。
   en: Horizontally scalable, highly available, multi-tenant, long-term storage for Prometheus.
+useCases:
+  - Prometheus のメトリクスを長期間保存して横断的にクエリしたいとき
+  - 複数チームのメトリクスをマルチテナントで1つの基盤に集めたいとき
+  - 単体の Prometheus では収まらない規模までメトリクスを拡張したいとき
 links:
   website: https://grafana.com/oss/mimir/
   repo: https://github.com/grafana/mimir

@@ -10,6 +10,10 @@ tags:
 summary:
   ja: ProjectDiscovery製のパッシブなサブドメイン列挙ツール。公開情報源（証明書透過ログ・各種API）からサブドメインを集める。
   en: Passive subdomain discovery tool.
+useCases:
+  - 対象に通信せずに公開情報からサブドメインを集めたいとき
+  - バグバウンティの対象範囲のサブドメインを素早く列挙したいとき
+  - 自社ドメインの把握していないサブドメインを見つけたいとき
 links:
   website: https://docs.projectdiscovery.io/tools/subfinder/overview
   repo: https://github.com/projectdiscovery/subfinder

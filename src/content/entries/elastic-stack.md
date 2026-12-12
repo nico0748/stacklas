@@ -20,6 +20,10 @@ icon: si:elasticstack
 summary:
   ja: Elasticsearch（検索・分析）・Logstash（取り込み）・Kibana（可視化）からなるログ分析基盤（ELK）。2021 年に Apache-2.0 から SSPL / Elastic License 2.0 へ変更され、2024 年に AGPLv3 も選択肢に加わった。フォークに OpenSearch がある。
   en: Elasticsearch, Logstash, and Kibana — search, ingest, and visualize your data.
+useCases:
+  - 大量のアプリログを全文検索して分析したいとき
+  - Kibanaのダッシュボードでログやメトリクスを可視化したいとき
+  - 複数サーバーのログを集約して障害調査を速くしたいとき
 links:
   website: https://www.elastic.co/elastic-stack
   repo: https://github.com/elastic/elasticsearch

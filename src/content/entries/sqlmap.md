@@ -10,6 +10,10 @@ tags:
 summary:
   ja: SQLインジェクションの検出と悪用を自動化するツール。多くのDBMSと手法に対応する。影響が大きいので対象と許可の確認は特に慎重に。
   en: Automatic SQL injection and database takeover tool.
+useCases:
+  - 許可された診断対象のパラメータに SQL インジェクションがあるか確かめたいとき
+  - CTF の SQL インジェクション問題を自動化して解きたいとき
+  - 手動で見つけた SQL インジェクションの影響範囲を確認したいとき
 links:
   website: https://sqlmap.org/
   repo: https://github.com/sqlmapproject/sqlmap

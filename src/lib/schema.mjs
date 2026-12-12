@@ -22,6 +22,8 @@ export const entrySchema = z
       ja: z.string().min(10, '概要（日本語）は10文字以上'),
       en: z.string().optional(),
     }),
+    // 「こんなときに使える」：このツールが向いている具体的な場面（「〜とき」で終える1文、2〜4項目）
+    useCases: z.array(z.string().min(8).regex(/とき$/, '「〜とき」で終える')).max(5).default([]),
     links: z
       .object({
         website: url.optional(),

@@ -14,6 +14,10 @@ icon: devicon:nuget/nuget-original.svg
 summary:
   ja: .NETの標準パッケージマネージャと公開レジストリ（nuget.org）。普段はdotnet CLIやVisual StudioからPackageReferenceとして依存を追加する。Directory.Packages.propsによるバージョンの一元管理（Central Package Management）にも対応。
   en: The package manager for .NET.
+useCases:
+  - .NETプロジェクトにnuget.orgのライブラリを追加したいとき
+  - 複数の.NETプロジェクトのパッケージバージョンを一元管理したいとき
+  - 自作の.NETライブラリをパッケージとして配布したいとき
 links:
   website: https://www.nuget.org/
   repo: https://github.com/NuGet/NuGet.Client

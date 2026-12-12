@@ -13,6 +13,10 @@ icon: devicon:python/python-original.svg
 summary:
   ja: Google発のPythonフォーマッタ（Googleの公式製品ではない）。pep8・googleなどの基本スタイルを細かく調整でき、clang-formatの手法で最も読みやすい整形を探索する。2024年11月の0.43.0以降リリースがなく、新規ではBlackやRuffが選ばれることが多い。
   en: A formatter for Python files.
+useCases:
+  - yapfで整形している既存のPythonプロジェクトを保守するとき
+  - PEP 8やGoogleスタイルをベースに整形ルールを細かく調整したいとき
+  - Blackのような固定スタイルではなく好みの書式で整形したいとき
 links:
   repo: https://github.com/google/yapf
   docs: https://github.com/google/yapf#readme

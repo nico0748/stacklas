@@ -15,6 +15,10 @@ icon: devicon:postcss/postcss-original.svg
 summary:
   ja: CSSをASTとして読み込み、プラグインで変換するためのツール。ベンダープレフィックス付与（Autoprefixer）、新しいCSS構文の変換（postcss-preset-env）、圧縮（cssnano）などをプラグインの組み合わせで行う。Vite・Next.jsなど多くのビルドツールに組み込まれている。
   en: Transforming styles with JS plugins.
+useCases:
+  - Autoprefixer でベンダープレフィックスを自動で付けたいとき
+  - 新しい CSS 構文を古いブラウザ向けに変換したいとき
+  - プラグインを組み合わせて独自の CSS 変換を行いたいとき
 links:
   website: https://postcss.org/
   repo: https://github.com/postcss/postcss

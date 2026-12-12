@@ -12,6 +12,10 @@ icon: devicon:qodana/qodana-original.svg
 summary:
   ja: JetBrains製のコード品質プラットフォーム。IntelliJ IDEAなどと同じインスペクションをCIで実行し、Java・Kotlin・JS/TS・Python・PHP・Go・.NETなどを解析して品質ゲートやQodana Cloudで結果を共有する。一部のリンター（Community）は無料、多くは有料プラン。CLIはApache-2.0。
   en: The code quality platform by JetBrains that brings IDE inspections to your CI pipeline.
+useCases:
+  - IntelliJ IDEA と同じインスペクションを CI で実行したいとき
+  - JetBrains IDE を使うチームで品質ゲートを導入したいとき
+  - 複数言語の解析結果を Qodana Cloud で共有したいとき
 links:
   website: https://www.jetbrains.com/qodana/
   repo: https://github.com/JetBrains/qodana-cli

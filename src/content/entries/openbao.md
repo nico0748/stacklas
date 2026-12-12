@@ -15,6 +15,10 @@ icon: si:openbao
 summary:
   ja: HashiCorp Vault が BSL に移行する前の MPL-2.0 版から分岐したコミュニティフォーク。Linux Foundation（OpenSSF）配下で開発され、Vault 互換の API と KV・動的シークレット・PKI などを備える。CLI は bao。
   en: Open source, community-driven fork of Vault managed by the Linux Foundation.
+useCases:
+  - BSL ではない OSS ライセンスで Vault 互換の基盤を使いたいとき
+  - 既存の Vault の API や運用知識を活かして移行したいとき
+  - 動的シークレットや PKI をセルフホストで提供したいとき
 links:
   website: https://openbao.org/
   repo: https://github.com/openbao/openbao

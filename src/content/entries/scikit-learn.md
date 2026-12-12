@@ -13,6 +13,10 @@ icon: devicon:scikitlearn/scikitlearn-original.svg
 summary:
   ja: Pythonの古典的機械学習ライブラリ。分類・回帰・クラスタリング・前処理・評価を統一されたAPI（fit/predict）で扱える。
   en: Machine learning in Python.
+useCases:
+  - 表形式データで分類や回帰のモデルを手早く作りたいとき
+  - 深層学習を使わずに古典的な機械学習で精度を比べたいとき
+  - 前処理から交差検証までを統一されたAPIで書きたいとき
 links:
   website: https://scikit-learn.org/
   repo: https://github.com/scikit-learn/scikit-learn

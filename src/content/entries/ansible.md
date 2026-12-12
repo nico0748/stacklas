@@ -11,6 +11,10 @@ icon: devicon:ansible/ansible-original.svg
 summary:
   ja: エージェントレスの構成管理・自動化ツール。SSHでサーバーに接続し、YAMLのPlaybookで設定を冪等に適用する。
   en: Agentless automation and configuration management.
+useCases:
+  - 複数のサーバーにエージェントを入れずに同じ設定を適用したいとき
+  - サーバーの構築手順をYAMLでコード化して再利用したいとき
+  - クラウドのリソース作成後にOS内部の設定を自動化したいとき
 links:
   website: https://www.ansible.com/
   repo: https://github.com/ansible/ansible

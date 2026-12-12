@@ -10,6 +10,10 @@ tags:
 summary:
   ja: GradleとMaven向けのフォーマッタ統合プラグイン。google-java-format・ktlint・Prettier・ESLintなど多数のフォーマッタを言語ごとに設定し、spotlessCheck／spotlessApplyで一括実行する。JVM系プロジェクトでフォーマットをCIに組み込む定番。
   en: Keep your code spotless.
+useCases:
+  - Gradle や Maven で複数言語のフォーマッタを一括実行したいとき
+  - JVM 系プロジェクトの CI で書式チェックを強制したいとき
+  - google-java-format や ktlint をビルドから使いたいとき
 links:
   repo: https://github.com/diffplug/spotless
   docs: https://github.com/diffplug/spotless/tree/main/plugin-gradle

@@ -15,6 +15,10 @@ tags:
 summary:
   ja: AWSが公開しているモデル駆動型のAIエージェントSDK（Python・TypeScript、Rustはプレビュー）。ツール・MCP・マルチエージェント・メモリ・ガードレール・トレーシングを備え、Amazon Bedrock（既定）のほかAnthropic・OpenAI・Gemini・Ollamaも使える。リポジトリは sdk-python から harness-sdk に改名。Apache-2.0。
   en: A model-driven approach to building AI agents in just a few lines of code.
+useCases:
+  - Amazon Bedrockを使うAIエージェントを作りたいとき
+  - AWS上のサービスと組み合わせたエージェントをPythonで書きたいとき
+  - モデル任せでツールを選ばせるシンプルなエージェントを作りたいとき
 links:
   website: https://strandsagents.com/
   repo: https://github.com/strands-agents/harness-sdk

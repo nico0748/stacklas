@@ -11,6 +11,10 @@ icon: devicon:flutter/flutter-original.svg
 summary:
   ja: Googleが開発したクロスプラットフォームUIフレームワーク。Dartで書いたコードからiOS・Android・Web・デスクトップアプリを作れる。
   en: Google's cross-platform UI toolkit (Dart).
+useCases:
+  - 1つのコードでiOSとAndroidのアプリを作りたいとき
+  - 独自デザインのUIを各プラットフォームでそろえたいとき
+  - モバイルとWeb・デスクトップを同じコードベースで作りたいとき
 links:
   website: https://flutter.dev/
   repo: https://github.com/flutter/flutter

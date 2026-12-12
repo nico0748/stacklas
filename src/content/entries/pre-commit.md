@@ -11,6 +11,10 @@ icon: si:precommit
 summary:
   ja: Gitのpre-commitフックを多言語で管理するフレームワーク。.pre-commit-config.yamlにフックのリポジトリを列挙すると、環境構築から実行まで自動で行う。
   en: A framework for managing and maintaining multi-language pre-commit hooks.
+useCases:
+  - Python など多言語のリポジトリで Git フックを管理したいとき
+  - フックで使うツールの環境構築まで自動化したいとき
+  - OSS で公開されているフックを設定ファイルに並べるだけで使いたいとき
 links:
   website: https://pre-commit.com/
   repo: https://github.com/pre-commit/pre-commit

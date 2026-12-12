@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Charm（Bubble Teaなどのターミナルツール群の開発元）製のターミナル型コーディングエージェント（Go製）。見た目の良いTUIで、OpenAI・Anthropic互換APIを含む多数のLLMをセッション途中でも切り替えられ、LSPで型情報やエラーを取り込み、MCP（stdio・HTTP・SSE）とプラグインで拡張できる。macOS・Linux・Windowsのほか各種BSDやAndroidでも動く。ライセンスはFSL-1.1-MIT（ソースは公開、2年後にMITへ移行する条件付きライセンス）。
   en: Glamourous agentic coding for all.
+useCases:
+  - 見た目の良いTUIで動くターミナル型コーディングエージェントを使いたいとき
+  - 作業の途中でLLMを切り替えながらコーディングしたいとき
+  - BSDやAndroidなど幅広い環境でAIエージェントを動かしたいとき
 links:
   website: https://charm.land/
   repo: https://github.com/charmbracelet/crush

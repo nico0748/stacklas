@@ -15,6 +15,10 @@ tags:
 summary:
   ja: オープンソースのAIコーディングエージェント（MIT）。ターミナルUIを中心にデスクトップアプリ（ベータ）・IDE連携もあり、Claude・GPT・Gemini・ローカルモデルなど多数のプロバイダを切り替えて使える。LSPで型情報やエラーを取り込み、編集可能なbuildと読み取り専用のplanの2つのエージェントをTabで切り替える。GitHubスター数はコーディングエージェントで最多級。SSTのチームが始め、現在はAnomaly（anomalyco）が開発。
   en: The open source AI coding agent.
+useCases:
+  - プロバイダを選ばないオープンソースのターミナル型エージェントを使いたいとき
+  - 読み取り専用のplanモードで設計を相談してから実装に移りたいとき
+  - LSPの型情報を使ってAIに正確な編集をさせたいとき
 links:
   website: https://opencode.ai/
   repo: https://github.com/anomalyco/opencode

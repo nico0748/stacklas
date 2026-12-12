@@ -15,6 +15,10 @@ tags:
 summary:
   ja: AIエージェントとユーザー向けフロントエンドをつなぐイベントベースのオープンプロトコル。トークンのストリーミング、ツール呼び出し、共有ステート、人の承認待ちなどを標準イベントとしてHTTP（SSE等）で流す。CopilotKit主導で、LangGraph・CrewAI・Mastra・Google ADKなどが対応し、2026年9月に1.0公開。MIT。
   en: The open protocol that connects any agent to any app.
+useCases:
+  - エージェントの途中経過をフロントエンドにストリーミング表示したいとき
+  - 人の承認待ちを含むエージェントのUIを作りたいとき
+  - LangGraphやMastraのエージェントをReactアプリにつなぎたいとき
 links:
   website: https://docs.ag-ui.com/
   repo: https://github.com/ag-ui-protocol/ag-ui

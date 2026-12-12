@@ -10,6 +10,10 @@ tags:
 summary:
   ja: 非常に高速な非同期ポートスキャナ。広いアドレス範囲の特定ポートを短時間で調べられる。送信レートの設定に注意。
   en: Fast asynchronous TCP port scanner.
+useCases:
+  - 許可された広いアドレス範囲の特定ポートを短時間で調べたいとき
+  - 自社のグローバル IP 全体で開いているポートを素早く把握したいとき
+  - Nmap で詳しく調べる前に対象を高速に絞り込みたいとき
 links:
   repo: https://github.com/robertdavidgraham/masscan
 sources:

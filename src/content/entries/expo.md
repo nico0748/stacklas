@@ -12,6 +12,10 @@ icon: devicon:expo/expo-original.svg
 summary:
   ja: React Nativeアプリの開発・ビルド・配信を簡単にするフレームワークとサービス群。ネイティブ環境なしで始められる。
   en: Framework and platform for React Native apps.
+useCases:
+  - XcodeやAndroid Studioなしでモバイルアプリ開発を始めたいとき
+  - React Nativeアプリのビルドやストア配信を簡単にしたいとき
+  - 実機ですぐに動作確認しながらアプリを作りたいとき
 links:
   website: https://expo.dev/
   repo: https://github.com/expo/expo

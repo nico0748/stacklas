@@ -13,6 +13,10 @@ tags:
 summary:
   ja: VoidZero製のWeb開発向け統合ツールチェーン。Vite・Vitest・Rolldown・tsdown・Oxlintなどを1つのCLI（vp）にまとめ、Node.js管理・開発・Lint・テスト・ビルド・モノレポのタスクキャッシュを扱う。2026年に1.0となり、MITライセンスのOSS。
   en: The unified toolchain for the web.
+useCases:
+  - Lint・テスト・ビルドを 1 つの CLI にまとめたいとき
+  - 新規プロジェクトでツールチェーンの組み合わせを考えたくないとき
+  - Node.js のバージョン管理やモノレポのキャッシュもまとめて扱いたいとき
 links:
   website: https://viteplus.dev/
   repo: https://github.com/voidzero-dev/vite-plus

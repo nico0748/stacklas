@@ -11,6 +11,10 @@ icon: devicon:helm/helm-original.svg
 summary:
   ja: Kubernetesのパッケージマネージャ。アプリ一式のマニフェストを「チャート」として配布・設定・アップグレードする。
   en: The package manager for Kubernetes.
+useCases:
+  - Kubernetesアプリのマニフェスト一式を環境ごとに値を変えて配布したいとき
+  - 公開されているチャートでミドルウェアをクラスタに導入したいとき
+  - Kubernetesアプリのアップグレードやロールバックを管理したいとき
 links:
   website: https://helm.sh/
   repo: https://github.com/helm/helm

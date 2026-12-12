@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 異なるフレームワーク・ベンダーのAIエージェント同士が、内部を公開せずに連携するためのオープンプロトコル。Googleが2025年に発表しLinux Foundationへ寄贈、v1.0は2026年3月、同年8月からAAIFのプロジェクト。Agent Cardで能力を発見し、JSON-RPC over HTTPでやり取りする。MCPとは補完関係。Apache-2.0。
   en: An open protocol enabling communication and interoperability between opaque agentic applications.
+useCases:
+  - 異なるフレームワークで作ったエージェント同士を連携させたいとき
+  - 自社エージェントの能力をAgent Cardで外部に公開したいとき
+  - 他社製エージェントに内部を見せずにタスクを依頼したいとき
 links:
   website: https://a2a-protocol.org/
   repo: https://github.com/a2aproject/A2A

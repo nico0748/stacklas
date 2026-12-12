@@ -18,6 +18,10 @@ icon: si:keeper
 summary:
   ja: ゼロナレッジ暗号を採用した商用のパスワードマネージャ。個人・企業向けの保管庫に加え、開発者・インフラ向けの Keeper Secrets Manager（ksm CLI・SDK・CI 連携・クラウドのシークレットストアへの同期）や特権アクセス管理の KeeperPAM を提供する。保管庫をスクリプトから操作する Keeper Commander（MIT）もある。
   en: Zero-knowledge password and secrets management.
+useCases:
+  - 社員のパスワード管理と開発用のシークレット管理を同じベンダーで揃えたいとき
+  - 特権アクセス管理まで含めた商用製品を検討したいとき
+  - ゼロナレッジ暗号の商用パスワードマネージャを導入したいとき
 links:
   website: https://www.keepersecurity.com/
   repo: https://github.com/Keeper-Security/secrets-manager

@@ -16,6 +16,10 @@ icon: devicon:intellij/intellij-original.svg
 summary:
   ja: JetBrainsのJava・Kotlin向け統合開発環境で、同社IDE群の土台（IntelliJプラットフォーム）。高度なコード補完・リファクタリング・静的解析、Maven・Gradle、デバッガ、テスト、Git、データベースツールを備え、有料機能としてSpring・Jakarta EE・Web開発などのフレームワーク支援がある。2025年に無料のCommunity Editionと有料のUltimateを1つの配布に統合し、基本機能は無料、高度な機能はサブスクリプション。JetBrains AI（AIアシスタント・Junie）を統合。プラットフォームのコアはApache-2.0のOSS。
   en: The IDE for Java and Kotlin developers.
+useCases:
+  - Java や Kotlin のプロジェクトを強力な補完と解析で開発したいとき
+  - Spring Boot アプリを IDE の支援付きで開発したいとき
+  - 大規模な Java コードを安全にリファクタリングしたいとき
 links:
   website: https://www.jetbrains.com/idea/
   repo: https://github.com/JetBrains/intellij-community

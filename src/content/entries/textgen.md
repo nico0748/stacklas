@@ -15,6 +15,10 @@ tags:
 summary:
   ja: ローカルLLMをチャット・ノートブック形式で使うデスクトップアプリ／Web UI（旧称 text-generation-webui、通称 oobabooga。リポジトリは oobabooga/textgen に改名）。llama.cpp・ExLlamaV3・Transformers等を切り替え、OpenAI互換API、MCP、LoRA学習、拡張機能を備える。AGPL-3.0。
   en: A desktop app for local LLMs. Open source, no telemetry.
+useCases:
+  - ローカルLLMをチャットとノートブック形式で使い分けたいとき
+  - llama.cppやExLlamaV3などの推論エンジンを切り替えて比べたいとき
+  - ローカルモデルにLoRA学習をGUIから試したいとき
 links:
   repo: https://github.com/oobabooga/textgen
   docs: https://github.com/oobabooga/textgen/wiki

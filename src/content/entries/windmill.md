@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Python・TypeScript・Go・Bash・SQL などのスクリプトを、そのまま Web UI・API・スケジュールジョブ・ワークフローにできる開発者向け自動化基盤。Rust 製で高速。コアは AGPLv3（一部 Apache-2.0）、エンタープライズ機能は商用。
   en: Open-source developer platform for scripts, workflows and internal UIs.
+useCases:
+  - 手持ちの Python スクリプトを社内ツールとして公開したいとき
+  - スクリプトを組み合わせたワークフローやバッチをセルフホストで回したいとき
+  - スクリプトから入力フォーム付きの簡単な Web UI を作りたいとき
 links:
   website: https://www.windmill.dev/
   repo: https://github.com/windmill-labs/windmill
