@@ -1,0 +1,47 @@
+# uv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: project-workflow
+    title: uv で管理する Python プロジェクト
+    summary: pyproject.toml の依存を uv が PyPI から解決して uv.lock に固定し、グローバルキャッシュから .venv に展開する。必要な Python 本体も uv が取得する。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: 依存の宣言 }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: uv, ref: uv, note: uv sync }
+      - { id: lock, kind: file, label: uv.lock, note: コミットする }
+      - { id: cache, kind: storage, label: uv キャッシュ, note: 全プロジェクト共有 }
+      - { id: python, ref: python, note: 自動ダウンロード }
+      - { id: venv, kind: package, label: .venv }
+    edges:
+      - { cfg -> uv: 依存 }
+      - { pypi -> uv: wheel }
+      - { uv -> lock: 固定 }
+      - { uv -> cache: 保存 }
+      - { cache -> venv: リンク }
+      - { python -> venv: 本体 }
+    points:
+      - '`uv run` は実行前に lock と .venv を同期するので、手動の activate が要らない'
+      - Python 本体は .python-version に従い python-build-standalone から取得される
+  - id: docker-build
+    title: Docker イメージへの組み込み
+    direction: down
+    summary: マルチステージビルドのビルダーで uv sync --frozen を実行して .venv を作り、ランタイムには .venv だけをコピーして uv 自体は含めない。
+    nodes:
+      - { id: lock, kind: file, label: uv.lock, note: pyproject.toml と }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: uv, ref: uv, note: sync --frozen, group: builder }
+      - { id: venv, kind: package, label: .venv, group: builder }
+      - { id: app, ref: fastapi, note: アプリ本体, group: runtime }
+      - { id: img, ref: docker, note: 本番イメージ }
+    groups:
+      - { id: builder, label: ビルドステージ }
+      - { id: runtime, label: ランタイムステージ }
+    edges:
+      - { lock -> uv: COPY }
+      - { pypi -> uv: wheel }
+      - { uv -> venv: install }
+      - { venv -> app: COPY }
+      - { app -> img: build }
+    points:
+      - lock と pyproject.toml だけを先にコピーして依存層を作ると、コード変更でキャッシュが無駄にならない
+      - '--mount=type=cache で uv キャッシュをビルド間で使い回す'
+      - '--frozen で lock の更新を禁止し、ローカルと同じ依存を再現する'

@@ -1,0 +1,23 @@
+# ESLint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: typescript-project
+    title: TypeScript プロジェクトの Lint 構成
+    summary: Flat Config（eslint.config.js）に typescript-eslint を組み込み、型情報を使ったルールでバグを検出する。整形は Prettier に任せて役割を分ける。
+    nodes:
+      - { id: src, kind: code, label: ソースコード, note: .ts / .tsx }
+      - { id: cfg, kind: config, label: eslint.config.js, note: Flat Config }
+      - { id: ts, ref: typescript, note: 型情報 }
+      - { id: eslint, ref: eslint, note: typescript-eslint }
+      - { id: prettier, ref: prettier, note: 整形のみ }
+      - { id: editor, ref: vscode, note: ESLint 拡張 }
+      - { id: ci, ref: github-actions, note: eslint . }
+    edges:
+      - { src -> eslint: AST }
+      - { cfg -> eslint: ルール }
+      - { ts -> eslint: 型情報 }
+      - { eslint -> editor: 診断 }
+      - { ci -> eslint: 実行 }
+      - { prettier -> src: 整形 }
+    points:
+      - スタイル系ルールは eslint-config-prettier で無効化し、Prettier と衝突させない
+      - 型情報つき Lint（projectService）は遅いので、重いルールは CI 側に寄せることもある

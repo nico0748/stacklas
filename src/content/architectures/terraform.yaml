@@ -1,0 +1,25 @@
+examples:
+  - id: aws-infra
+    title: Terraform でクラウド基盤を構築
+    summary: HCL で VPC・DB・コンテナ実行環境を宣言し、plan で差分を確認してから apply でクラウド API に反映する。
+    nodes:
+      - { id: repo, ref: git, note: .tf / モジュール }
+      - { id: ci, ref: github-actions, note: plan / apply }
+      - { id: tf, ref: terraform, note: CLI }
+      - { id: state, kind: bucket, label: リモート state, note: ロック付き }
+      - { id: vpc, kind: network, label: VPC, group: cloud }
+      - { id: db, ref: postgresql, note: マネージド DB, group: cloud }
+      - { id: k8s, ref: kubernetes, note: マネージド k8s, group: cloud }
+    groups:
+      - { id: cloud, label: クラウドアカウント }
+    edges:
+      - { repo -> ci: PR / merge }
+      - ci -> tf
+      - tf <-> state
+      - { tf -> vpc: API }
+      - { tf -> db: API }
+      - { tf -> k8s: API }
+    points:
+      - state には機密値が入るので暗号化ストレージに置きアクセスを絞る
+      - 手作業での変更はドリフトになるので plan で定期的に検知する
+      - OS やアプリの設定は Ansible や Helm に任せ、Terraform はリソース作成に絞る

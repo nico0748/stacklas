@@ -1,0 +1,37 @@
+examples:
+  - id: spa
+    title: Vue 3 の SPA
+    summary: Vite でビルドした Vue アプリが Vue Router で画面を切り替え、Pinia にまとめた状態から API を呼ぶ。
+    nodes:
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: vue, ref: vue, note: Composition API, group: browser }
+      - { id: router, label: Vue Router, kind: network, note: 画面遷移, group: browser }
+      - { id: pinia, label: Pinia, icon: si:pinia, note: ストア, group: browser }
+      - { id: api, ref: express, note: REST API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite -> vue: バンドル }
+      - vue -> router
+      - vue -> pinia
+      - { pinia -> api: JSON }
+    points:
+      - SEO や初期表示速度が重要なら Nuxt で SSR にする
+  - id: progressive-enhancement
+    title: サーバー描画のページに部分導入
+    summary: Django などが返す既存の HTML ページの一部だけに Vue をマウントし、検索フォームなど動きのある箇所だけをリアクティブにする。
+    nodes:
+      - { id: django, ref: django, note: テンプレート・API }
+      - { id: page, kind: document, label: 既存の HTML ページ, group: browser }
+      - { id: vue, ref: vue, note: 部分マウント, group: browser }
+      - { id: cdn, label: jsDelivr, icon: si:jsdelivr, note: ESM 版 }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { django -> page: HTML }
+      - { cdn -> vue: script }
+      - { vue -> page: "#app" }
+      - { vue -> django: JSON }
+    points:
+      - ビルドなしでも CDN の ES モジュール版を読み込めば使える
+      - サーバーのテンプレート構文と {{ }} が衝突する場合は delimiters を変える

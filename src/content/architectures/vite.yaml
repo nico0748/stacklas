@@ -1,0 +1,38 @@
+examples:
+  - id: dev-server
+    title: 開発サーバーと HMR
+    summary: ソースをバンドルせずネイティブ ESM のままブラウザに配り、変更されたモジュールだけを WebSocket で差し替える。依存パッケージは事前に 1 回だけバンドルしておく。
+    nodes:
+      - { id: src, kind: code, label: ソースコード, note: .ts / .vue / .jsx }
+      - { id: deps, kind: package, label: node_modules }
+      - { id: vite, ref: vite, note: 開発サーバー }
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, kind: api, label: バックエンド API }
+    edges:
+      - { src -> vite: 変換 }
+      - { deps -> vite: 事前バンドル }
+      - { vite -> user: ESM }
+      - { vite --> user: HMR }
+      - { vite -> api: proxy }
+    points:
+      - server.proxy で API を同一オリジンに見せると、開発中の CORS 設定が不要になる
+      - 型チェックはしないので、tsc や IDE で別に行う
+  - id: production-build
+    title: 本番ビルドと配信
+    summary: vite build がコードを分割・圧縮した静的ファイルを生成し、CI から CDN にデプロイする。テストは同じ設定を使う Vitest で回す。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ }
+      - { id: vitest, ref: vitest, note: テスト, group: ci }
+      - { id: vite, ref: vite, note: vite build, group: ci }
+      - { id: dist, kind: files, label: dist/, note: ハッシュ付き, group: ci }
+      - { id: cdn, kind: cdn, label: CDN }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { repo -> vitest: push }
+      - repo -> vite
+      - vite -> dist
+      - { dist -> cdn: デプロイ }
+    points:
+      - ファイル名にハッシュが付くので、アセットは長期キャッシュにできる
+      - 開発時と本番ビルドで処理系が異なるため、vite preview で本番出力も確認する

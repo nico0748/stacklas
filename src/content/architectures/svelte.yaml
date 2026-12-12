@@ -1,0 +1,20 @@
+examples:
+  - id: sveltekit-app
+    title: SvelteKit のフルスタックアプリ
+    summary: SvelteKit の load 関数とフォームアクションでサーバー側のデータ取得・更新を行い、Svelte コンポーネントはビルド時に素の JS へコンパイルされる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: vite, ref: vite, note: コンパイル }
+      - { id: kit, ref: svelte, label: SvelteKit, note: load / actions, group: host }
+      - { id: orm, ref: drizzle-orm, note: ORM, group: host }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: host, label: Vercel / Node.js }
+    edges:
+      - { vite --> kit: ビルド }
+      - { user -> kit: HTTPS }
+      - kit -> orm
+      - { orm -> db: SQL }
+    points:
+      - +page.server.ts の load はサーバーでだけ動くので、DB アクセスや秘密情報はここに置く
+      - フォームアクションは JS が無くても動き、use:enhance で段階的に強化できる

@@ -1,0 +1,24 @@
+# Ruff の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: python-lint-format
+    title: Python プロジェクトの Lint・整形を Ruff に一本化
+    summary: pyproject.toml の [tool.ruff] を共有し、エディタ、pre-commit、CI のすべてで Ruff を使う。Flake8・isort・Black を 1 つにまとめる構成。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.ruff]' }
+      - { id: editor, ref: vscode, note: Ruff 拡張, group: local }
+      - { id: hook, label: pre-commit, icon: si:precommit, note: ruff-pre-commit, group: local }
+      - { id: ruff, ref: ruff, note: check / format }
+      - { id: ci, ref: github-actions, note: ruff check }
+      - { id: src, kind: code, label: ソースコード, note: .py }
+    edges:
+      - { cfg -> ruff: 設定 }
+      - { editor -> ruff: LSP }
+      - { hook -> ruff: --fix }
+      - { ci -> ruff: 検査のみ }
+      - { ruff -> src: 修正・整形 }
+    groups:
+      - { id: local, label: ローカル PC }
+    points:
+      - 'CI では `ruff check` と `ruff format --check` の 2 つを回す（format は別コマンド）'
+      - 'isort 相当の並べ替えは Lint ルール I を有効にして `ruff check --fix` で行う'
+      - 'uv 管理のプロジェクトなら `uv run ruff` でバージョンを揃えられる'

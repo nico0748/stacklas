@@ -1,0 +1,41 @@
+examples:
+  - id: android-app
+    title: Android アプリの標準構成
+    summary: Jetpack Compose の画面が ViewModel の状態を描画し、Repository がローカル DB とリモート API を束ねる。処理はコルーチンと Flow で非同期に流す。
+    direction: down
+    nodes:
+      - { id: ui, ref: jetpack-compose, note: 画面, group: app }
+      - { id: vm, ref: kotlin, label: ViewModel, note: StateFlow, group: app }
+      - { id: repo, kind: service, label: Repository, group: app }
+      - { id: room, ref: sqlite, note: Room, group: app }
+      - { id: api, kind: api, label: REST API, note: Retrofit }
+      - { id: gradle, label: Gradle, icon: si:gradle, note: ビルド }
+      - { id: play, label: Google Play, icon: si:googleplay }
+    groups:
+      - { id: app, label: Android 端末 }
+    edges:
+      - { vm -> ui: 状態 }
+      - { ui --> vm: イベント }
+      - vm -> repo
+      - repo <-> room
+      - { repo -> api: HTTPS }
+      - { gradle --> play: AAB }
+    points:
+      - 画面回転などで Activity が作り直されても ViewModel の状態は残る
+      - ローカル DB を唯一の情報源にし、API の結果はいったん DB に保存して画面へ流す
+  - id: server-side
+    title: Ktor / Spring Boot のサーバーサイド
+    summary: Kotlin で書いた API サーバーを JVM 上で動かす。Java のライブラリ資産をそのまま使いつつ、null 安全とコルーチンで書ける。
+    nodes:
+      - { id: client, kind: mobile, label: モバイル / Web }
+      - { id: kotlin, ref: kotlin, note: API サーバー, group: jvm }
+      - { id: fw, label: Ktor / Spring Boot, icon: si:ktor, group: jvm }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: jvm, label: JVM }
+    edges:
+      - { client -> fw: JSON }
+      - fw -> kotlin
+      - { kotlin -> db: JDBC }
+    points:
+      - モバイルとサーバーでデータクラスを共有する場合は Kotlin Multiplatform のモジュールに切り出す

@@ -1,0 +1,40 @@
+# Wireshark の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: tls-debug
+    title: 手元の HTTPS 通信を復号して確認
+    summary: ブラウザに SSLKEYLOGFILE を出力させ、Wireshark にその鍵ログを読み込ませて、自分の端末の TLS 通信を平文で確認する。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, note: SSLKEYLOGFILE, group: pc }
+      - { id: keylog, kind: secret, label: 鍵ログファイル, group: pc }
+      - { id: nic, kind: network, label: NIC, group: pc }
+      - { id: ws, ref: wireshark, note: TLS 復号, group: pc }
+      - { id: server, kind: server, label: Web サーバー }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - browser -> nic
+      - { nic -> server: HTTPS }
+      - { nic -> ws: キャプチャ }
+      - keylog --> ws
+      - browser --> keylog
+    points:
+      - 自分の端末・自分の通信に限る。鍵ログはセッション鍵そのものなので取り扱いに注意
+      - 復号後は http2 や http フィルタでリクエスト単位に追える
+  - id: pcap-pipeline
+    title: サーバーで取った pcap の解析と集計
+    summary: tcpdump で取得した pcap を Wireshark で目視解析し、傾向をつかみたい部分は tshark でフィールドを抽出して pandas で集計する。
+    nodes:
+      - { id: tcpdump, ref: tcpdump, note: 対象サーバー }
+      - { id: pcap, kind: file, label: capture.pcap }
+      - { id: ws, ref: wireshark, note: 目視・ストリーム追跡, group: pc }
+      - { id: tshark, ref: wireshark, label: tshark, note: -T fields, group: pc }
+      - { id: pandas, ref: pandas, note: 集計, group: pc }
+    groups:
+      - { id: pc, label: 解析 PC }
+    edges:
+      - tcpdump -> pcap
+      - pcap -> ws
+      - pcap -> tshark
+      - { tshark -> pandas: CSV }
+    points:
+      - 大きな pcap は GUI だと重いので、editcap で分割するか tshark で先に絞る

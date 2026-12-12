@@ -1,0 +1,25 @@
+examples:
+  - id: web-backend-ha
+    title: Web アプリのバックエンド DB
+    summary: アプリは PgBouncer で接続をまとめてプライマリへ。WAL をストリーミングしてスタンバイを保ち、WAL アーカイブとベースバックアップでポイントインタイムリカバリに備える。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: app, ref: django, note: Web アプリ }
+      - { id: pool, kind: proxy, label: PgBouncer, note: 接続プール, group: db }
+      - { id: primary, ref: postgresql, note: プライマリ, group: db }
+      - { id: standby, ref: postgresql, note: ホットスタンバイ, group: db }
+      - { id: backup, kind: bucket, label: オブジェクトストレージ, note: WAL・バックアップ }
+    groups:
+      - { id: db, label: DB サブネット }
+    edges:
+      - { client -> app: HTTPS }
+      - { app -> pool: SQL }
+      - pool -> primary
+      - { primary -> standby: WAL }
+      - { primary --> backup: アーカイブ }
+      - { app --> standby: 読み取り }
+    points:
+      - 1 接続 = 1 プロセスなので接続数が高くつく。PgBouncer の transaction モードでまとめる
+      - PITR はベースバックアップ + WAL。復元手順は定期的に試しておく
+      - pgvector や PostGIS などの拡張で、別 DB を足さずに用途を広げられる

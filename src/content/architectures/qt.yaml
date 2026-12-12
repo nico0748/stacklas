@@ -1,0 +1,39 @@
+examples:
+  - id: embedded-hmi
+    title: Qt で組み込み機器の HMI
+    summary: 組み込み Linux 上で QML の UI を動かし、C++ のバックエンドが機器の制御やセンサー値を UI にバインドする。
+    nodes:
+      - { id: qml, ref: qt, label: QML UI, note: Qt Quick, group: dev }
+      - { id: cpp, kind: code, label: C++ バックエンド, note: QObject, group: dev }
+      - { id: hw, kind: device, label: センサー・制御, note: シリアル / CAN, group: dev }
+      - { id: db, ref: sqlite, note: ログ保存, group: dev }
+      - { id: mqtt, label: MQTT ブローカー, icon: si:mqtt }
+      - { id: cloud, kind: dashboard, label: 監視ダッシュボード }
+    groups:
+      - { id: dev, label: 組み込み Linux 端末 }
+    edges:
+      - { cpp -> qml: シグナル }
+      - { qml -> cpp: 操作 }
+      - cpp <-> hw
+      - cpp -> db
+      - { cpp -> mqtt: テレメトリ }
+      - mqtt -> cloud
+    points:
+      - 重い処理は C++ 側に置き、QML は表示とアニメーションに専念させる
+      - LGPL で使う場合は動的リンクなどライセンス条件に注意する
+  - id: desktop-tool
+    title: PySide6 で社内デスクトップツール
+    summary: Python から Qt Widgets を使い、データ処理ライブラリと組み合わせた解析ツールを Windows / macOS / Linux 向けに配布する。
+    nodes:
+      - { id: ui, ref: qt, label: PySide6 UI, note: Qt Widgets }
+      - { id: py, ref: python, note: ロジック }
+      - { id: pd, ref: pandas, note: データ処理 }
+      - { id: files, kind: files, label: CSV / Excel }
+      - { id: pkg, kind: package, label: 配布パッケージ, note: PyInstaller 等 }
+    edges:
+      - { ui -> py: イベント }
+      - py -> pd
+      - { pd -> files: 読み書き }
+      - { py --> pkg: パッケージ化 }
+    points:
+      - 長い処理は QThread などで UI スレッドから外さないと画面が固まる

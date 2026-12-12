@@ -1,0 +1,47 @@
+examples:
+  - id: web-service
+    title: Kubernetes 上の Web サービス
+    summary: Ingress で受けたリクエストを Service が複数 Pod に振り分け、Deployment がレプリカ数とローリング更新を管理する。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: lb, kind: loadbalancer, label: クラウド LB }
+      - { id: ing, kind: gateway, label: Ingress, group: k8s }
+      - { id: svc, ref: kubernetes, note: Service / Deployment, group: k8s }
+      - { id: pods, kind: container, label: Pod × N, note: HPA で増減, group: k8s }
+      - { id: cfg, kind: secret, label: ConfigMap / Secret, group: k8s }
+      - { id: db, ref: postgresql, note: マネージド DB }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { user -> lb: HTTPS }
+      - lb -> ing
+      - ing -> svc
+      - svc -> pods
+      - cfg --> pods
+      - { pods -> db: SQL }
+    points:
+      - readiness / liveness probe を設定しないとローリング更新中にエラーが出る
+      - DB などの状態はクラスタ外のマネージドサービスに置くのが運用しやすい
+  - id: gitops
+    title: GitOps でクラスタにデプロイ
+    summary: CI はイメージのビルドとマニフェストリポジトリの更新だけを行い、クラスタ内の Argo CD が差分を検知して同期する。
+    nodes:
+      - { id: app, kind: repo, label: アプリリポジトリ }
+      - { id: ci, ref: github-actions, note: build・push }
+      - { id: reg, kind: registry, label: コンテナレジストリ }
+      - { id: manifests, kind: repo, label: マニフェストリポジトリ, note: Helm / Kustomize }
+      - { id: argo, label: Argo CD, icon: si:argo, group: cluster }
+      - { id: k8s, ref: kubernetes, group: cluster }
+    groups:
+      - { id: cluster, label: クラスタ }
+    edges:
+      - app -> ci
+      - { ci -> reg: push }
+      - { ci -> manifests: タグ更新 }
+      - { argo -> manifests: 監視 }
+      - { argo -> k8s: 同期 }
+      - { k8s --> reg: pull }
+    points:
+      - クラスタの認証情報を CI に渡さずに済む（pull 型）
+      - Git の履歴がそのままデプロイ履歴・ロールバック手段になる

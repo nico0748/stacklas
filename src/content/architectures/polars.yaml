@@ -1,0 +1,21 @@
+examples:
+  - id: lazy-etl
+    title: Lazy API による日次 ETL
+    summary: スケジューラから起動したジョブが Parquet を scan_parquet で遅延読み込みし、必要な列・行だけを読んで集計して書き出す。分析用 DB にも結果を流し込む。
+    nodes:
+      - { id: sched, label: Apache Airflow, icon: si:apacheairflow, note: 日次実行 }
+      - { id: raw, kind: bucket, label: 生データ, note: Parquet }
+      - { id: pl, ref: polars, note: LazyFrame }
+      - { id: out, kind: bucket, label: 集計結果, note: Parquet }
+      - { id: pg, ref: postgresql, note: 分析用 DB }
+      - { id: pd, ref: pandas, note: 既存コード }
+    edges:
+      - { sched -> pl: 起動 }
+      - { raw -> pl: scan_parquet }
+      - { pl -> out: sink_parquet }
+      - { pl --> pg: write_database }
+      - { pl --> pd: to_pandas }
+    points:
+      - collect() するまで実行されず、列の射影や条件の押し下げで読む量が減る
+      - メモリより大きいデータはストリーミングエンジンで処理できる
+      - index を持たず式（pl.col）で書くので、pandas からの移行は書き直しになる

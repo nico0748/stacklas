@@ -1,0 +1,25 @@
+# Semgrep の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pr-scan
+    title: プルリクエストごとの静的解析
+    summary: PR の作成時に GitHub Actions で Semgrep を走らせ、変更差分に対する検出結果を SARIF で GitHub のコードスキャンに送る構成。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gh, label: GitHub, icon: si:github, note: PR }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: semgrep, ref: semgrep, note: semgrep ci, group: ci }
+      - { id: rules, kind: config, label: ルールセット, note: Registry + 自社 }
+      - { id: scan, kind: dashboard, label: Code scanning, note: PR に注釈 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> gh: push }
+      - { gh -> gha: PR イベント }
+      - gha -> semgrep
+      - rules --> semgrep
+      - { semgrep -> scan: SARIF }
+    points:
+      - PR では差分だけ検査し、全体スキャンは main への定期ジョブで回すと速い
+      - 誤検知の多いルールはブロックせずコメントのみに留め、段階的に厳しくする
+      - 同じルールを pre-commit やエディタでも使うと CI で初めて気づく手戻りが減る

@@ -1,0 +1,24 @@
+# nvm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: nvmrc-project
+    title: .nvmrc でプロジェクトの Node.js を固定する
+    summary: リポジトリの .nvmrc に Node.js のバージョンを書き、ローカルは nvm、CI は setup-node が同じファイルを読んで揃える。
+    nodes:
+      - { id: rc, kind: config, label: .nvmrc, note: 例 22 }
+      - { id: shell, label: zsh, icon: si:zsh, note: .zshrc で読込, group: local }
+      - { id: nvm, ref: nvm, note: nvm use, group: local }
+      - { id: node, ref: nodejs, note: ~/.nvm/versions, group: local }
+      - { id: pnpm, ref: pnpm, note: corepack, group: local }
+      - { id: ci, ref: github-actions, note: setup-node }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> nvm: 関数 }
+      - { rc -> nvm: バージョン }
+      - { nvm -> node: PATH }
+      - node --> pnpm
+      - { rc --> ci: 同じ版 }
+    points:
+      - nvm はシェル関数なので、cd で自動切替するには .zshrc にフックを足す
+      - グローバルな npm パッケージは Node.js のバージョンごとに別々に入る
+      - シェル起動が遅くなる場合は遅延読み込みにする

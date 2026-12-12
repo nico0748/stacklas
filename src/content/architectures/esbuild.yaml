@@ -1,0 +1,22 @@
+examples:
+  - id: bundle-node-service
+    title: TypeScript のサーバーを 1 ファイルにバンドルしてデプロイ
+    summary: CI で esbuild が TypeScript のサーバーコードを依存込みの単一 JS に束ね、小さなコンテナやサーバーレス関数として配布する。型チェックは tsc が別に行う。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: src/*.ts }
+      - { id: tsc, ref: typescript, note: tsc --noEmit, group: ci }
+      - { id: esbuild, ref: esbuild, note: バンドル, group: ci }
+      - { id: out, kind: file, label: dist/index.js, group: ci }
+      - { id: image, ref: docker, note: 実行イメージ }
+      - { id: fn, kind: function, label: サーバーレス関数 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { repo -> tsc: 型チェック }
+      - { repo -> esbuild: .ts }
+      - esbuild -> out
+      - out -> image
+      - out --> fn
+    points:
+      - esbuild は型を捨てて変換するだけなので、型エラーは tsc を別ジョブで回して検出する
+      - ネイティブモジュールなどバンドルできない依存は --external で外す

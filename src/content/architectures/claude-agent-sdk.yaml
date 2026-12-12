@@ -1,0 +1,44 @@
+examples:
+  - id: custom-agent
+    title: 自前のエージェントを SDK で組み込む
+    summary: アプリから query() でエージェントループを起動し、組み込みツールと MCP サーバー経由の社内ツールを使わせながら Claude API とやり取りする。
+    nodes:
+      - { id: app, kind: service, label: 自社アプリ / CLI, note: Python・TS }
+      - { id: sdk, ref: claude-agent-sdk, note: エージェントループ }
+      - { id: api, label: Claude API, icon: si:anthropic }
+      - { id: tools, kind: terminal, label: 組み込みツール, note: Bash・Read・Edit }
+      - { id: hooks, kind: config, label: 権限・フック, note: 許可ツール制御 }
+      - { id: mcp, ref: mcp, note: MCP サーバー }
+      - { id: ext, kind: database, label: 社内 DB / SaaS }
+    edges:
+      - { app -> sdk: プロンプト }
+      - sdk <-> api
+      - sdk -> tools
+      - hooks --> sdk
+      - sdk -> mcp
+      - mcp -> ext
+      - { sdk --> app: ストリーム }
+    points:
+      - allowedTools や permission mode で実行できる操作を絞ってから渡す
+      - ファイル操作やシェルを伴うのでサンドボックスやコンテナ内で動かすと安全
+  - id: ci-agent
+    title: CI 上でエージェントを自動実行
+    summary: Issue や PR のイベントを契機にランナー上でエージェントを起動し、コードを読んで修正やレビューを行い結果を PR として返す。
+    direction: down
+    nodes:
+      - { id: gh, kind: repo, label: Issue / PR, icon: si:github }
+      - { id: gha, ref: github-actions, group: runner }
+      - { id: sdk, ref: claude-agent-sdk, note: ヘッドレス実行, group: runner }
+      - { id: ws, kind: code, label: チェックアウト, group: runner }
+      - { id: api, label: Claude API, icon: si:anthropic }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { gh -> gha: イベント }
+      - gha -> sdk
+      - sdk <-> api
+      - { sdk -> ws: 編集・テスト }
+      - { sdk --> gh: PR / コメント }
+    points:
+      - API キーはリポジトリシークレットに置き、トークン権限は最小限にする
+      - 生成された変更は人がレビューしてからマージする
