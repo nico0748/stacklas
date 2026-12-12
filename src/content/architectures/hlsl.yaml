@@ -1,0 +1,51 @@
+examples:
+  - id: d3d12-game
+    title: Direct3D 12 ゲームのシェーダービルド
+    summary: HLSL のシェーダーを Visual Studio のビルド（MSBuild）の中で DXC にかけて DXIL に変換し、C++ のゲームエンジンが起動時に読み込んでパイプラインを作る。描画の問題は PIX でフレームをキャプチャして、画素ごとにシェーダーをデバッグする。
+    nodes:
+      - { id: src, ref: hlsl, label: .hlsl / .hlsli, note: "Shader Model 6.x" }
+      - { id: msbuild, ref: msbuild, note: ビルド時に DXC を実行, group: build }
+      - { id: dxc, kind: build, label: DXC, note: "-T ps_6_6 など", group: build }
+      - { id: cso, kind: artifact, label: DXIL（.cso）, group: build }
+      - { id: engine, ref: cpp, label: ゲームエンジン, note: パイプラインを作成 }
+      - { id: d3d, kind: api, label: Direct3D 12, note: ドライバーが GPU 命令に変換 }
+      - { id: gpu, kind: device, label: GPU }
+      - { id: pix, kind: monitor, label: PIX, note: フレームキャプチャ }
+    groups:
+      - { id: build, label: ビルド時 }
+    edges:
+      - src -> dxc
+      - { msbuild --> dxc: 実行 }
+      - dxc -> cso
+      - { cso -> engine: 同梱 }
+      - engine -> d3d
+      - d3d -> gpu
+      - { pix --> d3d: キャプチャ }
+    points:
+      - 同じソースから #define の組み合わせごとに大量のシェーダーバリアントができるので、ビルドのキャッシュと並列化が重要になる
+      - DXIL は GPU ごとの機械語ではなく中間表現で、最終的な変換はユーザーの PC のドライバーが行う
+  - id: cross-platform
+    title: 1 つの HLSL から DirectX・Vulkan・Metal 向けに出力
+    summary: エンジンのシェーダーを HLSL で一本化し、DXC で Direct3D 12 用の DXIL と Vulkan 用の SPIR-V を作る。Apple のプラットフォーム向けには SPIR-V を SPIRV-Cross で Metal Shading Language に変換する。
+    nodes:
+      - { id: src, ref: hlsl, label: エンジンのシェーダー }
+      - { id: dxc, kind: build, label: DXC }
+      - { id: dxil, kind: artifact, label: DXIL, group: out }
+      - { id: spirv, kind: artifact, label: SPIR-V, note: "-spirv", group: out }
+      - { id: cross, kind: build, label: SPIRV-Cross }
+      - { id: d3d, kind: api, label: Direct3D 12, note: Windows・Xbox }
+      - { id: vulkan, label: Vulkan, icon: devicon:vulkan/vulkan-original.svg, note: Linux・Android }
+      - { id: metal, label: Metal, icon: devicon:apple/apple-original.svg, note: macOS・iOS }
+    groups:
+      - { id: out, label: DXC の出力 }
+    edges:
+      - src -> dxc
+      - dxc -> dxil
+      - dxc -> spirv
+      - dxil -> d3d
+      - spirv -> vulkan
+      - { spirv -> cross: MSL に変換 }
+      - cross -> metal
+    points:
+      - Vulkan では register(b0) と register(u0) が同じバインディング番号になるため、[[vk::binding]] か -fvk-*-shift で番号を分ける
+      - Unity や Unreal Engine も、HLSL で書かれたシェーダーを同じような流れで各プラットフォームに変換している

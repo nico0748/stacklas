@@ -1,0 +1,37 @@
+examples:
+  - id: mcu-interactive
+    title: マイコン上の Forth で対話的にハードウェアを動かす
+    summary: Mecrisp-Stellaris を書き込んだ STM32 マイコンに USB シリアルでつなぎ、端末から直接ワードを定義してレジスタや周辺機器を操作する。動作を確かめたワードはそのままフラッシュに保存して、電源投入時に自動で実行させる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: term, kind: terminal, label: シリアル端末, note: picocom など }
+      - { id: src, kind: file, label: ソース（.fs）, note: まとめて流し込む }
+      - { id: mcu, ref: forth, label: Mecrisp-Stellaris, note: STM32 上で動作 }
+      - { id: flash, kind: storage, label: フラッシュメモリ, note: compiletoflash }
+      - { id: hw, kind: device, label: センサー・LED, note: GPIO / I2C }
+    edges:
+      - { dev -> term: ワードを入力 }
+      - { src --> term: アップロード }
+      - { term <-> mcu: UART }
+      - { mcu -> flash: 定義を保存 }
+      - { mcu <-> hw: レジスタ操作 }
+    points:
+      - コンパイラーと対話環境がマイコンの中にあるため、PC 側にはシリアル端末だけあれば開発できる
+      - init という名前のワードをフラッシュに保存しておくと、起動時に自動で実行される
+  - id: esp32-web
+    title: ESP32forth を Wi-Fi 経由で操作する
+    summary: ESP32 で ESP32forth を動かし、Wi-Fi に接続して組み込みの Web 端末を公開する。ブラウザから Forth のワードを打ち込み、センサーの値を読んだりモーターを制御したりする。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: wifi, kind: network, label: Wi-Fi ルーター }
+      - { id: esp, ref: forth, label: ESP32forth, note: ESP32 上で webui を実行 }
+      - { id: fs, kind: storage, label: SPIFFS, note: ソースファイルを保存 }
+      - { id: sensor, kind: device, label: センサー, note: I2C }
+    edges:
+      - { browser -> wifi: HTTP }
+      - wifi -> esp
+      - { esp <-> fs: include / 保存 }
+      - { esp <-> sensor: 読み書き }
+    points:
+      - USB ケーブルを外したあとも、ネットワーク越しに同じ対話環境で修正を続けられる
+      - 本番の機器では Web 端末を無効にするか、閉じたネットワークの中だけで使う

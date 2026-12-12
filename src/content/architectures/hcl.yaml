@@ -1,0 +1,47 @@
+examples:
+  - id: terraform-gitops
+    title: HCL で書いたインフラをプルリクエストで管理する
+    summary: AWS の構成を HCL（Terraform の .tf ファイル）で書き、プルリクエストを出すと CI が fmt・tflint・セキュリティチェックと plan を実行する。レビューを経てマージすると apply され、state は S3 に保存される。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: hcl, ref: hcl, label: .tf ファイル, note: モジュールと変数 }
+      - { id: ci, ref: github-actions, note: plan / apply, group: pipeline }
+      - { id: lint, ref: tflint, group: pipeline }
+      - { id: trivy, ref: trivy, note: 設定ミスの検出, group: pipeline }
+      - { id: tf, ref: terraform, group: pipeline }
+      - { id: state, kind: bucket, label: Amazon S3, note: state とロック }
+      - { id: aws, ref: aws, note: VPC / ECS / RDS }
+    groups:
+      - { id: pipeline, label: CI }
+    edges:
+      - { dev -> hcl: プルリクエスト }
+      - hcl -> ci
+      - ci -> lint
+      - ci -> trivy
+      - { ci -> tf: plan をコメント }
+      - { tf <-> state: state }
+      - { tf -> aws: apply }
+    points:
+      - 環境ごとの違いは変数と .tfvars に寄せ、リソースの定義はモジュールにして共通化する
+      - plan の結果をプルリクエストに表示すると、レビューで「何が作られ・消されるか」を確認できる
+  - id: hashicorp-stack
+    title: 同じ HCL で書く HashiCorp 製品の組み合わせ
+    summary: Packer でマシンイメージを作り、Terraform / OpenTofu でクラウドにサーバーを並べ、Vault のポリシーで機密情報へのアクセスを制御する。どの設定も HCL で書けるため、同じ書き方・同じレビュー手順で管理できる。
+    nodes:
+      - { id: hcl, ref: hcl, label: HCL の設定ファイル }
+      - { id: packer, label: Packer, icon: si:packer, note: .pkr.hcl }
+      - { id: image, kind: image, label: マシンイメージ }
+      - { id: tofu, ref: opentofu, note: .tf / .tofu }
+      - { id: servers, kind: server, label: アプリのサーバー }
+      - { id: vault, ref: vault, note: ポリシーも HCL }
+    edges:
+      - hcl -> packer
+      - hcl -> tofu
+      - hcl -> vault
+      - packer -> image
+      - { image -> tofu: イメージ ID }
+      - tofu -> servers
+      - { servers -> vault: シークレットを取得 }
+    points:
+      - ブロックの種類はツールごとに違うが、式・関数・変数の書き方は共通なので一度覚えれば読み書きできる
+      - Terraform は BSL ライセンス、OpenTofu は MPL のオープンソースで、どちらも同じ HCL の設定を読める

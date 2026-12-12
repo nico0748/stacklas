@@ -1,0 +1,41 @@
+examples:
+  - id: rap-fiori-app
+    title: RAP で作る S/4HANA の Fiori アプリ
+    summary: CDS ビューでデータモデルを定義し、振る舞い定義と ABAP の振る舞い実装で検証や計算を加えた RAP のビジネスオブジェクトを、OData V4 サービスとして公開する。画面は SAP Fiori elements がサービスの定義から自動で組み立てる。
+    nodes:
+      - { id: user, kind: browser, label: Fiori launchpad }
+      - { id: fiori, label: SAP Fiori elements, icon: si:sap, note: 一覧・詳細画面 }
+      - { id: odata, kind: api, label: OData V4 サービス, note: サービス定義とバインディング, group: s4 }
+      - { id: bo, ref: abap, label: RAP ビジネスオブジェクト, note: 振る舞い実装クラス, group: s4 }
+      - { id: cds, kind: dataset, label: CDS ビュー, note: データモデル, group: s4 }
+      - { id: hana, kind: database, label: SAP HANA, group: s4 }
+    groups:
+      - { id: s4, label: S/4HANA / SAP BTP ABAP 環境 }
+    edges:
+      - user -> fiori
+      - { fiori -> odata: OData }
+      - odata -> bo
+      - { bo -> cds: EML・ABAP SQL }
+      - { cds -> hana: SQL }
+    points:
+      - 振る舞い定義（BDEF）で作成・更新・削除やアクションを宣言し、検証（validation）と計算（determination）を ABAP で実装する
+      - ABAP Cloud ではリリース済みの API と CDS ビューだけを使い、SAP 標準のコードには手を入れない（クリーンコア）
+  - id: abap-git-ci
+    title: abapGit と abaplint によるコード管理と CI
+    summary: 開発者は Eclipse の ADT から ABAP システムに接続して開発し、abapGit でソースを GitHub に push する。GitHub Actions では SAP のシステムなしで abaplint を動かし、構文や命名規則をチェックする。
+    nodes:
+      - { id: adt, ref: eclipse, label: Eclipse + ADT }
+      - { id: sys, ref: abap, label: ABAP 開発システム, note: SAP BTP ABAP 環境など }
+      - { id: abapgit, kind: repo, label: abapGit, note: ABAP オブジェクトを Git と同期 }
+      - { id: gh, ref: git, label: GitHub リポジトリ }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: lint, kind: test, label: abaplint, note: 静的解析 }
+    edges:
+      - { adt -> sys: 編集・有効化 }
+      - sys -> abapgit
+      - { abapgit -> gh: push }
+      - gh -> ci
+      - ci -> lint
+    points:
+      - 本番への移送は従来どおり SAP の移送管理（CTS）や gCTS で行い、Git はレビューと履歴の管理に使う構成が多い
+      - abaplint.json で対象の ABAP バージョン（Cloud かどうか）を指定すると、使えない構文も検出できる

@@ -1,0 +1,45 @@
+examples:
+  - id: browser-rust
+    title: Rust の処理をブラウザで動かす
+    summary: 画像処理やデータ解析のような重い処理を Rust で書き、wasm-pack で .wasm と JavaScript のつなぎのコードを生成する。フロントエンドは Vite で束ね、UI は JavaScript、計算は Wasm が受け持つ。
+    nodes:
+      - { id: rust, ref: rust, note: 重い処理 }
+      - { id: pack, kind: build, label: wasm-pack, note: wasm-bindgen, group: build }
+      - { id: wasm, ref: webassembly, label: .wasm モジュール, group: build }
+      - { id: glue, ref: javascript, label: つなぎのコード, note: 自動生成, group: build }
+      - { id: vite, ref: vite, note: バンドル }
+      - { id: user, kind: browser, label: ブラウザ, note: UI は JS }
+    groups:
+      - { id: build, label: wasm-pack の出力 }
+    edges:
+      - rust -> pack
+      - pack -> wasm
+      - pack -> glue
+      - wasm -> vite
+      - glue -> vite
+      - { vite -> user: 配信 }
+    points:
+      - 文字列や配列の受け渡しはコピーを伴うので、細かい呼び出しを何度も行うより、まとまった処理を一度に Wasm に渡すほうが速い
+      - 重い計算は Web Worker の中で Wasm を動かし、UI スレッドを止めないようにする
+  - id: plugin-host
+    title: Wasm で作るプラグイン基盤
+    summary: ホストアプリが WIT でプラグインのインターフェースを定義し、各言語で書かれたプラグインを Wasm コンポーネントとして読み込む。プラグインはサンドボックスの中で動き、許可された機能しか使えない。
+    nodes:
+      - { id: wit, kind: document, label: WIT, note: インターフェース定義 }
+      - { id: rust, ref: rust, label: Rust のプラグイン, group: plugins }
+      - { id: go, ref: go, label: Go のプラグイン, group: plugins }
+      - { id: comp, ref: webassembly, label: Wasm コンポーネント, note: WASI 0.2 }
+      - { id: registry, kind: registry, label: OCI レジストリ, note: 配布 }
+      - { id: host, kind: server, label: ホストアプリ, note: Wasmtime を組み込み }
+    groups:
+      - { id: plugins, label: プラグインの開発 }
+    edges:
+      - { wit --> rust: バインディング生成 }
+      - { wit --> go: バインディング生成 }
+      - rust -> comp
+      - go -> comp
+      - { comp -> registry: push }
+      - { registry -> host: 読み込み }
+    points:
+      - Envoy・Zed・データベースの拡張機能など、ユーザーが書いたコードを安全に動かしたい場面で使われる
+      - ファイルやネットワークへのアクセスはホストが明示的に許可したものだけに限られる

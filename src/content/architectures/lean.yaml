@@ -1,0 +1,41 @@
+examples:
+  - id: mathlib-formalization
+    title: Mathlib に定理の形式化を貢献する
+    summary: VS Code の Lean 4 拡張機能で証明を書き、Infoview でゴールを確かめながら進める。Mathlib のビルド済みキャッシュを取得して手元の検査を速くし、プルリクエストを出すと CI がライブラリ全体を再検査する。
+    nodes:
+      - { id: dev, kind: developer, label: 数学者・開発者 }
+      - { id: editor, ref: vscode, note: Lean 4 拡張機能 }
+      - { id: lean, ref: lean, note: 言語サーバーと Lake }
+      - { id: cache, kind: cdn, label: Mathlib キャッシュ, note: lake exe cache get }
+      - { id: gh, label: GitHub, icon: si:github, note: mathlib4 リポジトリ }
+      - { id: ci, ref: github-actions, note: 全体のビルドと lint }
+      - { id: docs, kind: document, label: ドキュメント, note: 定理の一覧を自動生成 }
+    edges:
+      - { dev -> editor: 証明を書く }
+      - { editor <-> lean: ゴールと型を表示 }
+      - { cache --> lean: .olean }
+      - { dev -> gh: プルリクエスト }
+      - { gh -> ci: 検査 }
+      - ci --> docs
+    points:
+      - 証明はカーネルが検査するため、レビューでは正しさよりも定義の選び方や命名、一般性が議論の中心になる
+      - Mathlib は lean-toolchain で Lean の版を固定しており、新しい版に合わせた更新が継続的に行われている
+  - id: ai-proof-loop
+    title: AI が生成した証明を Lean で検証する
+    summary: 大規模言語モデルが証明の候補を生成し、Lean がそれを型検査する。通らなければエラーメッセージとゴールを返して再生成させ、カーネルが受理した証明だけを結果として採用する。
+    nodes:
+      - { id: user, kind: user, label: 利用者, note: 定理を Lean で記述 }
+      - { id: agent, kind: agent, label: 証明エージェント }
+      - { id: llm, kind: llm, label: LLM, note: 証明の候補を生成 }
+      - { id: lean, ref: lean, note: REPL で型検査 }
+      - { id: lib, kind: package, label: Mathlib, note: 既存の定理 }
+      - { id: result, kind: certificate, label: 検証済みの証明 }
+    edges:
+      - { user -> agent: 命題 }
+      - { agent <-> llm: 候補とフィードバック }
+      - { agent <-> lean: 証明を送る / エラーとゴール }
+      - lib --> lean
+      - { lean -> result: 受理 }
+    points:
+      - LLM の出力に誤りがあってもカーネルが受理しなければ採用されないので、結果の正しさは Lean が保証する
+      - 命題そのものの書き方（形式化）が意図どおりかは、人が確認する必要がある

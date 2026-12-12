@@ -1,0 +1,40 @@
+examples:
+  - id: log-parsing-batch
+    title: Raku のグラマーで動くログ集計バッチ
+    summary: 独自形式のアクセスログを Raku のグラマーで解析し、hyper で並列に集計して PostgreSQL に書き込む。集計結果は Grafana のダッシュボードで見る。
+    nodes:
+      - { id: app, kind: server, label: 社内アプリ, note: 独自形式のログ }
+      - { id: logs, kind: files, label: ログファイル, note: 日ごとに出力 }
+      - { id: cron, kind: scheduler, label: cron, note: 毎晩起動 }
+      - { id: raku, ref: raku, label: parse-logs.raku, note: grammar + hyper }
+      - { id: db, ref: postgresql, note: 集計テーブル }
+      - { id: grafana, ref: grafana, note: ダッシュボード }
+    edges:
+      - app -> logs
+      - { cron --> raku: 起動 }
+      - { logs -> raku: 1 行ずつ解析 }
+      - { raku -> db: DB::Pg で INSERT }
+      - { grafana -> db: SQL }
+    points:
+      - グラマーにアクションクラスを組み合わせると、解析と同時にハッシュやオブジェクトへ変換できる
+      - MAIN サブルーチンで日付などの引数を受け取れば、手動の再実行も同じスクリプトで済む
+  - id: module-release
+    title: Raku モジュールの開発と公開
+    summary: META6.json と lib/・t/ を持つモジュールを GitHub に push すると、GitHub Actions で zef が依存を入れてテストする。リリース時は fez でエコシステムにアップロードし、raku.land から検索・インストールできるようになる。
+    nodes:
+      - { id: code, ref: raku, label: lib/*.rakumod, note: モジュールのコード }
+      - { id: repo, ref: git, label: GitHub リポジトリ }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: zef, kind: package, label: zef, note: zef test . }
+      - { id: fez, kind: deploy, label: fez, note: fez upload }
+      - { id: eco, kind: registry, label: zef エコシステム, note: raku.land で検索 }
+    edges:
+      - { code -> repo: push }
+      - repo -> ci
+      - ci -> zef
+      - { code --> fez: リリース時 }
+      - { fez -> eco: 配布物をアップロード }
+      - { eco --> zef: zef install }
+    points:
+      - テストは t/ に .rakutest で置き、Test モジュールの ok・is・is-deeply で書く
+      - "META6.json の auth（例: zef:ユーザー名）と version が配布物の識別に使われる"

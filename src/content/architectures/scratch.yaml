@@ -1,0 +1,36 @@
+examples:
+  - id: microbit-extension
+    title: Scratch で micro:bit を動かす
+    summary: ブラウザの Scratch エディターに micro:bit 拡張機能を追加し、PC に常駐する Scratch Link を通じて Bluetooth で micro:bit とつなぐ。ボタンや傾きのセンサー値でスプライトを動かしたり、LED に文字を表示したりできる。
+    nodes:
+      - { id: student, kind: user, label: 児童・生徒 }
+      - { id: editor, ref: scratch, label: Scratch エディター, note: micro:bit 拡張機能 }
+      - { id: link, kind: service, label: Scratch Link, note: PC に常駐 }
+      - { id: microbit, label: micro:bit, icon: si:microbit, note: Scratch 用 HEX を書き込み済み }
+    edges:
+      - { student -> editor: ブロックを組む }
+      - { editor <-> link: WebSocket }
+      - { link <-> microbit: Bluetooth LE }
+    points:
+      - micro:bit には最初に一度だけ Scratch 用のファームウェア（HEX ファイル）を書き込んでおく
+      - LEGO Education の SPIKE Prime や WeDo 2.0 の拡張機能も、同じく Scratch Link 経由で接続する
+  - id: classroom
+    title: 学校の授業で作品を作って共有する
+    summary: 先生が課題を配り、児童は Chromebook のブラウザで Scratch の作品を作る。完成した作品は scratch.mit.edu で共有し、クラス用のスタジオに集めて見せ合う。
+    nodes:
+      - { id: teacher, kind: user, label: 先生, note: 教師アカウント }
+      - { id: classroom, label: Google Classroom, icon: si:googleclassroom, note: 課題の配布 }
+      - { id: pupils, kind: users, label: 児童, note: Chromebook }
+      - { id: editor, ref: scratch, label: Scratch エディター }
+      - { id: community, kind: cloud, label: scratch.mit.edu, note: 共有・リミックス }
+      - { id: studio, kind: files, label: クラスのスタジオ }
+    edges:
+      - { teacher -> classroom: 課題の URL }
+      - classroom -> pupils
+      - pupils -> editor
+      - { editor -> community: 共有する }
+      - { community -> studio: 作品を追加 }
+      - { teacher --> studio: 確認・コメント }
+    points:
+      - 教師アカウントでクラスを作ると、児童のアカウントをまとめて発行・管理できる
+      - 共有した作品は誰でも中を見てリミックスでき、元の作品の作者がクレジットとして表示される
