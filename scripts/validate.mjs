@@ -6,6 +6,7 @@ import { entrySchema } from '../src/lib/schema.mjs';
 import { loadEntries, loadTaxonomy, root } from './lib/load.mjs';
 import { checkIconRef, resolveIcon } from '../src/lib/icons.mjs';
 import { architectureSchema, checkArchitecture } from '../src/lib/architecture.mjs';
+import { learnSchema } from '../src/lib/learn.mjs';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load as yamlLoad } from 'js-yaml';
@@ -161,6 +162,39 @@ for (const f of readdirSync(archDir).filter((x) => x.endsWith('.yaml')).sort()) 
 }
 const noArch = parsed.filter((e) => !archIds.has(e.id)).map((e) => e.id);
 if (noArch.length) warnings.push(`構成例がないエントリ ${noArch.length} 件: ${noArch.join(', ')}`);
+
+// 学習ガイド（言語の基本文法・主要コード例）
+const learnDir = join(root, 'src/content/learn');
+const learnIds = new Set();
+const headingTexts = (md) => [...md.replace(/```[\s\S]*?```/g, '').matchAll(/^#{1,6}\s+(.+?)\s*$/gm)].map((m) => m[1]);
+for (const f of readdirSync(learnDir).filter((x) => x.endsWith('.md')).sort()) {
+  const file = `learn/${f}`;
+  const id = f.replace(/\.md$/, '');
+  learnIds.add(id);
+  if (!ids.has(id)) warn(file, `対応するエントリがまだありません（src/content/entries/${id}.md）。エントリ追加まで表示されません`);
+  const raw = readFileSync(join(learnDir, f), 'utf8');
+  const m = raw.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!m) { err(file, 'フロントマター（--- で囲んだ YAML）が見つかりません'); continue; }
+  let fm;
+  try { fm = yamlLoad(m[1]) ?? {}; } catch (x) { err(file, `YAML の構文エラー: ${x.message}`); continue; }
+  const r = learnSchema.safeParse(fm);
+  if (!r.success) for (const issue of r.error.issues) err(file, `スキーマ違反 ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+  const body = m[2];
+  if (!body.trim()) err(file, '本文がありません');
+  const hs = headingTexts(body);
+  if (/^##\s/m.test(body.replace(/```[\s\S]*?```/g, ''))) err(file, '見出しは ### から始めてください（## はページの区切りに使います）');
+  if (/```\s*\n/.test(body.replace(/```\w[\w+-]*\n[\s\S]*?```/g, ''))) warn(file, 'コードブロックに言語名がありません（```python など）');
+  // 同じページのチートシートと見出しが重なると、ページ内リンクの ID が衝突する
+  const entry = parsed.find((e) => e.id === id);
+  if (entry) {
+    const cheat = new Set(headingTexts(entry.body));
+    for (const h of hs) if (cheat.has(h)) err(file, `見出し「${h}」がチートシートの見出しと同じです（ページ内リンクが衝突します）`);
+  }
+  const dup = hs.filter((h, i) => hs.indexOf(h) !== i);
+  if (dup.length) err(file, `見出しが重複しています: ${[...new Set(dup)].join(', ')}`);
+}
+const noLearn = parsed.filter((e) => e.d.category.main === 'languages' && e.d.category.sub === 'language' && !learnIds.has(e.id)).map((e) => e.id);
+if (noLearn.length) warnings.push(`学習ガイドがない言語 ${noLearn.length} 件: ${noLearn.join(', ')}`);
 
 // リンク切れ
 if (checkLinks) {
