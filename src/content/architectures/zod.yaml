@@ -1,0 +1,38 @@
+examples:
+  - id: shared-schema
+    title: フォームと API で同じスキーマを共有する
+    summary: モノレポの共有パッケージに Zod スキーマを置き、ブラウザでは React Hook Form の zodResolver で入力を即時チェック、サーバーでは Hono のバリデーターで同じスキーマを使ってリクエストを検証する。型は z.infer で導出する。
+    nodes:
+      - { id: form, ref: react-hook-form, note: zodResolver, group: client }
+      - { id: schema, ref: zod, note: packages/schema }
+      - { id: api, ref: hono, note: zValidator, group: server }
+      - { id: orm, ref: drizzle-orm, group: server }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ }
+      - { id: server, label: API サーバー }
+    edges:
+      - { schema --> form: 検証 }
+      - { schema --> api: 検証 }
+      - { form -> api: POST JSON }
+      - { api -> orm: 検証済みデータ }
+      - { orm -> db: SQL }
+    points:
+      - クライアント側の検証は使い勝手のため。改ざんされたリクエストも来るので、サーバーでも必ず同じスキーマで検証する
+      - 型を z.infer で導出すれば、型定義と検証ルールがずれない
+  - id: llm-structured-output
+    title: LLM の構造化出力をスキーマで受け取る
+    summary: Zod で出力の形を定義し、AI SDK が JSON Schema に変換してモデルに渡す。返ってきた JSON はスキーマで検証され、型の付いたオブジェクトとしてアプリに渡る。
+    nodes:
+      - { id: schema, ref: zod, note: 出力スキーマ }
+      - { id: sdk, ref: vercel-ai-sdk, note: 構造化出力 }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: db, ref: postgresql }
+    edges:
+      - { schema -> sdk: スキーマ }
+      - { sdk -> llm: JSON Schema }
+      - { llm -> sdk: JSON }
+      - { sdk -> db: 検証済みデータ }
+    points:
+      - .describe() で付けた説明は JSON Schema の description になり、モデルへのヒントになる
+      - スキーマに合わない応答はエラーになるので、再試行やフォールバックを用意しておく

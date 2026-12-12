@@ -7,7 +7,7 @@ category:
 tags:
   - oss
   - cli
-icon: devicon:vite/vite-original.svg
+icon: si:vite
 summary:
   ja: 高速な開発サーバーとビルドを提供するフロントエンドツール。ネイティブESMによる即時起動とHMRが特徴。
   en: Next generation frontend tooling.

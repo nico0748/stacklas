@@ -16,6 +16,7 @@ categories:
       - { id: ui, name: { ja: UIコンポーネントライブラリ, en: UI Component Libraries } }
       - { id: css, name: { ja: CSS, en: CSS } }
       - { id: build, name: { ja: ビルドツール・バンドラー, en: Build Tools & Bundlers } }
+      - { id: api, name: { ja: API・データ取得・スキーマ, en: API, Data Fetching & Schema } }
   - id: mobile
     name: { ja: モバイル, en: Mobile }
     subs:
@@ -79,6 +80,7 @@ categories:
       - { id: container, name: { ja: コンテナ, en: Containers } }
       - { id: iac, name: { ja: IaC, en: IaC } }
       - { id: cicd, name: { ja: CI/CD, en: CI/CD } }
+      - { id: hosting, name: { ja: クラウド・ホスティング, en: Cloud & Hosting } }
   - id: observability
     name: { ja: 観測性・監視, en: Observability & Monitoring }
     subs:
@@ -111,6 +113,7 @@ tags:
   - { id: server, name: { ja: サーバー, en: Server } }
   - { id: embedded, name: { ja: 組み込み, en: Embedded } }
   - { id: spec, name: { ja: 仕様・プロトコル, en: Spec } }
+  - { id: serverless, name: { ja: サーバーレス, en: Serverless } }
 
 platforms:
   - { id: linux, name: Linux }
@@ -135,6 +138,9 @@ languages:
   - { id: dart, name: Dart }
   - { id: sql, name: SQL }
   - { id: lua, name: Lua }
+  - { id: moonbit, name: MoonBit }
+  - { id: html, name: HTML }
+  - { id: css, name: CSS }
   - { id: ruby, name: Ruby }
   - { id: php, name: PHP }
   - { id: shell, name: Shell }

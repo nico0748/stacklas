@@ -1,0 +1,26 @@
+examples:
+  - id: schema-contract
+    title: スキーマを契約にしたフロントエンドとバックエンドの分業
+    summary: SDL で書いた GraphQL スキーマを Web・モバイル・サーバーの共通の契約にする。サーバーは Apollo Server でリゾルバーを実装して DB や既存の REST API からデータを集め、クライアントはスキーマから生成した型付きクエリで必要なフィールドだけを取る。
+    nodes:
+      - { id: schema, ref: graphql, note: schema.graphql（SDL） }
+      - { id: codegen, kind: build, label: コード生成, note: 型・フック }
+      - { id: web, ref: react, note: 型付きクエリ, group: client }
+      - { id: mobile, kind: mobile, label: モバイルアプリ, group: client }
+      - { id: server, ref: apollo-server, note: リゾルバー }
+      - { id: db, ref: postgresql }
+      - { id: rest, kind: api, label: 既存 REST API }
+    groups:
+      - { id: client, label: クライアント }
+    edges:
+      - { schema --> codegen: SDL }
+      - { codegen --> web: TS 型 }
+      - { schema --> server: 型定義 }
+      - { web -> server: POST /graphql }
+      - { mobile -> server: POST /graphql }
+      - { server -> db: SQL }
+      - { server -> rest: HTTP }
+    points:
+      - フィールドの削除や型変更は破壊的変更になる。@deprecated を付けて移行期間を置き、CI でスキーマ差分を検査する
+      - 1 クエリで深くたどれる分、リゾルバーが N+1 クエリになりやすい。DataLoader でバッチにまとめる
+      - 公開 API ではクエリの深さ・コストに上限を設け、必要なら永続化クエリ（許可済みクエリのみ実行）にする
