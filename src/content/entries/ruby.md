@@ -66,7 +66,7 @@ ruby --yjit app.rb
 ruby --zjit app.rb
 ```
 
-### gem と Bundler
+### Bundler で gem を管理
 
 gem を直接インストール
 
