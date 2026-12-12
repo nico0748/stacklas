@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Microsoft製の高速なPython型チェッカー兼言語サーバー。VS CodeのPylanceの中核で、CLIはnpmまたはPyPIのラッパーから使える。
   en: Static type checker for Python.
+useCases:
+  - Python の型チェックを高速に CI で回したいとき
+  - Pylance と同じ型チェックをコマンドラインで実行したいとき
+  - エディタの言語サーバーとして Python の補完と型検査を使いたいとき
 links:
   website: https://microsoft.github.io/pyright/
   repo: https://github.com/microsoft/pyright

@@ -15,6 +15,10 @@ tags:
 summary:
   ja: MicrosoftのデザインシステムFluent 2を実装したUIコンポーネントライブラリ。Microsoft 365・Teams・Azureポータルなどで使われており、React版（v9）とWeb Components版がある。Microsoft製品と見た目を揃えたい業務アプリで使われる。
   en: Fluent UI is a collection of utilities, React components, and web components for building web applications.
+useCases:
+  - Microsoft 365 や Teams と見た目を揃えた業務アプリを作りたいとき
+  - Teams アプリの UI を作りたいとき
+  - Fluent 2 のデザインシステムを React で使いたいとき
 links:
   website: https://react.fluentui.dev/
   repo: https://github.com/microsoft/fluentui

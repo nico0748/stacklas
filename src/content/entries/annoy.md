@@ -14,6 +14,10 @@ icon: si:spotify
 summary:
   ja: Spotify製の近似最近傍探索（ANN）ライブラリ。ランダム射影の木で作ったインデックスを読み取り専用ファイルとして保存し、mmapで複数プロセスから共有できる。C++製でPythonバインディングあり。最終リリースは2023年の1.17.3で、Spotifyは後継としてHNSWベースのVoyagerを公開している。Apache-2.0。
   en: Approximate Nearest Neighbors in C++/Python optimized for memory usage and loading/saving to disk.
+useCases:
+  - 読み取り専用の近傍探索インデックスを複数プロセスで共有したいとき
+  - 既存の Annoy ベースの推薦システムを保守したいとき
+  - 静的なベクトル集合をファイルに保存して素早く近傍検索したいとき
 links:
   repo: https://github.com/spotify/annoy
 sources:

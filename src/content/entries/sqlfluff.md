@@ -12,6 +12,10 @@ tags:
 summary:
   ja: 多数のSQL方言（PostgreSQL・MySQL・BigQuery・Snowflakeなど）に対応したSQLのLinter兼フォーマッタ。JinjaやdbtのテンプレートSQLも展開して検査でき、データ基盤のSQLレビュー自動化によく使われる。
   en: A modular SQL linter and auto-formatter with support for multiple dialects and templated code.
+useCases:
+  - SQL のスタイルをチームで統一したいとき
+  - dbt や Jinja のテンプレート SQL を検査したいとき
+  - BigQuery や Snowflake の方言に合わせて SQL を整形したいとき
 links:
   website: https://www.sqlfluff.com/
   repo: https://github.com/sqlfluff/sqlfluff

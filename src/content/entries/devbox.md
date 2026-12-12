@@ -13,6 +13,10 @@ icon: si:devbox
 summary:
   ja: Jetify製の、プロジェクトごとの開発環境をNixパッケージで再現するツール。Nixの言語を書かずにdevbox.jsonへパッケージ（python@3.12など）を並べるだけで、隔離されたシェルを作れる。Dev ContainerやDockerfileの生成にも対応。
   en: Instant, easy, and predictable development environments.
+useCases:
+  - Nixの言語を覚えずに再現可能な開発環境を作りたいとき
+  - プロジェクトごとに隔離されたシェルで必要なツールをそろえたいとき
+  - 開発環境の定義からDev ContainerやDockerfileを生成したいとき
 links:
   website: https://www.jetify.com/devbox
   repo: https://github.com/jetify-com/devbox

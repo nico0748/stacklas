@@ -15,6 +15,10 @@ icon: si:nx
 summary:
   ja: Nx社（旧Nrwl）製のモノレポ向けビルドシステム。プロジェクトグラフから影響範囲（affected）だけを実行し、キャッシュとプラグインで多言語に対応する。リモートキャッシュ・分散実行のNx Cloudは有料プランあり。
   en: Smart monorepo build system with caching and affected-based task execution.
+useCases:
+  - 大規模モノレポで変更の影響範囲だけをビルド・テストしたいとき
+  - チームで CI のビルド結果をリモートキャッシュで共有したいとき
+  - 複数言語のプロジェクトをプロジェクトグラフでまとめて管理したいとき
 links:
   website: https://nx.dev/
   repo: https://github.com/nrwl/nx

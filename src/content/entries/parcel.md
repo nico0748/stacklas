@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 設定不要を掲げるWebアプリ向けバンドラ。HTMLをエントリにするだけでJS/TS・CSS・画像などを自動で処理する。コア部分はRust（SWC・Lightning CSS）で高速化されている。
   en: The zero configuration build tool for the web.
+useCases:
+  - 設定ファイルを書かずに小さな Web アプリをバンドルしたいとき
+  - HTML をエントリにして画像や CSS ごとまとめて処理したいとき
+  - プロトタイプや学習用のフロントエンドをすぐ動かしたいとき
 links:
   website: https://parceljs.org/
   repo: https://github.com/parcel-bundler/parcel

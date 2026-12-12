@@ -13,6 +13,10 @@ icon: devicon:html5/html5-original.svg
 summary:
   ja: Webページの構造と意味を記述するマークアップ言語。2019年以降はWHATWGが「HTML Living Standard」として版番号なしで継続的に更新し、ブラウザはこの仕様に沿って解析・描画する。見出し・ランドマーク・フォームなどの要素を意味どおりに使うことが、アクセシビリティとSEOの土台になる。
   en: The markup language of the web, maintained by WHATWG as a living standard.
+useCases:
+  - Web ページの構造を意味の合った要素で組み立てたいとき
+  - アクセシビリティや SEO の土台を整えたいとき
+  - JavaScript なしで使えるフォームを作りたいとき
 links:
   website: https://html.spec.whatwg.org/
   repo: https://github.com/whatwg/html

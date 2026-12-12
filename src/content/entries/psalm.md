@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Vimeo発のPHP向け静的解析ツール。型の誤りの検出に加え、ユーザー入力がSQLなどに流れ込む経路を追うテイント解析や、型注釈を自動で書き足すPsalterを備える。PHPStanと並ぶPHPの二大静的解析ツールの一つ。
   en: A static analysis tool for finding errors in PHP applications.
+useCases:
+  - ユーザー入力が SQL などに流れ込む経路をテイント解析で追いたいとき
+  - PHP の型の誤りを静的に検出したいとき
+  - Psalter で既存の PHP コードに型注釈を自動で足したいとき
 links:
   website: https://psalm.dev/
   repo: https://github.com/vimeo/psalm

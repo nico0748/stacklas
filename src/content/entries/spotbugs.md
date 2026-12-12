@@ -11,6 +11,10 @@ tags:
 summary:
   ja: FindBugsの後継となるJavaバイトコード向けの静的解析ツール。nullポインタ参照・equals/hashCodeの不整合・リソースリークなどのバグパターンを検出する。セキュリティ向けプラグインFind Security Bugsも定番。LGPL-2.1ライセンス。
   en: SpotBugs is FindBugs' successor. A tool for static analysis to look for bugs in Java code.
+useCases:
+  - Java のバイトコードから null 参照などのバグパターンを見つけたいとき
+  - Find Security Bugs で Java の脆弱性パターンを検出したいとき
+  - Gradle や Maven のビルドにバグ検出を組み込みたいとき
 links:
   website: https://spotbugs.github.io/
   repo: https://github.com/spotbugs/spotbugs

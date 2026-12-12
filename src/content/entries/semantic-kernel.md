@@ -13,6 +13,9 @@ tags:
 summary:
   ja: Microsoft製のモデル非依存なAIエージェントSDK（C#・Python・Java）。プラグイン（関数）・MCP・ベクトルストア連携を備える。後継のMicrosoft Agent Framework 1.0（2026年4月GA）に機能開発が移り、SKは重大バグ・セキュリティ修正中心の保守（GA後少なくとも1年）。MITライセンス。
   en: Model-agnostic SDK to build, orchestrate, and deploy AI agents and multi-agent systems.
+useCases:
+  - 既存のSemantic Kernelアプリを保守しながら移行を計画するとき
+  - C#のアプリにプラグイン形式でAI機能を組み込みたいとき
 links:
   website: https://learn.microsoft.com/en-us/semantic-kernel/overview/
   repo: https://github.com/microsoft/semantic-kernel

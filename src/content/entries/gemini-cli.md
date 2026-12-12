@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Googleのオープンソースのターミナル型AIエージェント（TypeScript製、Apache-2.0）。GEMINI.md によるプロジェクト指示、MCP、拡張機能、Agent Client Protocol に対応する。2026年6月18日に無料枠と Google AI Pro / Ultra での利用が後継の Antigravity CLI（agy）へ移り、現在は Gemini Code Assist Standard / Enterprise と有料APIキー向けに保守されている。個人で新しく使うなら Antigravity CLI が推奨。
   en: An open-source AI agent that brings the power of Gemini directly into your terminal.
+useCases:
+  - Gemini Code Assistの有償版でターミナルからGeminiを使いたいとき
+  - GEMINI.mdで指示したエージェントを有料APIキーで動かしたいとき
+  - 既存のGemini CLIの拡張機能やワークフローを保守したいとき
 links:
   website: https://geminicli.com/
   repo: https://github.com/google-gemini/gemini-cli

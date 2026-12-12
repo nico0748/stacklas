@@ -16,6 +16,10 @@ icon: si:fluentd
 summary:
   ja: Ruby（一部 C）製のログ収集・ルーティング基盤。数百のプラグインで入力・フィルター・出力を組み合わせる「統一ロギングレイヤー」。CNCF Graduated。配布パッケージは td-agent から fluent-package に改称（v6 LTS は 2027 年 12 月まで）。ノード側は軽量な Fluent Bit が定番。Apache-2.0。
   en: Unified logging layer — open source data collector.
+useCases:
+  - 多様なログをプラグインで加工して各所へ振り分けたいとき
+  - ログの集約サーバーでルーティングを柔軟に組みたいとき
+  - td-agentで構築した既存のログ基盤を運用・更新するとき
 links:
   website: https://www.fluentd.org/
   repo: https://github.com/fluent/fluentd

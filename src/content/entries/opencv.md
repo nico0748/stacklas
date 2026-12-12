@@ -11,6 +11,10 @@ icon: devicon:opencv/opencv-original.svg
 summary:
   ja: 画像処理・コンピュータビジョンの定番ライブラリ。フィルタ、特徴点、カメラ入力、動画処理などを幅広く提供する。
   en: Open source computer vision library.
+useCases:
+  - カメラや動画をリアルタイムに処理したいとき
+  - 特徴点マッチングや輪郭抽出などの画像処理を実装したいとき
+  - C++ と Python のどちらでも使える画像処理ライブラリが必要なとき
 links:
   website: https://opencv.org/
   repo: https://github.com/opencv/opencv

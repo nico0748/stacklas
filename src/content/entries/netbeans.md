@@ -13,6 +13,10 @@ icon: si:apachenetbeanside
 summary:
   ja: Apache Software Foundationが開発するJava製のオープンソース統合開発環境（Apache-2.0）。Java SE・Jakarta EE、PHP、HTML/JavaScriptの開発をMaven・Gradle・Antプロジェクトで扱え、SwingのGUIビルダー、プロファイラ、デバッガを標準で備える。追加設定なしで使える手軽さから教育現場でも使われる。旧Sun・Oracleの製品で、2016年にApacheへ寄贈された。
   en: Fits the pieces together — development environment, tooling platform and application framework.
+useCases:
+  - 追加設定なしで Java の開発環境をすぐ用意したいとき
+  - Swing の GUI をドラッグ＆ドロップで作りたいとき
+  - 授業や研修で Java や PHP の開発環境を揃えたいとき
 links:
   website: https://netbeans.apache.org/
   repo: https://github.com/apache/netbeans

@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Javaのコーディング規約（命名・インデント・Javadoc・import順など）を検査する定番ツール。Google Java StyleとSun規約の設定を同梱し、GradleとMavenに標準的なプラグインがある。LGPL-2.1ライセンス。
   en: Checkstyle is a development tool to help programmers write Java code that adheres to a coding standard.
+useCases:
+  - Java の命名やインデント、Javadoc の規約を自動で検査したいとき
+  - Google Java Style に沿っているかを CI で確認したいとき
+  - Gradle や Maven のビルドに規約チェックを組み込みたいとき
 links:
   website: https://checkstyle.org/
   repo: https://github.com/checkstyle/checkstyle

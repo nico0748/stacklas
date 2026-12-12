@@ -16,6 +16,10 @@ icon: si:netdata
 summary:
   ja: ホスト・コンテナ・アプリのメトリクスを 1 秒粒度で自動収集し、ダッシュボード・アラート・機械学習による異常検知をすぐに使える監視エージェント。設定なしで多数のコレクタが動き、Prometheus 形式でのエクスポートもできる。Agent は GPLv3+ だが、v2 以降の Web ダッシュボードは独自ライセンス（NCUL1）で、複数ノードの一元管理は Netdata Cloud（有料プランあり）。
   en: Real-time, per-second infrastructure monitoring and troubleshooting with zero configuration.
+useCases:
+  - 設定なしで1台のサーバーのメトリクスを1秒単位で見たいとき
+  - 機械学習による異常検知でいつもと違う挙動を見つけたいとき
+  - 障害調査でリアルタイムに細かい粒度のグラフを確認したいとき
 links:
   website: https://www.netdata.cloud/
   repo: https://github.com/netdata/netdata

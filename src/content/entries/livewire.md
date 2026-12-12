@@ -14,6 +14,10 @@ icon: devicon:livewire/livewire-original.svg
 summary:
   ja: Laravel用のフルスタックフレームワークで、PHPのクラスとBladeテンプレートだけで動的なUIを作れる。操作のたびにサーバーと通信して差分を反映し、JavaScriptをほとんど書かずに済む。v4から1ファイルにまとめるシングルファイルコンポーネントが既定になった。
   en: A full-stack framework for Laravel that takes the pain out of building dynamic UIs.
+useCases:
+  - Laravel で JavaScript をほぼ書かずに動的な画面を作りたいとき
+  - PHP と Blade だけでフォームや検索 UI を作りたいとき
+  - Inertia を使わずに Laravel だけで対話的な UI を作りたいとき
 links:
   website: https://livewire.laravel.com/
   repo: https://github.com/livewire/livewire

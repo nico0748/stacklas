@@ -15,6 +15,10 @@ icon: devicon:prometheus/prometheus-original.svg
 summary:
   ja: Pull 型でメトリクスを収集する時系列DB兼監視システム。PromQL による集計とアラートルールを備え、Kubernetes 監視の事実上の標準。CNCF Graduated。
   en: Open-source monitoring system and time series database.
+useCases:
+  - Kubernetes クラスタのメトリクスを収集してアラートを出したいとき
+  - PromQL でメトリクスを柔軟に集計したいとき
+  - アプリに exporter を用意して Pull 型で監視したいとき
 links:
   website: https://prometheus.io/
   repo: https://github.com/prometheus/prometheus

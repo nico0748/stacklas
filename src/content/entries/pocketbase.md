@@ -14,6 +14,10 @@ icon: si:pocketbase
 summary:
   ja: Go製の単一バイナリで動くオープンソースのバックエンド。SQLite組み込みのDB・リアルタイム購読・認証・ファイル保存・管理画面を1ファイルで提供し、GoやJavaScriptで拡張できる。まだ1.0前で、後方互換性は保証されない点に注意。
   en: Open source backend in 1 file.
+useCases:
+  - 個人開発のアプリに認証と DB 付きのバックエンドをすぐ用意したいとき
+  - 単一バイナリを置くだけで小さなサービスの裏側を動かしたいとき
+  - リアルタイム購読付きのプロトタイプを手早く作りたいとき
 links:
   website: https://pocketbase.io/
   repo: https://github.com/pocketbase/pocketbase

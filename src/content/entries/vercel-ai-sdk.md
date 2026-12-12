@@ -15,6 +15,10 @@ icon: si:vercel
 summary:
   ja: Vercel製のTypeScript向けAIツールキット（npm パッケージ名は ai）。テキスト生成・ストリーミング・構造化出力・ツール呼び出しエージェントを統一APIで扱い、React/Vue/Svelte用のチャットUIフックもある。モデル指定は既定でVercel AI Gateway経由（@ai-sdk/openai 等で直接接続も可）。Apache-2.0。
   en: The AI Toolkit for TypeScript.
+useCases:
+  - Next.jsなどのWebアプリにストリーミング対応のAIチャットを組み込みたいとき
+  - TypeScriptで複数のLLMを統一APIで切り替えたいとき
+  - ReactのフックでチャットUIを手早く作りたいとき
 links:
   website: https://ai-sdk.dev/
   repo: https://github.com/vercel/ai

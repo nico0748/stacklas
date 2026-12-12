@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Mario Zechner が作った、最小構成で拡張しやすいターミナル型のエージェントハーネス（TypeScript製、MIT）。サブエージェントやプランモードなどをあえて持たず、拡張・スキル・プロンプトテンプレート・パッケージで自分用に組み立てる思想で、対話モードのほかprint/JSONモード、RPC、SDKとして組み込める。OpenClawのエージェント基盤として知られ、2026年に1.0を公開、現在はEarendil社が開発。
   en: A minimal, extensible agent harness that you can make your own.
+useCases:
+  - 最小構成のエージェントを拡張で自分好みに組み立てたいとき
+  - RPCやSDKでコーディングエージェントを自作ツールに組み込みたいとき
+  - JSONモードでエージェントの出力をスクリプトから扱いたいとき
 links:
   website: https://pi.dev/
   repo: https://github.com/earendil-works/pi

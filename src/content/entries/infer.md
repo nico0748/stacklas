@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Meta製のJava・C・C++・Objective-C向け静的解析ツール。ビルドコマンドに割り込んで解析し、nullポインタ参照・リソースリーク・データ競合などを関数間解析で検出する。差分解析でCIに組み込める。OCaml製、MITライセンス。
   en: A static analyzer for Java, C, C++, and Objective-C.
+useCases:
+  - Java や C++ の null 参照やリソースリークを関数間解析で見つけたいとき
+  - CI で PR の差分だけを静的解析したいとき
+  - Objective-C の iOS アプリのバグを静的に検出したいとき
 links:
   website: https://fbinfer.com/
   repo: https://github.com/facebook/infer

@@ -10,6 +10,10 @@ icon: devicon:redis/redis-original.svg
 summary:
   ja: インメモリのキーバリューストア。キャッシュ、セッション、キュー、Pub/Subなどに使われる。
   en: In-memory data store.
+useCases:
+  - DB の前段にキャッシュを置いて応答を速くしたいとき
+  - Web アプリのセッションやレート制限のカウンタを管理したいとき
+  - Pub/Sub や簡易ジョブキューをシンプルに実装したいとき
 links:
   website: https://redis.io/
   repo: https://github.com/redis/redis

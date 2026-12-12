@@ -13,6 +13,10 @@ icon: si:1password
 summary:
   ja: 商用のパスワードマネージャ。チーム共有、パスキー、SSH鍵管理、開発者向けCLI（op）によるシークレット注入が充実。
   en: Commercial password manager with developer tooling.
+useCases:
+  - チームでパスワードやパスキーを安全に共有したいとき
+  - SSH 鍵を保管庫で管理して生体認証で使いたいとき
+  - 開発者向けの CLI と連携できる商用パスワードマネージャを選びたいとき
 links:
   website: https://1password.com/
   docs: https://developer.1password.com/docs/cli/

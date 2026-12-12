@@ -14,6 +14,10 @@ icon: si:reacthookform
 summary:
   ja: 非制御コンポーネントを基本にした、再描画の少ないReact向けフォームライブラリ。register・handleSubmitでバリデーションやエラー表示を簡潔に書け、@hookform/resolversでZodなどのスキーマ検証と連携できる。
   en: Performant, flexible and extensible forms with easy-to-use validation.
+useCases:
+  - 入力項目の多いフォームを再描画少なく作りたいとき
+  - Zod のスキーマでフォームのバリデーションをしたいとき
+  - フォームのエラー表示や送信処理を簡潔に書きたいとき
 links:
   website: https://react-hook-form.com/
   repo: https://github.com/react-hook-form/react-hook-form

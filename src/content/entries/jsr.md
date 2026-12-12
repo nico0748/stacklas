@@ -14,6 +14,10 @@ icon: si:jsr
 summary:
   ja: Denoチームが開発した、TypeScriptファーストのJavaScriptパッケージレジストリ。TypeScriptのソースをそのまま公開でき、型ドキュメントの自動生成や来歴（provenance）付きの公開に対応する。Deno・npm・pnpm・Yarn・Bunから使え、npmの代替ではなく上位互換的な位置づけ。
   en: The open-source package registry for modern JavaScript and TypeScript.
+useCases:
+  - TypeScriptのソースをビルドせずにそのままパッケージ公開したいとき
+  - DenoとNode.jsの両方から使えるライブラリを配布したいとき
+  - 型ドキュメントが自動生成されるレジストリにパッケージを置きたいとき
 links:
   website: https://jsr.io/
   repo: https://github.com/jsr-io/jsr

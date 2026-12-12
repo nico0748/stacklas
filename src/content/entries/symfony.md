@@ -15,6 +15,10 @@ icon: devicon:symfony/symfony-original.svg
 summary:
   ja: 再利用可能なコンポーネント群とフルスタックフレームワークからなるPHPのWebフレームワーク。DI・ルーティング・Doctrine ORM・Twigを中核とし、LaravelやDrupalなど多くのPHPプロジェクトがSymfonyのコンポーネントを使っている。長期サポート（LTS）版がある。
   en: A set of reusable PHP components and a PHP framework for web projects.
+useCases:
+  - PHP で長期サポート版に乗った大規模な業務アプリを作りたいとき
+  - 既存の PHP アプリにルーティングや DI のコンポーネントだけ取り入れたいとき
+  - Doctrine と Twig を中核にした堅い構成の Web アプリを作りたいとき
 links:
   website: https://symfony.com/
   repo: https://github.com/symfony/symfony

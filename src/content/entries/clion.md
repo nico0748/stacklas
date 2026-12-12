@@ -11,6 +11,10 @@ icon: devicon:clion/clion-original.svg
 summary:
   ja: JetBrainsのC・C++向け統合開発環境。CMake・Makefile・Meson・Bazelなどのプロジェクトを読み込み、clangdベースの補完・リファクタリング・静的解析（clang-tidy）、GDB・LLDBのデバッガ、組み込み開発（マイコン・RTOS）向け機能を備える。2025年から非商用利用は無料で、商用はサブスクリプション。プロプライエタリ。
   en: A cross-platform IDE for C and C++.
+useCases:
+  - CMake の C/C++ プロジェクトを IDE で快適に開発したいとき
+  - マイコンや RTOS 向けの組み込み C 開発をデバッグしたいとき
+  - Linux や macOS で JetBrains 製の C++ IDE を使いたいとき
 links:
   website: https://www.jetbrains.com/clion/
   docs: https://www.jetbrains.com/help/clion/

@@ -12,6 +12,10 @@ icon: devicon:typescript/typescript-original.svg
 summary:
   ja: JavaScriptに静的型を加えた言語。型チェック後にJavaScriptへ変換して実行する。フロントエンドからサーバーまで標準的に使われる。
   en: Typed superset of JavaScript.
+useCases:
+  - 大規模なフロントエンド開発で型による安全性を確保したいとき
+  - JavaScriptのプロジェクトで補完やリファクタリングを効かせたいとき
+  - フロントエンドとサーバーで型定義を共有したいとき
 links:
   website: https://www.typescriptlang.org/
   repo: https://github.com/microsoft/TypeScript

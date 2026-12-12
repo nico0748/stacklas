@@ -13,6 +13,10 @@ icon: devicon:tailwindcss/tailwindcss-original.svg
 summary:
   ja: ユーティリティクラスを組み合わせてスタイリングするCSSフレームワーク。使ったクラスだけを出力するので軽量。
   en: Utility-first CSS framework.
+useCases:
+  - CSS ファイルを書かずに HTML 上で直接スタイリングしたいとき
+  - デザインシステムの余白や色をユーティリティで統一したいとき
+  - 使ったクラスだけを出力して CSS を軽くしたいとき
 links:
   website: https://tailwindcss.com/
   repo: https://github.com/tailwindlabs/tailwindcss

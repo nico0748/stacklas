@@ -13,6 +13,10 @@ icon: devicon:jquery/jquery-original.svg
 summary:
   ja: DOM操作・イベント・Ajaxを簡潔に書けるJavaScriptライブラリ。新規開発での採用は減ったが、既存サイトやWordPress・CMSのテーマでは今も非常に広く使われている。2026年にv4系が出て古いブラウザ対応や非推奨APIを整理した（v3系も保守継続）。
   en: jQuery JavaScript Library.
+useCases:
+  - 既存サイトや WordPress テーマの JavaScript を保守したいとき
+  - ビルドなしで DOM 操作や Ajax を簡潔に書きたいとき
+  - 古い jQuery プラグインを使う画面を改修したいとき
 links:
   website: https://jquery.com/
   repo: https://github.com/jquery/jquery

@@ -11,6 +11,10 @@ icon: si:pdm
 summary:
   ja: 最新のPEP標準（PEP 621のpyproject.tomlなど）に沿ったPythonのパッケージ・依存関係マネージャ。ロックファイル、依存グループ、スクリプト実行、Pythonのインストールまで扱え、uvをインストーラとして使う設定もできる。
   en: A modern Python package and dependency manager supporting the latest PEP standards.
+useCases:
+  - PEP 621に沿ったpyproject.tomlでPythonの依存を管理したいとき
+  - 依存グループで開発用と本番用の依存を分けてロックしたいとき
+  - 標準準拠のツールを使いつつインストールにuvを使いたいとき
 links:
   website: https://pdm-project.org/
   repo: https://github.com/pdm-project/pdm

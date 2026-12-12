@@ -47,6 +47,9 @@ tags: [oss, cli]
 summary:
   ja: ネットワーク探索・ポートスキャンの定番ツール。…
   en: Network discovery and security auditing tool.   # 省略可
+useCases:                      # 「こんなときに使える」：向いている具体的な場面（「〜とき」で終える1文、2〜4項目）
+  - 社内ネットワークで稼働中のホストと開いているポートを洗い出したいとき
+  - 許可を得たサーバーのサービスや OS のバージョンを特定したいとき
 links:
   website: https://nmap.org/
   repo: https://github.com/nmap/nmap
@@ -75,7 +78,7 @@ nmap -sn 192.168.1.0/24
 ```
 ~~~
 
-本文（Markdown）がチートシートになります。コードブロックにはコピーボタンが自動で付きます。
+`useCases` はページ上部の「こんなときに使える」に表示されます。無いと `npm run validate` が警告を出します。本文（Markdown）がチートシートになります。コードブロックにはコピーボタンが自動で付きます。
 
 ### アイコン
 

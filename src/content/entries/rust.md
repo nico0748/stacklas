@@ -10,6 +10,10 @@ icon: devicon:rust/rust-original.svg
 summary:
   ja: 所有権と借用の仕組みでメモリ安全性を保証するシステムプログラミング言語。ガベージコレクションなしで高速に動作する。
   en: Memory-safe systems programming language.
+useCases:
+  - メモリ安全性を保ちながら高速なシステムソフトを書きたいとき
+  - GCによる停止を避けたい低レイテンシなサーバーを作りたいとき
+  - 高速なCLIツールやWebAssemblyモジュールを作りたいとき
 links:
   website: https://www.rust-lang.org/
   repo: https://github.com/rust-lang/rust

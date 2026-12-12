@@ -15,6 +15,10 @@ tags:
 summary:
   ja: AWSのサーバーレスなワークフローオーケストレーションサービス。Amazon States Language（JSON）で状態遷移を定義し、Lambda・ECS・DynamoDB・SQS・Bedrockなど多数のAWSサービスを直接呼び出して、分岐・並列・リトライ・Mapを組める。Standard（最長1年）とExpressがあり、Workflow Studioで編集可。従量課金。
   en: Visual workflows for distributed applications.
+useCases:
+  - Lambdaなど複数のAWSサービスの呼び出しを分岐やリトライ付きでつなぎたいとき
+  - サーバーを持たずに長時間の業務フローをAWS上で動かしたいとき
+  - 大量のデータをMapで並列に処理したいとき
 links:
   website: https://aws.amazon.com/step-functions/
   docs: https://docs.aws.amazon.com/step-functions/

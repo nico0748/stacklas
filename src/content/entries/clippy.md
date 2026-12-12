@@ -14,6 +14,10 @@ icon: devicon:rust/rust-original.svg
 summary:
   ja: Rustの公式Linter。800以上のルールで、よくある誤り・非効率な書き方・慣用的でないコードを指摘する。rustupのコンポーネントとして配布され、cargo clippyで実行し、一部は--fixで自動修正できる。
   en: A bunch of lints to catch common mistakes and improve your Rust code.
+useCases:
+  - Rust の慣用的でない書き方や非効率なコードを指摘してほしいとき
+  - Rust の学習中によくある誤りに気づきたいとき
+  - CI で Rust コードの品質を自動チェックしたいとき
 links:
   website: https://doc.rust-lang.org/clippy/
   repo: https://github.com/rust-lang/rust-clippy

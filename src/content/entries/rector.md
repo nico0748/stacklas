@@ -13,6 +13,10 @@ tags:
 summary:
   ja: PHPコードを自動でリファクタリング・アップグレードするツール。PHPのバージョンアップやLaravel・Symfony・PHPUnitの移行に必要な書き換え、デッドコード削除などをルールセットで一括適用する。開発元は有料の移行支援も提供している。
   en: Instant upgrades and automated refactoring of any PHP code.
+useCases:
+  - PHP のバージョンアップに伴う書き換えを自動化したいとき
+  - Laravel や Symfony の移行で必要なコード修正を一括適用したいとき
+  - レガシーな PHP コードのデッドコードを自動で削除したいとき
 links:
   website: https://getrector.com/
   repo: https://github.com/rectorphp/rector

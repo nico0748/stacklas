@@ -11,6 +11,10 @@ icon: devicon:bun/bun-original.svg
 summary:
   ja: Zigで書かれた高速なJavaScript/TypeScriptランタイム。パッケージマネージャ・バンドラ・テストランナーを1つに統合している。
   en: Fast all-in-one JavaScript runtime and toolkit.
+useCases:
+  - TypeScriptを設定なしでそのまま実行したいとき
+  - パッケージ管理・バンドル・テストを1つのツールで済ませたいとき
+  - Node.jsより速いパッケージのインストールやテストを使いたいとき
 links:
   website: https://bun.sh/
   repo: https://github.com/oven-sh/bun

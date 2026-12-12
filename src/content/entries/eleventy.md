@@ -18,6 +18,10 @@ icon: devicon:eleventy/eleventy-original.svg
 summary:
   ja: JavaScript製のシンプルな静的サイトジェネレーター（11ty）。Markdown・Nunjucks・Liquidなど複数のテンプレート言語を混在でき、クライアントJSを出力しない。Font Awesome傘下で2026年に「Build Awesome」へ改称中（安定版は@11ty/eleventy 3.x）。
   en: A simpler static site generator.
+useCases:
+  - 複数のテンプレート言語を混ぜて静的サイトを作りたいとき
+  - クライアント JS を出さないシンプルなブログを作りたいとき
+  - Node.js 環境で軽量な静的サイトジェネレーターを使いたいとき
 links:
   website: https://www.11ty.dev/
   repo: https://github.com/11ty/buildawesome

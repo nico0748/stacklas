@@ -14,6 +14,10 @@ tags:
 summary:
   ja: 日本製のSaaS型ヘッドレスCMS。管理画面・ドキュメント・サポートが日本語で完結し、APIスキーマを画面で定義するとREST APIで配信できる。国内のコーポレートサイトやメディアで採用が多い。無料のHobbyプランと有料プランがある。
   en: A Japanese headless CMS (SaaS) for delivering content via API.
+useCases:
+  - 日本語の管理画面でクライアントにサイト更新を任せたいとき
+  - コーポレートサイトのお知らせやブログを API で配信したいとき
+  - サーバーを持たずに Next.js などから記事データを取得したいとき
 links:
   website: https://microcms.io/
   docs: https://document.microcms.io/

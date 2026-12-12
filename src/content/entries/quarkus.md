@@ -15,6 +15,10 @@ icon: devicon:quarkus/quarkus-original.svg
 summary:
   ja: Red Hat発の、コンテナ・Kubernetes向けに最適化されたJavaフレームワーク。ビルド時に多くの処理を済ませて起動を高速化し、GraalVMでネイティブバイナリにもできる。Jakarta EE・MicroProfileのAPIを使い、ライブリロード付きの開発モードを備える。
   en: Supersonic Subatomic Java.
+useCases:
+  - Kubernetes 上で起動の速い Java のコンテナを動かしたいとき
+  - Jakarta EE や MicroProfile の知識を活かしてクラウド向けに作りたいとき
+  - ライブリロードで Java の開発サイクルを速くしたいとき
 links:
   website: https://quarkus.io/
   repo: https://github.com/quarkusio/quarkus

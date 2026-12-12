@@ -14,6 +14,10 @@ icon: devicon:ifttt/ifttt-original.svg
 summary:
   ja: 「もし○○なら△△する」という Applet で Web サービス・スマートホーム機器・スマホの機能をつなぐ、個人向け自動化サービスの草分け。Webhooks サービスを使えば任意の HTTP リクエストから Applet を起動できる。無料プランは作れる Applet 数が少なく、複数アクションやフィルターコード（JavaScript）は有料プラン。
   en: Automation service that connects apps and devices with Applets.
+useCases:
+  - スマートホーム機器とスマホの機能を手軽に連携させたいとき
+  - SNS の投稿や天気などをきっかけに個人的な自動化をしたいとき
+  - Webhooks で自作スクリプトから Applet を起動したいとき
 links:
   website: https://ifttt.com/
   docs: https://ifttt.com/docs

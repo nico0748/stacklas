@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Vue 3向けのデスクトップ用UIコンポーネントライブラリ（Vue 2用Element UIの後継）。テーブル・フォーム・ツリー・日付選択など管理画面向けの部品が揃い、中国や日本の業務システムで広く使われている。
   en: A Vue 3 based component library for designers and developers.
+useCases:
+  - Vue 3 で業務システムの管理画面を作りたいとき
+  - Element UI の Vue 2 アプリを Vue 3 へ移行したいとき
+  - テーブルや日付選択が多い画面を素早く作りたいとき
 links:
   website: https://element-plus.org/
   repo: https://github.com/element-plus/element-plus

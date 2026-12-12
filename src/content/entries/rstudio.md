@@ -16,6 +16,10 @@ icon: devicon:rstudio/rstudio-original.svg
 summary:
   ja: Posit（旧RStudio社）のR言語向け統合開発環境。エディタ、Rコンソール、変数・履歴、プロット・ヘルプのペインを1画面にまとめ、R Markdown・Quarto、パッケージ開発、Shinyアプリのプレビュー、デバッガを備える。統計・データ分析の教育や研究で定番。デスクトップ版とブラウザから使うServer版があり、オープンソース版はAGPL-3.0、商用のPro版もある。後継の多言語IDEとしてPositronも開発されている。
   en: An integrated development environment for R and Python.
+useCases:
+  - R で統計解析やデータ分析をしたいとき
+  - R Markdown や Quarto で分析レポートを作りたいとき
+  - Shiny アプリや R パッケージを開発したいとき
 links:
   website: https://posit.co/products/open-source/rstudio/
   repo: https://github.com/rstudio/rstudio

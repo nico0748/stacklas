@@ -13,6 +13,10 @@ icon: si:langchain
 summary:
   ja: LangChain 社の LLM アプリ向けトレース・評価・プロンプト管理プラットフォーム。LangChain / LangGraph と環境変数だけで連携し、フレームワーク無しでも SDK で使える。SDK は MIT だがサービスはプロプライエタリ（セルフホストは Enterprise プラン）。
   en: Platform for tracing, evaluating, and monitoring LLM applications and agents.
+useCases:
+  - LangChainやLangGraphのアプリを環境変数だけでトレースしたいとき
+  - 評価用データセットでLLMアプリの回帰テストを回したいとき
+  - プロンプトをチームで管理・改善したいとき
 links:
   website: https://www.langchain.com/langsmith
   repo: https://github.com/langchain-ai/langsmith-sdk

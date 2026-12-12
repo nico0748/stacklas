@@ -13,6 +13,10 @@ icon: si:oxc
 summary:
   ja: Oxc（VoidZero）プロジェクトのRust製フォーマッタ。Prettierと互換の出力を目標にし、JS/TS・JSON・YAML・CSS・Markdown・Vueなどに対応しつつ数十倍高速。2026年2月にベータとなり、Prettier・Biomeの設定からの移行コマンドを備える。Vite+にも統合されている。
   en: A Prettier-compatible code formatter written in Rust, part of the Oxc project.
+useCases:
+  - Prettier 互換の出力のまま整形を大幅に高速化したいとき
+  - Prettier や Biome の設定から移行コマンドで乗り換えたいとき
+  - Vite+ を使うプロジェクトで整形をまとめて扱いたいとき
 links:
   website: https://oxc.rs/docs/guide/usage/formatter
   repo: https://github.com/oxc-project/oxc

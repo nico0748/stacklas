@@ -14,6 +14,10 @@ icon: devicon:jaegertracing/jaegertracing-original.svg
 summary:
   ja: 分散トレーシングの収集・保存・可視化基盤。v2 は OpenTelemetry Collector ベースになり OTLP をネイティブに受信する（v1 は 2025 年末でサポート終了）。CNCF Graduated、Apache-2.0。
   en: Open source, distributed tracing platform.
+useCases:
+  - マイクロサービス間のリクエストの流れをトレースで可視化したいとき
+  - OpenTelemetry で計装したアプリのトレースを OSS で保存したいとき
+  - ローカル開発で手軽に分散トレースを確認したいとき
 links:
   website: https://www.jaegertracing.io/
   repo: https://github.com/jaegertracing/jaeger

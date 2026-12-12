@@ -15,6 +15,10 @@ tags:
 summary:
   ja: LLM・VLM・拡散モデル向けの高速な推論・サービングフレームワーク。RadixAttentionによるプレフィックスキャッシュ、連続バッチ、投機的デコード、構造化出力、Prefill-Decode分離を備え、OpenAI互換APIを提供する。NVIDIA・AMD・TPUなど幅広いハードに対応し、vLLMと並ぶ定番。LMSYS発、Apache-2.0。
   en: SGLang is a fast serving framework for large language models and vision language models.
+useCases:
+  - GPUサーバーで大量のリクエストを高速にさばくLLM推論基盤が欲しいとき
+  - 共通プレフィックスの多いプロンプトをキャッシュで効率化したいとき
+  - AMDやTPUなどNVIDIA以外のハードでもLLMを提供したいとき
 links:
   website: https://www.sglang.io/
   repo: https://github.com/sgl-project/sglang

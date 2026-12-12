@@ -13,6 +13,10 @@ icon: devicon:nodejs/nodejs-original.svg
 summary:
   ja: V8エンジン上で動くJavaScriptランタイム。サーバーサイドJavaScriptとフロントエンドのツールチェーンの基盤。
   en: JavaScript runtime built on V8.
+useCases:
+  - JavaScriptでWebサーバーやAPIを書きたいとき
+  - フロントエンドのビルドツールやnpmパッケージを動かしたいとき
+  - JavaScriptでCLIツールを作りたいとき
 links:
   website: https://nodejs.org/
   repo: https://github.com/nodejs/node

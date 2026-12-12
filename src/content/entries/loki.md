@@ -16,6 +16,10 @@ icon: devicon:grafanaloki/grafanaloki-original.svg
 summary:
   ja: ラベルだけをインデックスする軽量なログ集約システム。Prometheus 風のラベルと LogQL で検索し、Grafana で可視化する。AGPLv3。収集エージェントは Promtail から Grafana Alloy へ移行（Promtail は 2026 年 3 月で EOL）。
   en: Like Prometheus, but for logs.
+useCases:
+  - Grafana で既にメトリクスを見ていてログも同じ画面で扱いたいとき
+  - 全文インデックスを作らずにログ保存コストを抑えたいとき
+  - Kubernetes の Pod ログをラベルで絞り込んで調べたいとき
 links:
   website: https://grafana.com/oss/loki/
   repo: https://github.com/grafana/loki

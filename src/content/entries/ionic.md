@@ -18,6 +18,10 @@ icon: devicon:ionic/ionic-original.svg
 summary:
   ja: Web Componentsで作られたモバイル向けUIツールキット。iOS・Android風の見た目に自動で切り替わるコンポーネントを持ち、Angular・React・Vueから使える。ネイティブアプリ化はCapacitorと組み合わせて行う。
   en: A powerful cross-platform UI toolkit for building native-quality iOS, Android, and Progressive Web Apps with HTML, CSS, and JavaScript.
+useCases:
+  - Web 技術でモバイルアプリの UI を作りたいとき
+  - iOS と Android で自然な見た目の画面を 1 つのコードで作りたいとき
+  - Capacitor と組み合わせてネイティブアプリ化したいとき
 links:
   website: https://ionicframework.com/
   repo: https://github.com/ionic-team/ionic-framework

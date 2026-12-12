@@ -11,6 +11,10 @@ icon: devicon:nuxt/nuxt-original.svg
 summary:
   ja: Vueベースのフルスタックフレームワーク。ファイルベースルーティング、SSR、自動インポートなどを提供する。
   en: Full-stack Vue framework.
+useCases:
+  - Vue で SSR や SSG のサイトを作りたいとき
+  - ファイルベースルーティングで Vue アプリの構成を楽にしたいとき
+  - 自動インポートで Vue の定型コードを減らしたいとき
 links:
   website: https://nuxt.com/
   repo: https://github.com/nuxt/nuxt

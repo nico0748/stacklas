@@ -11,6 +11,10 @@ icon: devicon:phpstorm/phpstorm-original.svg
 summary:
   ja: JetBrainsのPHP向け統合開発環境。PHPの補完・リファクタリング・静的検査に加え、Laravel・Symfony・WordPressの支援、Composer、PHPUnit・Pest、Xdebugによるデバッグ、PHPStan・Psalm連携、データベース・HTML/JavaScriptのツールを備える。有料のサブスクリプション製品。JetBrains AIを統合。
   en: The PHP IDE.
+useCases:
+  - Laravel や Symfony のプロジェクトを強力な補完で開発したいとき
+  - Xdebug で PHP のステップ実行デバッグをしたいとき
+  - PHPStan や Composer を IDE に統合して使いたいとき
 links:
   website: https://www.jetbrains.com/phpstorm/
   docs: https://www.jetbrains.com/help/phpstorm/

@@ -11,6 +11,9 @@ icon: si:esbuild
 summary:
   ja: esbuildベースでTypeScriptライブラリを設定なしにバンドルするツール。ESM/CJSの同時出力と型定義生成ができる。現在は積極的にメンテされておらず、公式READMEは後継のtsdown（Rolldownベース）への移行を推奨している。
   en: Bundle your TypeScript library with no config, powered by esbuild.
+useCases:
+  - 既存の tsup 設定のライブラリのビルドを保守したいとき
+  - TypeScript ライブラリを設定なしで ESM/CJS 出力したいとき
 links:
   website: https://tsup.egoist.dev/
   repo: https://github.com/egoist/tsup

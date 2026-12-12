@@ -16,6 +16,10 @@ icon: si:convex
 summary:
   ja: TypeScriptでクエリ・ミューテーション関数を書くリアクティブなバックエンド（DB・サーバー関数・ファイル保存・スケジューラー）。クエリ結果はクライアントへ自動でリアルタイム反映される。マネージド版のほかバックエンドをセルフホストでき、ライセンスは2年後にApache-2.0へ移行するFSL-1.1。
   en: The open-source reactive database for app developers.
+useCases:
+  - DB の変更をクライアントへ自動でリアルタイム反映させたいとき
+  - バックエンドの関数とクエリを TypeScript だけで書きたいとき
+  - スケジュール実行やファイル保存込みのバックエンドを手早く用意したいとき
 links:
   website: https://www.convex.dev/
   repo: https://github.com/convex/convex-backend

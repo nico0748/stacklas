@@ -12,6 +12,10 @@ tags:
 summary:
   ja: インデントの種類・幅、改行コード、文字コード、末尾の改行などをエディタ間で統一するための設定ファイル（.editorconfig）の仕様。JetBrains IDE・Visual Studio・Neovimなどは標準対応し、VS Codeは拡張機能で対応する。Prettierやshfmtなど多くのフォーマッタも読み取る。
   en: Helps maintain consistent coding styles across various editors and IDEs.
+useCases:
+  - インデントや改行コードをエディタの違いを超えて統一したいとき
+  - チームメンバーが違う IDE を使っていても基本の書式を揃えたいとき
+  - フォーマッタとエディタで同じインデント設定を共有したいとき
 links:
   website: https://editorconfig.org/
   repo: https://github.com/editorconfig/editorconfig

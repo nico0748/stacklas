@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 小さく覚えやすいターミナル用テキストエディタ（C製、GPL-3.0）。画面下部に操作キーが常に表示され、モードのないシンプルな操作で設定ファイルの編集やコミットメッセージの入力に向く。多くのLinuxディストリビューションで既定のエディタとして入っている。構文ハイライト、検索・置換、取り消しに対応。
   en: GNU nano, a small and friendly text editor.
+useCases:
+  - サーバーの設定ファイルを最小限の操作でサッと直したいとき
+  - Git のコミットメッセージをモードなしのエディタで書きたいとき
+  - ターミナル初心者がまず使えるエディタが必要なとき
 links:
   website: https://www.nano-editor.org/
   docs: https://www.nano-editor.org/docs.php

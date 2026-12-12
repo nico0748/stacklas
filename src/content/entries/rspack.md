@@ -10,6 +10,10 @@ tags:
 summary:
   ja: ByteDance製のRust製バンドラ。webpackとほぼ互換のAPI・ローダー・プラグインを持ち、既存webpackプロジェクトを少ない変更で高速化できる。上位ツールにRsbuild・Rspressがある。
   en: Fast Rust-based web bundler with a webpack-compatible API.
+useCases:
+  - 既存の webpack 設定をほぼそのまま使ってビルドを高速化したいとき
+  - webpack のローダーやプラグイン資産を活かしたいとき
+  - 大規模なフロントエンドのビルド時間を短くしたいとき
 links:
   website: https://rspack.rs/
   repo: https://github.com/web-infra-dev/rspack

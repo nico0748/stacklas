@@ -11,6 +11,10 @@ icon: devicon:eslint/eslint-original.svg
 summary:
   ja: JavaScript/TypeScriptの定番Linter。ルールとプラグインでバグや好ましくない書き方を検出する。v9からFlat Config（eslint.config.js）が標準。
   en: Pluggable JavaScript linter.
+useCases:
+  - JavaScript や TypeScript のバグになりやすい書き方を検出したいとき
+  - React などのフレームワーク向けルールをプラグインで追加したいとき
+  - チーム独自のコーディングルールを自作して強制したいとき
 links:
   website: https://eslint.org/
   repo: https://github.com/eslint/eslint

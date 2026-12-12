@@ -10,6 +10,10 @@ icon: devicon:postgresql/postgresql-original.svg
 summary:
   ja: PostgreSQLにベクトル型と近傍検索を追加する拡張機能。既存のPostgreSQLでRAGなどの埋め込み検索ができる。
   en: Vector similarity search for Postgres.
+useCases:
+  - 既存の PostgreSQL に埋め込み検索を追加したいとき
+  - ベクトル DB を別に立てずに RAG を実装したいとき
+  - 業務データとベクトルを同じ SQL で結合して検索したいとき
 links:
   repo: https://github.com/pgvector/pgvector
 sources:

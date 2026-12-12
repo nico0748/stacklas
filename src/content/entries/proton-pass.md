@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Proton Mail・Proton VPN を手がけるスイスの Proton のパスワードマネージャ。エンドツーエンド暗号化で、メールアドレスを隠すエイリアス、パスキー、2FA コードの保存に対応し、Proton Pass CLI では pass:// 参照によるシークレットの注入もできる。クライアントアプリと CLI はオープンソース（GPL-3.0）。無料プランあり。
   en: End-to-end encrypted password manager by Proton.
+useCases:
+  - サービス登録時にメールアドレスをエイリアスで隠したいとき
+  - Proton Mail を使っていてパスワード管理も同じアカウントで揃えたいとき
+  - 2FA コードやパスキーもまとめて管理したいとき
 links:
   website: https://proton.me/pass
   repo: https://github.com/protonpass/pass-cli

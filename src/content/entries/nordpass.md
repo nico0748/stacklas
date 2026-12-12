@@ -11,6 +11,10 @@ tags:
 summary:
   ja: NordVPN と同じ Nord Security 製のパスワードマネージャ。XChaCha20 による暗号化、パスキー、データ漏えいスキャナー、パスワードの健全性チェック、メールマスクを備え、企業向けの NordPass Business では共有フォルダ・グループ管理・SSO などが使える。無料プランは同時にログインできるセッションが1つに限られる。プロプライエタリ。
   en: Password manager by Nord Security.
+useCases:
+  - 個人で漏えいチェック付きのパスワードマネージャを使いたいとき
+  - メールマスクで登録用のメールアドレスを隠したいとき
+  - 小規模な企業で共有フォルダ付きのパスワード管理を導入したいとき
 links:
   website: https://nordpass.com/
   docs: https://support.nordpass.com/

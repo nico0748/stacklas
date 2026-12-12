@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Grafana Labs 製の分散トレーシングバックエンド。トレースを S3／GCS などのオブジェクトストレージに Parquet で保存するだけなので大量のトレースを安価に保持でき、TraceQL で検索・集計し、トレースからメトリクスやサービスグラフも生成できる。OTLP・Jaeger・Zipkin 形式を受信。3.0（2026年）で ingester を廃止し、分散構成は Kafka 互換キューを使う新アーキテクチャになった。AGPLv3。
   en: High volume, minimal dependency distributed tracing backend.
+useCases:
+  - 大量のトレースをオブジェクトストレージに安く保存したいとき
+  - TraceQL でトレースを条件検索・集計したいとき
+  - Grafana 上でログやメトリクスからトレースへ移動したいとき
 links:
   website: https://grafana.com/oss/tempo/
   repo: https://github.com/grafana/tempo

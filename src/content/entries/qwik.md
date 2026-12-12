@@ -17,6 +17,9 @@ icon: devicon:qwik/qwik-original.svg
 summary:
   ja: 「リジューマビリティ」でハイドレーションを省き、操作されたときに必要なJavaScriptだけを遅延ロードするWebフレームワーク。ルーティング・SSRはQwik City（v2ではQwik Router）が担う。v2はパッケージ名が@qwik.dev/coreに変わり、2026年12月時点でRC段階。
   en: Instant-loading web apps, without effort.
+useCases:
+  - ハイドレーションを省いて初期表示を速くしたいとき
+  - 大規模なページでも読み込む JavaScript を最小限にしたいとき
 links:
   website: https://qwik.dev/
   repo: https://github.com/QwikDev/qwik

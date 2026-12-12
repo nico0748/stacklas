@@ -14,6 +14,10 @@ icon: si:vaultwarden
 summary:
   ja: Rust で書かれた Bitwarden 互換の非公式サーバー実装（旧 bitwarden_rs）。公式サーバーより軽量で SQLite でも動き、Bitwarden の公式クライアント（ブラウザ拡張・アプリ・CLI）からそのまま使える。組織・共有・2FA・Send・緊急アクセスなどに対応し、自宅サーバーや小規模組織のセルフホストで人気。Bitwarden 社とは無関係。AGPL-3.0。
   en: Unofficial Bitwarden compatible server written in Rust, formerly known as bitwarden_rs.
+useCases:
+  - 自宅サーバーで軽量な Bitwarden 互換サーバーを動かしたいとき
+  - Bitwarden の公式アプリを使いつつ保管庫を自前で持ちたいとき
+  - 少ないメモリの VPS や Raspberry Pi でパスワード管理を運用したいとき
 links:
   repo: https://github.com/dani-garcia/vaultwarden
   docs: https://github.com/dani-garcia/vaultwarden/wiki

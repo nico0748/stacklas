@@ -12,6 +12,10 @@ icon: si:codacy
 summary:
   ja: コード品質・セキュリティを自動レビューするSaaS。ESLint・PMD・Semgrepなどの既存ツールを内部でまとめて実行し、プルリクエストへの指摘、カバレッジ・重複・複雑度の推移、品質ゲートを提供する。OSSや小規模チーム向けの無料プランがある。
   en: Automated code review and code quality platform.
+useCases:
+  - 複数の Linter の結果を PR ごとにまとめて確認したいとき
+  - カバレッジや重複・複雑度の推移をダッシュボードで追いたいとき
+  - 品質ゲートで基準を下回る PR のマージを防ぎたいとき
 links:
   website: https://www.codacy.com/
   repo: https://github.com/codacy/codacy-cli-v2

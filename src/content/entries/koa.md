@@ -14,6 +14,10 @@ icon: si:koa
 summary:
   ja: Expressの開発チームが作った、async/awaitベースの小さなNode.jsのWebフレームワーク。コアにはルーターすら含まず、ミドルウェアを「玉ねぎ型」に重ねて組み立てる。ルーティングは@koa/routerなど別パッケージで足す。
   en: Expressive middleware for Node.js using ES2017 async functions.
+useCases:
+  - async/await 前提のミドルウェアで Node.js のサーバーを組みたいとき
+  - ルーターなど必要な機能だけを自分で選んで足したいとき
+  - Express より薄いコアの上に独自のフレームワークを作りたいとき
 links:
   website: https://koajs.com/
   repo: https://github.com/koajs/koa

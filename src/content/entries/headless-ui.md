@@ -15,6 +15,10 @@ icon: si:headlessui
 summary:
   ja: Tailwind CSSの開発元（Tailwind Labs）が作る、スタイルを持たないアクセシブルなUIコンポーネント集。Menu・Listbox・Combobox・Dialog・Tabsなどの振る舞いとキーボード操作だけを提供し、見た目はTailwindのクラスで付ける。React版とVue版がある。
   en: Completely unstyled, fully accessible UI components, designed to integrate beautifully with Tailwind CSS.
+useCases:
+  - Tailwind CSS で見た目を付けるアクセシブルなメニューやダイアログを作りたいとき
+  - Vue でもヘッドレスな UI 部品を使いたいとき
+  - キーボード操作に対応したコンボボックスを手早く作りたいとき
 links:
   website: https://headlessui.com/
   repo: https://github.com/tailwindlabs/headlessui

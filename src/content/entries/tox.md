@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Pythonプロジェクトを複数のPythonバージョン・依存の組み合わせでテストするための自動化ツール。tox.toml / tox.ini / pyproject.tomlに環境を宣言的に書く。tox-uvプラグインで環境作成を高速化できる。
   en: Command line driven CI frontend and development task automation tool.
+useCases:
+  - Pythonライブラリを複数バージョンのPythonでテストしたいとき
+  - 依存ライブラリの組み合わせごとにテスト環境を分けたいとき
+  - テスト環境の定義を設定ファイルで宣言的に管理したいとき
 links:
   website: https://tox.wiki/
   repo: https://github.com/tox-dev/tox

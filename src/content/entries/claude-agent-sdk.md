@@ -11,6 +11,10 @@ icon: devicon:claude/claude-original.svg
 summary:
   ja: Claude Codeを支えるエージェントの仕組みをライブラリとして使えるAnthropicのSDK。ツール実行、ファイル操作、MCP連携を備えたエージェントを作れる。Python版とTypeScript版がある。
   en: Build agents on the same harness that powers Claude Code.
+useCases:
+  - Claude Codeと同じ仕組みのエージェントを自作アプリに組み込みたいとき
+  - ファイル操作やコマンド実行をするエージェントをPythonで作りたいとき
+  - MCP連携付きのエージェントをTypeScriptで作りたいとき
 links:
   website: https://code.claude.com/docs/en/agent-sdk/overview
   repo: https://github.com/anthropics/claude-agent-sdk-python

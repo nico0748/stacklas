@@ -17,6 +17,10 @@ tags:
 summary:
   ja: Boundary製の、LLM関数を型付きで定義するDSLとツールチェーン。.bamlファイルにクラスとプロンプト付き関数を書き、baml-cli generate でPython・TypeScript・Go・Rubyなどの型付きクライアントを生成する。崩れたJSONを型に合わせて直すパーサ、テスト、エディタ拡張を備える。Apache-2.0。
   en: The programming language for agents.
+useCases:
+  - LLMの入出力を型付き関数として定義したいとき
+  - 崩れたJSONを返すLLMの出力を型どおりに受け取りたいとき
+  - 同じプロンプト定義からPythonとTypeScriptのクライアントを生成したいとき
 links:
   website: https://www.boundaryml.com/
   repo: https://github.com/BoundaryML/baml

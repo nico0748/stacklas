@@ -16,6 +16,10 @@ tags:
 summary:
   ja: AWS のメトリクス・ログ・アラーム・ダッシュボードを担う監視サービス。EC2・Lambda・RDS など各サービスのメトリクスとログが自動で集まり、Logs Insights のクエリ、Application Signals（APM）、Synthetics、RUM も提供する。従量課金で、ログの取り込み量とカスタムメトリクス数がコストの中心。
   en: Observe and monitor resources and applications on AWS, on premises, and on other clouds.
+useCases:
+  - EC2 や Lambda のメトリクスとログを追加設定なしで確認したいとき
+  - AWS リソースの異常をアラームで検知して通知したいとき
+  - Logs Insights のクエリで Lambda のエラーログを調べたいとき
 links:
   website: https://aws.amazon.com/cloudwatch/
   docs: https://docs.aws.amazon.com/cloudwatch/

@@ -12,6 +12,10 @@ icon: si:qdrant
 summary:
   ja: Rust製のベクトルデータベース。フィルタつき近傍検索が得意で、セルフホストとクラウド版がある。
   en: Vector database and similarity search engine written in Rust.
+useCases:
+  - メタデータで絞り込みながらベクトル検索をしたいとき
+  - Docker で手軽にセルフホストできるベクトル DB が欲しいとき
+  - セルフホストとマネージドクラウドを状況で使い分けたいとき
 links:
   website: https://qdrant.tech/
   repo: https://github.com/qdrant/qdrant

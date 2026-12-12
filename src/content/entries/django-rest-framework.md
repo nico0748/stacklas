@@ -15,6 +15,10 @@ icon: devicon:djangorest/djangorest-original.svg
 summary:
   ja: DjangoでREST APIを作るための定番ツールキット。シリアライザー・ViewSet・ルーターでモデルからCRUD APIを短く書け、認証・権限・ページング・ブラウズ可能なAPI画面を標準で備える。
   en: Web APIs for Django, made easy.
+useCases:
+  - 既存の Django アプリのモデルから REST API を作りたいとき
+  - ブラウザで API を試せる画面付きで開発したいとき
+  - 認証・権限・ページングを標準機能で揃えたいとき
 links:
   website: https://www.django-rest-framework.org/
   repo: https://github.com/encode/django-rest-framework

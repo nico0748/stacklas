@@ -15,6 +15,9 @@ icon: devicon:gatsby/gatsby-original.svg
 summary:
   ja: React製の静的サイトジェネレーター。GraphQLのデータ層で各種CMS・Markdownなどからページを生成する。2023年にNetlifyが買収して以降は新機能開発がほぼ止まり、セキュリティ修正・依存更新中心の保守状態。既存サイトでは今も多く使われるが、新規ではAstroやNext.jsが選ばれることが多い。
   en: React-based framework for building static websites.
+useCases:
+  - 既存の Gatsby 製サイトを保守したいとき
+  - Gatsby から Astro や Next.js への移行を検討したいとき
 links:
   website: https://www.gatsbyjs.com/
   repo: https://github.com/gatsbyjs/gatsby

@@ -16,6 +16,10 @@ tags:
 summary:
   ja: TypeScript でバックグラウンドジョブ・長時間タスク・AI エージェントのワークフローを書くための基盤。タスクを自社のコードベースに書いて CLI でデプロイすると、マネージドな実行環境でタイムアウトなし・リトライ・キュー・スケジュール・リアルタイム監視付きで動く。現行は v4。マネージドクラウド（無料枠あり）のほか Docker・Kubernetes でセルフホストできる。リポジトリは Apache-2.0（SDK パッケージは MIT）。
   en: Open-source platform for building background jobs and AI workflows in TypeScript.
+useCases:
+  - TypeScriptでタイムアウトのない長時間タスクを動かしたいとき
+  - AIエージェントの処理をリトライ付きのバックグラウンドジョブにしたいとき
+  - ジョブの進捗をリアルタイムにフロントエンドへ表示したいとき
 links:
   website: https://trigger.dev/
   repo: https://github.com/triggerdotdev/trigger.dev

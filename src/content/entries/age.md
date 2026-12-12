@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Filippo Valsorda らによるシンプルで現代的なファイル暗号化ツール・形式・Go ライブラリ。短い公開鍵（age1...）や SSH 鍵、パスフレーズで暗号化でき、設定項目を持たない。SOPS・fnox・chezmoi などで鍵の方式として広く使われる。v1.3 からポスト量子鍵（age1pq...）を標準でサポートし、v1.4 では従来の X25519 鍵の使用に警告を出す。BSD-3-Clause（Rust 実装の rage もある）。
   en: A simple, modern and secure file encryption tool, format, and Go library.
+useCases:
+  - ファイルを公開鍵やパスフレーズで手軽に暗号化したいとき
+  - GPG の複雑な鍵管理を避けてシンプルに暗号化したいとき
+  - SOPS や chezmoi で使う暗号鍵の方式を選びたいとき
 links:
   website: https://age-encryption.org/
   repo: https://github.com/FiloSottile/age

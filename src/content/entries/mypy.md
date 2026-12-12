@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Pythonの型ヒントを静的に検査する元祖の型チェッカー。段階的型付けに対応し、プラグインやデーモンモード（dmypy）も備える。
   en: Optional static typing for Python.
+useCases:
+  - Python の型ヒントを静的に検査して型エラーを防ぎたいとき
+  - 型ヒントのない既存コードに段階的に型を導入したいとき
+  - Django などのプラグインを使って型チェックを補強したいとき
 links:
   website: https://www.mypy-lang.org/
   repo: https://github.com/python/mypy

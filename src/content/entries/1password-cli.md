@@ -13,6 +13,10 @@ icon: si:1password
 summary:
   ja: 1Password の公式 CLI（op）。op:// 参照で .env や設定ファイルにシークレットを書かずに済み、op run・op inject で実行時に注入できる。デスクトップアプリ連携で生体認証によるサインイン、サービスアカウントで CI 利用が可能。1Password の契約が必要なプロプライエタリ製品。
   en: Bring 1Password to your terminal.
+useCases:
+  - .env に平文のシークレットを書かずに op run で注入したいとき
+  - 1Password に保管した値を設定ファイルのテンプレートへ埋め込みたいとき
+  - CI からサービスアカウントで 1Password のシークレットを取得したいとき
 links:
   website: https://developer.1password.com/docs/cli/
   docs: https://developer.1password.com/docs/cli/reference/

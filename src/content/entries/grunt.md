@@ -14,6 +14,9 @@ icon: devicon:grunt/grunt-original.svg
 summary:
   ja: 設定ベースのJavaScriptタスクランナーの元祖。Gruntfile.jsにプラグイン（grunt-contrib-*）の設定を書いて、圧縮・結合・Lintなどを実行する。新規採用はほぼなく保守中心だが、古いプロジェクトでは現役。
   en: The JavaScript Task Runner.
+useCases:
+  - Gruntで構築された既存のフロントエンドのビルドを保守するとき
+  - 設定ファイルだけで圧縮・結合などの定型処理を組みたいとき
 links:
   website: https://gruntjs.com/
   repo: https://github.com/gruntjs/grunt

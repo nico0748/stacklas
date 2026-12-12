@@ -9,6 +9,10 @@ category:
 summary:
   ja: WebAssembly・JavaScript・ネイティブ（C / LLVM経由）へコンパイルできる静的型付き言語。Rust風の構文に自動メモリ管理・パターンマッチを備え、ビルド・テスト（スナップショット）・整形・パッケージ管理をCLIの moon がまとめて担う。2026年時点ではまだ0.x系で、1.0に向けて構文の整理が続いている。
   en: A statically typed language and toolchain targeting WebAssembly, JavaScript and native.
+useCases:
+  - WebAssembly向けの小さく高速なプログラムを書きたいとき
+  - 1つのコードからWasm・JavaScript・ネイティブへ出力したいとき
+  - Rust風の構文で自動メモリ管理のある言語を試したいとき
 links:
   website: https://www.moonbitlang.com/
   repo: https://github.com/moonbitlang/core

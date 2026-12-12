@@ -10,6 +10,10 @@ tags:
 summary:
   ja: dotenv の作者による次世代 .env ツール。.env を公開鍵暗号で暗号化してリポジトリにコミットでき、dotenvx run で言語を問わず環境変数を注入する。複数環境（.env.production など）にも対応。BSD-3-Clause。
   en: A secure dotenv from the creator of dotenv.
+useCases:
+  - .env を暗号化したままリポジトリにコミットしたいとき
+  - 言語を問わず .env の値をコマンドに注入したいとき
+  - .env.production など複数環境の設定を使い分けたいとき
 links:
   website: https://dotenvx.com/
   repo: https://github.com/dotenvx/dotenvx

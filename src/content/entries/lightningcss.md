@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Parcelチーム製のRust製CSSパーサー兼変換・バンドル・ミニファイツール。対象ブラウザに合わせたベンダープレフィックス付与や新しい構文の変換、CSS Modulesに対応し、Vite（cssMinify・transformer）やParcelの内部で使われる。MPL-2.0ライセンス。
   en: An extremely fast CSS parser, transformer, bundler, and minifier.
+useCases:
+  - 対象ブラウザに合わせてベンダープレフィックスを自動で付けたいとき
+  - Vite で CSS の圧縮や変換を高速化したいとき
+  - 新しい CSS 構文を古いブラウザ向けに変換したいとき
 links:
   website: https://lightningcss.dev/
   repo: https://github.com/parcel-bundler/lightningcss

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Go製の宣言的なCLIバージョンマネージャ。aqua.yamlに書いたツール（gh・terraform・fzfなど）をプロジェクトごとに固定し、初回実行時に遅延インストールする。標準レジストリにより多数のツールをプラグイン無しで扱え、チェックサム検証やRenovateでの自動更新に対応。日本の企業での採用例が多い。
   en: Declarative CLI Version Manager written in Go.
+useCases:
+  - ghやterraformなどのCLIのバージョンをプロジェクトごとに固定したいとき
+  - CIで必要なCLIツールをチェックサム検証付きで導入したいとき
+  - Renovateで開発ツールのバージョン更新を自動化したいとき
 links:
   website: https://aquaproj.github.io/
   repo: https://github.com/aquaproj/aqua

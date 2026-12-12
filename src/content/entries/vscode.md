@@ -14,6 +14,10 @@ icon: devicon:vscode/vscode-original.svg
 summary:
   ja: Microsoft製の軽量で拡張性の高いコードエディタ。豊富な拡張機能、統合ターミナル、デバッガ、リモート開発を備える。
   en: Lightweight, extensible code editor.
+useCases:
+  - 1つのエディタで多くの言語を拡張機能で扱いたいとき
+  - Dev Containers や SSH のリモート環境で開発したいとき
+  - 統合ターミナルとデバッガを1画面で使いたいとき
 links:
   website: https://code.visualstudio.com/
   repo: https://github.com/microsoft/vscode

@@ -10,6 +10,10 @@ tags:
 summary:
   ja: ディレクトリに入ると .envrc を読み込んで環境変数を設定し、出ると元に戻すシェル拡張。プロジェクトごとの環境変数や PATH の切り替えに使う。.envrc は direnv allow で明示的に許可したものだけ実行される。MIT。
   en: Unclutter your .profile.
+useCases:
+  - プロジェクトのディレクトリに入ったときだけ環境変数を設定したいとき
+  - リポジトリごとに PATH やツールのバージョンを切り替えたいとき
+  - 複数の案件で異なるクラウドの認証設定を使い分けたいとき
 links:
   website: https://direnv.net/
   repo: https://github.com/direnv/direnv

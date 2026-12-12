@@ -14,6 +14,10 @@ icon: devicon:xcode/xcode-original.svg
 summary:
   ja: AppleのmacOS用統合開発環境。iOS・iPadOS・macOS・watchOS・tvOS・visionOS向けアプリをSwift・SwiftUI・Objective-Cで開発し、シミュレータ、Instruments（性能解析）、Interface Builder、署名・App Store提出までを扱う。Apple製OS向けアプリの配布には事実上必須。Xcode 26でChatGPT・Claudeなどを使うコーディング支援、26.3からClaude AgentやCodexを使うエージェント型コーディングに対応。Mac App Storeから無料で入手でき、プロプライエタリ。
   en: Apple's IDE for building apps for all Apple platforms.
+useCases:
+  - Swift と SwiftUI で iPhone アプリを開発したいとき
+  - Apple 製 OS 向けアプリを App Store に提出したいとき
+  - Instruments でアプリのメモリや性能を解析したいとき
 links:
   website: https://developer.apple.com/xcode/
   docs: https://developer.apple.com/documentation/xcode

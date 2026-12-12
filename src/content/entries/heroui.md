@@ -15,6 +15,10 @@ icon: si:heroui
 summary:
   ja: React AriaのアクセシビリティとTailwind CSS v4のスタイルを組み合わせたReact向けUIコンポーネントライブラリ（旧NextUI）。v3でProvider不要になり、Card.Headerのような複合コンポーネントAPIになった。ランタイムのCSS-in-JSを持たない。
   en: Beautiful, fast and modern React UI library.
+useCases:
+  - Tailwind CSS v4 で装飾された React の UI 部品を使いたいとき
+  - React Aria のアクセシビリティを活かした画面を作りたいとき
+  - 既存の NextUI アプリを移行したいとき
 links:
   website: https://heroui.com/
   repo: https://github.com/heroui-inc/heroui

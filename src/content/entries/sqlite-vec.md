@@ -14,6 +14,10 @@ tags:
 summary:
   ja: SQLiteにベクトル検索を追加する拡張機能。vec0 仮想テーブルに float・int8・バイナリのベクトルを格納してSQLでKNN検索でき、依存なしのC製でSQLiteが動く所（ブラウザのWASMやRaspberry Piも）で使える。sqlite-vss の後継。v1前のため破壊的変更あり。MIT/Apache-2.0のデュアル。
   en: An extremely small, "fast enough" vector search SQLite extension that runs anywhere!
+useCases:
+  - SQLite を使うアプリにベクトル検索を追加したいとき
+  - ブラウザの WASM や Raspberry Pi で埋め込み検索をしたいとき
+  - ローカルファーストのアプリで小規模な RAG を実装したいとき
 links:
   website: https://alexgarcia.xyz/sqlite-vec/
   repo: https://github.com/asg017/sqlite-vec

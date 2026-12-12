@@ -11,6 +11,10 @@ icon: si:rolldown
 summary:
   ja: VoidZero製のRust製JavaScript/TypeScriptバンドラ。Rollup互換のAPIとプラグインを持ちつつesbuild並みに高速。Vite 8の既定バンドラで、ライブラリ向けのtsdownもこれを基盤にする。
   en: Fast JavaScript/TypeScript bundler in Rust with Rollup-compatible API.
+useCases:
+  - Rollup のプラグインを活かしたままバンドルを高速化したいとき
+  - Vite 8 の本番ビルドの挙動を細かく調整したいとき
+  - Rust 製の高速なバンドラで JavaScript ライブラリをまとめたいとき
 links:
   website: https://rolldown.rs/
   repo: https://github.com/rolldown/rolldown

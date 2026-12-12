@@ -17,6 +17,10 @@ icon: si:icinga
 summary:
   ja: Nagios からフォークして生まれた監視ツール。独自の設定 DSL・apply ルールによる一括割り当て・マスター／サテライト／エージェントの分散監視・REST API を備え、Nagios 互換プラグインをそのまま使える。Web UI は Icinga Web、状態保存は Icinga DB。GPLv2。
   en: Monitoring system with a powerful configuration language, distributed setup and REST API.
+useCases:
+  - Nagios のプラグインを使いながら設定を apply ルールで一括管理したいとき
+  - 拠点ごとにサテライトを置いて分散監視したいとき
+  - REST API から監視対象を自動登録したいとき
 links:
   website: https://icinga.com/
   repo: https://github.com/Icinga/icinga2

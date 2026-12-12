@@ -15,6 +15,10 @@ icon: si:rubyonrails
 summary:
   ja: Ruby製のフルスタックWebフレームワーク。「設定より規約」でMVC・ORM（Active Record）・マイグレーション・ジョブ・WebSocketまで揃い、Hotwire（Turbo/Stimulus）でSPAなしの対話的UIを作れる。8系ではKamalによるデプロイやSolid Queue/Cacheが標準。
   en: Web-application framework that includes everything needed to create database-backed web applications.
+useCases:
+  - 少人数で Web サービスを素早く立ち上げたいとき
+  - Hotwire で SPA を作らずに対話的な画面を作りたいとき
+  - Kamal で自前のサーバーへ Rails アプリをデプロイしたいとき
 links:
   website: https://rubyonrails.org/
   repo: https://github.com/rails/rails

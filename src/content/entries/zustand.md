@@ -13,6 +13,10 @@ icon: devicon:zustand/zustand-original.svg
 summary:
   ja: フック1つでストアを作れる小さな状態管理ライブラリ。Providerが不要で、セレクターで必要な値だけを購読でき、ボイラープレートが少ない。Reduxより手軽な選択肢としてReactで広く使われている。
   en: Bear necessities for state management in React.
+useCases:
+  - Provider なしで React の状態を手軽に共有したいとき
+  - Redux より少ないコードでストアを作りたいとき
+  - セレクターで必要な値だけを購読したいとき
 links:
   website: https://zustand.docs.pmnd.rs/
   repo: https://github.com/pmndrs/zustand

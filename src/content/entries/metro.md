@@ -14,6 +14,9 @@ icon: si:metro
 summary:
   ja: React Native用のJavaScriptバンドラ。React NativeとExpoの開発サーバー・本番バンドル作成に標準で使われ、高速なリフレッシュとモバイル向けのアセット処理を行う。Meta製で、リポジトリはreact/metroに移管済み。
   en: The JavaScript bundler for React Native.
+useCases:
+  - React Native アプリのバンドル設定をカスタマイズしたいとき
+  - Expo の開発サーバーでアセットの解決を調整したいとき
 links:
   website: https://metrobundler.dev/
   repo: https://github.com/react/metro

@@ -16,6 +16,10 @@ icon: si:ghost
 summary:
   ja: Node.js製のブログ・メディア向け出版プラットフォーム。エディタ・テーマ・会員登録・有料購読・ニュースレター配信を標準で備え、Content APIでヘッドレスCMSとしても使える。セルフホストのほか公式のGhost(Pro)がある。MITライセンス。
   en: Independent technology for modern publishing, memberships, subscriptions and newsletters.
+useCases:
+  - 会員登録や有料購読付きのブログを運営したいとき
+  - ニュースレター配信とブログを1つのサービスで運用したいとき
+  - Content API でヘッドレス CMS としてブログ記事を配信したいとき
 links:
   website: https://ghost.org/
   repo: https://github.com/TryGhost/Ghost

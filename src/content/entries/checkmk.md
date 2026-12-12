@@ -18,6 +18,10 @@ icon: si:checkmk
 summary:
   ja: Nagios 互換のチェック基盤から発展したドイツ製の統合監視ソフト。エージェントや SNMP からサービスを自動検出（ディスカバリ）し、設定は Web UI で完結する。2026 年にエディション名が変わり、無償の OSS 版 Raw は「Checkmk Community」（GPLv2）、有償版は Pro／Ultimate／Cloud になった。
   en: Comprehensive IT monitoring for servers, networks, cloud, containers and applications.
+useCases:
+  - 多数のサーバーやネットワーク機器の監視項目を自動検出で登録したいとき
+  - 設定ファイルを書かずに Web UI だけで監視設定を完結させたいとき
+  - Nagios 互換のプラグイン資産を活かしつつ管理を楽にしたいとき
 links:
   website: https://checkmk.com/
   repo: https://github.com/Checkmk/checkmk

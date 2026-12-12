@@ -13,6 +13,9 @@ tags:
 summary:
   ja: Bashだけで書かれたシンプルなNode.jsバージョンマネージャ。サブシェルやシェル設定の書き換えを使わず、選んだバージョンを/usr/local（N_PREFIXで変更可）に直接インストールして切り替える。macOS・Linux向けで、Windowsはネイティブ非対応（WSLなら可）。
   en: Node.js version management, no subshells, no profile setup, no convoluted API, just simple.
+useCases:
+  - macOSやLinuxでNode.jsのバージョンを手軽に切り替えたいとき
+  - シェルの設定を書き換えずにNode.jsのバージョンを管理したいとき
 links:
   repo: https://github.com/tj/n
 sources:

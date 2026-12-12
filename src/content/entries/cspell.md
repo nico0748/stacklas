@@ -13,6 +13,10 @@ tags:
 summary:
   ja: ソースコード向けのスペルチェッカー。camelCaseやsnake_caseの識別子を単語に分解して検査し、プログラミング用語の辞書を多数備える。VS Code拡張「Code Spell Checker」として非常に広く使われ、同じ設定をCLIでCIに組み込める。
   en: A spell checker for code.
+useCases:
+  - camelCase の識別子を含めてコードのスペルミスを検出したいとき
+  - VS Code でタイポをリアルタイムに見つけたいとき
+  - エディタと同じスペルチェック設定を CI でも使いたいとき
 links:
   website: https://cspell.org/
   repo: https://github.com/streetsidesoftware/cspell

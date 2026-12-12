@@ -14,6 +14,10 @@ icon: devicon:threejs/threejs-original.svg
 summary:
   ja: ブラウザで3Dグラフィックスを描くためのJavaScriptライブラリ。シーン・カメラ・ライト・マテリアル・glTF読み込みなどを高水準APIで扱え、WebGLに加えてWebGPUレンダラーも持つ。ReactからはReact Three Fiberで使われることが多い。
   en: JavaScript 3D library.
+useCases:
+  - ブラウザで 3D のシーンやモデルを表示したいとき
+  - glTF の 3D モデルを Web ページに読み込みたいとき
+  - React Three Fiber で 3D 表現を React に組み込みたいとき
 links:
   website: https://threejs.org/
   repo: https://github.com/mrdoob/three.js

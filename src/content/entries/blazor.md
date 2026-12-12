@@ -15,6 +15,10 @@ icon: devicon:blazor/blazor-original.svg
 summary:
   ja: ASP.NET Coreに含まれる、C#とRazorでWeb UIを作るフレームワーク。コンポーネントをサーバー側（SignalR経由）でもWebAssemblyでブラウザ内でも動かせ、ページ単位で描画モードを選べる。JavaScriptを書かずに.NETでフロントエンドまで作りたい場合の定番。
   en: Build interactive web UIs using C# instead of JavaScript.
+useCases:
+  - JavaScript を書かずに C# でフロントエンドまで作りたいとき
+  - 既存の .NET 資産を活かして社内向け Web アプリを作りたいとき
+  - WebAssembly で C# のコードをブラウザで動かしたいとき
 links:
   website: https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor
   repo: https://github.com/dotnet/aspnetcore

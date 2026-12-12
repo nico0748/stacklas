@@ -17,6 +17,10 @@ icon: devicon:cloudflareworkers/cloudflareworkers-original.svg
 summary:
   ja: Cloudflare の世界中のエッジで JavaScript / TypeScript・WebAssembly を動かすサーバーレス基盤。V8 isolate で動くのでコールドスタートがほぼなく、fetch ハンドラーに Web 標準の Request / Response で書く。KV・D1（SQLite）・R2（オブジェクトストレージ）・Durable Objects・Queues・Workers AI をバインディングで使い、静的アセットの配信もできる。CLI は wrangler で、無料プランは1日10万リクエストまで。
   en: Serverless platform that runs code on Cloudflare's global network.
+useCases:
+  - コールドスタートを気にせずエッジで軽量なAPIを動かしたいとき
+  - D1やKVと組み合わせてサーバーレスなWebアプリを作りたいとき
+  - 既存サイトの前段でリクエストやレスポンスを書き換えたいとき
 links:
   website: https://workers.cloudflare.com/
   repo: https://github.com/cloudflare/workers-sdk

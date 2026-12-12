@@ -14,6 +14,10 @@ tags:
 summary:
   ja: SmartBear のエラー監視・アプリ安定性管理 SaaS。モバイル（iOS／Android／React Native／Flutter／Unity）に強く、クラッシュの自動収集とリリースごとの「安定性スコア」で品質を追える。2025 年に製品名が SmartBear Insight Hub に変わったが、ドキュメントや SDK では BugSnag の名前が引き続き使われている。SDK は MIT、サービスは有料（無料プランあり）。
   en: Error monitoring and application stability management.
+useCases:
+  - モバイルアプリのクラッシュをリリースごとの安定性で追いたいとき
+  - UnityやFlutterアプリのエラーを自動収集したいとき
+  - 安定性スコアを目標にしてリリース品質を管理したいとき
 links:
   website: https://www.bugsnag.com/
   repo: https://github.com/bugsnag/bugsnag-js

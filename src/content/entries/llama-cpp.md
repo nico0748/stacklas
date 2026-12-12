@@ -11,6 +11,10 @@ tags:
 summary:
   ja: C/C++で書かれたLLM推論エンジン。量子化（GGUF形式）でCPUやApple Siliconでも高速に動く。多くのローカルLLMツールの基盤。
   en: LLM inference in C/C++.
+useCases:
+  - GPUのないPCやMacでLLMを動かしたいとき
+  - GGUFに量子化したモデルをコマンドラインで推論したいとき
+  - 自作アプリにLLM推論エンジンを組み込みたいとき
 links:
   repo: https://github.com/ggml-org/llama.cpp
 sources:

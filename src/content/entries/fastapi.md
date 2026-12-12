@@ -11,6 +11,10 @@ icon: devicon:fastapi/fastapi-original.svg
 summary:
   ja: 型ヒントを活用したPythonの高速Web APIフレームワーク。OpenAPIドキュメントを自動生成し、非同期処理に対応する。
   en: Modern, fast Python web framework for APIs.
+useCases:
+  - Python で型ヒントを使って Web API を作りたいとき
+  - OpenAPI のドキュメントを自動生成したいとき
+  - 機械学習モデルを推論 API として公開したいとき
 links:
   website: https://fastapi.tiangolo.com/
   repo: https://github.com/fastapi/fastapi

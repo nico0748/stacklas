@@ -14,6 +14,10 @@ icon: devicon:npm/npm-original-wordmark.svg
 summary:
   ja: Node.jsに同梱される標準のパッケージマネージャと、そのレジストリ（npmjs.com）。package.jsonとpackage-lock.jsonで依存を管理し、npxでパッケージのCLIを直接実行できる。運営はGitHub（Microsoft）。
   en: The package manager for JavaScript.
+useCases:
+  - Node.jsプロジェクトにライブラリを追加して依存を管理したいとき
+  - npxでインストールせずにパッケージのCLIを実行したいとき
+  - 自作のJavaScriptライブラリをnpmjs.comに公開したいとき
 links:
   website: https://www.npmjs.com/
   repo: https://github.com/npm/cli

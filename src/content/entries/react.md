@@ -11,6 +11,10 @@ icon: devicon:react/react-original.svg
 summary:
   ja: Metaが開発したUI構築ライブラリ。コンポーネントと宣言的な描画でWeb UIを組み立てる。エコシステムが最大級。
   en: Library for building component-based UIs.
+useCases:
+  - コンポーネント単位で Web の UI を組み立てたいとき
+  - 豊富なライブラリやエコシステムを活かして開発したいとき
+  - React Native と知識を共有してアプリも作りたいとき
 links:
   website: https://react.dev/
   repo: https://github.com/facebook/react

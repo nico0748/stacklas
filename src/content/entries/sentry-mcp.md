@@ -17,6 +17,10 @@ icon: si:sentry
 summary:
   ja: Sentry公式のMCPサーバー。エージェントからSentryのエラー・Issue・トレース・ログを調べてデバッグできる。ホスト型（mcp.sentry.dev、OAuth）が基本で、セルフホストにはSentry CLIの sentry mcp を使う。ソースは getsentry/toolkit（旧 sentry-mcp）で FSL-1.1-ALv2（2年後Apache-2.0）。
   en: Sentry's MCP service, designed for human-in-the-loop coding agents.
+useCases:
+  - Sentryのエラー内容をAIに調べさせて修正までつなげたいとき
+  - トレースやログをもとにAIに障害原因を探らせたいとき
+  - セルフホストのSentryをエージェントから参照したいとき
 links:
   website: https://mcp.sentry.dev/
   repo: https://github.com/getsentry/toolkit

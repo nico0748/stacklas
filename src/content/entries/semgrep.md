@@ -11,6 +11,10 @@ tags:
 summary:
   ja: コードのパターンをルールで検索する高速な静的解析ツール。セキュリティ脆弱性やバグのパターンを多言語で検出し、CIに組み込める。
   en: Lightweight static analysis for many languages.
+useCases:
+  - CI でコードのセキュリティ脆弱性パターンを検出したいとき
+  - 社内のコーディング規約違反を独自ルールで見つけたいとき
+  - 多言語のリポジトリで同じ書き方で静的解析したいとき
 links:
   website: https://semgrep.dev/
   repo: https://github.com/semgrep/semgrep

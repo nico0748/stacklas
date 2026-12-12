@@ -11,6 +11,10 @@ icon: devicon:mysql/mysql-original.svg
 summary:
   ja: 世界で広く使われているオープンソースのリレーショナルデータベース。Webアプリの定番。Oracleが開発し、フォークにMariaDBがある。
   en: Popular open source relational database.
+useCases:
+  - レンタルサーバーや CMS で定番の RDB を使いたいとき
+  - WordPress など MySQL 前提のアプリを動かしたいとき
+  - Web アプリの RDB を情報の多い定番構成で組みたいとき
 links:
   website: https://www.mysql.com/
   repo: https://github.com/mysql/mysql-server

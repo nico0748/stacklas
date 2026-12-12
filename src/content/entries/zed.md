@@ -15,6 +15,10 @@ icon: devicon:zed/zed-original.svg
 summary:
   ja: AtomとTree-sitterの作者らによる、Rust製の高速なコードエディタ。独自のGPU描画UIフレームワーク（GPUI）で軽快に動き、リアルタイム共同編集、組み込みのLSP・デバッガ・Git、Vimモードを備える。AI機能はエディタ内のエージェント、編集予測（Zeta）に加え、Agent Client Protocol（Zedが提唱）でClaude Code・Codex・Gemini CLIなど外部エージェントも動かせ、AI機能を全部オフにする設定もある。2026年4月に1.0。macOS・Linux・Windows対応。GPL-3.0-or-later（一部Apache-2.0）で、ホスト型AIは有料プランあり。
   en: A high-performance, multiplayer code editor from the creators of Atom and Tree-sitter.
+useCases:
+  - 大きなコードベースでも軽快に動くエディタを使いたいとき
+  - ペアプログラミングでリアルタイム共同編集をしたいとき
+  - Claude Code などの外部エージェントをエディタ内で動かしたいとき
 links:
   website: https://zed.dev/
   repo: https://github.com/zed-industries/zed

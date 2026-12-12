@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Rust 製のオブザーバビリティ基盤。ログ・メトリクス・トレース・RUM・セッションリプレイを単一バイナリで扱い、データを Parquet で S3 などのオブジェクトストレージに保存するため、Elasticsearch に比べてストレージコストを大きく抑えられるとされる。SQL と PromQL で検索でき、OTLP を直接受信する。旧名 ZincObserve。OSS 版は AGPLv3、Enterprise 版は商用ライセンス。
   en: Open source observability platform for logs, metrics, traces, and frontend monitoring.
+useCases:
+  - ログをオブジェクトストレージに置いて保存コストを下げたいとき
+  - ログ・メトリクス・トレースを単一バイナリでまとめてセルフホストしたいとき
+  - OpenTelemetry のデータを OTLP で直接受けて SQL で検索したいとき
 links:
   website: https://openobserve.ai/
   repo: https://github.com/openobserve/openobserve

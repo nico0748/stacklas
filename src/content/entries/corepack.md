@@ -11,6 +11,9 @@ icon: devicon:nodejs/nodejs-original.svg
 summary:
   ja: Node.jsプロジェクトで使うパッケージマネージャ（pnpm・Yarn）のバージョンをpackage.jsonのpackageManagerフィールドで固定し、自動で取得・実行するツール。Node.js 24までは実験的機能として同梱されているが、Node.js 25以降は同梱されなくなったため`npm install -g corepack`で別途入れる。
   en: Zero-runtime-dependency package acting as bridge between Node projects and their package managers.
+useCases:
+  - プロジェクトで使うpnpmやYarnのバージョンを固定したいとき
+  - チーム全員が同じパッケージマネージャを自動で使うようにしたいとき
 links:
   repo: https://github.com/nodejs/corepack
   docs: https://nodejs.org/api/corepack.html

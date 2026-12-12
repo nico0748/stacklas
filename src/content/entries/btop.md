@@ -14,6 +14,10 @@ tags:
 summary:
   ja: C++ 製のモダンなターミナル用リソースモニタ。CPU・メモリ・ディスク・ネットワーク・プロセスをグラフ付きで一画面に表示し、マウス操作・テーマ・GPU 使用率の表示に対応する。bashtop／bpytop の後継。Apache-2.0。
   en: A monitor of resources.
+useCases:
+  - サーバーの CPU・メモリ・ネットワークの負荷をグラフで一目で確認したいとき
+  - ターミナル上でマウス操作しながらプロセスを調べたいとき
+  - GPU 使用率も含めてマシンのリソース状況を見たいとき
 links:
   repo: https://github.com/aristocratos/btop
 sources:

@@ -16,6 +16,10 @@ icon: si:huggingface
 summary:
   ja: Hugging Face製のミニマルなエージェントライブラリ。ツール呼び出しをPythonコードとして書かせる CodeAgent が特徴（JSON形式の ToolCallingAgent もある）。モデル非依存（Inference Providers・LiteLLM・OpenAI互換・Ollama等）で、MCP、Hubでのツール共有、サンドボックス実行に対応。Apache-2.0。
   en: "smolagents: a barebones library for agents that think in code."
+useCases:
+  - ツール呼び出しをPythonコードで書かせる軽量なエージェントを試したいとき
+  - Hugging Faceのモデルや推論プロバイダでエージェントを動かしたいとき
+  - エージェントの生成コードをサンドボックスで安全に実行したいとき
 links:
   website: https://huggingface.co/docs/smolagents
   repo: https://github.com/huggingface/smolagents

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Flutter SDKのバージョンをプロジェクトごとに固定・切り替えるツール。複数のSDKをキャッシュして共有するので、チャンネル切り替えのたびに再ダウンロードしなくてよい。設定は.fvmrcに保存され、チームやCIでバージョンをそろえられる。リポジトリはbtwld/fvmに移った。
   en: Flutter Version Management. A simple CLI to manage Flutter SDK versions per project.
+useCases:
+  - プロジェクトごとに異なるFlutter SDKのバージョンを使い分けたいとき
+  - チームやCIでFlutterのバージョンをそろえたいとき
+  - Flutterのチャンネル切り替えのたびの再ダウンロードを避けたいとき
 links:
   website: https://fvm.app/
   repo: https://github.com/btwld/fvm

@@ -14,6 +14,10 @@ icon: si:directus
 summary:
   ja: 既存のSQLデータベース（PostgreSQL・MySQL・SQLiteなど）にかぶせて、管理画面とREST/GraphQL APIを提供するデータプラットフォーム兼ヘッドレスCMS。v12（2026年6月）から独自のMSCL-1.0-GPLライセンスで、Directus自体を競合サービスとして提供するのは禁止（各版は4年後にGPL-3.0になる。v10〜v11はBSL 1.1）。
   en: The flexible backend for all your projects. Turn your DB into a headless CMS, admin panels, or apps.
+useCases:
+  - 既存の SQL データベースに管理画面と API を後付けしたいとき
+  - 非エンジニアがデータを編集できる管理画面を用意したいとき
+  - DB のテーブルをそのままヘッドレス CMS として使いたいとき
 links:
   website: https://directus.io/
   repo: https://github.com/directus/directus

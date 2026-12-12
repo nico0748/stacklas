@@ -12,6 +12,10 @@ tags:
 summary:
   ja: InfiniFlow製のオープンソースRAGエンジン。PDF・Office・画像・表などをDeepDocでレイアウト解析して分割し、引用付きで答えるナレッジベースと、エージェント・ワークフローのビルダーを備える。Docker Composeでセルフホストし、REST API・Python SDK・MCPサーバーで使える。Apache-2.0。
   en: Open-source RAG engine that fuses RAG with agent capabilities.
+useCases:
+  - 表や図を含むPDFやOffice文書から精度よくRAGを作りたいとき
+  - 引用元を示して回答するナレッジベースを構築したいとき
+  - Docker ComposeでRAGエンジンをセルフホストしたいとき
 links:
   website: https://ragflow.io/
   repo: https://github.com/infiniflow/ragflow

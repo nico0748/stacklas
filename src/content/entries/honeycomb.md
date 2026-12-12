@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 高カーディナリティ・高次元のイベントを高速に絞り込めることで知られるオブザーバビリティ SaaS。分散トレースとワイドイベントを中心に、任意の属性で GROUP BY して原因を探す「BubbleUp」や SLO 機能を持つ。OpenTelemetry（OTLP）で直接送信でき、テールサンプリング用プロキシ Refinery は OSS。無料プランあり。
   en: Observability for distributed services, built for high-cardinality, high-dimensionality data.
+useCases:
+  - ユーザー ID など高カーディナリティな属性で本番の問題を絞り込みたいとき
+  - ワイドイベントを GROUP BY して原因を探りたいとき
+  - OpenTelemetry のトレースを SaaS に送って SLO を管理したいとき
 links:
   website: https://www.honeycomb.io/
   repo: https://github.com/honeycombio/refinery

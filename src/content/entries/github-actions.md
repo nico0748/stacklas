@@ -11,6 +11,10 @@ icon: devicon:githubactions/githubactions-original.svg
 summary:
   ja: GitHubに組み込まれたCI/CDサービス。リポジトリ内のYAMLワークフローで、テスト・ビルド・デプロイ・定期実行を自動化する。このサイトの自動更新にも使用。
   en: CI/CD built into GitHub.
+useCases:
+  - プッシュやプルリクエストのたびにテストを自動実行したいとき
+  - GitHubのリポジトリから本番環境へ自動デプロイしたいとき
+  - 定期的なスクリプト実行をGitHub上でスケジュールしたいとき
 links:
   website: https://github.com/features/actions
   docs: https://docs.github.com/actions

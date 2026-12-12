@@ -15,6 +15,10 @@ icon: devicon:hugo/hugo-original.svg
 summary:
   ja: Go製の高速な静的サイトジェネレーター。単一バイナリで動き、数千ページでも数秒でビルドできる。Markdown・Goテンプレート・テーマで、ブログ・ドキュメント・企業サイトまで幅広く使われる。
   en: The world's fastest framework for building websites.
+useCases:
+  - 数千ページ規模の静的サイトを高速にビルドしたいとき
+  - 依存パッケージなしの単一バイナリでブログを作りたいとき
+  - Jekyll よりビルドが速い静的サイトジェネレーターを使いたいとき
 links:
   website: https://gohugo.io/
   repo: https://github.com/gohugoio/hugo

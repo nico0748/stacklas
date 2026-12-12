@@ -18,6 +18,10 @@ icon: devicon:googlecloud/googlecloud-original.svg
 summary:
   ja: Google Cloud の監視スイート（旧 Stackdriver）。Cloud Monitoring（メトリクス・アラート・稼働時間チェック、PromQL 対応）、Cloud Logging（ログ収集・Log Analytics）、Cloud Trace、Cloud Profiler などからなる。GKE・Cloud Run のログとメトリクスは自動で集まり、VM には Ops Agent を入れる。
   en: Monitor, troubleshoot, and improve application performance on Google Cloud.
+useCases:
+  - Cloud Run や GKE のログとメトリクスをまとめて確認したいとき
+  - Google Cloud のサービスにアラートや稼働時間チェックを設定したいとき
+  - Cloud Trace でリクエストのレイテンシの内訳を調べたいとき
 links:
   website: https://cloud.google.com/products/observability
   docs: https://cloud.google.com/stackdriver/docs

@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 1999 年（当初は NetSaint の名前）から続く老舗のサーバー・ネットワーク監視ツール。プラグイン（check_*）を定期実行し、終了コードで OK／WARNING／CRITICAL を判定する仕組みは Icinga・Checkmk など多くの監視ツールに引き継がれている。Nagios Core は GPLv2、商用版に Nagios XI がある。
   en: Open source system and network monitoring application.
+useCases:
+  - プラグインの終了コードで判定する昔ながらの監視を組みたいとき
+  - 既存の Nagios 環境を保守・拡張する必要があるとき
+  - シェルスクリプトで書いた独自チェックを監視に組み込みたいとき
 links:
   website: https://www.nagios.org/
   repo: https://github.com/NagiosEnterprises/nagioscore

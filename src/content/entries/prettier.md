@@ -11,6 +11,10 @@ icon: si:prettier
 summary:
   ja: 主張の強いコードフォーマッタ。JS/TS・CSS・HTML・Markdown・YAMLなどを一貫したスタイルに整形する。
   en: Opinionated code formatter.
+useCases:
+  - JS/TS や CSS・Markdown の書式をチームで統一したいとき
+  - コードレビューで書式の指摘をなくしたいとき
+  - エディタの保存時に多言語のファイルを自動整形したいとき
 links:
   website: https://prettier.io/
   repo: https://github.com/prettier/prettier

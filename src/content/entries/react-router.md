@@ -17,6 +17,10 @@ icon: devicon:reactrouter/reactrouter-original.svg
 summary:
   ja: React定番のルーター。v7でRemix v2の機能（loader/action・SSR・Viteプラグイン）を統合し、ライブラリとしても「Framework Mode」のフルスタックフレームワークとしても使える（2026年時点の最新はv8）。Remix v2からの移行先はこちら。
   en: A multi-strategy router for React, usable as a library or a framework.
+useCases:
+  - React の SPA に画面遷移を付けたいとき
+  - loader と action でデータ取得込みのルーティングを書きたいとき
+  - Remix v2 のアプリを移行したいとき
 links:
   website: https://reactrouter.com/
   repo: https://github.com/remix-run/react-router

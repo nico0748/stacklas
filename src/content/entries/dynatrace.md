@@ -15,6 +15,10 @@ icon: devicon:dynatrace/dynatrace-original.svg
 summary:
   ja: OneAgent を入れるだけでホスト・プロセス・サービス間の依存関係を自動検出し、APM・インフラ・ログ・RUM・セキュリティを統合する商用オブザーバビリティ基盤。AI エンジン Davis による根本原因分析と、データレイク Grail を DQL で横断検索できるのが特徴。大企業向けで、課金は利用量ベース。
   en: AI-powered observability, security and business analytics platform.
+useCases:
+  - エージェント1つでサービス間の依存関係を自動で可視化したいとき
+  - 大規模システムの障害で AI による根本原因分析を使いたいとき
+  - エンタープライズ環境で APM とインフラ監視を統合したいとき
 links:
   website: https://www.dynatrace.com/
   docs: https://docs.dynatrace.com/

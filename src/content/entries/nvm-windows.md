@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Windows向けのNode.jsバージョンマネージャ（Mac/Linux用のnvmとは別プロジェクト）。インストーラで入れ、nvm install / nvm useで切り替える。v2で全面的に書き直され、シムモードや.nvmrcによるディレクトリごとの自動切り替えに対応した。企業向けの有償Certified Buildsもある。リポジトリはnvm-windows/nvmに移った。
   en: The Microsoft/Google recommended Node.js version manager for Windows.
+useCases:
+  - WindowsでNode.jsの複数バージョンを切り替えたいとき
+  - Windowsでも.nvmrcに合わせてNode.jsを自動で切り替えたいとき
+  - 企業のWindows環境で有償サポート付きのNode.js管理を使いたいとき
 links:
   website: https://nvm-windows.com/
   repo: https://github.com/nvm-windows/nvm

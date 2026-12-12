@@ -13,6 +13,10 @@ tags:
 summary:
   ja: 韓国 NAVER 発の Java 向け APM。バイトコード計装のエージェントをアタッチするだけでコード変更なしに分散トレースを取り、サービス間の呼び出しを ServerMap として可視化する。PHP・Python のエージェントもある。保存先は HBase と Apache Pinot。韓国・中国を中心に大規模採用がある。Apache-2.0。
   en: APM (Application Performance Management) tool for large-scale distributed systems.
+useCases:
+  - Java アプリのコードを変えずに分散トレースを取りたいとき
+  - 大規模な Java システムのサービス間の呼び出しを図で把握したいとき
+  - OSS の APM をセルフホストで運用したいとき
 links:
   website: https://pinpoint-apm.gitbook.io/pinpoint
   repo: https://github.com/pinpoint-apm/pinpoint

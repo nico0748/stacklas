@@ -16,6 +16,10 @@ tags:
 summary:
   ja: Google製のコードファーストなエージェント開発キット。Agent と Workflow（グラフ）でマルチエージェントを組み、開発用Web UI・評価・Cloud Run/Vertex AIへのデプロイまでCLIで扱える。Gemini向けに最適化されているがモデル非依存。Python・Java・Go・TypeScript版がある。Apache-2.0。
   en: An open-source, code-first toolkit for building, evaluating, and deploying AI agents.
+useCases:
+  - Geminiを使うエージェントをコードで組んでCloud Runへデプロイしたいとき
+  - 開発用Web UIでマルチエージェントの動作を確認・評価したいとき
+  - JavaやGoでもエージェントを作りたいとき
 links:
   website: https://google.github.io/adk-docs/
   repo: https://github.com/google/adk-python

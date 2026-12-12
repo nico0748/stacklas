@@ -15,6 +15,10 @@ tags:
 summary:
   ja: ドラッグ＆ドロップで LLM チェーン・RAG・マルチエージェントを組めるローコードツール。LangChain.js ベースで、作ったフローは API やチャット埋め込みで使える。2025年に Workday が買収。本体は Apache-2.0、enterprise ディレクトリは商用ライセンス。
   en: Build AI agents visually.
+useCases:
+  - ドラッグ＆ドロップでRAGやエージェントのフローを試作したいとき
+  - 作ったチャットボットをWebサイトに埋め込みたいとき
+  - LangChain.jsの部品をノーコードで組み合わせたいとき
 links:
   website: https://flowiseai.com/
   repo: https://github.com/FlowiseAI/Flowise
