@@ -21,7 +21,7 @@ links:
 sources:
   github: gpuweb/gpuweb
   versionFrom: none
-version: W3C CRD 2026-07-02
+version: W3C CRD 2026-11-28
 platforms:
   - web
   - linux

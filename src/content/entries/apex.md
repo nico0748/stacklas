@@ -11,7 +11,7 @@ tags:
   - saas
 icon: devicon:apex/apex-original.svg
 summary:
-  ja: Salesforce のプラットフォーム上で動く、Java に似た構文の強い型付け言語。レコード保存時に動くトリガーや業務ロジック、Lightning Web Components の処理、外部システムとの連携に使われ、SOQL によるデータ検索や DML をコードに直接書ける。共有環境のためガバナ制限があり、2026年10月の Winter '27（API 68.0）ではヒープの上限が同期処理で 10 MB、非同期処理で 25 MB に引き上げられた。
+  ja: Salesforce のプラットフォーム上で動く、Java に似た構文の強い型付け言語。レコード保存時に動くトリガーや業務ロジック、Lightning Web Components の処理、外部システムとの連携に使われ、SOQL によるデータ検索や DML をコードに直接書ける。共有環境のためガバナ制限があり、2026年秋の Winter '27（API 68.0）ではヒープの上限が同期処理で 6 MB から 10 MB、非同期処理で 12 MB から 25 MB に引き上げられる予定（段階的に提供）。
   en: Salesforce's proprietary, strongly typed, Java-like language that runs on the Salesforce Platform.
 links:
   website: https://developer.salesforce.com/developer-centers/apex

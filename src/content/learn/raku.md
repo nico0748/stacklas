@@ -1,6 +1,6 @@
 ---
 intro: Raku（旧称 Perl 6）の基本文法を、手を動かしながら上から順に読めるようにまとめています。Perl の流れをくむ言語ですが、Perl 5 との互換性はなく、別の言語として学ぶのが近道です。コードは .raku ファイルに保存して raku コマンドで実行できます。
-requires: Rakudo 2024.09 以降（言語仕様 Raku 6.d。処理系は毎月リリースされ、最新は 2026.11）
+requires: Rakudo 2024.09 以降（言語仕様 Raku 6.d。処理系は毎月リリースされ、毎月更新）
 playground: https://glot.io/new/raku
 resources:
   - { label: Raku ドキュメント（公式）, url: https://docs.raku.org/ }

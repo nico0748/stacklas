@@ -1,5 +1,5 @@
 ---
-import { render, getEntry } from 'astro:content';
+import { render, getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryIcon from '../../components/EntryIcon.astro';
 import ArchDiagram from '../../components/ArchDiagram.astro';
@@ -24,7 +24,8 @@ const byId = new Map(all.map((e) => [e.id, e]));
 const d = entry.data;
 const { Content, headings } = await render(entry);
 const hasCheatsheet = !!entry.body?.trim();
-const learn = await getEntry('learn', entry.id);
+// getEntry は見つからないときにビルドログへ警告を出すので、一覧から探す
+const learn = (await getCollection('learn')).find((l) => l.id === entry.id);
 const learnRendered = learn ? await render(learn) : null;
 const LearnContent = learnRendered?.Content;
 const learnHeadings = (learnRendered?.headings ?? []).filter((h) => h.depth <= 3);

@@ -10,7 +10,7 @@ tags:
   - oss
 icon: devicon:coffeescript/coffeescript-original.svg
 summary:
-  ja: JavaScript に変換して動かす、Ruby や Python の影響を受けた簡潔な構文の言語。インデントでブロックを書き、矢印関数・分割代入・クラスなど後の JavaScript（ES2015）に取り入れられた書き方を先取りした。いまは Rails や Atom 時代の既存コードの保守で使われることが多く、2026年10月の 2.7.1 で Node.js 22 以降への対応が入った。
+  ja: JavaScript に変換して動かす、Ruby や Python の影響を受けた簡潔な構文の言語。インデントでブロックを書き、矢印関数・分割代入・クラスなど後の JavaScript（ES2015）に取り入れられた書き方を先取りした。いまは Rails や Atom 時代の既存コードの保守で使われることが多く、2022年の 2.7.0 以来となる 2.7.1 が 2026年10月に公開された。
   en: A little language that compiles into JavaScript, with a concise, indentation-based syntax.
 links:
   website: https://coffeescript.org/
