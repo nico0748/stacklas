@@ -1,5 +1,5 @@
 ---
-import { render } from 'astro:content';
+import { render, getEntry } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryIcon from '../../components/EntryIcon.astro';
 import ArchDiagram from '../../components/ArchDiagram.astro';
@@ -24,6 +24,11 @@ const byId = new Map(all.map((e) => [e.id, e]));
 const d = entry.data;
 const { Content, headings } = await render(entry);
 const hasCheatsheet = !!entry.body?.trim();
+const learn = await getEntry('learn', entry.id);
+const learnRendered = learn ? await render(learn) : null;
+const LearnContent = learnRendered?.Content;
+const learnHeadings = (learnRendered?.headings ?? []).filter((h) => h.depth <= 3);
+const hasMain = hasCheatsheet || !!learn;
 const meta = getMeta(entry.id);
 const cat = categoryOf(d.category.main);
 const sub = subOf(d.category.main, d.category.sub);
@@ -49,6 +54,7 @@ const links = [
 ].filter(Boolean) as { href: string; label: string; icon: string }[];
 const toc = [
   own.length > 0 && { id: 'architecture', text: '構成例' },
+  learn && { id: 'learn', text: '学習ガイド' },
   hasCheatsheet && { id: 'cheatsheet', text: 'チートシート' },
   featured.length > 0 && { id: 'featured', text: 'ほかの構成例での登場' },
 ].filter(Boolean) as { id: string; text: string }[];
@@ -69,6 +75,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
           {d.summary.en && <p class="lead-en" lang="en">{d.summary.en}</p>}
           <p class="chips" data-pagefind-ignore>
             <a class="chip chip-cat" href={href(`/c/${cat.id}/`)}>{label(cat.name)} › {label(sub.name)}</a>
+            {learn && <a class="chip chip-learn" href="#learn"><Icon name="graduation-cap" size={14} />学習ガイドあり</a>}
             {d.security?.caution && <span class="chip chip-warn">要許可ツール</span>}
             {d.tags.map((t) => <a class="chip" href={href(`/?tag=${t}`)}>{tagLabel(t)}</a>)}
           </p>
@@ -126,8 +133,30 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
     </section>
   )}
 
-  <div class:list={['container body', { 'no-main': !hasCheatsheet }]}>
+  <div class:list={['container body', { 'no-main': !hasMain }]}>
     <div class="body-main">
+      {learn && LearnContent && (
+        <section class="learn" id="learn" aria-labelledby="learn-h">
+          <div class="section-head">
+            <h2 id="learn-h"><Icon name="graduation-cap" size={22} />学習ガイド</h2>
+            <p data-pagefind-ignore>{learn.data.intro ?? `${displayName(entry)} の基本文法と、よく使うコードを順に追えるようにまとめています。`}</p>
+          </div>
+          {(learn.data.requires || learn.data.playground || learn.data.resources.length > 0) && (
+            <div class="learn-meta" data-pagefind-ignore>
+              {learn.data.requires && <p class="learn-req"><Icon name="info" size={15} />{learn.data.requires}</p>}
+              <div class="learn-links">
+                {learn.data.playground && (
+                  <a class="btn btn-sm btn-primary" href={learn.data.playground} rel="noopener" target="_blank"><Icon name="play" size={15} />ブラウザで試す<Icon name="arrow-up-right" size={13} class="ext" /></a>
+                )}
+                {learn.data.resources.map((r) => (
+                  <a class="btn btn-sm" href={r.url} rel="noopener" target="_blank"><Icon name="book-open" size={15} />{r.label}<Icon name="arrow-up-right" size={13} class="ext" /></a>
+                ))}
+              </div>
+            </div>
+          )}
+          <div class="md"><LearnContent /></div>
+        </section>
+      )}
       {hasCheatsheet ? (
         <section class="cheatsheet" id="cheatsheet" aria-labelledby="cheatsheet-h">
           <div class="section-head"><h2 id="cheatsheet-h">チートシート</h2></div>
@@ -146,6 +175,9 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
                 <a href={`#${t.id}`}>{t.text}</a>
                 {t.id === 'cheatsheet' && cheatHeadings.length > 0 && (
                   <ul>{cheatHeadings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+                )}
+                {t.id === 'learn' && learnHeadings.length > 0 && (
+                  <ul>{learnHeadings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
                 )}
               </li>
             ))}
@@ -203,18 +235,18 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   )}
 
   <p class="container edit" data-pagefind-ignore>
-    データ: <code>src/content/entries/{entry.id}.md</code>{own.length > 0 && <>、<code>src/content/architectures/{entry.id}.yaml</code></>}。修正はリポジトリへの PR で受け付けています。
+    データ: <code>src/content/entries/{entry.id}.md</code>{own.length > 0 && <>、<code>src/content/architectures/{entry.id}.yaml</code></>}{learn && <>、<code>src/content/learn/{entry.id}.md</code></>}。修正はリポジトリへの PR で受け付けています。
   </p>
 </Base>
 
 <script>
-  // チートシートのコードブロックにコピーボタンを付ける
-  document.querySelectorAll<HTMLPreElement>('.cheatsheet pre').forEach((pre) => {
+  // チートシート・学習ガイドのコードブロックにコピーボタンを付ける
+  document.querySelectorAll<HTMLPreElement>('.cheatsheet pre, .learn pre').forEach((pre) => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'copy';
     btn.textContent = 'コピー';
-    btn.setAttribute('aria-label', 'コマンドをコピー');
+    btn.setAttribute('aria-label', 'コードをコピー');
     btn.addEventListener('click', async () => {
       const text = pre.querySelector('code')?.innerText ?? pre.innerText;
       try {
@@ -297,7 +329,17 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .facts dt { color: var(--muted); }
   .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
 
-  .cheatsheet .section-head { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .cheatsheet .section-head, .learn .section-head { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .learn + .cheatsheet { margin-top: 56px; }
+  .learn .section-head h2 { display: flex; align-items: center; gap: 8px; }
+  .learn .section-head h2 :global(svg) { color: var(--accent); }
+  .learn-meta { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 28px; }
+  .learn-req { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 13.5px; }
+  .learn-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .learn .md :global(h3) { padding-top: 14px; border-top: 1px dashed var(--border); }
+  .learn .md :global(h3:first-child) { padding-top: 0; border-top: 0; }
+  .learn-links .btn-sm { padding: 6px 12px; font-size: 13px; }
+  .chip-learn { display: inline-flex; align-items: center; gap: 4px; }
   .md { max-width: 80ch; }
   .md :global(h3) { font-size: 16px; margin: 32px 0 8px; }
   .md :global(h3:first-child) { margin-top: 8px; }
