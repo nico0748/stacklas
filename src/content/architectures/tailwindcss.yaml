@@ -1,0 +1,20 @@
+examples:
+  - id: build-pipeline
+    title: ビルド時に使用クラスだけの CSS を生成
+    summary: Tailwind がテンプレート内のクラス名を走査し、実際に使われたユーティリティだけを CSS として生成する。Vite プラグインとして組み込み、バンドルされた CSS が配信される。
+    nodes:
+      - { id: src, kind: code, label: コンポーネント, note: .tsx / .vue / .html }
+      - { id: css, kind: file, label: app.css, note: "@theme で設定" }
+      - { id: tw, ref: tailwindcss, note: クラス走査 }
+      - { id: vite, ref: vite, note: "@tailwindcss/vite" }
+      - { id: out, kind: file, label: 出力 CSS, note: 数 KB }
+      - { id: prettier, ref: prettier, note: クラス並べ替え }
+    edges:
+      - { src -> tw: クラス名 }
+      - css -> tw
+      - tw -> vite
+      - vite -> out
+      - prettier --> src
+    points:
+      - クラス名を文字列連結で動的に組み立てると検出されず、CSS が出力されない
+      - v4 では設定を JS ファイルではなく CSS の @theme に書く

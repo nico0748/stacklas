@@ -1,0 +1,20 @@
+examples:
+  - id: iac-pipeline
+    title: OpenTofu で PR ベースのインフラ変更
+    summary: PR で tofu plan の結果をレビューし、マージ後に apply する。state はリモートバックエンドに暗号化して保存する。
+    nodes:
+      - { id: repo, ref: git, note: .tf コード }
+      - { id: ci, ref: github-actions, note: plan / apply }
+      - { id: tofu, ref: opentofu, note: tofu CLI }
+      - { id: state, kind: bucket, label: リモート state, note: S3 互換 + ロック }
+      - { id: reg, kind: registry, label: OpenTofu Registry, note: プロバイダ }
+      - { id: cloud, kind: cloud, label: クラウド API }
+    edges:
+      - { repo -> ci: PR / merge }
+      - ci -> tofu
+      - { reg --> tofu: init }
+      - tofu <-> state
+      - { tofu -> cloud: API 呼び出し }
+    points:
+      - state の暗号化を CLI 自体がサポートしている（Terraform との差分の一つ）
+      - Terraform 1.5 系の .tf はほぼそのまま動くので移行は CLI の差し替えが中心

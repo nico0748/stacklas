@@ -1,0 +1,20 @@
+examples:
+  - id: app-structure
+    title: React Native アプリの構成
+    summary: TypeScript の React コンポーネントが JS エンジン（Hermes）で動き、新アーキテクチャの JSI 経由でネイティブ UI・モジュールを呼び出す。
+    nodes:
+      - { id: ts, ref: typescript, note: アプリコード }
+      - { id: rn, ref: react-native, note: Hermes }
+      - { id: native, kind: mobile, label: ネイティブ UI, note: iOS / Android }
+      - { id: mods, kind: device, label: ネイティブモジュール, note: カメラ等 }
+      - { id: api, kind: api, label: バックエンド API }
+      - { id: metro, kind: build, label: Metro, note: バンドラ }
+    edges:
+      - { metro --> ts: 開発時 }
+      - ts -> rn
+      - { rn -> native: Fabric }
+      - { rn -> mods: TurboModules }
+      - { rn -> api: HTTPS }
+    points:
+      - Web の React と違い DOM はなく、View / Text などがネイティブ部品に変換される
+      - 新規プロジェクトは Expo から始めるのが公式の推奨

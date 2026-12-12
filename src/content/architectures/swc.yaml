@@ -1,0 +1,37 @@
+examples:
+  - id: inside-bundlers
+    title: フレームワーク・バンドラの内部コンパイラ
+    summary: 多くの場合 SWC は直接触らず、Next.js や Rspack が内部で呼び出して TS / JSX の変換と minify を行う。Babel の役割を置き換える位置にある。
+    nodes:
+      - { id: src, kind: code, label: ソースコード, note: .ts / .tsx }
+      - { id: next, ref: nextjs, note: next build }
+      - { id: rspack, ref: rspack, note: swc-loader }
+      - { id: swc, ref: swc, note: 変換・minify }
+      - { id: out, kind: files, label: ビルド成果物 }
+    edges:
+      - src -> next
+      - src -> rspack
+      - next <-> swc
+      - rspack <-> swc
+      - next -> out
+      - rspack -> out
+    points:
+      - .babelrc があると Next.js は Babel にフォールバックして遅くなるので、不要なら消す
+  - id: node-service
+    title: Node.js サービスのトランスパイルとテスト
+    summary: SWC で src を dist に一括変換して Node.js で実行し、テストも @swc/jest で高速に回す。型チェックは tsc を別に走らせる。
+    nodes:
+      - { id: src, kind: code, label: src/*.ts }
+      - { id: tsc, ref: typescript, note: tsc --noEmit }
+      - { id: swc, ref: swc, note: swc src -d dist }
+      - { id: jest, label: Jest, icon: si:jest, note: "@swc/jest" }
+      - { id: dist, kind: files, label: dist/*.js }
+      - { id: node, ref: nodejs, note: 実行 }
+    edges:
+      - { src -> tsc: 型チェック }
+      - src -> swc
+      - swc -> dist
+      - dist -> node
+      - { src -> jest: テスト }
+    points:
+      - SWC はファイル単位で型を消すだけなので、const enum や型依存の機能には注意する

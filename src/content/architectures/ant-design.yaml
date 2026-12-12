@@ -1,0 +1,23 @@
+examples:
+  - id: admin-console
+    title: Ant Design で作る社内管理画面
+    summary: React + antd の Table・Form で一覧・編集画面を作り、ページングや絞り込み条件をそのまま API のクエリに渡す管理画面の定番構成。
+    nodes:
+      - { id: staff, kind: user, label: 社内ユーザー }
+      - { id: react, ref: react, note: SPA, group: browser }
+      - { id: antd, ref: ant-design, note: Table / Form, group: browser }
+      - { id: api, ref: nestjs, note: 管理 API }
+      - { id: db, ref: mysql }
+      - { id: vite, ref: vite, note: ビルド }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - staff -> react
+      - react -> antd
+      - { antd -> api: page / filter }
+      - { api -> db: SQL }
+      - vite --> react
+    points:
+      - Table は pagination と onChange でサーバー側ページングにし、全件を取らない
+      - 色や角丸は ConfigProvider の Design Token で一括変更し、CSS 上書きを避ける
+      - 日本語化は ConfigProvider の locale と dayjs のロケールを両方設定する

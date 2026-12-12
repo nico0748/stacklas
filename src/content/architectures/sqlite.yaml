@@ -1,0 +1,38 @@
+examples:
+  - id: local-first-app
+    title: オフライン対応のモバイルアプリ
+    summary: アプリ内の SQLite ファイルを手元の正として読み書きし、通信できるときに差分をサーバーと同期する。オフラインでも一覧や編集がすぐ動く。
+    nodes:
+      - { id: app, ref: expo, note: モバイルアプリ, group: device }
+      - { id: sqlite, ref: sqlite, note: ローカル DB, group: device }
+      - { id: api, kind: api, label: 同期 API }
+      - { id: pg, ref: postgresql, note: サーバー側 DB }
+    groups:
+      - { id: device, label: 端末 }
+    edges:
+      - { app -> sqlite: SQL }
+      - { app <-> api: 差分同期 }
+      - api -> pg
+    points:
+      - スキーマ変更はアプリ起動時に PRAGMA user_version を見てマイグレーションする
+      - 同期の競合解決（更新日時・削除フラグ）はアプリ側の設計になる
+  - id: single-server-web
+    title: 1 台構成の Web アプリと Litestream
+    summary: 小規模な Web アプリを 1 台のサーバーと SQLite で動かし、Litestream で WAL をオブジェクトストレージへ継続的に複製してバックアップとする。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: app, ref: go, note: Web サーバー, group: vps }
+      - { id: sqlite, ref: sqlite, note: WAL モード, group: vps }
+      - { id: ls, kind: worker, label: Litestream, note: WAL 複製, group: vps }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ }
+    groups:
+      - { id: vps, label: VPS 1 台 }
+    edges:
+      - { client -> app: HTTPS }
+      - { app -> sqlite: SQL }
+      - { sqlite -> ls: WAL }
+      - { ls -> s3: レプリカ }
+    points:
+      - 書き込みは同時に 1 つだけ。WAL モードと busy_timeout を設定し、書き込みプロセスを 1 つにまとめる
+      - ネットワーク越しの DB が無いので、読み取りクエリはとても速い

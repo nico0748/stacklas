@@ -1,0 +1,39 @@
+examples:
+  - id: log-analysis
+    title: ELK によるログ集約・分析
+    summary: 各サーバーのログを Filebeat で送り、Logstash でパース・加工して Elasticsearch に格納、Kibana で検索・可視化する古典的な ELK 構成。
+    nodes:
+      - { id: app, kind: server, label: アプリサーバー群, note: ログファイル }
+      - { id: beat, label: Filebeat, icon: si:beats, note: 収集 }
+      - { id: ls, label: Logstash, icon: si:logstash, note: パース・加工 }
+      - { id: es, ref: elastic-stack, note: Elasticsearch }
+      - { id: kb, label: Kibana, icon: si:kibana, note: 検索・可視化 }
+      - { id: ops, kind: user, label: 運用担当 }
+    edges:
+      - app -> beat
+      - { beat -> ls: Beats }
+      - { ls -> es: Bulk API }
+      - { kb -> es: クエリ }
+      - ops -> kb
+    points:
+      - 加工が軽ければ Logstash を省き、Elastic Agent / Fluent Bit から直接 Elasticsearch に入れる構成も多い
+      - インデックスは ILM で hot → warm → delete とローテーションしないとディスクが溢れる
+  - id: app-search
+    direction: down
+    title: アプリの全文検索エンジンとして使う
+    summary: 正のデータは PostgreSQL に置き、変更を同期ワーカーで Elasticsearch に反映する。商品検索などの全文検索・絞り込みは Elasticsearch に問い合わせる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, ref: django, note: API サーバー }
+      - { id: pg, ref: postgresql, note: 正のデータ }
+      - { id: sync, kind: worker, label: 同期ワーカー, note: 差分反映 }
+      - { id: es, ref: elastic-stack, note: 検索インデックス }
+    edges:
+      - { user -> api: HTTPS }
+      - { api -> pg: 書き込み }
+      - { pg --> sync: 変更 }
+      - { sync -> es: Bulk API }
+      - { api -> es: 検索 }
+    points:
+      - Elasticsearch は再構築できる副本として扱い、全件再インデックスの手順を用意しておく
+      - 日本語は kuromoji などのアナライザ設定で検索品質が大きく変わる

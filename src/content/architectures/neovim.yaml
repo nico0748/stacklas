@@ -1,0 +1,24 @@
+# Neovim の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lua-ide-setup
+    title: Lua 設定で組む IDE 的な Neovim
+    summary: init.lua から lazy.nvim でプラグインを読み込み、組み込み LSP クライアントで言語サーバーにつなぐ。シンタックスは Tree-sitter で解析する。
+    nodes:
+      - { id: cfg, label: init.lua, icon: si:lua, note: ~/.config/nvim }
+      - { id: gh, label: GitHub, icon: si:github, note: プラグイン配布 }
+      - { id: lazy, kind: package, label: lazy.nvim, note: プラグイン管理 }
+      - { id: nvim, ref: neovim, note: 組み込み LSP }
+      - { id: tsitter, kind: code, label: Tree-sitter, note: 構文解析 }
+      - { id: ts, ref: typescript, note: ts_ls }
+      - { id: ruff, ref: ruff, note: ruff server }
+    edges:
+      - { cfg -> nvim: 読込 }
+      - { gh -> lazy: git clone }
+      - { lazy -> nvim: プラグイン }
+      - { nvim -> tsitter: パース }
+      - { nvim <-> ts: LSP }
+      - { nvim <-> ruff: LSP }
+    points:
+      - 言語サーバー本体は別途インストールが必要（mason.nvim で管理することが多い）
+      - lazy-lock.json をコミットするとプラグインのバージョンを固定できる
+      - 'Neovim 0.11 以降は vim.lsp.config / vim.lsp.enable だけで LSP を設定できる'

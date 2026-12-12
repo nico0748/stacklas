@@ -1,0 +1,39 @@
+examples:
+  - id: remote
+    title: GitHub ホストのリモートサーバーにつなぐ
+    summary: エディタやエージェントが GitHub のホストする MCP エンドポイントへ OAuth または PAT で接続し、Issue・PR・Actions を操作する。
+    nodes:
+      - { id: client, kind: agent, label: Claude Code / VS Code, group: pc }
+      - { id: server, ref: github-mcp-server, label: リモート MCP, note: api.githubcopilot.com }
+      - { id: gh, label: GitHub API, icon: si:github }
+      - { id: repo, kind: repo, label: リポジトリ }
+      - { id: actions, ref: github-actions }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { client -> server: HTTP+OAuth }
+      - server -> gh
+      - gh -> repo
+      - gh -> actions
+    points:
+      - X-MCP-Toolsets ヘッダーや読み取り専用モードで公開ツールを絞ると、誤操作とトークン消費を減らせる
+      - PAT はファイングレインドで対象リポジトリと権限を最小にする
+  - id: local-docker
+    title: Docker でローカル実行（GHES 対応）
+    summary: クライアントが Docker コンテナとしてサーバーを stdio で起動し、PAT で GitHub.com または GitHub Enterprise Server の API を呼ぶ。
+    nodes:
+      - { id: client, kind: agent, label: MCP クライアント, group: pc }
+      - { id: docker, ref: docker, group: pc }
+      - { id: server, ref: github-mcp-server, note: --read-only, group: pc }
+      - { id: secret, kind: secret, label: PAT, note: 環境変数, group: pc }
+      - { id: ghes, label: GitHub / GHES, icon: si:github }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { client -> docker: docker run -i }
+      - docker -> server
+      - secret --> server
+      - { server -> ghes: REST/GraphQL }
+    points:
+      - GHES は GITHUB_HOST で接続先を切り替える
+      - "--toolsets で repos,issues など必要なものだけ有効にする"

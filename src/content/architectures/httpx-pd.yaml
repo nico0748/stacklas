@@ -1,0 +1,26 @@
+examples:
+  - id: recon-pipeline
+    title: サブドメイン列挙から脆弱性スキャンまでのパイプライン
+    summary: subfinder で集めたホスト名を httpx に流し込み、HTTP で応答するものだけをステータス・タイトル・技術スタック付きで残して nuclei や ffuf に渡す。
+    direction: down
+    nodes:
+      - { id: scope, kind: document, label: 許可スコープ }
+      - { id: subfinder, ref: subfinder, note: パッシブ列挙, group: box }
+      - { id: httpx, ref: httpx-pd, note: 生存確認, group: box }
+      - { id: jsonl, kind: file, label: 結果 JSONL, group: box }
+      - { id: nuclei, ref: nuclei, note: テンプレ検査, group: box }
+      - { id: ffuf, ref: ffuf, note: パス探索, group: box }
+      - { id: hosts, kind: target, label: 対象ホスト群 }
+    groups:
+      - { id: box, label: 診断用マシン }
+    edges:
+      - { scope -> subfinder: -d }
+      - { subfinder -> httpx: stdin }
+      - { httpx -> hosts: HTTP(S) }
+      - { httpx -> jsonl: -json }
+      - { httpx -> nuclei: URL }
+      - { httpx --> ffuf: URL }
+    points:
+      - ProjectDiscovery のツールは標準入出力でつなげる前提で作られている
+      - Python の httpx と名前が衝突しやすいので PATH の優先順位に注意
+      - -tech-detect の結果で nuclei のテンプレートを絞ると速くて静か

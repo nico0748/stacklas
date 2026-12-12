@@ -1,0 +1,36 @@
+examples:
+  - id: spa-build
+    title: ローダーで組み立てる SPA のビルド
+    summary: webpack がエントリから依存グラフをたどり、JS は babel-loader、CSS や画像は各ローダーで処理してハッシュ付きのチャンクに分割する。成果物は CDN から配る。
+    nodes:
+      - { id: src, kind: code, label: src/, note: JS / CSS / 画像 }
+      - { id: babel, ref: babel, note: babel-loader }
+      - { id: loaders, kind: package, label: css-loader 等 }
+      - { id: webpack, ref: webpack, note: バンドル }
+      - { id: dist, kind: files, label: dist/, note: "[contenthash]" }
+      - { id: cdn, kind: cdn, label: CDN }
+    edges:
+      - src -> webpack
+      - webpack <-> babel
+      - webpack <-> loaders
+      - webpack -> dist
+      - { dist -> cdn: デプロイ }
+    points:
+      - ローダーは配列の後ろから順に適用される（style-loader ← css-loader ← sass-loader の順）
+      - 同じ構成のまま速度が欲しい場合は Rspack への置き換えが候補になる
+  - id: module-federation
+    title: Module Federation によるマイクロフロントエンド
+    summary: 各チームが別々にビルド・デプロイしたリモートを、ホストアプリが実行時に remoteEntry.js から読み込む。React などの共有依存は 1 つだけ読み込まれる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: host, ref: webpack, label: ホストアプリ, note: webpack }
+      - { id: remote-a, kind: cdn, label: リモート A, note: remoteEntry.js }
+      - { id: remote-b, kind: cdn, label: リモート B, note: remoteEntry.js }
+      - { id: react, ref: react, note: shared singleton }
+    edges:
+      - user -> host
+      - { host -> remote-a: 実行時ロード }
+      - { host -> remote-b: 実行時ロード }
+      - host --> react
+    points:
+      - 共有依存のバージョンがずれると二重読み込みや実行時エラーになるので、singleton と requiredVersion を設定する

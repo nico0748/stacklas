@@ -1,0 +1,279 @@
+---
+// 構成例（アーキテクチャ図）1 枚。SVG はビルド時に生成済み、JS はハイライトと拡大表示だけ
+import Icon from './Icon.astro';
+import { type Example, renderExample, exampleAnchor } from '../lib/arch';
+
+interface Props {
+  example: Example;
+  /** 強調する（＝今見ているページの）エントリ ID */
+  focus?: string;
+  level?: 2 | 3;
+}
+const { example: ex, focus, level = 3 } = Astro.props;
+const r = await renderExample(ex, focus);
+const H = `h${level}` as 'h2' | 'h3';
+const anchor = exampleAnchor(ex);
+// 縦長の図（横向き版がないもの）は、広い画面では説明を横に置く
+const tall = !r.narrow && r.width < 620;
+---
+<figure class:list={['arch', { 'is-tall': tall }]} id={anchor} data-arch style={`--w:${r.width}px;--nw:${r.narrowWidth ?? r.width}px`}>
+  <div class="arch-canvas dotgrid">
+    <button class="arch-zoom" type="button" data-arch-zoom aria-label={`「${ex.title}」を拡大表示`} title="拡大表示">
+      <Icon name="maximize-2" size={15} />
+    </button>
+    <div class:list={['arch-view', 'arch-wide', { 'has-narrow': !!r.narrow }]} set:html={r.wide} />
+    {r.narrow && <div class="arch-view arch-narrow" set:html={r.narrow} />}
+  </div>
+  <figcaption class="arch-cap">
+    <div class="arch-head">
+      <H class="arch-title"><a href={`#${anchor}`}>{ex.title}</a></H>
+      <p class="arch-summary">{ex.summary}</p>
+    </div>
+    <div class="arch-foot">
+      {ex.points.length > 0 && (
+        <ul class="arch-points">
+          {ex.points.map((p) => <li>{p}</li>)}
+        </ul>
+      )}
+      <p class="arch-legend" aria-hidden="true">
+        {focus && <span class="lg lg-focus">このツール</span>}
+        <span class="lg lg-solid">主な流れ</span>
+        <span class="lg lg-dash">非同期・任意</span>
+      </p>
+    </div>
+  </figcaption>
+</figure>
+
+<script>
+  // ノードにカーソル／フォーカスがあるとき、つながるエッジとノードだけを強調
+  document.querySelectorAll<HTMLElement>('[data-arch]').forEach((fig) => {
+    if (fig.dataset.bound) return;
+    fig.dataset.bound = '1';
+    const bind = (svg: SVGSVGElement) => {
+      const edges = [...svg.querySelectorAll<SVGGElement>('.arch-edge')];
+      const nodes = [...svg.querySelectorAll<SVGElement>('.arch-node')];
+      const on = (id: string) => {
+        const near = new Set([id]);
+        edges.forEach((e) => {
+          const hit = e.dataset.from === id || e.dataset.to === id;
+          e.classList.toggle('is-hi', hit);
+          const p = e.querySelector('path');
+          if (p) {
+            const m = p.dataset.m!;
+            p.setAttribute('marker-end', `url(#${m}${hit ? '-ahh' : '-ah'})`);
+            if (p.hasAttribute('marker-start')) p.setAttribute('marker-start', `url(#${m}${hit ? '-ahh' : '-ah'})`);
+          }
+          if (hit) { near.add(e.dataset.from!); near.add(e.dataset.to!); }
+        });
+        nodes.forEach((n) => n.classList.toggle('is-near', near.has(n.dataset.node!)));
+        svg.classList.add('is-tracing');
+      };
+      const off = () => {
+        svg.classList.remove('is-tracing');
+        edges.forEach((e) => {
+          e.classList.remove('is-hi');
+          const p = e.querySelector('path');
+          if (p) {
+            p.setAttribute('marker-end', `url(#${p.dataset.m}-ah)`);
+            if (p.hasAttribute('marker-start')) p.setAttribute('marker-start', `url(#${p.dataset.m}-ah)`);
+          }
+        });
+      };
+      nodes.forEach((n) => {
+        n.addEventListener('pointerenter', () => on(n.dataset.node!));
+        n.addEventListener('pointerleave', off);
+        n.addEventListener('focus', () => on(n.dataset.node!));
+        n.addEventListener('blur', off);
+      });
+    };
+    fig.querySelectorAll<SVGSVGElement>('svg.arch-svg').forEach(bind);
+
+    // 拡大表示: ダイアログで倍率を変えて見る。狭い画面では縦向きの図を使う
+    fig.querySelector('[data-arch-zoom]')?.addEventListener('click', () => {
+      const dlg = document.createElement('dialog');
+      dlg.className = 'arch-dialog';
+      const tid = `${fig.id}-zt`;
+      dlg.setAttribute('aria-labelledby', tid);
+      dlg.innerHTML = `<div class="arch-dialog-bar"><p id="${tid}"></p>
+        <div class="arch-zoomctl" role="group" aria-label="倍率">
+          <button type="button" class="btn" data-z="-1" aria-label="縮小">−</button>
+          <button type="button" class="btn" data-z="0">画面に合わせる</button>
+          <button type="button" class="btn" data-z="1" aria-label="拡大">＋</button>
+        </div>
+        <button type="button" class="btn" data-close autofocus>閉じる</button></div><div class="arch-dialog-body dotgrid"></div>`;
+      dlg.querySelector('p')!.textContent = fig.querySelector('.arch-title')?.textContent ?? '';
+      const narrow = matchMedia('(max-width: 760px)').matches && fig.querySelector('.arch-narrow svg');
+      const src = (narrow || fig.querySelector('.arch-wide svg'))! as SVGSVGElement;
+      const svg = src.cloneNode(true) as SVGSVGElement;
+      // id の重複を避ける
+      svg.querySelectorAll('[id]').forEach((el) => (el.id = 'z-' + el.id));
+      svg.querySelectorAll('path[data-m]').forEach((p) => {
+        (p as SVGPathElement).dataset.m = 'z-' + (p as SVGPathElement).dataset.m;
+        ['marker-end', 'marker-start'].forEach((a) => {
+          const v = p.getAttribute(a);
+          if (v) p.setAttribute(a, v.replace('url(#', 'url(#z-'));
+        });
+      });
+      svg.removeAttribute('aria-labelledby');
+      svg.setAttribute('aria-label', dlg.querySelector('p')!.textContent!);
+      const body = dlg.querySelector<HTMLElement>('.arch-dialog-body')!;
+      body.append(svg);
+      bind(svg);
+      const natW = Number(svg.getAttribute('width'));
+      const natH = Number(svg.getAttribute('height'));
+      const steps = [0.5, 0.75, 1, 1.25, 1.5, 2];
+      let scale = 1;
+      const setScale = (s: number) => {
+        scale = s;
+        svg.style.width = `${natW * s}px`;
+        svg.style.height = `${natH * s}px`;
+      };
+      const fit = () => {
+        const s = Math.min((body.clientWidth - 48) / natW, (body.clientHeight - 48) / natH, 2);
+        setScale(Math.max(0.3, s));
+      };
+      dlg.querySelectorAll<HTMLButtonElement>('[data-z]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const d = Number(b.dataset.z);
+          if (d === 0) return fit();
+          const next = d > 0 ? steps.find((x) => x > scale + 0.01) : [...steps].reverse().find((x) => x < scale - 0.01);
+          if (next) setScale(next);
+        }),
+      );
+      document.body.append(dlg);
+      dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => dlg.remove());
+      dlg.showModal();
+      // 画面より小さい図は原寸、大きい図は画面に合わせ、主役のノードが見えるようにする
+      const small = matchMedia('(max-width: 760px)').matches;
+      if (!small && (natW > body.clientWidth - 48 || natH > body.clientHeight - 48)) fit(); else setScale(1);
+      dlg.querySelector<HTMLButtonElement>('[data-close]')!.focus();
+      svg.querySelector('.is-focus')?.scrollIntoView({ block: 'center', inline: 'center' });
+    });
+  });
+</script>
+
+<style>
+  .arch-cap { display: contents; }
+  .arch { margin: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'canvas' 'foot'; }
+  .arch-head { grid-area: head; }
+  .arch-canvas { grid-area: canvas; }
+  .arch-foot { grid-area: foot; }
+  @media (min-width: 900px) {
+    .arch.is-tall {
+      grid-template-columns: minmax(0, calc(var(--w) + 42px)) minmax(280px, 1fr);
+      grid-template-areas: 'canvas cap';
+      column-gap: 40px; align-items: start;
+    }
+    .arch.is-tall .arch-cap { display: block; grid-area: cap; position: sticky; top: calc(var(--header-h) + 24px); padding-top: 8px; }
+    .arch.is-tall .arch-foot { flex-direction: column; margin-top: 4px; }
+    .arch.is-tall .arch-points { flex: none; }
+  }
+  .arch-head { margin-bottom: 12px; }
+  .arch-title { font-size: 17px; margin: 0 0 4px; }
+  .arch-title a { color: var(--text); text-decoration: none; }
+  .arch-title a:hover { text-decoration: underline; text-decoration-color: var(--border-strong); }
+  .arch-summary { margin: 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
+  .arch-canvas {
+    position: relative;
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background-color: var(--surface);
+    padding: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+  }
+  .arch-view :global(svg) { display: block; margin: 0 auto; height: auto; }
+  /* 縮めすぎると文字が読めないので、元の 72% より小さくはしない（それ以上は横スクロール） */
+  .arch-wide :global(svg) { width: 100%; max-width: var(--w); min-width: min(calc(var(--w) * 0.62), var(--w)); }
+  @media (min-width: 761px) { .arch-wide :global(svg) { min-width: calc(var(--w) * 0.72); } }
+  .arch-narrow { display: none; }
+  .arch-narrow :global(svg) { width: 100%; max-width: var(--nw); min-width: min(calc(var(--nw) * 0.62), var(--nw)); }
+  @media (max-width: 760px) {
+    .arch-wide.has-narrow { display: none; }
+    .arch-narrow { display: block; }
+    .arch-canvas { padding: 14px 10px; }
+  }
+  .arch-zoom {
+    position: absolute; top: 8px; right: 8px;
+    display: grid; place-items: center; width: 30px; height: 30px; cursor: pointer;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    opacity: 0; transition: opacity .15s;
+  }
+  .arch-canvas:hover .arch-zoom, .arch-zoom:focus-visible { opacity: 1; }
+  @media (hover: none) { .arch-zoom { opacity: 1; } }
+  .arch-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; }
+  .arch-points { margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--text); flex: 1 1 420px; max-width: 76ch; }
+  .arch-points li { position: relative; padding-left: 18px; margin-bottom: 4px; }
+  .arch-points li::before {
+    content: ''; position: absolute; left: 2px; top: 0.72em; width: 8px; height: 2px; background: var(--accent); border-radius: 1px;
+  }
+  .arch-legend { display: flex; gap: 14px; margin: 0; font-size: 12px; color: var(--muted); align-self: flex-start; flex-wrap: wrap; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .lg::before { content: ''; display: inline-block; }
+  .lg-focus::before { width: 12px; height: 12px; border-radius: 4px; border: 2px solid var(--marker); background: var(--marker-soft); }
+  .lg-solid::before { width: 18px; height: 0; border-top: 1.5px solid var(--arch-edge); }
+  .lg-dash::before { width: 18px; height: 0; border-top: 1.5px dashed var(--arch-edge); }
+</style>
+
+<style is:global>
+  :root {
+    --arch-edge: #7d8ba1;
+    --arch-edge-hi: var(--accent);
+    --arch-node: var(--surface);
+    --arch-node-border: #97a6ba;
+    --arch-group: rgba(36, 87, 230, 0.035);
+    --arch-group-border: #8e9db3;
+  }
+  :root[data-theme='dark'] {
+    --arch-node-border: #3d5379;
+    --arch-edge: #6d7f9c;
+    --arch-group: rgba(126, 166, 255, 0.04);
+    --arch-group-border: #3a5078;
+  }
+  .arch-svg { font-family: var(--font); overflow: visible; }
+  .arch-svg text { dominant-baseline: middle; }
+  .arch-group rect { fill: var(--arch-group); stroke: var(--arch-group-border); stroke-width: 1; stroke-dasharray: 5 4; }
+  .arch-group[data-depth='1'] rect { fill: transparent; }
+  .arch-group text { font-size: 11.5px; font-weight: 500; fill: var(--muted); dominant-baseline: middle; letter-spacing: 0.02em; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+  .arch-edge path { fill: none; stroke: var(--arch-edge); stroke-width: 1.5; transition: stroke .12s, opacity .12s; }
+  .arch-edge.is-dashed path { stroke-dasharray: 5 4; }
+  .arch-ah { fill: var(--arch-edge); }
+  .arch-ah-hi { fill: var(--arch-edge-hi); }
+  .arch-elabel-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+  .arch-elabel { font-size: 11px; fill: var(--muted); text-anchor: middle; font-family: var(--font); }
+  .arch-box { fill: var(--arch-node); stroke: var(--arch-node-border); stroke-width: 1; transition: stroke .12s, fill .12s; }
+  .arch-node.is-focus .arch-box { stroke: var(--marker); stroke-width: 2; fill: color-mix(in srgb, var(--marker) 9%, var(--surface)); }
+  .arch-tile { fill: var(--tile-bg); stroke: rgba(15, 30, 51, 0.12); stroke-width: 1; }
+  .arch-tile.is-kind { fill: var(--surface-2); stroke: none; }
+  .arch-lucide { stroke: var(--muted); color: var(--muted); }
+  .arch-label { font-size: 13.5px; font-weight: 500; fill: var(--text); }
+  .arch-note { font-size: 11px; fill: var(--muted); }
+  a.arch-node { cursor: pointer; }
+  a.arch-node:hover .arch-box, a.arch-node:focus-visible .arch-box { stroke: var(--accent); }
+  a.arch-node:hover .arch-label { fill: var(--accent-ink); }
+  a.arch-node.is-focus:hover .arch-box { stroke: var(--marker); }
+  .arch-node:focus { outline: none; }
+  .arch-node:focus-visible .arch-box { stroke: var(--accent); stroke-width: 2; }
+  /* たどる: 関係ないものを薄く */
+  .arch-svg.is-tracing .arch-edge:not(.is-hi) { opacity: 0.3; }
+  .arch-svg.is-tracing .arch-node:not(.is-near) { opacity: 0.35; }
+  .arch-svg.is-tracing .arch-edge.is-hi path { stroke: var(--arch-edge-hi); stroke-width: 2; }
+  .arch-svg.is-tracing .arch-edge.is-hi .arch-elabel { fill: var(--text); }
+  .arch-node, .arch-edge { transition: opacity .12s; }
+
+  .arch-dialog {
+    width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none;
+    padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  }
+  .arch-dialog[open] { display: flex; flex-direction: column; }
+  .arch-dialog::backdrop { background: rgba(11, 20, 36, 0.5); }
+  .arch-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--border); }
+  .arch-dialog-bar p { margin: 0; font-weight: 700; }
+  .arch-dialog { overflow: hidden; }
+  .arch-dialog-body { flex: 1; min-height: 0; overflow: auto; padding: 24px; display: grid; place-items: safe center; }
+  .arch-dialog-body svg { max-width: none; flex: none; }
+  .arch-dialog-bar p { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .arch-zoomctl { display: flex; gap: 4px; }
+  .arch-zoomctl .btn { padding: 5px 10px; }
+  @media (max-width: 640px) { .arch-zoomctl [data-z='0'] { display: none; } .arch-dialog { width: 100vw; height: 100dvh; border-radius: 0; } }
+</style>

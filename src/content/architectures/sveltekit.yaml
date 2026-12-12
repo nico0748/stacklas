@@ -1,0 +1,20 @@
+examples:
+  - id: fullstack-adapter
+    title: アダプタでデプロイするフルスタックアプリ
+    summary: +page.server.ts の load と form actions がサーバーで DB を扱い、ページは SSR 後にハイドレーションする。デプロイ先はアダプタで Node / Vercel / Cloudflare などに切り替える。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: kit, ref: sveltekit, note: load / actions, group: host }
+      - { id: drizzle, ref: drizzle-orm, note: ORM, group: host }
+      - { id: db, ref: postgresql }
+      - { id: vite, ref: vite, note: ビルド + adapter }
+    groups:
+      - { id: host, label: Node / サーバーレス }
+    edges:
+      - { user -> kit: HTML / form }
+      - { kit -> drizzle: クエリ }
+      - { drizzle -> db: SQL }
+      - { vite --> kit: build }
+    points:
+      - form actions は JS なしでも動き、use:enhance を付けるとページ遷移なしで送信される
+      - DB 接続や秘密情報は $lib/server や .server.ts に置くと、クライアントへの混入をビルドで防げる

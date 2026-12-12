@@ -1,0 +1,44 @@
+examples:
+  - id: microservice
+    title: Kubernetes 上の Go マイクロサービス
+    summary: Go の HTTP サーバーを静的リンクした単一バイナリにして小さなコンテナに入れ、Kubernetes で動かす。サービス間は gRPC で通信する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: ingress, kind: gateway, label: Ingress, group: k8s }
+      - { id: api, ref: go, label: API サービス, note: net/http, group: k8s }
+      - { id: svc, ref: go, label: 在庫サービス, note: gRPC, group: k8s }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: キャッシュ }
+    groups:
+      - { id: k8s, label: Kubernetes }
+    edges:
+      - { client -> ingress: HTTPS }
+      - ingress -> api
+      - { api -> svc: gRPC }
+      - { api -> redis: GET/SET }
+      - { svc -> db: SQL }
+    points:
+      - CGO_ENABLED=0 でビルドすると distroless や scratch イメージで動き、イメージが数 MB になる
+      - context.Context でタイムアウトとキャンセルを下流の呼び出しまで伝播させる
+  - id: cli-release
+    title: CLI ツールのクロスコンパイル配布
+    summary: タグを打つと CI が OS・CPU ごとにクロスコンパイルし、GitHub Releases と Homebrew に配布する。セキュリティツールの多くがこの形。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: タグ push }
+      - { id: go, ref: go, note: GOOS / GOARCH, group: ci }
+      - { id: bins, kind: artifact, label: 各 OS 向けバイナリ, group: ci }
+      - { id: gh, label: GitHub Releases, icon: si:github }
+      - { id: brew, label: Homebrew, icon: si:homebrew }
+      - { id: user, kind: terminal, label: 利用者 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - repo -> go
+      - go -> bins
+      - bins -> gh
+      - bins --> brew
+      - { gh -> user: ダウンロード }
+      - { brew -> user: brew install }
+    points:
+      - 依存ライブラリも含め 1 ファイルになるので、利用者側にランタイムが不要
+      - go install でソースから直接入れてもらう配布方法もある

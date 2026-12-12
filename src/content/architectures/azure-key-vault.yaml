@@ -1,0 +1,43 @@
+# Azure Key Vault の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: app-service-mi
+    title: App Service からマネージド ID で参照
+    summary: App Service のアプリ設定に Key Vault 参照を書き、マネージド ID で Entra ID のトークンを得て Key Vault から値を解決する。接続文字列をアプリ設定に平文で置かない。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: app, kind: server, label: App Service, note: Key Vault 参照, group: azure }
+      - { id: entra, kind: auth, label: Microsoft Entra ID, note: マネージド ID }
+      - { id: kv, ref: azure-key-vault, note: RBAC, group: azure }
+      - { id: sql, label: Azure SQL Database, icon: devicon:azuresqldatabase/azuresqldatabase-original.svg, group: azure }
+      - { id: mon, kind: log, label: Azure Monitor, note: 診断ログ }
+    groups:
+      - { id: azure, label: Azure サブスクリプション }
+    edges:
+      - { user -> app: HTTPS }
+      - { app -> entra: トークン }
+      - { app -> kv: シークレット取得 }
+      - { app -> sql: 接続 }
+      - kv --> mon
+    points:
+      - マネージド ID に「Key Vault Secrets User」ロールだけを付与する
+      - 本番はプライベートエンドポイントでパブリックアクセスを閉じる
+  - id: aks-csi
+    title: AKS で Secrets Store CSI Driver からマウント
+    summary: Pod のボリュームとして Key Vault のシークレットをファイルでマウントする。CSI ドライバーのプロバイダーがワークロード ID で Entra ID に認証して値を取得する。
+    nodes:
+      - { id: pod, kind: container, label: アプリ Pod, group: aks }
+      - { id: csi, kind: service, label: Secrets Store CSI, note: Azure プロバイダー, group: aks }
+      - { id: spc, kind: config, label: SecretProviderClass, group: aks }
+      - { id: entra, kind: auth, label: Microsoft Entra ID, note: ワークロード ID }
+      - { id: kv, ref: azure-key-vault }
+    groups:
+      - { id: aks, label: AKS クラスタ }
+    edges:
+      - spc --> csi
+      - { csi -> entra: フェデレーション }
+      - { csi -> kv: 取得 }
+      - { csi -> pod: ファイル }
+    points:
+      - ローテーションを有効にすると、マウントされたファイルが定期的に更新される
+      - 環境変数で使いたい場合は K8s Secret への同期を併用する

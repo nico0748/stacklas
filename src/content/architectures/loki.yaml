@@ -1,0 +1,24 @@
+examples:
+  - id: k8s-logging
+    direction: down
+    title: Kubernetes のログ基盤（Alloy + Loki + Grafana）
+    summary: 各ノードの Grafana Alloy が Pod のログにラベルを付けて Loki に送る。Loki はラベルだけをインデックスし、本文はチャンクとしてオブジェクトストレージに置く。
+    nodes:
+      - { id: pod, kind: container, label: アプリ Pod, note: stdout, group: k8s }
+      - { id: alloy, kind: worker, label: Grafana Alloy, note: DaemonSet, group: k8s }
+      - { id: loki, ref: loki, note: 取り込み・検索, group: k8s }
+      - { id: s3, kind: bucket, label: S3 / GCS, note: チャンク・索引 }
+      - { id: grafana, ref: grafana, note: Explore }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { pod -> alloy: ログ }
+      - { alloy -> loki: push }
+      - { loki -> s3: 保存 }
+      - { grafana -> loki: LogQL }
+      - sre -> grafana
+    points:
+      - ラベルは namespace・app・level 程度に絞る。ユーザー ID などを入れるとストリームが爆発する
+      - 本文検索は全文インデックスがないので、ラベルで範囲を絞ってから |= や json パーサで探す
+      - 収集側は Fluent Bit や OTel Collector でもよい（Promtail は EOL）

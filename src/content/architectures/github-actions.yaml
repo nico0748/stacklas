@@ -1,0 +1,46 @@
+examples:
+  - id: ci-cd
+    title: PR で CI、main マージでデプロイ
+    summary: PR ごとにホステッドランナーで lint・テストを回し、main へのマージでイメージをビルドしてクラウドにデプロイする。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gh, kind: repo, label: GitHub リポジトリ, icon: si:github }
+      - { id: gha, ref: github-actions, note: ワークフロー }
+      - { id: test, kind: test, label: lint・テスト, group: runner }
+      - { id: build, ref: docker, note: イメージビルド, group: runner }
+      - { id: reg, kind: registry, label: GHCR }
+      - { id: cloud, kind: cloud, label: 本番環境 }
+    groups:
+      - { id: runner, label: ランナー }
+    edges:
+      - { dev -> gh: push / PR }
+      - { gh -> gha: イベント }
+      - gha -> test
+      - gha -> build
+      - { test --> gh: チェック結果 }
+      - { build -> reg: push }
+      - { reg -> cloud: デプロイ }
+    points:
+      - クラウドへの認証は長期キーではなく OIDC で一時クレデンシャルを取る
+      - 本番デプロイは environment の承認ルールで保護する
+      - サードパーティの Action はタグではなくコミット SHA で固定すると安全
+  - id: scheduled-job
+    title: 定期実行でデータを更新してサイトを再生成
+    summary: cron トリガーで外部 API からデータを取得し、差分をコミットして静的サイトをビルド・公開する。
+    nodes:
+      - { id: cron, kind: scheduler, label: schedule (cron) }
+      - { id: gha, ref: github-actions, note: ワークフロー }
+      - { id: api, kind: api, label: 外部 API }
+      - { id: repo, kind: repo, label: リポジトリ, icon: si:github }
+      - { id: build, ref: astro, note: 静的ビルド }
+      - { id: pages, label: GitHub Pages, icon: si:githubpages }
+    edges:
+      - cron -> gha
+      - { gha -> api: 取得 }
+      - { gha -> repo: 差分コミット }
+      - gha -> build
+      - { build -> pages: デプロイ }
+    points:
+      - 書き込みには GITHUB_TOKEN の permissions を必要最小限で付与する
+      - schedule は混雑時に遅延することがあるので厳密な時刻は保証されない

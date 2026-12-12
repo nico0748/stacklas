@@ -1,0 +1,45 @@
+# Git の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: github-flow
+    title: GitHub Flow でのブランチ運用
+    summary: ローカルで feature ブランチにコミットし、GitHub に push して Pull Request を作る。CI とレビューを通ったら main にマージしてデプロイする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: git, ref: git, note: feature ブランチ, group: local }
+      - { id: gh, label: GitHub, icon: si:github, note: origin / PR }
+      - { id: reviewer, kind: users, label: レビュアー }
+      - { id: ci, ref: github-actions, note: テスト・ビルド }
+      - { id: prod, kind: cloud, label: 本番環境 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> git: commit }
+      - { git -> gh: push }
+      - { gh -> ci: PR トリガ }
+      - ci --> gh
+      - { reviewer -> gh: レビュー }
+      - { ci -> prod: デプロイ }
+    points:
+      - main は保護ブランチにし、CI 成功とレビュー承認をマージ条件にする
+      - push 前に `git fetch` + `git rebase origin/main` で追従しておくとコンフリクトが小さい
+  - id: oss-fork
+    title: フォークして OSS に貢献する
+    summary: 本家（upstream）をフォークし、自分のフォーク（origin）に push してから本家へ Pull Request を送る。本家の更新は upstream から取り込む。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: git, ref: git, note: clone, group: local }
+      - { id: fork, label: フォーク, icon: si:github, note: origin, group: github }
+      - { id: upstream, label: 本家リポジトリ, icon: si:github, note: upstream, group: github }
+      - { id: ci, ref: github-actions, note: 本家の CI, group: github }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: github, label: GitHub }
+    edges:
+      - { dev -> git: commit }
+      - { git -> fork: push }
+      - { fork -> upstream: PR }
+      - { upstream --> git: fetch }
+      - { upstream -> ci: PR 検証 }
+    points:
+      - '`git remote add upstream <URL>` で本家を 2 つ目のリモートとして登録する'
+      - PR ブランチは upstream/main を起点に切り、main 自体には直接コミットしない

@@ -1,0 +1,20 @@
+examples:
+  - id: lgtm-dashboard
+    title: メトリクス・ログ・トレースの統合ダッシュボード
+    summary: Grafana 自体はデータを持たず、Prometheus・Loki・Jaeger をデータソースとして問い合わせて 1 画面に並べる。アラートも Grafana から通知する。
+    nodes:
+      - { id: prom, ref: prometheus, note: メトリクス }
+      - { id: loki, ref: loki, note: ログ }
+      - { id: jaeger, ref: jaeger, note: トレース }
+      - { id: grafana, ref: grafana, note: 可視化・アラート }
+      - { id: sre, kind: user, label: SRE }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+    edges:
+      - { grafana -> prom: PromQL }
+      - { grafana -> loki: LogQL }
+      - { grafana -> jaeger: トレース ID }
+      - { sre -> grafana: ダッシュボード }
+      - { grafana -> pd: アラート }
+    points:
+      - ログ行のトレース ID から Jaeger へ飛ぶ（Derived fields）設定をするとログ↔トレースの往復が速い
+      - ダッシュボードは JSON でプロビジョニングし、Git で管理すると手作業の差分が残らない

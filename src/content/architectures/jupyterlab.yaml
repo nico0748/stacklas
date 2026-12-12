@@ -1,0 +1,24 @@
+examples:
+  - id: remote-gpu-server
+    title: リモート GPU サーバーで使う JupyterLab
+    summary: GPU サーバーで JupyterLab を起動し、手元のブラウザから SSH ポートフォワード越しに使う。カーネルはサーバー上の Python 環境で動き、データも GPU もサーバー側にある。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, group: pc }
+      - { id: ssh, kind: vpn, label: SSH トンネル }
+      - { id: jl, ref: jupyterlab, note: サーバー, group: srv }
+      - { id: kernel, ref: python, note: ipykernel, group: srv }
+      - { id: gpu, kind: device, label: GPU, group: srv }
+      - { id: data, kind: storage, label: データセット, group: srv }
+    groups:
+      - { id: pc, label: ローカル PC }
+      - { id: srv, label: GPU サーバー }
+    edges:
+      - { browser -> ssh: "localhost:8888" }
+      - ssh -> jl
+      - { jl <-> kernel: ZeroMQ }
+      - kernel -> gpu
+      - kernel -> data
+    points:
+      - 0.0.0.0 で公開せず localhost で待ち受け、SSH 越しに使う（トークン認証も有効のまま）
+      - 長時間の学習はスクリプト化して tmux などで回す。ブラウザを閉じると出力を取りこぼす
+      - ノートブックを Git 管理するなら nbstripout や Jupytext で出力を外す

@@ -1,0 +1,26 @@
+# just の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: project-command-runner
+    title: justfile をプロジェクトのコマンド窓口にする
+    summary: ビルド・テスト・デプロイの手順を justfile のレシピにまとめ、開発者も CI も just <レシピ> を呼ぶ。.env を読み込み、引数付きレシピで環境を切り替える。
+    nodes:
+      - { id: cfg, kind: config, label: justfile, note: レシピ }
+      - { id: env, kind: secret, label: .env, note: dotenv-load }
+      - { id: dev, kind: terminal, label: 開発者, note: just test }
+      - { id: ci, ref: github-actions, note: setup-just }
+      - { id: just, ref: just, note: レシピ実行 }
+      - { id: cargo, ref: cargo, note: build / test }
+      - { id: docker, ref: docker, note: イメージ }
+      - { id: deploy, kind: deploy, label: deploy.sh, note: 'env=staging' }
+    edges:
+      - { cfg -> just: 読込 }
+      - { env --> just: 環境変数 }
+      - dev -> just
+      - ci -> just
+      - just -> cargo
+      - just -> docker
+      - { just -> deploy: 引数 }
+    points:
+      - 'ファイルの更新日時は見ないので毎回実行される（差分ビルドは cargo などに任せる）'
+      - 'レシピの各行は別シェルで実行される。cd などを引き継ぐなら shebang レシピにする'
+      - '`just --list` で一覧、先頭の default レシピで既定動作を決められる'

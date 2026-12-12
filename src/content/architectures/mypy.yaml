@@ -1,0 +1,26 @@
+# mypy の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: typecheck-gate
+    title: mypy をエディタ・pre-commit・CI で回す型検査ゲート
+    summary: '[tool.mypy] を pyproject.toml に置き、エディタで即時に、pre-commit と CI で必ず型検査する。サードパーティの型はスタブパッケージで補う。'
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.mypy]' }
+      - { id: editor, ref: vscode, note: Mypy 拡張, group: local }
+      - { id: hook, ref: pre-commit, note: mirrors-mypy, group: local }
+      - { id: ci, ref: github-actions, note: 'mypy src/' }
+      - { id: mypy, ref: mypy, note: 'strict' }
+      - { id: stubs, kind: package, label: 型スタブ, note: types-requests 等 }
+      - { id: src, kind: code, label: ソースコード, note: 型ヒント }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> mypy: 設定 }
+      - editor -> mypy
+      - hook -> mypy
+      - ci -> mypy
+      - stubs -> mypy
+      - { mypy -> src: 検査 }
+    points:
+      - 'pre-commit のフックは隔離環境で動くので、依存とスタブを additional_dependencies に書かないと Any 扱いになる'
+      - '既存コードには per-module の設定で strict を段階的に広げる'
+      - 'CI はプロジェクトの仮想環境内で実行する方が、依存の型まで正しく見える'

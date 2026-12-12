@@ -1,0 +1,28 @@
+# Pylint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ruff-plus-pylint
+    title: 速い Ruff と深い Pylint の二段構え
+    direction: down
+    summary: コミット時は高速な Ruff で表面的な問題を潰し、CI では依存込みの環境で Pylint を回して型推論ベースの深い検査とスコアでゲートする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: pc, ref: pre-commit, group: local }
+      - { id: ruff, ref: ruff, note: 高速 lint, group: local }
+      - { id: gh, label: GitHub, icon: si:github, note: Pull Request }
+      - { id: venv, kind: storage, label: 依存込み venv, group: ci }
+      - { id: pylint, ref: pylint, note: スコアで判定, group: ci }
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.pylint]' }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> pc: commit }
+      - { pc -> ruff: 変更分 }
+      - { dev -> gh: push }
+      - { gh -> venv: install }
+      - { venv -> pylint: import 解決 }
+      - { cfg -> pylint: 設定 }
+    points:
+      - 依存が入っていないと import-error（E0401）が大量に出るので、CI でもパッケージをインストールしてから実行する
+      - '`--fail-under=9.0` のようにスコアの下限で CI を落とせる'
+      - Ruff と重なるルールは Pylint 側で無効化し、二重の指摘を避ける

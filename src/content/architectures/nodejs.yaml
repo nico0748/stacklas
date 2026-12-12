@@ -1,0 +1,41 @@
+examples:
+  - id: api-and-worker
+    title: API サーバーとジョブワーカー
+    summary: Node.js の API プロセスがリクエストを捌き、時間のかかる処理は Redis のキューに積んで別プロセスのワーカーが処理する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: api, ref: nodejs, label: API プロセス, note: Express, group: app }
+      - { id: queue, ref: redis, note: ジョブキュー }
+      - { id: worker, ref: nodejs, label: ワーカー, note: BullMQ, group: app }
+      - { id: db, ref: postgresql }
+      - { id: mail, kind: email, label: メール送信 API }
+    groups:
+      - { id: app, label: コンテナ }
+    edges:
+      - { client -> api: HTTPS }
+      - { api -> db: SQL }
+      - { api --> queue: ジョブ }
+      - queue -> worker
+      - worker -> mail
+    points:
+      - イベントループは 1 スレッドなので、CPU を長く使う処理は別プロセスや worker_threads に逃がす
+  - id: frontend-toolchain
+    title: フロントエンド開発ツールの土台
+    summary: ブラウザで動くアプリであっても、依存管理・Lint・テスト・ビルドはすべて Node.js 上のツールで行う。
+    nodes:
+      - { id: node, ref: nodejs, note: .nvmrc で固定, group: ci }
+      - { id: pnpm, ref: pnpm, note: 依存管理, group: ci }
+      - { id: eslint, ref: eslint, note: Lint, group: ci }
+      - { id: vitest, ref: vitest, note: テスト, group: ci }
+      - { id: vite, ref: vite, note: ビルド, group: ci }
+      - { id: cdn, kind: cdn, label: CDN }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - node -> pnpm
+      - pnpm -> eslint
+      - pnpm -> vitest
+      - pnpm -> vite
+      - { vite -> cdn: dist/ }
+    points:
+      - Node.js のバージョンをローカルと CI で揃えないと、ロックファイルやネイティブ依存で差が出る

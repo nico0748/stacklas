@@ -1,0 +1,45 @@
+examples:
+  - id: production-tracing
+    title: 本番 LLM アプリのトレースとプロンプト管理
+    summary: LangGraph のエージェントを Langfuse SDK で計装してトレースを送り、プロンプトは Langfuse から取得して版管理する。セルフホストでは PostgreSQL・ClickHouse・S3 を背後に持つ。
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: app, ref: langgraph, note: エージェント }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: lf, ref: langfuse, note: Web + Worker, group: lfg }
+      - { id: pg, ref: postgresql, note: 設定・プロンプト, group: lfg }
+      - { id: ch, label: ClickHouse, icon: si:clickhouse, note: トレース, group: lfg }
+      - { id: s3, kind: bucket, label: S3, note: イベント原本, group: lfg }
+    groups:
+      - { id: lfg, label: Langfuse（セルフホスト） }
+    edges:
+      - { user -> app: チャット }
+      - { app -> llm: プロンプト }
+      - { app --> lf: トレース }
+      - { lf -> app: プロンプト }
+      - lf -> pg
+      - lf -> ch
+      - lf -> s3
+    points:
+      - SDK はバッファして非同期送信するので、短命なプロセスでは終了前に flush する
+      - プロンプトは SDK 側でキャッシュされ、Langfuse が落ちても最後の版で動き続ける
+  - id: offline-eval
+    title: データセットを使った CI 上の回帰評価
+    summary: Langfuse に保存したデータセットを CI で取り出してアプリに流し、結果を実験として記録する。採点は LLM-as-a-judge で行い、前回の実験と比べる。
+    nodes:
+      - { id: gha, ref: github-actions, note: PR ごと, group: ci }
+      - { id: script, ref: python, note: 評価スクリプト, group: ci }
+      - { id: app, kind: agent, label: 評価対象アプリ, group: ci }
+      - { id: lf, ref: langfuse, note: データセット・実験 }
+      - { id: judge, kind: llm, label: 評価用 LLM, note: judge }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - gha -> script
+      - { lf -> script: データセット }
+      - { script -> app: 入力 }
+      - { script --> lf: 結果 }
+      - { lf -> judge: 採点 }
+    points:
+      - 本番トレースから失敗例をデータセットに追加していくと、評価が実態に近づく
+      - judge の採点はぶれるので、件数を確保して平均で比較する

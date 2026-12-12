@@ -1,0 +1,24 @@
+# fnm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: auto-switch-on-cd
+    title: cd で .node-version を読んで Node.js を自動切り替え
+    summary: シェル起動時に fnm env --use-on-cd を評価し、プロジェクトに入るたびに .node-version / .nvmrc の版へ切り替える。版は `fnm install` で nodejs.org から取得する。
+    nodes:
+      - { id: cfg, kind: config, label: .node-version, note: リポジトリに同梱 }
+      - { id: shell, label: zsh, icon: si:zsh, note: fnm env, group: local }
+      - { id: fnm, ref: fnm, note: '--use-on-cd', group: local }
+      - { id: dist, kind: cdn, label: nodejs.org/dist, note: 公式バイナリ }
+      - { id: node, ref: nodejs, note: '22.x', group: local }
+      - { id: npm, ref: npm, note: 同梱, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> fnm: cd フック }
+      - { cfg -> fnm: 読込 }
+      - { dist -> fnm: ダウンロード }
+      - { fnm -> node: PATH 切替 }
+      - node -> npm
+    points:
+      - 'シェルごとに一時ディレクトリへのシンボリックリンクで PATH を差し替えるので切替が速い'
+      - '未インストールの版は `fnm install` で入れる（`fnm use --install-if-missing` でも可）'
+      - 'Windows（PowerShell）でも同じ .node-version を共有できる'

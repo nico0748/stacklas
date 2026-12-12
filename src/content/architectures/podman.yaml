@@ -1,0 +1,27 @@
+examples:
+  - id: rootless-systemd
+    title: ルートレスコンテナを systemd で常駐させる
+    summary: 一般ユーザー権限で Podman を動かし、Quadlet の定義から systemd ユニットを生成してサーバー起動時に自動起動させる。
+    direction: down
+    nodes:
+      - { id: admin, kind: developer, label: 管理者 }
+      - { id: quadlet, kind: config, label: Quadlet ファイル, note: .container }
+      - { id: systemd, kind: worker, label: systemd, note: ユーザーユニット, group: host }
+      - { id: podman, ref: podman, note: ルートレス, group: host }
+      - { id: app, kind: container, label: アプリ, group: pod }
+      - { id: db, ref: postgresql, group: pod }
+      - { id: reg, kind: registry, label: レジストリ }
+    groups:
+      - { id: host, label: Linux サーバー }
+      - { id: pod, label: Pod, group: host }
+    edges:
+      - admin -> quadlet
+      - { quadlet -> systemd: 生成 }
+      - systemd -> podman
+      - podman -> app
+      - podman -> db
+      - { reg --> podman: pull }
+      - { app -> db: localhost }
+    points:
+      - デーモンがないので各コンテナは systemd 配下の普通のプロセスとして管理できる
+      - 同じ Pod 内のコンテナはネットワーク名前空間を共有し localhost で通信する

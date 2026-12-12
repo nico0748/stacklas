@@ -1,48 +1,59 @@
 ---
 import Base from '../../layouts/Base.astro';
 import EntryCard from '../../components/EntryCard.astro';
+import Icon from '../../components/Icon.astro';
 import { getEntries, taxonomy, label, href } from '../../lib/data';
+import { getExamples } from '../../lib/arch';
 
 export function getStaticPaths() {
   return taxonomy.categories.map((c) => ({ params: { cat: c.id }, props: { cat: c } }));
 }
 const { cat } = Astro.props as { cat: (typeof taxonomy.categories)[number] };
 const entries = (await getEntries()).filter((e) => e.data.category.main === cat.id);
+const archCount = new Map<string, number>();
+(await getExamples()).forEach((x) => archCount.set(x.owner, (archCount.get(x.owner) ?? 0) + 1));
 const groups = cat.subs
   .map((s) => ({ sub: s, items: entries.filter((e) => e.data.category.sub === s.id) }))
   .filter((g) => g.items.length);
 ---
 <Base title={label(cat.name)} description={`${label(cat.name)}の技術スタック一覧`}>
-  <nav class="crumbs muted"><a href={href('/c/')}>カテゴリ</a> /</nav>
-  <h1 data-cat={cat.id}>{label(cat.name)} <span class="muted mono">{entries.length}件</span></h1>
-  {cat.id === 'security' && (
-    <p class="note">
-      セキュリティの中カテゴリは用途区分です。攻撃にも使えるツールには <span class="chip chip-warn">⚠ 要許可</span> を付け、
-      詳細ページに「許可された環境・対象に対してのみ使用」の注意書きを表示しています。
-    </p>
-  )}
-  <nav class="toc">
-    {groups.map((g) => <a class="chip" href={`#${g.sub.id}`}>{label(g.sub.name)} ({g.items.length})</a>)}
-  </nav>
-  {groups.map((g) => (
-    <section id={g.sub.id}>
-      <h2>{label(g.sub.name)}</h2>
-      <ul class="grid">
-        {g.items.map((e) => <li><EntryCard entry={e} showCategory={false} /></li>)}
-      </ul>
-    </section>
-  ))}
+  <div class="container" data-cat={cat.id}>
+    <nav class="crumbs" aria-label="パンくず"><a href={href('/c/')}>カテゴリ</a><Icon name="chevron-right" size={14} /></nav>
+    <header class="page-head">
+      <h1><span class="sw" aria-hidden="true"></span>{label(cat.name)}</h1>
+      <p>{entries.length} 件{cat.name.ja && <span lang="en" class="en">{cat.name.en}</span>}</p>
+    </header>
+    {cat.id === 'security' && (
+      <p class="note">
+        セキュリティの中カテゴリは用途で分けています。攻撃にも使えるツールには「要許可」を付け、
+        詳細ページに、許可された環境・対象に対してのみ使うよう注意書きを出しています。
+      </p>
+    )}
+    <nav class="toc" aria-label="中カテゴリ">
+      {groups.map((g) => <a class="chip" href={`#${g.sub.id}`}>{label(g.sub.name)}<span class="num">{g.items.length}</span></a>)}
+    </nav>
+    {groups.map((g) => (
+      <section id={g.sub.id}>
+        <h2>{label(g.sub.name)}<span class="num">{g.items.length}</span></h2>
+        <ul class="grid">
+          {g.items.map((e) => <li><EntryCard entry={e} showCategory={false} archCount={archCount.get(e.id) ?? 0} /></li>)}
+        </ul>
+      </section>
+    ))}
+  </div>
 </Base>
 <style>
-  .crumbs { font-size: 13px; }
-  .crumbs a { color: var(--muted); }
-  h1 { margin: 4px 0 12px; display: flex; align-items: center; gap: 12px; }
-  h1::before { content: ''; width: 14px; height: 14px; border-radius: 3px; background: var(--cat); }
-  h1 .mono { font-size: 14px; font-weight: 500; }
-  .note { font-size: 13.5px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); padding: 10px 14px; border-radius: var(--radius); }
-  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-  section { scroll-margin-top: 72px; }
-  h2 { font-size: 17px; margin: 28px 0 10px; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
-  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .crumbs { display: flex; align-items: center; gap: 4px; font-size: 13px; margin: 28px 0 0; }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .page-head { padding: 12px 0 20px; }
+  h1 { margin: 0 0 6px; font-size: clamp(30px, 4.6vw, 48px); line-height: 1.1; letter-spacing: -0.02em; display: flex; align-items: center; gap: 14px; }
+  h1 .sw { width: 16px; height: 16px; border-radius: 4px; background: var(--cat); flex: none; }
+  .page-head p { margin: 0; color: var(--muted); }
+  .en { margin-left: 12px; color: var(--faint); }
+  .note { font-size: 14px; background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text); padding: 12px 16px; border-radius: var(--r); max-width: 80ch; }
+  .toc { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 8px; }
+  .toc .num, h2 .num { color: var(--faint); font-size: 12px; font-weight: 400; }
+  h2 { font-size: 18px; margin: 40px 0 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border); display: flex; align-items: baseline; gap: 10px; }
+  .grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
   .grid > li { display: grid; min-width: 0; }
 </style>

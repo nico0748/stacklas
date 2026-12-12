@@ -1,0 +1,24 @@
+examples:
+  - id: nextjs-agent
+    title: Next.js アプリに Mastra のエージェントを組み込む
+    summary: Next.js の API から Mastra のエージェントとワークフローを呼び、会話メモリと RAG のベクトルを PostgreSQL（pgvector）に置く。モデルへの接続は AI SDK のプロバイダを使う。
+    nodes:
+      - { id: ui, ref: nextjs, note: チャット UI・API }
+      - { id: mastra, ref: mastra, note: Agent / Workflow, group: server }
+      - { id: aisdk, ref: vercel-ai-sdk, note: モデル接続, group: server }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: pg, ref: pgvector, note: メモリ・RAG }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: studio, kind: dashboard, label: Mastra Studio, note: 開発時 }
+    groups:
+      - { id: server, label: Node.js サーバー }
+    edges:
+      - { ui -> mastra: 呼び出し }
+      - mastra -> aisdk
+      - aisdk -> llm
+      - { mastra -> pg: 履歴・検索 }
+      - mastra -> mcp
+      - studio --> mastra
+    points:
+      - ワークフローは suspend / resume で人の承認待ちを挟める。状態はストレージに保存される
+      - mastra dev の Studio でエージェントやワークフローを単体で試してから組み込む

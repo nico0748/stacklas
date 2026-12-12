@@ -1,0 +1,39 @@
+examples:
+  - id: shared-types-monorepo
+    title: フロントとバックで型を共有するモノレポ
+    summary: 共有パッケージにスキーマと型を置き、React のフロントエンドと Hono の API が同じ定義を参照する。API の変更が型エラーとして即座に両側に伝わる。
+    nodes:
+      - { id: shared, ref: typescript, label: packages/shared, note: Zod スキーマ・型, group: mono }
+      - { id: web, ref: react, note: apps/web, group: mono }
+      - { id: api, ref: hono, note: apps/api, group: mono }
+      - { id: tsc, ref: typescript, label: tsc --build, note: 型チェック }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: mono, label: pnpm workspace }
+    edges:
+      - { shared -> web: import }
+      - { shared -> api: import }
+      - { web -> api: JSON }
+      - { api -> db: SQL }
+      - tsc --> shared
+    points:
+      - 型は実行時に消えるので、外部からの入力は Zod などでランタイム検証する
+  - id: compile-pipeline
+    title: 型チェックとトランスパイルの分業
+    summary: 型チェックは tsc が担当し、JavaScript への変換は esbuild や Vite などの高速なツールが型を取り除くだけで行う。
+    nodes:
+      - { id: src, kind: code, label: .ts / .tsx }
+      - { id: tsc, ref: typescript, note: tsc --noEmit }
+      - { id: esbuild, ref: esbuild, note: 型を除去 }
+      - { id: js, kind: file, label: JavaScript }
+      - { id: node, ref: nodejs, note: 実行 }
+      - { id: user, kind: browser, label: ブラウザ }
+    edges:
+      - { src -> tsc: 型検査 }
+      - { src -> esbuild: 変換 }
+      - esbuild -> js
+      - js -> node
+      - js -> user
+    points:
+      - 変換ツールはファイル単位で処理するため、isolatedModules を有効にしておく
+      - Node.js は型注釈を除去して .ts を直接実行できるが、enum など一部の構文は未対応

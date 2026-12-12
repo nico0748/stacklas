@@ -1,0 +1,23 @@
+examples:
+  - id: local-llm
+    title: Ollama でローカル LLM をアプリから使う
+    summary: ollama pull でモデルを取得し、常駐する API サーバー（11434 番ポート）にチャット UI・エディタ・自作アプリからアクセスする。
+    nodes:
+      - { id: lib, kind: registry, label: Ollama ライブラリ, note: モデル配布 }
+      - { id: ollama, ref: ollama, note: API サーバー, group: pc }
+      - { id: gpu, kind: device, label: GPU / Apple Silicon, group: pc }
+      - { id: ui, kind: browser, label: チャット UI, note: Open WebUI 等, group: pc }
+      - { id: app, ref: langchain, note: 自作アプリ, group: pc }
+      - { id: editor, ref: vscode, note: AI 拡張, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { lib -> ollama: pull }
+      - ollama -> gpu
+      - { ui -> ollama: REST }
+      - { app -> ollama: REST }
+      - { editor -> ollama: REST }
+    points:
+      - データが外部に出ないので機密データの試行に向く
+      - OpenAI 互換エンドポイント（/v1）もあり既存の SDK をそのまま向けられる
+      - 既定では localhost のみで待ち受ける。外部公開時は認証を前段に置く

@@ -1,0 +1,25 @@
+examples:
+  - id: small-web-app
+    title: 小規模な社内 Web アプリ
+    summary: Gunicorn 上で Flask を動かし、Jinja テンプレートで HTML を返す。DB は Flask-SQLAlchemy 経由で扱い、必要な機能だけ拡張で足す。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: リバースプロキシ }
+      - { id: gunicorn, label: Gunicorn, icon: si:gunicorn, note: WSGI, group: app }
+      - { id: flask, ref: flask, note: Blueprint, group: app }
+      - { id: jinja, label: Jinja, icon: si:jinja, note: テンプレート, group: app }
+      - { id: orm, ref: sqlalchemy, note: Flask-SQLAlchemy, group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: アプリコンテナ }
+    edges:
+      - { user -> nginx: HTTPS }
+      - nginx -> gunicorn
+      - gunicorn -> flask
+      - flask -> jinja
+      - flask -> orm
+      - { orm -> db: SQL }
+    points:
+      - flask run の開発サーバーは本番で使わず、Gunicorn などの WSGI サーバーで動かす
+      - アプリファクトリ（create_app）にしておくとテストや設定切り替えが楽

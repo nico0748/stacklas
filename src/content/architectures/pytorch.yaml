@@ -1,0 +1,39 @@
+examples:
+  - id: gpu-training
+    title: GPU での学習
+    summary: DataLoader が複数ワーカーでデータを読み込み、DDP で複数 GPU に分散して学習する。チェックポイントを保存し、メトリクスは実験管理ツールに送る。
+    nodes:
+      - { id: data, kind: dataset, label: 学習データ }
+      - { id: torch, ref: pytorch, note: DDP 学習, group: gpu }
+      - { id: dev, kind: device, label: GPU ×N, note: CUDA / NCCL, group: gpu }
+      - { id: ckpt, kind: artifact, label: チェックポイント }
+      - { id: mlflow, label: MLflow, icon: si:mlflow, note: 実験管理 }
+    groups:
+      - { id: gpu, label: GPU ノード }
+    edges:
+      - { data -> torch: DataLoader }
+      - torch -> dev
+      - { torch -> ckpt: state_dict }
+      - { torch --> mlflow: メトリクス }
+    points:
+      - GPU が遊ぶ原因はたいてい読み込み側。num_workers と pin_memory を調整する
+      - 混合精度（autocast）で速度とメモリを稼ぐのが定番
+  - id: inference-api
+    title: 推論 API としての提供
+    summary: 学習済みの重みをコンテナ起動時に読み込み、FastAPI のエンドポイントから eval モードのモデルで推論する。
+    nodes:
+      - { id: client, kind: service, label: 呼び出し元 }
+      - { id: api, ref: fastapi, note: 推論 API, group: ctr }
+      - { id: torch, ref: pytorch, note: eval / 推論, group: ctr }
+      - { id: dev, kind: device, label: GPU }
+      - { id: store, kind: bucket, label: モデル保存先, note: .pt }
+    groups:
+      - { id: ctr, label: Docker コンテナ }
+    edges:
+      - { client -> api: JSON }
+      - { api -> torch: テンソル }
+      - torch -> dev
+      - { store --> torch: 起動時ロード }
+    points:
+      - model.eval() と torch.inference_mode() を忘れない（Dropout / BN の挙動と勾配計算）
+      - リクエストをまとめてバッチ推論すると GPU 効率が上がる。LLM なら vLLM などの専用サーバーを使う

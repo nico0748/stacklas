@@ -1,0 +1,23 @@
+examples:
+  - id: local-api
+    title: ローカル LLM を OpenAI 互換 API として使う
+    summary: Hugging Face から GGUF / MLX モデルを取得してロードし、localhost:1234 の OpenAI 互換サーバーとして公開する。既存の SDK やエディタ拡張は base URL を変えるだけで使える。
+    nodes:
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: モデル配布 }
+      - { id: lms, ref: lm-studio, note: ":1234", group: pc }
+      - { id: engine, ref: llama-cpp, note: GGUF 推論, group: pc }
+      - { id: script, ref: python, label: スクリプト, note: OpenAI SDK, group: pc }
+      - { id: editor, ref: vscode, note: AI 拡張, group: pc }
+      - { id: mcp, ref: mcp, note: チャットのツール }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { hf -> lms: ダウンロード }
+      - lms -> engine
+      - { script -> lms: HTTP }
+      - { editor -> lms: HTTP }
+      - lms --> mcp
+    points:
+      - Apple Silicon では MLX 形式のモデルを選ぶと速いことが多い
+      - LAN に公開する設定はローカル限定から変わるので、必要なときだけ有効にする
+      - コンテキスト長を大きくするとメモリ消費が増える。ロード時に指定する

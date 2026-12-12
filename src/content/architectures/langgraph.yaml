@@ -1,0 +1,26 @@
+examples:
+  - id: agent-graph
+    title: 承認ステップ付きのエージェントワークフロー
+    summary: LLM ノードとツールノードをループさせ、重要な操作の前で処理を中断して人の承認を待つ。状態はチェックポイントとして DB に保存する。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: lg, ref: langgraph, note: StateGraph }
+      - { id: llm, kind: llm, label: LLM ノード, group: graph }
+      - { id: tools, kind: function, label: ツールノード, group: graph }
+      - { id: human, kind: user, label: 人の承認, note: interrupt, group: graph }
+      - { id: ckpt, ref: postgresql, note: チェックポイント }
+      - { id: ext, kind: api, label: 外部 API }
+    groups:
+      - { id: graph, label: グラフ }
+    edges:
+      - { user -> lg: 入力 }
+      - lg -> llm
+      - { llm -> tools: tool call }
+      - tools -> llm
+      - { llm -> human: 承認待ち }
+      - tools -> ext
+      - { lg <-> ckpt: 状態 }
+    points:
+      - チェックポイントがあるので中断・再開や会話スレッドの継続ができる
+      - 条件付きエッジで「ツールを呼ぶか終了か」を分岐させるのが基本形

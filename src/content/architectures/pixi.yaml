@@ -1,0 +1,29 @@
+# Pixi の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: conda-pypi-project
+    title: conda-forge と PyPI を混ぜた ML プロジェクト
+    summary: CUDA や GDAL のようなネイティブ依存は conda-forge から、純 Python のライブラリは PyPI から取り、pixi.lock で OS ごとに固定した環境をローカルと CI で再現する。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: pixi.toml, note: 依存とタスク }
+      - { id: forge, label: conda-forge, icon: si:condaforge, note: ネイティブ依存 }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: pixi, ref: pixi, note: 依存解決, group: local }
+      - { id: lock, kind: file, label: pixi.lock, note: 全 OS 分 }
+      - { id: env, kind: storage, label: .pixi/envs, note: プロジェクト内, group: local }
+      - { id: torch, ref: pytorch, note: pixi run train, group: local }
+      - { id: ci, ref: github-actions, note: setup-pixi }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> pixi: 読込 }
+      - { forge -> pixi: conda pkg }
+      - { pypi -> pixi: wheel }
+      - { pixi -> lock: 固定 }
+      - { pixi -> env: install }
+      - { env -> torch: 実行 }
+      - { lock --> ci: 同じ環境 }
+    points:
+      - conda パッケージを先に解決し、PyPI の依存はそれと整合するように解く
+      - 環境はプロジェクト直下に作られるので、conda activate の切り替えが要らない
+      - 'タスクは `[tasks]` に書いて `pixi run` で実行する'

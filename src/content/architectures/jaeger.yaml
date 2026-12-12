@@ -1,0 +1,25 @@
+examples:
+  - id: microservices-tracing
+    direction: down
+    title: マイクロサービスの分散トレーシング
+    summary: 各サービスを OpenTelemetry SDK で計装し、Collector 経由で Jaeger v2 に OTLP で送る。スパンは Elasticsearch に保存し、Jaeger UI でリクエストの経路と遅延を追う。
+    nodes:
+      - { id: gw, kind: gateway, label: API Gateway }
+      - { id: order, ref: spring-boot, note: 注文サービス }
+      - { id: stock, ref: go, note: 在庫サービス }
+      - { id: otel, ref: opentelemetry, note: Collector }
+      - { id: jaeger, ref: jaeger, note: 収集・UI }
+      - { id: es, ref: elastic-stack, note: スパン保存 }
+      - { id: dev, kind: developer, label: 開発者 }
+    edges:
+      - { gw -> order: traceparent }
+      - { order -> stock: gRPC }
+      - { order --> otel: OTLP }
+      - { stock --> otel: OTLP }
+      - { otel -> jaeger: OTLP }
+      - { jaeger -> es: 書き込み }
+      - { dev -> jaeger: UI }
+    points:
+      - サービス間で W3C traceparent ヘッダを伝播しないとトレースが途切れる
+      - 量が多い本番では Collector の tail sampling でエラー・遅いトレースを優先して残す
+      - 検証用途なら all-in-one のメモリストレージ 1 コンテナで足りる

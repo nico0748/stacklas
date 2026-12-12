@@ -1,0 +1,26 @@
+# Prettier の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: format-pipeline
+    title: 保存時・コミット前・CI で整形を揃える
+    summary: .prettierrc を共有し、エディタの保存時整形、husky + lint-staged のコミット前整形、CI の --check で整形漏れを防ぐ。ESLint とは役割を分ける。
+    nodes:
+      - { id: cfg, kind: config, label: .prettierrc, note: 整形ルール }
+      - { id: editor, ref: vscode, note: 保存時に整形, group: local }
+      - { id: hook, kind: code, label: husky + lint-staged, note: pre-commit, group: local }
+      - { id: prettier, ref: prettier }
+      - { id: ci, ref: github-actions, note: prettier --check }
+      - { id: src, kind: code, label: ソースコード }
+      - { id: eslint, ref: eslint, note: 論理チェック }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> prettier: 設定 }
+      - editor -> prettier
+      - { hook -> prettier: --write }
+      - { ci -> prettier: --check }
+      - { prettier -> src: 整形 }
+      - { eslint --> src: Lint }
+    points:
+      - ESLint 側は eslint-config-prettier でスタイル系ルールを切り、両者をぶつけない
+      - lint-staged でステージ済みファイルだけを整形するとコミットが速い
+      - 生成物やロックファイルは .prettierignore で除外する

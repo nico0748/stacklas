@@ -1,0 +1,43 @@
+# npm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ci-install-build
+    title: lockfile どおりに依存を入れてビルドする
+    summary: package.json と package-lock.json をコミットし、CI では npm ci でレジストリから lockfile どおりに node_modules を再現してから npm run build を実行する。
+    nodes:
+      - { id: pkg, kind: config, label: package.json, note: 依存と scripts }
+      - { id: lock, kind: file, label: package-lock.json, note: 版と integrity }
+      - { id: ci, ref: github-actions, note: setup-node }
+      - { id: npm, ref: npm, note: npm ci }
+      - { id: registry, kind: registry, label: registry.npmjs.org }
+      - { id: nm, kind: files, label: node_modules }
+      - { id: build, ref: vite, note: npm run build }
+    edges:
+      - pkg -> npm
+      - { lock -> npm: 固定 }
+      - ci -> npm
+      - { registry -> npm: tarball }
+      - { npm -> nm: 展開 }
+      - { nm -> build: 実行 }
+    points:
+      - 'npm ci は node_modules を消して lockfile と完全一致で入れる。package.json と食い違うとエラー'
+      - 'setup-node の cache: npm で ~/.npm をキャッシュする（node_modules ではなく）'
+      - 'install スクリプトを信用できない依存があるなら --ignore-scripts を検討'
+  - id: trusted-publish
+    title: GitHub Actions から npm パッケージを来歴付きで公開
+    summary: タグの push で CI がビルドし、OIDC による Trusted Publishing で長期トークンなしに npm publish する。公開物には provenance（どのリポジトリ・ワークフローで作られたか）が付く。
+    direction: down
+    nodes:
+      - { id: repo, label: GitHub リポジトリ, icon: si:github, note: タグ push }
+      - { id: ci, ref: github-actions, note: 'id-token: write' }
+      - { id: npm, ref: npm, note: npm publish }
+      - { id: registry, kind: registry, label: npmjs.com, note: Trusted Publisher }
+      - { id: user, kind: developer, label: 利用者, note: npm install }
+    edges:
+      - { repo -> ci: 起動 }
+      - ci -> npm
+      - { npm -> registry: OIDC }
+      - { registry -> user: provenance 付き }
+    points:
+      - 'npmjs.com 側でパッケージにリポジトリとワークフロー名を Trusted Publisher として登録しておく'
+      - 'NPM_TOKEN を Secrets に置かずに済むので、トークン漏えいによる乗っ取りリスクが減る'
+      - '利用者側は `npm audit signatures` で署名と来歴を検証できる'

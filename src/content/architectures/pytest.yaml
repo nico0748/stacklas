@@ -1,0 +1,26 @@
+# pytest の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: api-tests-ci
+    title: FastAPI アプリの API テストを CI で回す
+    summary: conftest.py のフィクスチャでテスト用 DB とアプリのクライアントを用意し、pytest が各テストに注入する。結果とカバレッジは CI の成果物に残す。
+    direction: down
+    nodes:
+      - { id: ci, ref: github-actions, note: uv run pytest }
+      - { id: pytest, ref: pytest, note: pytest-cov, group: runner }
+      - { id: conftest, kind: code, label: conftest.py, note: フィクスチャ, group: runner }
+      - { id: app, ref: fastapi, note: TestClient, group: runner }
+      - { id: db, ref: postgresql, note: テスト用 DB, group: runner }
+      - { id: report, kind: report, label: JUnit XML, note: カバレッジ }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - ci -> pytest
+      - { conftest -> pytest: 注入 }
+      - { pytest -> app: HTTP }
+      - { app -> db: SQL }
+      - { conftest --> db: 作成・破棄 }
+      - { pytest -> report: 出力 }
+    points:
+      - DB フィクスチャは scope="session" で 1 回だけ作り、テストごとにトランザクションをロールバックする
+      - 依存の差し替えは FastAPI の dependency_overrides をフィクスチャ内で行う
+      - '`-x` や `-k` で失敗箇所だけを素早く回せる'

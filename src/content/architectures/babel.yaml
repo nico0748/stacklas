@@ -1,0 +1,38 @@
+examples:
+  - id: webpack-legacy
+    title: webpack + Babel で古いブラウザ対応
+    summary: babel-loader が各モジュールを preset-env で変換し、Browserslist の対象に合わせて構文を下げ、必要な core-js ポリフィルだけを差し込む。
+    nodes:
+      - { id: src, kind: code, label: src/, note: TS / JSX }
+      - { id: webpack, ref: webpack, note: babel-loader }
+      - { id: babel, ref: babel, note: preset-env }
+      - { id: bl, label: Browserslist, icon: si:browserslist, note: 対象ブラウザ }
+      - { id: dist, kind: files, label: dist/, note: ES5 寄りのバンドル }
+    edges:
+      - src -> webpack
+      - { webpack <-> babel: モジュール }
+      - { bl --> babel: targets }
+      - webpack -> dist
+    points:
+      - useBuiltIns の usage でコード中で使う機能のポリフィルだけ入る
+      - preset-typescript は型を消すだけなので、型チェックは tsc を別に回す
+      - node_modules は除外が基本。ES2015+ で配布されるパッケージだけ個別に含める
+  - id: react-native-metro
+    title: React Native の Metro が使う Babel
+    summary: React Native のバンドラ Metro は各ファイルを Babel で変換する。babel.config.js のプリセットとプラグイン（Reanimated など）がここで効く。
+    nodes:
+      - { id: src, kind: code, label: App ソース, note: TS / JSX }
+      - { id: metro, label: Metro, icon: si:metro, note: バンドラ }
+      - { id: babel, ref: babel, note: RN プリセット }
+      - { id: bundle, kind: file, label: JS バンドル }
+      - { id: app, kind: mobile, label: iOS / Android, note: Hermes 実行 }
+      - { id: rn, ref: react-native }
+    edges:
+      - src -> metro
+      - { metro <-> babel: 変換 }
+      - metro -> bundle
+      - bundle -> app
+      - rn --> metro
+    points:
+      - Expo では babel-preset-expo を使い、プラグインは babel.config.js に追記する
+      - 設定を変えたら Metro のキャッシュを消して（--reset-cache）再起動する

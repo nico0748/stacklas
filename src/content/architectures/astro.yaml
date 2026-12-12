@@ -1,0 +1,42 @@
+examples:
+  - id: static-content-site
+    title: Git 管理の Markdown から静的サイトを配信
+    summary: Markdown / MDX をコンテンツコレクションとして読み込み、ビルド時に HTML を生成して CDN から配信する。インタラクティブな部分だけを React のアイランドとして読み込む。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: Markdown / MDX }
+      - { id: ci, ref: github-actions, note: astro build }
+      - { id: astro, ref: astro, note: SSG, group: build }
+      - { id: react, ref: react, note: アイランド, group: build }
+      - { id: cdn, label: Cloudflare Pages, icon: si:cloudflarepages }
+      - { id: user, kind: browser, label: ブラウザ }
+    groups:
+      - { id: build, label: CI ランナー }
+    edges:
+      - { repo -> ci: push }
+      - ci -> astro
+      - { react -> astro: client:visible }
+      - { astro -> cdn: HTML / JS }
+      - { cdn -> user: HTTPS }
+    points:
+      - 既定では JS を送らず、client:* を付けたコンポーネントだけがハイドレートされる
+      - コンテンツのスキーマを Zod で定義すると、ビルド時に front matter の誤りを検出できる
+  - id: ssr-headless-cms
+    title: ヘッドレス CMS とオンデマンド描画
+    summary: アダプタを入れて一部のページをリクエスト時に描画する構成。CMS の記事は API から取得し、変更の多いページだけをサーバーで描く。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: astro, ref: astro, note: SSR アダプタ, group: edge }
+      - { id: cms, label: ヘッドレス CMS, kind: api, note: 記事 API }
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: cache, kind: cdn, label: CDN キャッシュ, group: edge }
+    groups:
+      - { id: edge, label: Cloudflare Workers }
+    edges:
+      - { user -> cache: HTTPS }
+      - { cache -> astro: キャッシュミス }
+      - { astro -> cms: REST }
+      - { editor -> cms: 入稿 }
+    points:
+      - export const prerender でページごとに静的 / オンデマンドを切り替えられる
+      - CMS の Webhook で再ビルドするか、Cache-Control で鮮度を調整する

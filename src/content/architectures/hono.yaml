@@ -1,0 +1,37 @@
+examples:
+  - id: workers-api
+    title: Cloudflare Workers 上のエッジ API
+    summary: Hono で書いた API を Workers にデプロイし、D1 と KV をバインディング経由で使う。フロントエンドは Hono RPC クライアントで型付きのまま呼び出す。
+    nodes:
+      - { id: spa, ref: react, note: hc クライアント }
+      - { id: hono, ref: hono, note: ルーティング, group: cf }
+      - { id: d1, kind: database, label: Cloudflare D1, note: SQLite, group: cf }
+      - { id: kv, kind: cache, label: Workers KV, note: キャッシュ, group: cf }
+      - { id: ext, kind: api, label: 外部 API }
+    groups:
+      - { id: cf, label: Cloudflare Workers }
+    edges:
+      - { spa -> hono: fetch }
+      - { hono -> d1: SQL }
+      - hono <-> kv
+      - hono --> ext
+    points:
+      - c.env からバインディングを受け取るので、Node.js 固有 API に依存しない書き方になる
+      - AppType を export するとフロントエンドとルートの型を共有できる
+  - id: multi-runtime
+    title: 同じアプリを複数ランタイムで動かす
+    summary: Web 標準の Request / Response だけで書かれた Hono アプリを、エントリポイントの差し替えだけで各ランタイムに載せる。
+    nodes:
+      - { id: hono, ref: hono, note: app.fetch }
+      - { id: workers, label: Cloudflare Workers, icon: si:cloudflareworkers }
+      - { id: bun, ref: bun, note: Bun.serve }
+      - { id: deno, ref: deno, note: Deno.serve }
+      - { id: node, ref: nodejs, note: "@hono/node-server" }
+    edges:
+      - hono -> workers
+      - hono -> bun
+      - hono -> deno
+      - hono -> node
+    points:
+      - ローカルは Bun / Node.js、本番はエッジ、という移行がコード変更なしでできる
+      - ランタイム固有の機能（ファイル I/O など）は境界に閉じ込めておく

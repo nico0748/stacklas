@@ -1,0 +1,24 @@
+examples:
+  - id: edge-api-neon
+    title: Cloudflare Workers 上の API と Drizzle
+    summary: Workers で動く Hono の API から Drizzle で型付きクエリを組み立て、サーバーレス Postgres（Neon）へ HTTP ドライバで投げる構成。スキーマ変更は drizzle-kit が生成した SQL を CI で適用する。
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: hono, ref: hono, note: API ルート, group: cf }
+      - { id: drizzle, ref: drizzle-orm, note: 型付きクエリ, group: cf }
+      - { id: pg, ref: postgresql, note: Neon }
+      - { id: gha, ref: github-actions, note: マイグレーション, group: ci }
+      - { id: kit, label: drizzle-kit, icon: si:drizzle, note: migrate, group: ci }
+    groups:
+      - { id: cf, label: Cloudflare Workers }
+      - { id: ci, label: CI }
+    edges:
+      - { client -> hono: HTTPS }
+      - hono -> drizzle
+      - { drizzle -> pg: HTTP ドライバ }
+      - gha -> kit
+      - { kit -> pg: DDL }
+    points:
+      - Workers からは素の TCP ではなく Neon の HTTP/WebSocket ドライバや Hyperdrive 経由で接続する
+      - schema.ts が唯一の定義。drizzle-kit generate で SQL を生成し、レビューしてからコミットする
+      - 実行時エンジンを持たない薄いライブラリなので、エッジのバンドルサイズを圧迫しにくい

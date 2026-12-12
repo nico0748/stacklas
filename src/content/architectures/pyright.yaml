@@ -1,0 +1,42 @@
+# Pyright の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: editor-lsp
+    title: エディタの言語サーバーとして使う
+    summary: VS Code では Pylance の中核として、Neovim などでは pyright-langserver として LSP で動き、venv の依存と typeshed のスタブから型を推論して即時にエラーを出す。
+    nodes:
+      - { id: vscode, ref: vscode, note: Pylance 拡張 }
+      - { id: nvim, ref: neovim, note: LSP クライアント }
+      - { id: pyright, ref: pyright, note: 言語サーバー }
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.pyright]' }
+      - { id: venv, kind: storage, label: .venv, note: 依存パッケージ }
+      - { id: stubs, kind: package, label: typeshed, note: 型スタブ同梱 }
+    edges:
+      - { vscode <-> pyright: LSP }
+      - { nvim <-> pyright: LSP }
+      - { cfg -> pyright: 設定 }
+      - { venv -> pyright: import 解決 }
+      - { stubs -> pyright: 型情報 }
+    points:
+      - 'venv を見つけられないと import が未解決になる → venvPath / venv を設定するか、エディタでインタプリタを選ぶ'
+      - '`typeCheckingMode` を basic → standard → strict と段階的に上げられる'
+  - id: ci-typecheck
+    title: CI で型チェックを必須にする
+    summary: PR ごとに依存を入れた環境で pyright CLI を実行し、型エラーがあればマージを止める。
+    nodes:
+      - { id: gh, label: GitHub, icon: si:github, note: Pull Request }
+      - { id: uv, ref: uv, note: 依存を同期, group: ci }
+      - { id: venv, kind: storage, label: .venv, group: ci }
+      - { id: node, ref: nodejs, note: 実行環境, group: ci }
+      - { id: pyright, ref: pyright, note: 版を固定, group: ci }
+      - { id: result, kind: report, label: PR の注釈 }
+    groups:
+      - { id: ci, label: GitHub Actions ランナー }
+    edges:
+      - { gh -> uv: checkout }
+      - { uv -> venv: sync }
+      - { venv -> pyright: import 解決 }
+      - node --> pyright
+      - { pyright -> result: エラー }
+    points:
+      - PyPI 版（pip install pyright）は初回に Node.js 版を自動で取得するラッパー
+      - 頻繁にリリースされるので、CI では版を固定して突然の新エラーを防ぐ

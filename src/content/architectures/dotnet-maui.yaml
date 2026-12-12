@@ -1,0 +1,26 @@
+examples:
+  - id: business-app
+    title: .NET MAUI で業務アプリを複数 OS に配布
+    summary: C# の共通コード（MVVM）から各 OS のネイティブ UI を生成し、社内の ASP.NET Core API とデータをやり取りする。
+    direction: down
+    nodes:
+      - { id: maui, ref: dotnet-maui, note: XAML + MVVM }
+      - { id: ios, kind: mobile, label: iOS / Android, group: dev }
+      - { id: win, kind: desktop, label: Windows / macOS, group: dev }
+      - { id: local, ref: sqlite, note: オフライン保存, group: dev }
+      - { id: api, label: ASP.NET Core API, icon: si:dotnet }
+      - { id: auth, kind: auth, label: Entra ID, note: OAuth }
+      - { id: db, kind: database, label: SQL Server }
+    groups:
+      - { id: dev, label: 端末 }
+    edges:
+      - { maui -> ios: ビルド }
+      - { maui -> win: ビルド }
+      - ios --> local
+      - { ios -> api: HTTPS }
+      - { win -> api: HTTPS }
+      - { ios --> auth: サインイン }
+      - api -> db
+    points:
+      - サーバー側も C# なので DTO やバリデーションを共有ライブラリにできる
+      - iOS / Mac 向けビルドには Mac（Xcode）が必要

@@ -1,0 +1,48 @@
+# Playwright の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: e2e-ci
+    title: CI で動かすクロスブラウザ E2E テスト
+    summary: CI ランナー上で Playwright Test がアプリを起動し、Chromium・Firefox・WebKit を並列に操作して画面を検証する。失敗時はトレースとレポートを成果物に残す。
+    direction: down
+    nodes:
+      - { id: ci, ref: github-actions, note: playwright test }
+      - { id: pw, ref: playwright, note: Test Runner, group: runner }
+      - { id: app, kind: server, label: テスト対象アプリ, note: webServer で起動, group: runner }
+      - { id: chromium, kind: browser, label: Chromium, group: browsers }
+      - { id: firefox, label: Firefox, icon: si:firefox, group: browsers }
+      - { id: webkit, kind: browser, label: WebKit, group: browsers }
+      - { id: report, kind: report, label: HTML レポート, note: トレース付き }
+    groups:
+      - { id: runner, label: CI ランナー }
+      - { id: browsers, label: ブラウザ, group: runner }
+    edges:
+      - ci -> pw
+      - { pw --> app: 起動 }
+      - { pw -> chromium: 操作 }
+      - pw -> firefox
+      - pw -> webkit
+      - { chromium -> app: HTTP }
+      - firefox -> app
+      - webkit -> app
+      - { pw -> report: 成果物 }
+    points:
+      - ブラウザ本体は `npx playwright install --with-deps` で CI に入れる（バージョンは Playwright に固定）
+      - 'CI では retries と `trace: on-first-retry` を有効にし、不安定なテストはトレースで原因を追う'
+      - ログイン状態は storageState に保存して各テストで使い回す
+  - id: agent-browser
+    title: AI エージェントにブラウザを操作させる
+    summary: Playwright MCP サーバーを MCP 経由で AI エージェントに渡し、ページのアクセシビリティツリーを読ませながらクリックや入力をさせる。
+    nodes:
+      - { id: agent, kind: agent, label: AI エージェント, note: Claude など }
+      - { id: mcp, ref: mcp, note: stdio }
+      - { id: pw, ref: playwright, note: Playwright MCP }
+      - { id: browser, kind: browser, label: Chromium }
+      - { id: site, kind: internet, label: Web サイト }
+    edges:
+      - { agent <-> mcp: ツール呼出 }
+      - mcp <-> pw
+      - { pw -> browser: 操作 }
+      - { browser -> site: HTTPS }
+    points:
+      - スクリーンショットではなくアクセシビリティスナップショットを返すので、テキストだけで操作できる
+      - ログインが要るサイトは専用プロファイルを使い、操作できるドメインを絞っておく

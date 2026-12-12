@@ -1,0 +1,42 @@
+examples:
+  - id: chart-release
+    title: Helm チャートでアプリを Kubernetes にリリース
+    summary: アプリ一式のマニフェストをチャートとしてテンプレート化し、環境ごとの values を差し替えて install / upgrade する。
+    nodes:
+      - { id: chart, kind: package, label: チャート, note: テンプレート }
+      - { id: values, kind: config, label: values-prod.yaml }
+      - { id: ci, ref: github-actions, note: デプロイジョブ }
+      - { id: helm, ref: helm, note: upgrade --install }
+      - { id: k8s, ref: kubernetes, note: Deployment 等, group: cluster }
+      - { id: rel, kind: secret, label: リリース履歴, note: Secret に保存, group: cluster }
+    groups:
+      - { id: cluster, label: クラスタ }
+    edges:
+      - chart -> helm
+      - values -> helm
+      - ci -> helm
+      - { helm -> k8s: マニフェスト }
+      - helm --> rel
+    points:
+      - リリース履歴が残るので helm rollback で前のリビジョンに戻せる
+      - 適用前に helm template / helm diff でレンダリング結果を確認する
+  - id: third-party
+    title: OSS のミドルウェアをチャートで導入
+    summary: 公開されている OCI レジストリやチャートリポジトリから監視・Ingress などの定番チャートを取得し、values で設定して導入する。
+    nodes:
+      - { id: hub, kind: registry, label: チャートリポジトリ, note: OCI / Artifact Hub }
+      - { id: helm, ref: helm, note: install }
+      - { id: values, kind: config, label: values.yaml, note: 上書き設定 }
+      - { id: k8s, ref: kubernetes, group: cluster }
+      - { id: prom, label: Prometheus, icon: si:prometheus, group: cluster }
+      - { id: graf, label: Grafana, icon: si:grafana, group: cluster }
+    groups:
+      - { id: cluster, label: クラスタ }
+    edges:
+      - { hub -> helm: pull }
+      - values -> helm
+      - helm -> k8s
+      - k8s -> prom
+      - k8s -> graf
+    points:
+      - チャートのバージョンを固定し、アップグレード時は CHANGELOG と values の差分を確認する

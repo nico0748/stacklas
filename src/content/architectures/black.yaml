@@ -1,0 +1,24 @@
+# Black の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: python-format-gate
+    title: Black + Flake8 + mypy の定番 Python 品質ゲート
+    summary: 整形は Black、Lint は Flake8、型は mypy と役割を分け、pre-commit と CI の両方で同じ順に回す。Ruff 以前によく使われた構成。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.black]' }
+      - { id: hook, ref: pre-commit, note: コミット時, group: local }
+      - { id: black, ref: black, note: 整形 }
+      - { id: flake8, ref: flake8, note: Lint }
+      - { id: mypy, ref: mypy, note: 型検査 }
+      - { id: ci, ref: github-actions, note: '--check --diff' }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> black: 設定 }
+      - { hook -> black: 書き換え }
+      - { ci -> black: 検査のみ }
+      - black -> flake8
+      - flake8 -> mypy
+    points:
+      - 'Flake8 の E203 / W503 は Black の出力と衝突するので extend-ignore に入れる'
+      - 'line-length は Black と Flake8（max-line-length）で必ず揃える'
+      - 'CI では書き換えず `black --check --diff` で差分があれば落とす'

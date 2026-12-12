@@ -1,0 +1,26 @@
+examples:
+  - id: dynamic-analysis-lab
+    title: 隔離ラボでのマルウェア動的解析
+    summary: 検体を CAPE に投入すると KVM 上の Windows ゲストで実行され、API ログ・メモリダンプを取得して YARA と Volatility で解析し、結果を MongoDB に保存して Web UI で閲覧する。
+    nodes:
+      - { id: analyst, kind: user, label: アナリスト }
+      - { id: cape, ref: cape-sandbox, note: 解析ホスト, group: lab }
+      - { id: vm, kind: desktop, label: Windows ゲスト, note: KVM, group: lab }
+      - { id: inetsim, kind: network, label: 疑似ネット, note: InetSim, group: lab }
+      - { id: yara, ref: yara, note: 設定抽出, group: lab }
+      - { id: vol, ref: volatility, note: メモリ解析, group: lab }
+      - { id: mongo, ref: mongodb, note: 解析結果, group: lab }
+    groups:
+      - { id: lab, label: 隔離された解析ラボ }
+    edges:
+      - { analyst -> cape: 検体投入 }
+      - { cape <-> vm: 実行・ログ }
+      - { vm --> inetsim: C2 通信 }
+      - { cape -> yara: ダンプ }
+      - { cape -> vol: メモリ }
+      - { cape -> mongo: レポート }
+      - { mongo --> analyst: Web UI }
+    points:
+      - ゲストの通信は none / InetSim / VPN 経由などを解析ごとに選び、実ネットへ直接出さない
+      - 解析ごとにクリーンなスナップショットへ戻す
+      - YARA が当たるとファミリー別パーサが動き、C2 などの設定値を抽出する

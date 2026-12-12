@@ -1,0 +1,46 @@
+# Trivy の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ci-image-scan
+    title: CI でイメージをスキャンしてから push する
+    summary: GitHub Actions でビルドしたコンテナイメージを Trivy で検査し、HIGH/CRITICAL があれば失敗させ、問題なければレジストリへ push する。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: docker, ref: docker, note: build, group: ci }
+      - { id: trivy, ref: trivy, note: --exit-code 1, group: ci }
+      - { id: registry, kind: registry, label: コンテナレジストリ }
+      - { id: scan, kind: dashboard, label: Code scanning, note: SARIF }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - repo -> gha
+      - gha -> docker
+      - { docker -> trivy: イメージ }
+      - { trivy -> registry: 合格なら push }
+      - trivy --> scan
+    points:
+      - 脆弱性 DB のダウンロードが遅いので、CI ではキャッシュしておく
+      - 修正版が無い脆弱性は --ignore-unfixed や .trivyignore で扱いを決めておく
+  - id: k8s-operator
+    title: Trivy Operator でクラスタを継続スキャン
+    summary: クラスタ内の Trivy Operator が稼働中のワークロードのイメージや設定を検査し、結果を CRD のレポートとして保存、メトリクスでダッシュボードに出す。
+    direction: down
+    nodes:
+      - { id: workload, kind: container, label: ワークロード, group: k8s }
+      - { id: trivy, ref: trivy, note: Trivy Operator, group: k8s }
+      - { id: crd, kind: report, label: VulnerabilityReport, note: CRD, group: k8s }
+      - { id: registry, kind: registry, label: コンテナレジストリ }
+      - { id: prom, label: Prometheus, icon: si:prometheus }
+      - { id: grafana, label: Grafana, icon: si:grafana }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { workload -> trivy: 検出 }
+      - { registry -> trivy: イメージ }
+      - trivy -> crd
+      - { trivy -> prom: メトリクス }
+      - prom -> grafana
+    points:
+      - デプロイ後に公開された CVE も、定期再スキャンで拾える
+      - kubectl get vulnerabilityreports -A で結果を直接確認できる

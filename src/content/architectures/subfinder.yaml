@@ -1,0 +1,24 @@
+# subfinder の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: passive-enum
+    title: パッシブなサブドメイン列挙から検査対象リストを作る
+    summary: subfinder が証明書透過ログやパッシブ DNS などの公開情報源からサブドメインを集め、httpx で生きている Web だけを残して後段の検査に渡す。
+    nodes:
+      - { id: ct, kind: certificate, label: 証明書透過ログ, group: src }
+      - { id: pdns, kind: dns, label: パッシブ DNS / API, group: src }
+      - { id: subfinder, ref: subfinder, note: -d example.com }
+      - { id: httpx, ref: httpx-pd, note: 生存確認 }
+      - { id: nuclei, ref: nuclei, note: 許可済みのみ }
+      - { id: assets, kind: target, label: 自社の公開資産 }
+    groups:
+      - { id: src, label: 公開情報源 }
+    edges:
+      - { ct -> subfinder: ホスト名 }
+      - { pdns -> subfinder: API }
+      - { subfinder -> httpx: 一覧 }
+      - { httpx -> assets: HTTP }
+      - { httpx -> nuclei: URL }
+    points:
+      - subfinder 自体は対象に通信しない。能動的な通信は httpx 以降から始まる
+      - API キーを provider-config.yaml に設定すると結果が大きく増える
+      - 見つかったホストが本当にスコープ内か（他社の CDN などでないか）確認する

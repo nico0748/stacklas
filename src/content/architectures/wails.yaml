@@ -1,0 +1,24 @@
+examples:
+  - id: app-structure
+    title: Wails アプリの構成
+    summary: Go の構造体メソッドを JS にバインドし、OS の WebView 上の Web フロントエンドから型付き関数として呼び出す。
+    direction: down
+    nodes:
+      - { id: ui, ref: vue, label: フロントエンド, note: Vue / React, group: app }
+      - { id: bind, kind: code, label: 生成 TS バインディング, group: app }
+      - { id: wails, ref: wails, note: ランタイム, group: app }
+      - { id: go, ref: go, note: App 構造体, group: app }
+      - { id: db, ref: sqlite, group: app }
+      - { id: api, kind: api, label: 外部 API }
+    groups:
+      - { id: app, label: デスクトップアプリ（単一バイナリ） }
+    edges:
+      - { ui -> bind: 関数呼び出し }
+      - bind -> wails
+      - { wails -> go: バインド }
+      - go -> db
+      - { go -> api: HTTP }
+      - { go --> ui: イベント }
+    points:
+      - wails dev で Go の変更から TS の型定義まで自動再生成される
+      - 既存の Go ライブラリ資産をそのまま GUI 化しやすい

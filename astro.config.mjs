@@ -11,4 +11,6 @@ export default defineConfig({
   site,
   trailingSlash: 'ignore',
   build: { format: 'directory' },
+  // フォントのサブセットを CSS に base64 で埋め込まない（CSS が肥大化して描画を止めるため）
+  vite: { build: { assetsInlineLimit: 0 } },
 });

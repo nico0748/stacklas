@@ -1,0 +1,51 @@
+---
+// 構成例へのリンク（タイトル・主役のツール・登場するもののアイコン列）
+import EntryIcon from './EntryIcon.astro';
+import { displayName, type Entry } from '../lib/data';
+import { type Example, exampleUrl, nodeIconSrc } from '../lib/arch';
+
+interface Props { example: Example; owner: Entry; byId: Map<string, Entry>; highlight?: string; maxIcons?: number }
+const { example: ex, owner, byId, highlight, maxIcons = 7 } = Astro.props;
+const others = ex.nodes.filter((n) => n.ref !== ex.owner);
+const names = others.map((n) => n.label ?? (n.ref ? displayName(byId.get(n.ref)!) : n.id));
+---
+<a class="item" href={exampleUrl(ex)}>
+  <EntryIcon entry={owner} size={36} />
+  <span class="item-text">
+    <span class="item-owner">{displayName(owner)} の構成例</span>
+    <span class="item-title">{ex.title}</span>
+    <span class="item-sum">{ex.summary}</span>
+  </span>
+  <span class="nodes" role="img" aria-label={`登場するもの: ${names.join('、')}`}>
+    {others.slice(0, maxIcons).map((n) => {
+      const e = n.ref ? byId.get(n.ref) : null;
+      return e ? <span class:list={['ni-wrap', { hl: highlight && n.ref === highlight }]}><EntryIcon entry={e} size={22} /></span>
+        : n.icon ? <span class="ni"><img src={nodeIconSrc(n.icon)} alt="" width="14" height="14" loading="lazy" /></span>
+        : <span class="ni ni-kind"><svg width="13" height="13"><use href={`#k-${n.kind ?? 'service'}`} /></svg></span>;
+    })}
+    {others.length > maxIcons && <span class="more num">+{others.length - maxIcons}</span>}
+  </span>
+</a>
+
+<style>
+  .item {
+    display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 14px; align-items: start;
+    padding: 14px 10px; margin: 0 -10px; border-radius: 10px; color: var(--text); text-decoration: none;
+  }
+  .item:hover { background: var(--surface); }
+  .item-text { display: flex; flex-direction: column; min-width: 0; }
+  .item-owner { font-size: 12px; color: var(--muted); }
+  .item-title { font-weight: 700; font-size: 15px; line-height: 1.5; }
+  .item:hover .item-title { color: var(--accent-ink); }
+  .item-sum { font-size: 13px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+  .nodes { display: flex; flex-wrap: wrap; gap: 4px; width: 104px; justify-content: flex-end; padding-top: 2px; }
+  .ni-wrap { display: inline-flex; border-radius: 7px; }
+  .ni-wrap.hl { outline: 2px solid var(--marker); outline-offset: 1px; }
+  .ni { width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 6px; background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1); }
+  .ni-kind { background: var(--surface-2); color: var(--muted); border-color: transparent; }
+  .more { font-size: 11px; color: var(--faint); align-self: center; }
+  @media (max-width: 640px) {
+    .item { grid-template-columns: 36px minmax(0, 1fr); }
+    .nodes { grid-column: 2; width: auto; justify-content: flex-start; }
+  }
+</style>

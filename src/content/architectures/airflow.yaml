@@ -1,0 +1,25 @@
+examples:
+  - id: k8s-etl
+    title: Kubernetes 上の日次 ETL パイプライン
+    summary: Git 管理の DAG を Scheduler が読み、タスクごとに Pod を起動して業務 DB からデータを抽出し、S3 経由で DWH にロードする。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, note: DAG ファイル }
+      - { id: af, ref: airflow, note: Scheduler / UI, group: k8s }
+      - { id: meta, ref: postgresql, note: メタデータ DB, group: k8s }
+      - { id: pod, kind: container, label: タスク Pod, note: KubernetesExecutor, group: k8s }
+      - { id: src, ref: mysql, note: 業務 DB }
+      - { id: s3, kind: bucket, label: S3, note: Parquet }
+      - { id: dwh, icon: si:snowflake, label: Snowflake }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { repo -> af: git-sync }
+      - { af <-> meta: 状態 }
+      - { af -> pod: Pod 起動 }
+      - { src -> pod: 抽出 }
+      - { pod -> s3: 書き出し }
+      - { s3 -> dwh: COPY }
+    points:
+      - Airflow は指揮役。大きなデータは XCom で渡さずストレージ経由で受け渡す
+      - タスクは論理日付（data interval）で冪等に書き、再実行・バックフィルに耐えるようにする

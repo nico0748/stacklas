@@ -1,0 +1,21 @@
+examples:
+  - id: apple-app
+    title: SwiftUI のマルチプラットフォームアプリ
+    summary: SwiftUI のビューが @Observable なモデルを参照して再描画し、SwiftData でローカル保存しつつ CloudKit で端末間同期する。
+    nodes:
+      - { id: ui, ref: swiftui, note: View }
+      - { id: model, ref: swift, note: "@Observable モデル" }
+      - { id: data, kind: database, label: SwiftData, note: ローカル保存 }
+      - { id: ck, label: CloudKit, icon: si:icloud, note: 端末間同期 }
+      - { id: api, kind: api, label: REST API, note: async/await }
+      - { id: devs, kind: mobile, label: iPhone / iPad / Mac }
+    edges:
+      - { ui -> model: 操作 }
+      - { model --> ui: 変更通知 }
+      - model <-> data
+      - { data <-> ck: 同期 }
+      - { model -> api: URLSession }
+      - { ui -> devs: ビルド }
+    points:
+      - 同じビューを各プラットフォームで共有しつつ、OS ごとの差分は条件付きで書き分ける
+      - 足りない UI は UIViewRepresentable で UIKit 部品を組み込める

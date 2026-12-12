@@ -1,0 +1,25 @@
+examples:
+  - id: process-model
+    title: Electron アプリのプロセス構成と配布
+    summary: Main プロセスが OS 機能を担い、Renderer は preload 経由の限定 API だけを IPC で呼ぶ。ビルドしたインストーラは自動更新サーバーから配信する。
+    direction: down
+    nodes:
+      - { id: renderer, ref: react, label: Renderer, note: React UI, group: app }
+      - { id: preload, kind: code, label: preload, note: contextBridge, group: app }
+      - { id: main, ref: electron, label: Main プロセス, note: Node.js, group: app }
+      - { id: os, kind: desktop, label: OS 機能, note: ファイル・通知, group: app }
+      - { id: db, ref: sqlite, note: ローカル DB, group: app }
+      - { id: api, kind: api, label: バックエンド API }
+      - { id: update, kind: deploy, label: 更新サーバー, note: GitHub Releases 等 }
+    groups:
+      - { id: app, label: デスクトップアプリ }
+    edges:
+      - { renderer -> preload: 限定 API }
+      - { preload -> main: IPC }
+      - main -> os
+      - main -> db
+      - { renderer -> api: HTTPS }
+      - { update --> main: autoUpdater }
+    points:
+      - contextIsolation を有効にし、Renderer に Node.js を直接公開しない
+      - Chromium を同梱するためインストーラは 100MB 前後になりやすい

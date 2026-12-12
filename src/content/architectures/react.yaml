@@ -1,0 +1,43 @@
+examples:
+  - id: vite-spa
+    title: Vite で作る React SPA
+    summary: Vite でビルドした静的ファイルを CDN から配信し、ブラウザ上の React が API からデータを取得して描画する。サーバー状態は TanStack Query でキャッシュする。
+    direction: down
+    nodes:
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: cdn, kind: cdn, label: CDN, note: 静的ファイル }
+      - { id: react, ref: react, note: SPA, group: browser }
+      - { id: query, label: TanStack Query, icon: si:tanstack, note: データ取得, group: browser }
+      - { id: api, ref: fastapi, note: REST API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite -> cdn: dist/ }
+      - { cdn -> react: JS / CSS }
+      - react -> query
+      - { query -> api: JSON }
+      - { api -> db: SQL }
+    points:
+      - 初期表示は JS の読み込み後になるので、SEO が必要なページには向かない
+      - クライアントルーティングなので、CDN 側で未知のパスを index.html に返す設定が要る
+  - id: framework-rsc
+    title: フレームワーク上の Server Components
+    summary: Next.js などのフレームワーク上で、Server Components がサーバー側でデータを読んで描画し、操作が必要な部分だけを Client Components としてブラウザに送る。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: next, ref: nextjs, note: App Router }
+      - { id: rsc, ref: react, label: Server Components, group: server }
+      - { id: orm, ref: prisma, note: ORM, group: server }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: server, label: サーバー }
+    edges:
+      - { user -> next: HTTPS }
+      - next -> rsc
+      - rsc -> orm
+      - { orm -> db: SQL }
+      - { rsc --> user: RSC ペイロード }
+    points:
+      - "'use client' を付けた境界から下だけがブラウザに送られる"
+      - Server Components では useState などのフックは使えない

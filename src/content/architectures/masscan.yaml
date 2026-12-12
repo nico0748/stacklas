@@ -1,0 +1,25 @@
+examples:
+  - id: wide-port-discovery
+    title: 広いアドレス範囲のポート発見と詳細調査
+    summary: 許可された CIDR 全体を masscan で高速に掃引して開いているポートだけを洗い出し、該当ホスト・ポートに絞って nmap でサービスやバージョンを調べる。
+    direction: down
+    nodes:
+      - { id: scope, kind: document, label: 許可済み CIDR }
+      - { id: masscan, ref: masscan, note: --rate, group: box }
+      - { id: list, kind: file, label: 開ポート一覧, note: -oL, group: box }
+      - { id: nmap, ref: nmap, note: -sV, group: box }
+      - { id: httpx, ref: httpx-pd, note: Web ポート, group: box }
+      - { id: net, kind: network, label: 検証対象ネットワーク }
+    groups:
+      - { id: box, label: スキャン用ホスト }
+    edges:
+      - { scope -> masscan: 範囲 }
+      - { masscan <-> net: SYN }
+      - { masscan -> list: 結果 }
+      - { list -> nmap: 対象を絞る }
+      - { list --> httpx: 80/443 等 }
+      - { nmap --> net: 詳細スキャン }
+    points:
+      - --rate を上げすぎると自分の回線や途中の FW が先に落ちる。少しずつ上げる
+      - 独自の TCP/IP スタックで送るため OS が RST を返す。詳細な取得が要るなら --source-port と FW で抑止する
+      - masscan はポートの開閉を見るだけ。サービス判定は nmap に任せる

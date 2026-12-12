@@ -1,0 +1,38 @@
+examples:
+  - id: api-server
+    title: Bun で動かす API サーバー
+    summary: Bun をランタイムとして Hono の API を動かし、組み込みの bun:sqlite でデータを保存する。インストール・テスト・実行をすべて bun コマンドで済ませる。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: hono, ref: hono, note: ルーティング, group: ctr }
+      - { id: bun, ref: bun, note: ランタイム, group: ctr }
+      - { id: sqlite, ref: sqlite, note: "bun:sqlite", group: ctr }
+      - { id: ci, ref: github-actions, note: bun install / test }
+    groups:
+      - { id: ctr, label: Docker コンテナ }
+    edges:
+      - { client -> hono: HTTPS }
+      - hono -> bun
+      - bun -> sqlite
+      - { ci --> bun: イメージ }
+    points:
+      - TypeScript をそのまま実行できるので、ビルド工程を省ける
+      - SQLite ファイルはボリュームに置かないとコンテナ再作成で消える
+  - id: toolchain-only
+    title: Node.js プロジェクトのツールとしてだけ使う
+    summary: 本番は Node.js のまま、開発と CI のパッケージインストールやテスト実行だけを Bun に置き換えて高速化する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: bun, ref: bun, note: install / test, group: ci }
+      - { id: lock, kind: file, label: bun.lock, group: ci }
+      - { id: registry, label: npm レジストリ, icon: si:npm }
+      - { id: node, ref: nodejs, note: 本番ランタイム }
+    groups:
+      - { id: ci, label: ローカル / CI }
+    edges:
+      - dev -> bun
+      - { registry -> bun: パッケージ }
+      - bun -> lock
+      - { bun --> node: 成果物 }
+    points:
+      - Node.js 固有 API の互換性は高いが完全ではないので、テスト対象の挙動差に注意する

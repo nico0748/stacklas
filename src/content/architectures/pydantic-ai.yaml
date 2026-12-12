@@ -1,0 +1,41 @@
+examples:
+  - id: typed-api
+    title: 型付きの出力を返す API エージェント
+    summary: FastAPI のエンドポイントで Agent を実行し、依存性注入で DB 接続をツールに渡す。モデルの出力は Pydantic モデルで検証し、Logfire（OpenTelemetry）で呼び出しを計測する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: api, ref: fastapi }
+      - { id: agent, ref: pydantic-ai, note: output_type で検証 }
+      - { id: db, ref: postgresql, note: deps 経由 }
+      - { id: llm, kind: llm, label: LLM API, note: モデル非依存 }
+      - { id: logfire, label: Logfire, icon: si:pydantic, note: OTel トレース }
+    edges:
+      - { client -> api: HTTP }
+      - { api -> agent: run() }
+      - agent <-> llm
+      - { agent -> db: ツール }
+      - agent --> logfire
+      - { api --> client: JSON }
+    points:
+      - 検証に失敗すると自動でモデルに再試行させる。retries の上限を決めておく
+      - deps に本物の接続を渡す設計なので、テストではモック依存と TestModel に差し替えられる
+  - id: durable-temporal
+    title: Temporal で長時間エージェントを耐久実行
+    summary: エージェントの実行を Temporal のワークフローとして動かし、LLM・ツール呼び出しをアクティビティに分けることで、障害や再起動後も途中から再開できるようにする。
+    nodes:
+      - { id: trigger, kind: service, label: アプリ }
+      - { id: temporal, ref: temporal, note: Temporal Server }
+      - { id: worker, kind: worker, label: Worker }
+      - { id: agent, ref: pydantic-ai, note: TemporalAgent, group: wk }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: tools, ref: mcp, note: ツール }
+    groups:
+      - { id: wk, label: Worker プロセス }
+    edges:
+      - { trigger -> temporal: 開始 }
+      - temporal <-> worker
+      - worker -> agent
+      - { agent -> llm: activity }
+      - { agent -> tools: activity }
+    points:
+      - ワークフロー内は決定的である必要があるため、I/O はすべてアクティビティ側で行う

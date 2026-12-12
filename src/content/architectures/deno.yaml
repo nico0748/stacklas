@@ -1,0 +1,38 @@
+examples:
+  - id: deno-deploy
+    title: Deno Deploy 上の Web アプリ
+    summary: Deno で書いたサーバーを Deno Deploy に置き、Deno KV にデータを保存する。依存は JSR と npm から URL 指定なしで取り込む。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: deno, ref: deno, note: Deno.serve, group: deploy }
+      - { id: hono, ref: hono, note: ルーティング, group: deploy }
+      - { id: kv, kind: database, label: Deno KV, group: deploy }
+      - { id: jsr, label: JSR, icon: si:jsr, note: パッケージ }
+      - { id: repo, ref: git, label: GitHub リポジトリ }
+    groups:
+      - { id: deploy, label: Deno Deploy }
+    edges:
+      - { user -> deno: HTTPS }
+      - deno -> hono
+      - hono <-> kv
+      - { jsr --> deno: 依存 }
+      - { repo --> deno: push でデプロイ }
+    points:
+      - "deno.json の imports で jsr: / npm: の依存とバージョンを一元管理する"
+  - id: scripted-automation
+    title: 権限を絞った自動化スクリプト
+    summary: 定期実行のスクリプトに必要な権限だけを与えて実行し、deno compile で単一バイナリにして配る。
+    nodes:
+      - { id: cron, kind: scheduler, label: cron / CI }
+      - { id: deno, ref: deno, note: "--allow-net=api" }
+      - { id: api, kind: api, label: 社内 API }
+      - { id: out, kind: file, label: レポート, note: "--allow-write" }
+      - { id: bin, kind: artifact, label: 単一バイナリ, note: deno compile }
+    edges:
+      - cron -> deno
+      - { deno -> api: fetch }
+      - deno -> out
+      - deno --> bin
+    points:
+      - 許可していないホストやパスにアクセスすると実行時に拒否される
+      - deno fmt / lint / test が標準装備なので追加ツールの設定が少ない

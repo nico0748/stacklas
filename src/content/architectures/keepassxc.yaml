@@ -1,0 +1,24 @@
+examples:
+  - id: personal-sync
+    title: クラウドに依存しない個人パスワード管理
+    summary: 暗号化された KDBX ファイルをファイル同期サービスで端末間に配り、PC では KeePassXC、モバイルでは KDBX 対応アプリで開く。ブラウザとはネイティブメッセージングで連携する。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: KeePassXC-Browser, group: pc }
+      - { id: kpx, ref: keepassxc, group: pc }
+      - { id: yubikey, kind: device, label: YubiKey, note: チャレンジ応答, group: pc }
+      - { id: kdbx, kind: file, label: vault.kdbx, note: 暗号化 DB, group: pc }
+      - { id: sync, label: Nextcloud, icon: si:nextcloud, note: ファイル同期 }
+      - { id: mobile, kind: mobile, label: KeePassDX など }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { browser <-> kpx: Native Msg }
+      - { yubikey -> kpx: 追加鍵 }
+      - { kpx <-> kdbx: 復号/暗号化 }
+      - { kdbx <-> sync: 同期 }
+      - { sync <-> mobile: 同期 }
+    points:
+      - 同期先は暗号化済みファイルを運ぶだけなので、Syncthing や Dropbox でも同じ形になる
+      - 複数端末で同時に編集すると競合コピーができやすい。編集は 1 台ずつが無難
+      - YubiKey を使うなら予備キーを必ず登録しておく

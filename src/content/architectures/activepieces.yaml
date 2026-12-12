@@ -1,0 +1,42 @@
+examples:
+  - id: selfhost-webhook
+    title: セルフホストでの Webhook 起点の業務自動化
+    summary: フォーム送信の Webhook を API サーバーが受けてキューに積み、Worker がフローを実行して SaaS に書き込む。状態は PostgreSQL、キューは Redis に置く。
+    direction: down
+    nodes:
+      - { id: form, icon: si:typeform, label: Typeform, note: 送信イベント }
+      - { id: ap, ref: activepieces, note: API サーバー, group: host }
+      - { id: redis, ref: redis, note: ジョブキュー, group: host }
+      - { id: worker, kind: worker, label: Worker, note: フロー実行, group: host }
+      - { id: pg, ref: postgresql, note: フロー・実行履歴, group: host }
+      - { id: sheets, icon: si:googlesheets, label: Google Sheets }
+      - { id: hubspot, icon: si:hubspot, label: HubSpot }
+    groups:
+      - { id: host, label: セルフホスト環境 }
+    edges:
+      - { form -> ap: Webhook }
+      - { ap -> redis: ジョブ }
+      - redis -> worker
+      - ap <-> pg
+      - { worker -> sheets: 行追加 }
+      - { worker -> hubspot: 顧客登録 }
+    points:
+      - 単体 Docker は PGlite＋メモリ Redis。本番は外部 PostgreSQL / Redis に切り替える
+      - 連携先の OAuth トークンは Connections として暗号化保存される（暗号化キーを固定して保管）
+  - id: mcp-server
+    title: Piece を MCP サーバーとして AI エージェントに公開
+    summary: Activepieces の Piece（連携部品）を MCP ツールとして公開し、AI クライアントからメール送信や予定登録を実行させる。
+    nodes:
+      - { id: client, kind: agent, label: MCP クライアント, note: Claude など }
+      - { id: ap, ref: activepieces, note: MCP サーバー }
+      - { id: gmail, icon: si:gmail, label: Gmail }
+      - { id: gcal, icon: si:googlecalendar, label: Google Calendar }
+      - { id: notion, icon: si:notion, label: Notion }
+    edges:
+      - { client -> ap: MCP }
+      - { ap -> gmail: 送信 }
+      - { ap -> gcal: 予定登録 }
+      - { ap -> notion: ページ作成 }
+    points:
+      - 認証済みの Connection を使うので、クライアント側に各 SaaS のトークンを渡さずに済む
+      - 公開するツールは必要なものだけに絞る（書き込み系は特に）

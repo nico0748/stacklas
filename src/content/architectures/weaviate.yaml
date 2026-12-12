@@ -1,0 +1,22 @@
+examples:
+  - id: hybrid-auto-vectorize
+    title: 自動ベクトル化とハイブリッド検索
+    summary: コレクションにベクトライザーを設定し、取り込み時に Weaviate がモデルを呼んで自動で埋め込む。検索はベクトルと BM25 を混ぜたハイブリッド検索で、テナント単位に分けて行う。
+    nodes:
+      - { id: ingest, kind: worker, label: 取り込みジョブ }
+      - { id: app, kind: server, label: アプリ API }
+      - { id: wv, ref: weaviate, note: "REST :8080 / gRPC", group: infra }
+      - { id: vec, ref: ollama, note: text2vec, group: infra }
+      - { id: disk, kind: storage, label: 永続ボリューム, group: infra }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: infra, label: Docker / K8s }
+    edges:
+      - { ingest -> wv: batch import }
+      - { wv -> vec: 埋め込み }
+      - wv -> disk
+      - { app -> wv: hybrid 検索 }
+      - app -> llm
+    points:
+      - alpha でベクトルとキーワードの重みを調整する（固有名詞や型番が多いならキーワード寄り）
+      - マルチテナンシーを有効にするとテナントごとにシャードが分かれ、非アクティブなテナントをオフロードできる

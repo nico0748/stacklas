@@ -1,0 +1,29 @@
+examples:
+  - id: disk-forensics
+    title: インシデント対応でのディスクフォレンジック
+    summary: 押収した PC のディスクを書き込み防止装置越しにイメージ化し、Autopsy のケースに取り込んでファイル・ブラウザ履歴・タイムラインを調べる。メモリは Volatility で別途解析する。
+    direction: down
+    nodes:
+      - { id: pc, kind: laptop, label: 調査対象 PC }
+      - { id: wb, kind: device, label: ライトブロッカー }
+      - { id: image, kind: evidence, label: E01 イメージ, note: ハッシュ検証済み, group: lab }
+      - { id: autopsy, ref: autopsy, note: ケース解析, group: lab }
+      - { id: hash, kind: database, label: NSRL ハッシュセット, note: 既知ファイル除外, group: lab }
+      - { id: mem, kind: evidence, label: メモリダンプ, group: lab }
+      - { id: vol, ref: volatility, note: メモリ解析, group: lab }
+      - { id: report, kind: report, label: 調査報告書 }
+    groups:
+      - { id: lab, label: 解析ワークステーション }
+    edges:
+      - { pc -> wb: ディスク }
+      - { wb -> image: 取得 }
+      - { image -> autopsy: 取り込み }
+      - { hash -> autopsy: 照合 }
+      - { pc --> mem: 稼働中に取得 }
+      - mem -> vol
+      - { autopsy -> report: 所見 }
+      - { vol -> report: 所見 }
+    points:
+      - 解析は常にイメージのコピーで行い、取得時と解析前にハッシュ値を照合する
+      - 既知の OS ファイルを NSRL で除外すると見るべきファイルが大幅に減る
+      - 複数人で同じケースを扱うときは PostgreSQL と Solr を使うマルチユーザー構成にする

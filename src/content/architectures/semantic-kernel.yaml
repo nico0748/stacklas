@@ -1,0 +1,23 @@
+examples:
+  - id: dotnet-copilot
+    title: .NET の業務アプリに AI アシスタントを追加
+    summary: ASP.NET Core に Kernel を DI で登録し、社内 API を呼ぶネイティブ関数をプラグインとして公開する。Azure OpenAI が関数呼び出しを選び、社内文書はベクトルストアから検索する。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: 業務 Web アプリ }
+      - { id: api, kind: server, label: ASP.NET Core, icon: si:dotnet }
+      - { id: sk, ref: semantic-kernel, note: Kernel + Agent }
+      - { id: plugins, kind: function, label: プラグイン, note: "[KernelFunction]" }
+      - { id: erp, kind: api, label: 社内 API }
+      - { id: aoai, kind: llm, label: Azure OpenAI }
+      - { id: vec, ref: qdrant, note: ベクトルストア }
+    edges:
+      - { client -> api: HTTP }
+      - api -> sk
+      - sk <-> aoai
+      - { sk -> plugins: 自動呼び出し }
+      - plugins -> erp
+      - { sk -> vec: 検索 }
+    points:
+      - SK は保守フェーズ。新規開発は後継の Microsoft Agent Framework を検討する
+      - 自動関数呼び出しでは書き込み系の関数に承認フィルタを挟む

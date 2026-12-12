@@ -3,7 +3,7 @@ name:
   en: Bitwarden
 category:
   main: security
-  sub: secrets
+  sub: secret-vault
 tags:
   - oss
   - freemium

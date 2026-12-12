@@ -1,0 +1,26 @@
+# sqlmap の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: burp-to-sqlmap
+    title: Burp で見つけた怪しいパラメータを sqlmap で確認
+    summary: 手動診断中に Burp Suite で記録したリクエストをファイルに保存し、sqlmap -r で検証環境のアプリに対して SQL インジェクションの有無を確かめる。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, group: tester }
+      - { id: burp, ref: burp-suite, note: プロキシ, group: tester }
+      - { id: req, kind: file, label: request.txt, group: tester }
+      - { id: sqlmap, ref: sqlmap, note: -r --batch, group: tester }
+      - { id: app, kind: server, label: 対象 Web アプリ, group: lab }
+      - { id: db, ref: mysql, note: 検証用 DB, group: lab }
+    groups:
+      - { id: tester, label: 診断端末 }
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - browser -> burp
+      - { burp -> app: HTTP }
+      - { burp -> req: 保存 }
+      - req -> sqlmap
+      - { sqlmap -> app: 細工した入力 }
+      - { app -> db: SQL }
+    points:
+      - --risk を上げると UPDATE 系のペイロードも使うため、本番データのある環境では避ける
+      - 認証付きの画面は Cookie ごと保存したリクエストを使うと再現しやすい

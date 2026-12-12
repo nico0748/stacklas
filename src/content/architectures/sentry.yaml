@@ -1,0 +1,22 @@
+examples:
+  - id: web-fullstack
+    title: Web アプリのエラー監視とリリース管理
+    summary: フロントとバックエンドに Sentry SDK を入れ、例外・パフォーマンス・セッションリプレイを送る。CI では sentry-cli でリリースを作りソースマップをアップロードする。
+    nodes:
+      - { id: fe, ref: react, note: "@sentry/react" }
+      - { id: be, ref: nodejs, note: "@sentry/node" }
+      - { id: ci, ref: github-actions, note: sentry-cli }
+      - { id: sentry, ref: sentry, note: SaaS }
+      - { id: notify, kind: alert, label: Slack 通知 }
+      - { id: dev, kind: developer, label: 開発者 }
+    edges:
+      - { fe -> be: fetch }
+      - { fe --> sentry: エラー・リプレイ }
+      - { be --> sentry: エラー・トレース }
+      - { ci -> sentry: ソースマップ }
+      - { sentry -> notify: アラート }
+      - { dev -> sentry: 調査 }
+    points:
+      - sentry-trace ヘッダでフロントとバックエンドのトレースがつながり、遅いリクエストの原因まで追える
+      - release 名をコミット SHA に揃えると「どのリリースで出始めたか」「どのコミットが怪しいか」が分かる
+      - サンプリング率（tracesSampleRate など）を決めないとイベント上限をすぐ使い切る

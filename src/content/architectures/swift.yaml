@@ -1,0 +1,22 @@
+examples:
+  - id: ios-app
+    title: SwiftUI による iOS アプリ
+    summary: SwiftUI の画面が @Observable のモデルを監視し、async/await で API を呼ぶ。データは SwiftData で端末に保存し、Xcode Cloud などから TestFlight 経由で配布する。
+    nodes:
+      - { id: ui, ref: swiftui, note: 画面, group: device }
+      - { id: model, ref: swift, label: モデル層, note: "@Observable", group: device }
+      - { id: store, kind: database, label: SwiftData, note: 端末内保存, group: device }
+      - { id: api, kind: api, label: REST API, note: URLSession }
+      - { id: xcode, label: Xcode, icon: si:xcode, note: ビルド・署名 }
+      - { id: store2, label: App Store, icon: si:appstore, note: TestFlight }
+    groups:
+      - { id: device, label: iPhone }
+    edges:
+      - { model -> ui: 状態 }
+      - { ui --> model: 操作 }
+      - model <-> store
+      - { model -> api: HTTPS }
+      - { xcode --> store2: アップロード }
+    points:
+      - UI の更新はメインアクター上で行う。Swift 6 の並行性チェックがデータ競合をコンパイル時に検出する
+      - 署名・プロビジョニングの設定は CI でも再現できるようにしておく

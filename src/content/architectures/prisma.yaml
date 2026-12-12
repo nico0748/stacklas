@@ -1,0 +1,24 @@
+examples:
+  - id: nextjs-prisma
+    title: Next.js + Prisma のスキーマ駆動開発
+    summary: schema.prisma からクライアントを生成し、サーバー側のコードから型付きで DB を操作する。マイグレーションはリポジトリにコミットし、デプロイ時に CI で適用する。
+    nodes:
+      - { id: schema, kind: file, label: schema.prisma, note: モデル定義, group: repo }
+      - { id: gha, ref: github-actions, note: migrate deploy }
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: next, ref: nextjs, note: サーバー側のみ, group: app }
+      - { id: prisma, ref: prisma, note: Prisma Client, group: app }
+      - { id: pg, ref: postgresql }
+    groups:
+      - { id: repo, label: リポジトリ }
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { schema -> prisma: generate }
+      - { schema -> gha: migrations }
+      - { gha -> pg: DDL }
+      - { client -> next: HTTPS }
+      - { next -> prisma: 型付き呼び出し }
+      - { prisma -> pg: SQL }
+    points:
+      - 本番では migrate dev ではなく migrate deploy（生成済み SQL を順に適用するだけ）
+      - サーバーレスでは接続数が膨らみやすい。PgBouncer や Prisma Accelerate でプールする

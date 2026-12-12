@@ -1,0 +1,26 @@
+examples:
+  - id: rag-search
+    title: Qdrant を使った RAG 検索
+    summary: 文書を埋め込んでメタデータ（payload）と一緒に Qdrant へ登録し、質問時は payload フィルタ付きの近傍検索で文脈を取り出して LLM に渡す。
+    nodes:
+      - { id: docs, kind: document, label: 文書 }
+      - { id: ingest, kind: worker, label: 取り込みジョブ }
+      - { id: emb, ref: transformers, note: 埋め込みモデル }
+      - { id: qdrant, ref: qdrant, note: コレクション, group: infra }
+      - { id: user, kind: user, label: 利用者 }
+      - { id: app, ref: langchain, note: RAG チェーン }
+      - { id: llm, ref: vllm, note: LLM 推論 }
+    groups:
+      - { id: infra, label: Docker / K8s }
+    edges:
+      - docs -> ingest
+      - { ingest --> emb: テキスト }
+      - { ingest -> qdrant: upsert }
+      - { user -> app: 質問 }
+      - { app -> emb: 埋め込み }
+      - { app -> qdrant: 検索+フィルタ }
+      - { app -> llm: プロンプト }
+    points:
+      - フィルタに使う payload フィールドにはインデックスを張る（テナント ID など）
+      - 量子化（scalar / binary）でメモリを大きく削れる。再スコアで精度を補う
+      - 疎ベクトルを併用すればキーワード一致も効くハイブリッド検索にできる

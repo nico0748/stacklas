@@ -1,0 +1,46 @@
+# Visual Studio Code の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: extension-host
+    title: 拡張機能ホストと言語ツールの連携
+    summary: UI とは別プロセスの拡張機能ホストで言語サーバーや整形ツールが動き、エディタに補完・診断・整形・デバッグを提供する。
+    nodes:
+      - { id: vscode, ref: vscode, note: エディタ UI }
+      - { id: host, kind: worker, label: 拡張機能ホスト, note: Node.js プロセス }
+      - { id: ts, ref: typescript, note: tsserver }
+      - { id: eslint, ref: eslint, note: LSP }
+      - { id: prettier, ref: prettier, note: 整形 }
+      - { id: git, ref: git, note: ソース管理 }
+      - { id: node, ref: nodejs, note: デバッグ対象 }
+    edges:
+      - { vscode <-> host: RPC }
+      - { host -> ts: 補完 }
+      - { host -> eslint: 診断 }
+      - host -> prettier
+      - host -> git
+      - { host -> node: CDP }
+    points:
+      - '拡張が重いと補完や保存が遅くなるが UI は固まらない（Developer: Show Running Extensions で確認）'
+      - 言語機能は LSP、デバッグは DAP で抽象化されており、同じ仕組みを Neovim なども使う
+  - id: dev-containers
+    title: Dev Containers でのリモート開発
+    summary: devcontainer.json からコンテナを作り、その中で VS Code Server と拡張機能を動かす。ローカルの VS Code は画面と入力だけを担う。
+    nodes:
+      - { id: vscode, ref: vscode, note: ローカル UI, group: local }
+      - { id: cfg, kind: config, label: devcontainer.json, note: リポジトリに同梱 }
+      - { id: docker, ref: docker, note: build / run, group: local }
+      - { id: server, kind: server, label: VS Code Server, group: container }
+      - { id: ext, kind: package, label: 拡張機能, note: コンテナ側, group: container }
+      - { id: node, ref: nodejs, note: 実行環境, group: container }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: container, label: 開発コンテナ, group: local }
+    edges:
+      - { cfg -> docker: 定義 }
+      - { docker -> server: 起動 }
+      - { vscode <-> server: RPC }
+      - server -> ext
+      - ext -> node
+    points:
+      - 言語ランタイムや CLI はコンテナに入れるので、チーム全員の環境が揃う
+      - 同じ devcontainer.json は GitHub Codespaces でもそのまま使える
+      - ソースはバインドマウントされるが、macOS では I/O が遅いのでボリュームにすることもある

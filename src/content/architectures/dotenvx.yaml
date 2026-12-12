@@ -1,0 +1,25 @@
+# dotenvx の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: encrypted-env
+    title: 暗号化した .env をコミットして本番で復号
+    summary: 開発者は公開鍵で .env.production の値を暗号化してコミットし、本番では秘密鍵だけをホスティング側の環境変数に置いて dotenvx run が起動時に復号する。
+    direction: down
+    nodes:
+      - { id: enc, ref: dotenvx, note: dotenvx set, group: pc }
+      - { id: keys, kind: secret, label: .env.keys, note: 秘密鍵・非コミット, group: pc }
+      - { id: repo, label: Git リポジトリ, icon: si:github, note: .env.production }
+      - { id: pk, kind: secret, label: 秘密鍵の環境変数, note: ホスティング側, group: prod }
+      - { id: run, ref: dotenvx, note: dotenvx run, group: prod }
+      - { id: app, ref: nodejs, note: アプリ, group: prod }
+    groups:
+      - { id: pc, label: 開発者 PC }
+      - { id: prod, label: 本番環境 }
+    edges:
+      - enc --> keys
+      - { enc -> repo: 暗号化して commit }
+      - { repo -> run: デプロイ }
+      - { pk -> run: 復号鍵 }
+      - { run -> app: 環境変数 }
+    points:
+      - .env.keys は .gitignore に入れ、パスワードマネージャ等で別途共有する
+      - 暗号化にはファイル内の公開鍵だけで足りるので、秘密鍵を持たない人も値を追加できる

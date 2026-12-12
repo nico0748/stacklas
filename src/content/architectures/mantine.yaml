@@ -1,0 +1,23 @@
+examples:
+  - id: vite-dashboard
+    title: Mantine で作るダッシュボード SPA
+    summary: Vite 製の React SPA を MantineProvider で包み、@mantine/form で入力検証、@mantine/notifications で結果を通知する。データ取得は TanStack Query に任せる。
+    nodes:
+      - { id: vite, ref: vite, note: PostCSS 込み }
+      - { id: react, ref: react, note: SPA, group: browser }
+      - { id: mantine, ref: mantine, note: core / form, group: browser }
+      - { id: query, label: TanStack Query, icon: si:tanstack, note: データ取得, group: browser }
+      - { id: api, ref: fastapi, note: REST API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite --> react: JS / CSS }
+      - react -> mantine
+      - react -> query
+      - { query -> api: JSON }
+      - { api -> db: SQL }
+    points:
+      - postcss-preset-mantine を入れないとブレークポイント等の独自 CSS 関数が効かない
+      - "@mantine/core/styles.css の読み込みを忘れると見た目が崩れる"
+      - Next.js では ColorSchemeScript を head に置き、ダークモードのちらつきを防ぐ

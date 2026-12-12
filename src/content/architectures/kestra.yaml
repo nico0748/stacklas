@@ -1,0 +1,21 @@
+examples:
+  - id: event-driven
+    title: ファイル到着をトリガーにしたデータ取り込み
+    summary: S3 にファイルが届くと Kestra のフローが起動し、Python スクリプトを Docker コンテナで実行して PostgreSQL に取り込む。失敗時は通知する。
+    nodes:
+      - { id: git, ref: git, note: フロー YAML }
+      - { id: s3, kind: bucket, label: S3, note: ファイル到着 }
+      - { id: kestra, ref: kestra, note: フロー実行 }
+      - { id: task, ref: docker, note: Python タスク }
+      - { id: pg, ref: postgresql, note: 取り込み先 }
+      - { id: alert, kind: alert, label: Slack 通知 }
+    edges:
+      - { git -> kestra: Git 同期 }
+      - { s3 -> kestra: トリガー }
+      - { kestra -> task: 起動 }
+      - { s3 -> task: 読込 }
+      - { task -> pg: INSERT }
+      - { kestra --> alert: 失敗時 }
+    points:
+      - スクリプトタスクは Docker タスクランナーで隔離され、依存はイメージ側に閉じ込められる
+      - フローは YAML なので Git で管理し、UI での変更も Git 同期で差分レビューできる

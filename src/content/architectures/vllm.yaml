@@ -1,0 +1,22 @@
+examples:
+  - id: gpu-serving
+    title: vLLM で社内向け LLM 推論 API を提供
+    summary: GPU サーバー上で vLLM の OpenAI 互換サーバーを動かし、ゲートウェイ経由で複数アプリからの大量リクエストを連続バッチングで処理する。
+    nodes:
+      - { id: apps, kind: users, label: 社内アプリ群 }
+      - { id: gw, kind: gateway, label: API ゲートウェイ, note: 認証・レート制限 }
+      - { id: vllm, ref: vllm, note: OpenAI 互換, group: gpu }
+      - { id: gpus, label: GPU, icon: si:nvidia, note: テンソル並列, group: gpu }
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: 重み }
+      - { id: mon, label: Prometheus, icon: si:prometheus, note: メトリクス }
+    groups:
+      - { id: gpu, label: GPU ノード / k8s }
+    edges:
+      - { apps -> gw: HTTPS }
+      - { gw -> vllm: /v1 }
+      - vllm -> gpus
+      - { hf --> vllm: 起動時 }
+      - { mon --> vllm: /metrics }
+    points:
+      - PagedAttention で KV キャッシュを効率化し、同時リクエストが多いほど強い
+      - 1 台に載らないモデルは --tensor-parallel-size で複数 GPU に分割する

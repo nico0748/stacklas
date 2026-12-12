@@ -5,7 +5,7 @@ aliases:
   - vault
 category:
   main: security
-  sub: secrets
+  sub: secret-vault
 tags:
   - server
   - self-hosted

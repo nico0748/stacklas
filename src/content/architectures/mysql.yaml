@@ -1,0 +1,24 @@
+examples:
+  - id: web-primary-replica
+    title: Web アプリとプライマリ / レプリカ構成
+    summary: アプリは書き込みをプライマリへ、重い読み取りをリードレプリカへ振り分ける。レプリカは binlog による非同期レプリケーションで追従する。
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: lb, kind: loadbalancer, label: ロードバランサ, group: vpc }
+      - { id: app, label: Laravel, icon: si:laravel, note: PHP アプリ, group: vpc }
+      - { id: primary, ref: mysql, note: プライマリ, group: vpc }
+      - { id: replica, ref: mysql, note: リードレプリカ, group: vpc }
+      - { id: cache, ref: redis, note: セッション, group: vpc }
+    groups:
+      - { id: vpc, label: VPC }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> app
+      - { app -> primary: 書き込み }
+      - { app -> replica: 読み取り }
+      - { primary -> replica: binlog }
+      - app --> cache
+    points:
+      - レプリケーション遅延があるので、書いた直後に読む処理はプライマリを見る
+      - ストレージエンジンは InnoDB、文字コードは utf8mb4 にしておく
+      - 本番は RDS / Aurora / Cloud SQL などのマネージド版で運用することが多い

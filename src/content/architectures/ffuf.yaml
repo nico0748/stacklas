@@ -1,0 +1,22 @@
+examples:
+  - id: content-discovery
+    title: 隠しパス・仮想ホストの探索
+    summary: 辞書の単語を URL やヘッダーの FUZZ 位置に入れて大量に送り、ステータスやサイズで絞り込んだ当たりだけを Burp に転送して手動で確認する。
+    nodes:
+      - { id: words, kind: files, label: SecLists 辞書, group: pc }
+      - { id: ffuf, ref: ffuf, note: FUZZ, group: pc }
+      - { id: json, kind: file, label: 結果 JSON, group: pc }
+      - { id: burp, ref: burp-suite, note: 当たりを確認, group: pc }
+      - { id: target, kind: target, label: 検証対象 Web, group: lab }
+    groups:
+      - { id: pc, label: 診断者 PC }
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - { words -> ffuf: -w }
+      - { ffuf -> target: HTTP }
+      - { ffuf -> json: -o }
+      - { ffuf --> burp: replay-proxy }
+    points:
+      - まず数件送ってレスポンスの傾向を見て、-fc / -fs / -fw でノイズを除外する
+      - -rate や -t で送信量を抑える。本番相当の環境では事前に合意した上限を守る
+      - -replay-proxy は一致したリクエストだけを Burp へ再送するので履歴が汚れない
