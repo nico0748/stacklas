@@ -1,0 +1,20 @@
+examples:
+  - id: rule-engine
+    title: Python の API から Prolog のルールエンジンを呼ぶ
+    summary: 審査や料金計算のような業務ルールを Prolog の規則として書き、FastAPI のサーバーから SWI-Prolog の Python 連携（Janus）で問い合わせる。ルールはコードとは別に Git で管理し、変更をレビューしやすくする。
+    nodes:
+      - { id: client, kind: browser, label: 業務アプリ }
+      - { id: api, ref: fastapi, note: 受付 API }
+      - { id: engine, ref: prolog, label: SWI-Prolog, note: 規則から推論 }
+      - { id: rules, kind: file, label: rules.pl, note: 業務ルール }
+      - { id: repo, ref: git, note: ルールの変更履歴 }
+      - { id: db, ref: postgresql, note: 顧客・契約データ }
+    edges:
+      - { client -> api: HTTPS / JSON }
+      - { api -> db: SQL }
+      - { api -> engine: Janus で問い合わせ }
+      - { rules -> engine: consult }
+      - repo --> rules
+    points:
+      - 「なぜその結論になったか」を規則の連鎖としてたどれるので、判断理由の説明に使いやすい
+      - 規則は事実の追加・削除だけで振る舞いが変わり、Python 側のコードを変えずに済むことが多い

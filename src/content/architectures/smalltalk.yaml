@@ -1,0 +1,36 @@
+examples:
+  - id: pharo-web-app
+    title: Pharo で動く Web アプリケーション
+    summary: Pharo のイメージの中で HTTP サーバー（Zinc）と Web フレームワーク（Seaside / Teapot）を動かし、PostgreSQL にデータを保存する。動作中のサーバーにも接続して、オブジェクトを調べながら修正できる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: proxy, kind: proxy, label: リバースプロキシ }
+      - { id: app, ref: smalltalk, label: Pharo イメージ, note: Zinc / Seaside, group: server }
+      - { id: db, ref: postgresql, note: P3 ドライバー }
+    groups:
+      - { id: server, label: アプリサーバー }
+    edges:
+      - { user -> proxy: HTTPS }
+      - proxy -> app
+      - { app -> db: SQL }
+    points:
+      - イメージにはコードとオブジェクトの状態がまるごと保存され、起動するとそのままの状態から再開する
+      - 本番用のイメージはヘッドレス（GUI なし）で起動する
+  - id: pharo-dev-flow
+    title: Pharo のコードを Git で管理して CI でビルド
+    summary: 開発者はイメージの中でライブに開発し、Iceberg でパッケージを Git に保存する。CI ではまっさらなイメージに Baseline（依存の定義）からコードを読み込み、テストを実行して配布用のイメージを作る。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: ide, ref: smalltalk, label: 開発用イメージ, note: ブラウザ・デバッガ }
+      - { id: iceberg, kind: repo, label: Iceberg, note: 内蔵 Git クライアント }
+      - { id: git, ref: git, note: Tonel 形式のソース }
+      - { id: ci, ref: github-actions, note: smalltalkCI }
+      - { id: image, kind: artifact, label: 配布用イメージ }
+    edges:
+      - dev -> ide
+      - ide -> iceberg
+      - { iceberg -> git: commit / push }
+      - git -> ci
+      - { ci -> image: テスト後にビルド }
+    points:
+      - Tonel 形式ではクラスごとに 1 つの .st ファイルになり、Git での差分レビューがしやすい

@@ -1,0 +1,38 @@
+examples:
+  - id: web-app-sql
+    title: Web アプリのデータ層と SQL マイグレーション
+    summary: API サーバーはプレースホルダー付きの SQL で PostgreSQL を読み書きする。テーブル定義の変更は番号付きの .sql ファイル（マイグレーション）で管理し、CI で SQLFluff の検査を通してから本番に適用する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, kind: server, label: API サーバー }
+      - { id: sql, ref: sql, note: パラメータ化クエリ }
+      - { id: db, ref: postgresql }
+      - { id: mig, kind: files, label: migrations/*.sql, note: スキーマ変更 }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: lint, ref: sqlfluff, note: Lint }
+    edges:
+      - { user -> api: HTTPS }
+      - api -> sql
+      - { sql -> db: SELECT / INSERT }
+      - { mig -> ci: push }
+      - ci -> lint
+      - { ci --> db: マイグレーション適用 }
+    points:
+      - 値は ? や $1 のプレースホルダーで渡し、文字列連結で SQL を組み立てない（SQL インジェクション対策）
+      - ALTER TABLE などのスキーマ変更はトランザクション内で適用し、失敗したらまとめてロールバックする
+  - id: analytics-sql
+    title: ファイルを SQL で直接集計する分析環境
+    summary: オブジェクトストレージに置いた Parquet や CSV を DuckDB が SQL で直接読み、集計結果を JupyterLab で可視化する。データベースサーバーを立てずに、手元で数 GB 規模の集計ができる。
+    nodes:
+      - { id: bucket, kind: bucket, label: オブジェクトストレージ, note: Parquet / CSV }
+      - { id: duckdb, ref: duckdb, note: 列指向エンジン }
+      - { id: sql, ref: sql, note: GROUP BY・ウィンドウ関数 }
+      - { id: jl, ref: jupyterlab, note: 可視化 }
+      - { id: report, kind: dashboard, label: レポート }
+    edges:
+      - { bucket -> duckdb: read_parquet() }
+      - sql -> duckdb
+      - { duckdb -> jl: 集計結果 }
+      - jl -> report
+    points:
+      - 同じ SQL が PostgreSQL でもほぼそのまま動くので、規模が大きくなったら DWH へ移しやすい

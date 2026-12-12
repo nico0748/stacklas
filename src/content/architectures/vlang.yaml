@@ -1,0 +1,36 @@
+examples:
+  - id: single-binary-web
+    title: 単一バイナリで動く小さな Web アプリ
+    summary: V の Web フレームワーク veb と組み込みの ORM で、SQLite を使う Web アプリを 1 つの実行ファイルにまとめる。CI で最適化ビルドしたバイナリを VPS に置くだけで動く。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: app, ref: vlang, label: veb アプリ, note: 組み込み ORM, group: vps }
+      - { id: db, ref: sqlite, group: vps }
+      - { id: ci, ref: github-actions, note: v -prod でビルド }
+      - { id: bin, kind: artifact, label: 実行ファイル, note: 依存なし }
+    groups:
+      - { id: vps, label: VPS 1 台 }
+    edges:
+      - { user -> app: HTTPS }
+      - { app -> db: ORM }
+      - ci -> bin
+      - { bin --> app: 配置 }
+    points:
+      - ランタイムや仮想マシンが不要なので、コンテナもごく小さなイメージで済む
+  - id: compile-via-c
+    title: V のコンパイルの流れと C ライブラリの利用
+    summary: V のコンパイラはソースを読みやすい C コードに変換し、TCC・GCC・Clang などの C コンパイラで実行ファイルにする。既存の C ライブラリはヘッダーを読み込むだけで直接呼び出せる。
+    nodes:
+      - { id: src, ref: vlang, label: main.v }
+      - { id: cgen, kind: code, label: 生成された C コード }
+      - { id: clib, kind: package, label: C ライブラリ, note: "#include で利用" }
+      - { id: cc, kind: build, label: C コンパイラ, note: TCC / GCC / Clang }
+      - { id: exe, kind: artifact, label: 実行ファイル }
+    edges:
+      - { src -> cgen: v コンパイラ }
+      - cgen -> cc
+      - clib --> cc
+      - cc -> exe
+    points:
+      - 開発中は高速な TCC、本番ビルド（-prod）は GCC / Clang の最適化を使うのが一般的
+      - C 以外にネイティブコードを直接出すバックエンドや JavaScript バックエンドも開発されている

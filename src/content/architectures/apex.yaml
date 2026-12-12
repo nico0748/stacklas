@@ -1,0 +1,47 @@
+examples:
+  - id: lwc-apex-integration
+    title: Lightning Web Components と Apex による業務画面と外部連携
+    summary: Lightning Web Components の画面から @AuraEnabled の Apex メソッドを呼んでデータを読み書きし、商談の保存時にはトリガーが Queueable を投入して、MuleSoft 経由で基幹システムへ非同期に連携する。
+    nodes:
+      - { id: user, kind: browser, label: Lightning Experience }
+      - { id: lwc, label: LWC, note: Lightning Web Components, icon: devicon:salesforce/salesforce-original.svg, group: sf }
+      - { id: ctrl, ref: apex, label: Apex コントローラー, note: "@AuraEnabled", group: sf }
+      - { id: trigger, ref: apex, label: Apex トリガー, note: OpportunityTrigger, group: sf }
+      - { id: data, kind: database, label: Salesforce のデータ, note: sObject, group: sf }
+      - { id: job, kind: queue, label: Queueable ジョブ, note: コールアウト, group: sf }
+      - { id: mule, ref: mulesoft, note: API 連携 }
+      - { id: erp, kind: server, label: 基幹システム }
+    groups:
+      - { id: sf, label: Salesforce 組織 }
+    edges:
+      - user -> lwc
+      - { lwc -> ctrl: Apex 呼び出し }
+      - { ctrl -> data: SOQL・DML }
+      - { data -> trigger: 保存時 }
+      - { trigger --> job: enqueueJob }
+      - { job -> mule: HTTPS }
+      - mule -> erp
+    points:
+      - コールアウト先の URL と認証情報は指定ログイン情報（Named Credential）に置き、コードには callout:名前 だけを書く
+      - トリガーには最大 200 件がまとめて渡されるので、SOQL と DML はループの外で 1 回ずつにする（バルク化）
+  - id: sf-cicd
+    title: Salesforce CLI と GitHub Actions による Apex の CI/CD
+    summary: VS Code の Salesforce 拡張で Apex を書いて Git に push すると、GitHub Actions が Salesforce CLI でスクラッチ組織を作り、デプロイと Apex テストを実行する。main へのマージ後に本番組織へデプロイする。
+    nodes:
+      - { id: dev, ref: vscode, note: Salesforce Extension Pack }
+      - { id: code, ref: apex, label: force-app/**/*.cls }
+      - { id: repo, ref: git, label: GitHub リポジトリ }
+      - { id: ci, ref: github-actions, note: CI/CD }
+      - { id: cli, kind: terminal, label: Salesforce CLI, note: sf コマンド }
+      - { id: scratch, kind: cloud, label: スクラッチ組織, note: テスト用の使い捨て組織 }
+      - { id: prod, kind: cloud, label: 本番組織 }
+    edges:
+      - dev -> code
+      - { code -> repo: push }
+      - repo -> ci
+      - ci -> cli
+      - { cli -> scratch: デプロイと Apex テスト }
+      - { cli --> prod: マージ後にデプロイ }
+    points:
+      - 本番組織へのデプロイでは Apex テストを実行し、全体のカバー率が 75% 以上でないと失敗する
+      - CI では JWT 認証（sf org login jwt）で組織にログインし、秘密鍵は GitHub の Secrets に置く

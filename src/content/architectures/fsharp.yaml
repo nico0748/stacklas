@@ -1,0 +1,40 @@
+examples:
+  - id: safe-stack
+    title: SAFE Stack（F# だけで作る Web アプリ）
+    summary: サーバーもブラウザ側も F# で書く構成。サーバーは ASP.NET Core 上の Saturn / Giraffe、画面は Fable で JavaScript に変換して Vite でバンドルする。共通の型定義を両方から参照するので、API の型ずれが起きない。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: client, ref: fsharp, label: クライアント, note: Elmish（MVU） }
+      - { id: fable, kind: build, label: Fable, note: F# → JavaScript }
+      - { id: vite, ref: vite, note: バンドル・開発サーバー }
+      - { id: shared, ref: fsharp, label: Shared.fs, note: 共通の型 }
+      - { id: server, ref: aspnet-core, label: Saturn / Giraffe, note: API }
+      - { id: db, ref: postgresql }
+    edges:
+      - { client -> fable: コンパイル }
+      - fable -> vite
+      - { vite -> browser: JS バンドル }
+      - { shared --> client: 参照 }
+      - { shared --> server: 参照 }
+      - { browser -> server: Fable.Remoting }
+      - { server -> db: SQL }
+    points:
+      - Fable.Remoting を使うと、F# のインターフェースを書くだけで型付きの RPC として呼び出せる
+      - 画面は Elmish（Elm と同じ Model-View-Update の形）で、状態の変化を純粋な関数として書く
+  - id: pricing-lib
+    title: C# のサービスから使う F# の計算ライブラリ
+    summary: 金融商品の価格計算や業務ルールを F# のライブラリとして書き、NuGet パッケージにして C# の ASP.NET Core サービスから呼び出す。判別共用体で「ありえない状態」を型で表せないようにしておく。
+    nodes:
+      - { id: data, kind: dataset, label: 市場データ, note: CSV / API }
+      - { id: lib, ref: fsharp, label: 計算ライブラリ, note: 判別共用体・単位 }
+      - { id: nuget, ref: nuget, note: 社内フィード }
+      - { id: svc, ref: csharp, label: C# サービス, note: ASP.NET Core }
+      - { id: dash, kind: dashboard, label: 社内ダッシュボード }
+    edges:
+      - { data -> lib: 型プロバイダーで読み込み }
+      - { lib -> nuget: dotnet pack }
+      - { nuget -> svc: PackageReference }
+      - { svc -> dash: REST API }
+    points:
+      - C# から使う公開 API は、カリー化した関数ではなくタプル引数のメソッドやクラスで公開すると呼びやすい
+      - 単位（Units of Measure）で通貨や数量を区別すると、単位の取り違えをコンパイル時に防げる

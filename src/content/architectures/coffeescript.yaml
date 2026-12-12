@@ -1,0 +1,43 @@
+examples:
+  - id: legacy-frontend-build
+    title: CoffeeScript で書かれた既存フロントエンドのビルド
+    summary: 既存の画面スクリプトは CoffeeScript のまま保守し、npm scripts で coffee -c により JavaScript へ変換してから esbuild で 1 ファイルにまとめ、CDN から配信する。
+    nodes:
+      - { id: src, ref: coffeescript, label: src/*.coffee, note: 既存の画面スクリプト }
+      - { id: npm, ref: npm, note: npm run build }
+      - { id: js, kind: code, label: build/*.js, note: coffee -c -m }
+      - { id: esbuild, ref: esbuild, note: バンドル・圧縮 }
+      - { id: cdn, kind: cdn, label: CDN, note: app.min.js }
+      - { id: user, kind: browser, label: ブラウザ }
+    edges:
+      - { npm --> src: 変換を起動 }
+      - { src -> js: coffee -c }
+      - js -> esbuild
+      - { esbuild -> cdn: 配置 }
+      - { cdn -> user: HTTPS }
+    points:
+      - coffee -m でソースマップを出しておくと、ブラウザの開発者ツールで .coffee の行番号のままデバッグできる
+      - 新しい画面は TypeScript で書き、既存の .coffee は decaffeinate で少しずつ JavaScript に移す運用も多い
+  - id: node-api
+    title: CoffeeScript で書いた Node.js の API サーバー
+    summary: Express のルートを CoffeeScript で書き、CI で JavaScript に変換・テストしてから Docker イメージにして動かす。本番では変換済みの JavaScript を Node.js が実行する。
+    nodes:
+      - { id: code, ref: coffeescript, label: routes/*.coffee }
+      - { id: ci, ref: github-actions, note: coffee -c とテスト }
+      - { id: image, ref: docker, note: dist/ だけを含む }
+      - { id: node, ref: nodejs, group: app }
+      - { id: express, ref: express, group: app }
+      - { id: db, ref: postgresql }
+      - { id: client, kind: browser, label: クライアント }
+    groups:
+      - { id: app, label: API コンテナ }
+    edges:
+      - { code -> ci: push }
+      - { ci -> image: ビルド }
+      - { image --> node: デプロイ }
+      - node -> express
+      - { client -> express: HTTPS }
+      - { express -> db: SQL }
+    points:
+      - 開発中は require('coffeescript/register') で .coffee を直接読み込めるが、本番は変換済みの JavaScript を使うと起動が速い
+      - await を書いた関数は自動で async 関数になるので、Express の非同期ハンドラーもそのまま書ける

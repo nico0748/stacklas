@@ -1,0 +1,45 @@
+examples:
+  - id: game-engine
+    title: Unreal Engine でのゲーム開発
+    summary: ゲームの中核ロジックを C++ で書き、Visual Studio でビルドしてエディターに読み込む。完成したゲームはプラットフォームごとにパッケージ化して配信する。
+    nodes:
+      - { id: dev, kind: developer, label: ゲームプログラマー }
+      - { id: cpp, ref: cpp, note: ゲームプレイのロジック }
+      - { id: vs, ref: visual-studio, note: MSVC でビルド }
+      - { id: ue, label: Unreal Engine, icon: si:unrealengine, note: エディター }
+      - { id: pak, kind: artifact, label: パッケージ版ゲーム }
+      - { id: steam, label: Steam, icon: si:steam, note: 配信 }
+      - { id: player, kind: users, label: プレイヤー }
+    edges:
+      - dev -> cpp
+      - { cpp -> vs: コンパイル }
+      - { vs -> ue: Live Coding }
+      - { ue -> pak: パッケージ化 }
+      - pak -> steam
+      - steam -> player
+    points:
+      - 毎フレームの処理（16 ms 以内）でヒープ確保を避けるため、オブジェクトプールや固定長の配列を多用する
+      - 細かな調整はエディター側のビジュアルスクリプト（Blueprint）に任せ、重い処理を C++ に寄せるのが定番
+  - id: cmake-vcpkg-ci
+    title: CMake と vcpkg による C++ サービスのビルド
+    summary: 依存ライブラリを vcpkg.json で固定し、CMake プリセットで同じ手順のビルドを CI でも再現する。静的解析を通したバイナリをコンテナにして配布する。
+    nodes:
+      - { id: repo, ref: git, note: vcpkg.json / CMakePresets.json }
+      - { id: ci, ref: github-actions }
+      - { id: vcpkg, ref: vcpkg, note: 依存の取得・ビルド, group: build }
+      - { id: cmake, ref: cmake, note: Ninja ジェネレーター, group: build }
+      - { id: cpp, ref: cpp, note: clang++ -std=c++23, group: build }
+      - { id: tidy, ref: clang-tidy, note: 静的解析, group: build }
+      - { id: image, kind: container, label: コンテナイメージ }
+    groups:
+      - { id: build, label: CI ランナー }
+    edges:
+      - { repo -> ci: push }
+      - ci -> cmake
+      - { vcpkg -> cmake: ツールチェーン }
+      - { cmake -> cpp: ビルド }
+      - cmake --> tidy
+      - cpp -> image
+    points:
+      - vcpkg のバイナリキャッシュを有効にすると、依存ライブラリのビルドを毎回やり直さずに済む
+      - サニタイザー付きのビルドでテストを回し、リリース用は最適化ビルドに分ける

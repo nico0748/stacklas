@@ -1,0 +1,42 @@
+examples:
+  - id: fpga-build
+    title: FPGA ビルドフローの自動化
+    summary: AMD Vivado などの FPGA 開発ツールは Tcl をコマンド言語として内蔵している。build.tcl に合成・配置配線・ビットストリーム生成の手順を書き、CI でツールをバッチモード起動して毎回同じ手順でビルドする。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, label: HDL ソースと build.tcl }
+      - { id: ci, kind: pipeline, label: CI ランナー }
+      - { id: tcl, ref: tcl, label: build.tcl, note: vivado -mode batch -source, group: eda }
+      - { id: vivado, label: AMD Vivado, icon: si:amd, note: 合成・配置配線, group: eda }
+      - { id: report, kind: report, label: タイミングレポート }
+      - { id: bit, kind: artifact, label: ビットストリーム }
+      - { id: board, kind: device, label: FPGA ボード }
+    groups:
+      - { id: eda, label: EDA ツール }
+    edges:
+      - repo -> ci
+      - ci -> tcl
+      - { tcl -> vivado: コマンド }
+      - vivado -> report
+      - vivado -> bit
+      - { bit --> board: 書き込み }
+    points:
+      - GUI で操作した内容も Tcl コマンドとしてジャーナルに記録されるので、それを元にスクリプトを作れる
+      - Intel Quartus や Synopsys・Cadence の設計ツールも Tcl でスクリプトを書く
+  - id: expect-network
+    title: Expect によるネットワーク機器の設定バックアップ
+    summary: Tcl の拡張である Expect で、SSH でしかログインできないスイッチやルーターに接続し、プロンプトを待ってコマンドを送る。取得した設定をファイルに保存し、Git で差分を管理する。
+    nodes:
+      - { id: cron, kind: scheduler, label: cron, note: 毎晩 }
+      - { id: expect, ref: tcl, label: backup.exp, note: Expect スクリプト }
+      - { id: sw, kind: network, label: スイッチ・ルーター, note: SSH }
+      - { id: file, kind: file, label: running-config }
+      - { id: git, ref: git, note: 差分を記録 }
+    edges:
+      - cron -> expect
+      - { expect <-> sw: spawn ssh / expect / send }
+      - expect -> file
+      - { file -> git: commit }
+    points:
+      - expect でプロンプトの文字列を待ってから send するので、応答速度の違う機器でも安定して動く
+      - パスワードはスクリプトに書かず、環境変数や鍵認証で渡す

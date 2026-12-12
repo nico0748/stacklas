@@ -1,0 +1,24 @@
+examples:
+  - id: fullstack-gleam
+    title: Gleam だけで書くフルスタック Web アプリ
+    summary: フロントエンドは Lustre で書いて JavaScript に、バックエンドは Wisp と Mist で書いて Erlang（BEAM）にコンパイルする。リクエストとレスポンスの型やデコーダは共有モジュールにまとめ、両方から使う。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: ui, ref: gleam, label: Lustre フロントエンド, note: JavaScript ターゲット }
+      - { id: shared, kind: code, label: 共有モジュール, note: 型・JSON デコーダ }
+      - { id: api, ref: gleam, label: Wisp + Mist サーバー, note: Erlang ターゲット, group: beam }
+      - { id: db, ref: postgresql, note: pog で接続 }
+      - { id: hex, kind: registry, label: Hex, note: パッケージ取得 }
+    groups:
+      - { id: beam, label: BEAM }
+    edges:
+      - { user -> ui: 実行 }
+      - { ui -> api: HTTP / JSON }
+      - shared --> ui
+      - shared --> api
+      - { api -> db: SQL }
+      - { hex --> api: gleam add }
+    points:
+      - コンパイラが両ターゲットの型をそろえて検査するので、API の形の食い違いがビルド時に見つかる
+      - gleam export erlang-shipment で、Erlang ランタイムだけで動く配布物を作れる
+      - Erlang や Elixir のライブラリも external 関数を宣言すれば呼び出せる

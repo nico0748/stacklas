@@ -1,0 +1,41 @@
+examples:
+  - id: vibe-web-api
+    title: vibe.d で作る Web API サーバー
+    summary: D の非同期 I/O フレームワーク vibe.d で REST API を書き、dub で LDC 向けにリリースビルドしたバイナリをコンテナで動かす。DB アクセスやキャッシュも D のライブラリから行う。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: lb, kind: loadbalancer, label: ロードバランサー }
+      - { id: api, ref: dlang, label: API サーバー, note: vibe.d, group: app }
+      - { id: dub, kind: package, label: dub, note: 依存とビルド }
+      - { id: db, ref: postgresql }
+      - { id: cache, ref: redis, note: セッション }
+    groups:
+      - { id: app, label: コンテナ }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> api
+      - { api -> db: SQL }
+      - { api -> cache: GET/SET }
+      - { dub --> api: ビルド }
+    points:
+      - vibe.d はファイバー（軽量スレッド）で I/O 待ちを切り替えるので、同期的な書き方のまま多数の接続をさばける
+      - 配布用は dub build --build=release --compiler=ldc2 で最適化したバイナリを作る
+  - id: importc
+    title: ImportC で C ライブラリをそのまま取り込む
+    summary: D コンパイラは C のソースを直接コンパイルできる（ImportC）。既存の C ライブラリをバインディングを書かずに import し、D の安全な API で包んでアプリから使う。
+    nodes:
+      - { id: csrc, ref: c, label: 既存の C ライブラリ, note: .c / .h }
+      - { id: wrap, ref: dlang, label: ラッパーモジュール, note: "@safe な API", group: build }
+      - { id: app, ref: dlang, label: アプリ本体, group: build }
+      - { id: test, kind: test, label: unittest, group: build }
+      - { id: bin, kind: artifact, label: 実行ファイル }
+    groups:
+      - { id: build, label: dmd / ldc2 でまとめてビルド }
+    edges:
+      - { csrc -> wrap: import }
+      - wrap -> app
+      - wrap --> test
+      - app -> bin
+    points:
+      - C の関数はそのままでは @system 扱いなので、境界でポインタと長さをスライスに変換して安全に包む
+      - C++ のクラスも extern(C++) で直接呼び出せる

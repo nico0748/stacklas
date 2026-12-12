@@ -1,0 +1,33 @@
+examples:
+  - id: cross-platform-game
+    title: 1 つのコードから複数プラットフォームのゲームを出力
+    summary: Haxe と Heaps（または OpenFL）でゲームを書き、同じコードをデスクトップ向けの HashLink、ブラウザ向けの JavaScript、ゲーム機向けの C++ に変換してビルドする。
+    nodes:
+      - { id: code, ref: haxe, note: ゲームロジック }
+      - { id: engine, kind: package, label: Heaps / OpenFL, note: ゲームエンジン }
+      - { id: hl, kind: desktop, label: HashLink, note: Windows / macOS / Linux }
+      - { id: js, ref: javascript, label: Web 版, note: WebGL }
+      - { id: cpp, kind: device, label: ゲーム機, note: C++ に変換 }
+    edges:
+      - engine --> code
+      - { code -> hl: --hl }
+      - { code -> js: --js }
+      - { code -> cpp: --cpp }
+    points:
+      - 開発中は起動の速い HashLink で動作確認し、配布時に各ターゲット向けにビルドする
+      - Steam で配信されているインディーゲームにも Haxe 製のものが多い
+  - id: shared-code
+    title: クライアントとサーバーでコードを共有する Web アプリ
+    summary: データ型と入力チェックのロジックを Haxe で 1 回だけ書き、ブラウザ向けの JavaScript と、Node.js で動くサーバーの両方に出力する。型が一致するので、API の受け渡しの食い違いをコンパイル時に防げる。
+    nodes:
+      - { id: shared, ref: haxe, label: 共通コード, note: 型・検証ロジック }
+      - { id: client, kind: browser, label: ブラウザ, note: --js で出力 }
+      - { id: server, ref: nodejs, label: API サーバー, note: --js で出力 }
+      - { id: db, ref: postgresql }
+    edges:
+      - { shared -> client: コンパイル }
+      - { shared -> server: コンパイル }
+      - { client -> server: JSON API }
+      - server -> db
+    points:
+      - 条件付きコンパイル（#if js / #if nodejs など）で、ターゲットごとの差分だけを書き分ける

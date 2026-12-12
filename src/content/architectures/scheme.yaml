@@ -1,0 +1,40 @@
+examples:
+  - id: guix-system
+    title: GNU Guix でマシン全体を Scheme で宣言する
+    summary: OS の構成（パッケージ・ユーザー・サービス）を Guile Scheme の設定ファイルに書き、guix system reconfigure で適用する。ビルド結果はストアに置かれ、サービスは同じく Guile 製の init システム Shepherd が起動する。
+    nodes:
+      - { id: admin, kind: developer, label: 管理者 }
+      - { id: config, ref: scheme, label: config.scm, note: operating-system の宣言 }
+      - { id: repo, ref: git, note: 設定とチャンネルを管理 }
+      - { id: guix, label: GNU Guix, icon: si:gnu, note: guix-daemon }
+      - { id: subs, kind: cloud, label: 代替サーバー, note: ビルド済みバイナリ }
+      - { id: store, kind: storage, label: /gnu/store }
+      - { id: shepherd, kind: service, label: GNU Shepherd, note: Guile 製の init }
+    edges:
+      - { admin -> config: 編集 }
+      - config --> repo
+      - { config -> guix: guix system reconfigure }
+      - { subs -> guix: substitutes }
+      - { guix -> store: ビルド・インストール }
+      - { store -> shepherd: サービス起動 }
+    points:
+      - パッケージ定義もサービスもすべて Scheme の値なので、関数やマクロで共通化できる
+      - 世代ごとにシステムが残るため、guix system roll-back で前の構成に戻せる
+  - id: embedded-guile
+    title: C アプリに Guile を組み込んで拡張言語にする
+    summary: C で書いたアプリケーションに libguile をリンクし、ユーザーが Scheme で書いた設定や拡張を実行時に読み込む。LilyPond（楽譜組版）や GnuCash、GDB などが採用している方式。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: script, ref: scheme, label: 拡張スクリプト, note: init.scm など }
+      - { id: app, ref: c, label: C アプリ本体 }
+      - { id: guile, kind: package, label: libguile, note: Guile の VM と JIT }
+      - { id: out, kind: document, label: 出力, note: PDF・レポートなど }
+    edges:
+      - { user -> script: 書く }
+      - { app -> guile: scm_c_eval_string など }
+      - { guile -> script: 読み込み・実行 }
+      - { guile -> app: C 関数を呼ぶ }
+      - app -> out
+    points:
+      - C 側で scm_c_define_gsubr を使って関数を登録すると、Scheme から C の機能を呼べる
+      - 設定ファイルをそのままプログラムとして書けるので、条件分岐やループを使った柔軟な設定ができる

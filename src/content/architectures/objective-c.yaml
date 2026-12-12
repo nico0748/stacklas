@@ -1,0 +1,40 @@
+examples:
+  - id: swift-interop
+    title: Objective-C の既存コードと Swift が共存する iOS アプリ
+    summary: 長く使われてきた Objective-C のモジュールを残したまま、新しい画面は Swift と SwiftUI で書く。ブリッジングヘッダーで Objective-C のクラスを Swift に公開し、Xcode で 1 つのアプリにビルドする。
+    nodes:
+      - { id: legacy, ref: objective-c, label: 既存モジュール, note: 通信・データ層 }
+      - { id: bridge, kind: config, label: ブリッジングヘッダー, note: nullability 注釈 }
+      - { id: swift, ref: swift, note: 新しいコード }
+      - { id: ui, ref: swiftui, note: 新しい画面 }
+      - { id: pods, ref: cocoapods, note: Objective-C 製の SDK }
+      - { id: xcode, ref: xcode, note: ビルド }
+      - { id: app, kind: mobile, label: iOS アプリ }
+    edges:
+      - legacy -> bridge
+      - { bridge -> swift: 公開 }
+      - swift -> ui
+      - pods --> legacy
+      - ui -> xcode
+      - xcode -> app
+    points:
+      - ヘッダーに nonnull / nullable と要素の型を書くと、Swift 側で String? や [String] として扱える
+      - Swift のクラスを Objective-C から使うときは @objc を付け、自動生成される <モジュール名>-Swift.h を import する
+  - id: cocoa-mvc
+    title: Cocoa の MVC で作る macOS アプリ
+    summary: AppKit の画面（View）からの操作をコントローラーが受け取り、モデルを更新する。データは Core Data で SQLite に保存し、変更は通知や KVO で画面に反映する。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: view, kind: desktop, label: View, note: AppKit / NSView }
+      - { id: ctrl, ref: objective-c, label: Controller, note: NSViewController }
+      - { id: model, ref: objective-c, label: Model, note: NSManagedObject }
+      - { id: db, ref: sqlite, note: Core Data のストア }
+    edges:
+      - user -> view
+      - { view -> ctrl: ターゲット / アクション }
+      - ctrl -> model
+      - { model -> db: 保存 }
+      - { model --> view: KVO / 通知 }
+    points:
+      - View と Controller の間は IBOutlet / IBAction でつなぎ、デリゲート（プロトコル）でイベントを受け取る
+      - 同じ考え方が UIKit（iOS）でも使われている

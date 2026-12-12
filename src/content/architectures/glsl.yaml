@@ -1,0 +1,45 @@
+examples:
+  - id: threejs-shader
+    title: three.js のカスタムシェーダーで描く Web の 3D 表現
+    summary: GLSL で書いた頂点・フラグメントシェーダーを Vite で文字列として読み込み、three.js の ShaderMaterial に渡す。時刻やマウス位置は uniform で毎フレーム更新し、WebGL 2 がブラウザの中でシェーダーをコンパイルして GPU で描く。
+    nodes:
+      - { id: src, ref: glsl, label: .vert / .frag, note: GLSL ES 3.00 }
+      - { id: vite, ref: vite, note: "?raw で文字列として読み込む" }
+      - { id: three, ref: threejs, note: ShaderMaterial, group: browser }
+      - { id: webgl, label: WebGL 2, icon: devicon:webgl/webgl-original.svg, note: 実行時にコンパイル, group: browser }
+      - { id: gpu, kind: device, label: GPU }
+      - { id: canvas, kind: browser, label: canvas, note: 描画結果, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - src -> vite
+      - { vite -> three: バンドル }
+      - { three -> webgl: uniform・頂点バッファー }
+      - webgl -> gpu
+      - { gpu -> canvas: 描画 }
+    points:
+      - three.js はシェーダーの先頭に #version や共通の uniform を自動で足すので、RawShaderMaterial を使うと自分で書いたソースがそのまま渡る
+      - 時刻・マウス位置・画面サイズは uniform で毎フレーム渡し、重い計算は頂点数や画素数に比例することを意識する
+  - id: vulkan-build
+    title: Vulkan アプリのシェーダーを事前にコンパイルする
+    summary: GLSL のシェーダーを CMake のビルド中に glslang で SPIR-V に変換し、C++ の Vulkan アプリに同梱する。実行時は .spv を読み込んでパイプラインを作るだけなので、ユーザーの環境にシェーダーコンパイラが要らない。
+    nodes:
+      - { id: src, ref: glsl, label: .vert / .frag / .comp, note: "#version 460" }
+      - { id: cmake, ref: cmake, note: カスタムコマンド, group: build }
+      - { id: glslang, kind: build, label: glslangValidator, note: "-V で SPIR-V に", group: build }
+      - { id: spv, kind: artifact, label: SPIR-V（.spv）, group: build }
+      - { id: app, ref: cpp, label: Vulkan アプリ, note: vkCreateShaderModule }
+      - { id: vulkan, label: Vulkan ドライバー, icon: devicon:vulkan/vulkan-original.svg }
+      - { id: gpu, kind: device, label: GPU }
+    groups:
+      - { id: build, label: ビルド時 }
+    edges:
+      - src -> glslang
+      - { cmake --> glslang: 実行 }
+      - glslang -> spv
+      - { spv -> app: 同梱 }
+      - app -> vulkan
+      - vulkan -> gpu
+    points:
+      - SPIRV-Cross で同じ SPIR-V を HLSL や Metal Shading Language に変換すれば、DirectX や Metal でも同じシェーダーを使える
+      - spirv-val と spirv-opt をビルドに組み込むと、不正な SPIR-V を早く見つけ、サイズも小さくできる

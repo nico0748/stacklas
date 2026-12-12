@@ -1,0 +1,47 @@
+examples:
+  - id: simd-hot-loop
+    title: C のライブラリに SIMD のアセンブリを組み込む
+    summary: 動画コーデックや暗号ライブラリのように、大半を C で書き、処理時間の大部分を占めるループだけを NASM の SIMD 命令で書く構成。実行時に CPU の対応命令（SSE4・AVX2・AVX-512 など）を調べて関数を切り替える。
+    nodes:
+      - { id: csrc, ref: c, label: C のソース, note: 全体の処理 }
+      - { id: asm, ref: assembly, label: .asm ファイル, note: SIMD のホットループ }
+      - { id: nasm, label: NASM, icon: devicon:nasm/nasm-original.svg, note: アセンブル, group: build }
+      - { id: cc, label: GCC / Clang, icon: devicon:gcc/gcc-original.svg, note: コンパイル, group: build }
+      - { id: meson, ref: meson, note: ビルド定義, group: build }
+      - { id: lib, kind: artifact, label: 共有ライブラリ, note: .so / .dll }
+      - { id: app, kind: desktop, label: アプリ, note: 実行時に CPU を判定 }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - asm -> nasm
+      - csrc -> cc
+      - { meson --> nasm: 呼び出し }
+      - { meson --> cc: 呼び出し }
+      - { nasm -> lib: .o }
+      - { cc -> lib: .o }
+      - { lib -> app: リンク }
+    points:
+      - dav1d（AV1 デコーダー）や x264、FFmpeg はこの形で、関数ごとに C 版とアセンブリ版を用意して結果を突き合わせるテストを持つ
+      - 呼び出し規約（System V / Windows x64）に合わせ、OS ごとの差はマクロで吸収する
+  - id: malware-analysis
+    title: 隔離環境での実行ファイルの解析
+    summary: 隔離した解析用の仮想マシンで、不審な実行ファイルを逆アセンブルして静的に読み、デバッガーで動かしながら挙動を確かめる。読み取った特徴は YARA ルールにまとめて検知に使う。
+    nodes:
+      - { id: sample, kind: malware, label: 検体, note: 許可された解析環境内 }
+      - { id: ghidra, ref: ghidra, note: 逆アセンブル・逆コンパイル, group: lab }
+      - { id: asm, ref: assembly, label: x86-64 / ARM64 の命令列, group: lab }
+      - { id: dbg, ref: x64dbg, note: 動的解析, group: lab }
+      - { id: yara, ref: yara, note: 検知ルール }
+      - { id: report, kind: report, label: 解析レポート }
+    groups:
+      - { id: lab, label: 解析用 VM（ネットワーク隔離） }
+    edges:
+      - sample -> ghidra
+      - ghidra -> asm
+      - { sample -> dbg: 実行 }
+      - { dbg -> asm: ステップ実行 }
+      - { asm -> yara: 特徴的なバイト列 }
+      - asm -> report
+    points:
+      - 逆コンパイル結果は推測を含むため、重要な箇所は元のアセンブリで確かめる
+      - 解析は外部と通信できない仮想マシンで行い、スナップショットで元に戻せるようにしておく

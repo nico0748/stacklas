@@ -1,0 +1,45 @@
+examples:
+  - id: mainframe-core
+    title: メインフレームの勘定系システム
+    summary: 夜間はジョブスケジューラーが JCL で COBOL のバッチを順に動かし、日中の取引の集計や利息計算を行う。日中のオンライン取引は CICS 上の COBOL プログラムが処理し、z/OS Connect が REST API としてスマホアプリなどに公開する。
+    nodes:
+      - { id: app, kind: mobile, label: スマホアプリ・Web }
+      - { id: zconnect, kind: api, label: z/OS Connect, note: REST API, group: zos }
+      - { id: cics, kind: server, label: CICS, note: オンライン取引, group: zos }
+      - { id: online, ref: cobol, label: オンライン処理, note: COBOL, group: zos }
+      - { id: jcl, kind: scheduler, label: JCL, note: 夜間バッチ, group: zos }
+      - { id: batch, ref: cobol, label: バッチ処理, note: 集計・利息計算, group: zos }
+      - { id: db2, kind: database, label: Db2 for z/OS, group: zos }
+      - { id: vsam, kind: storage, label: VSAM ファイル, group: zos }
+    groups:
+      - { id: zos, label: IBM z/OS }
+    edges:
+      - { app -> zconnect: HTTPS }
+      - zconnect -> cics
+      - cics -> online
+      - { online -> db2: EXEC SQL }
+      - { jcl -> batch: 実行 }
+      - { batch -> vsam: 順次読み書き }
+      - { batch -> db2: 更新 }
+    points:
+      - COBOL のプログラムに SQL を埋め込み（EXEC SQL）、プリコンパイラが Db2 への呼び出しに変換する
+      - 業務ロジックを書き換えずに API 化するのが、COBOL 資産を生かす近年の定番の進め方
+  - id: gnucobol-rehost
+    title: GnuCOBOL による Linux へのリホスト
+    summary: メインフレームから移した COBOL のソースを Git で管理し、CI で GnuCOBOL を使ってコンパイル・テストする。できた実行ファイルをコンテナに入れて Linux 上で動かし、データは PostgreSQL に移す。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: COBOL ソース・コピー句 }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: cobc, ref: cobol, label: GnuCOBOL, note: cobc でコンパイル }
+      - { id: image, ref: docker, note: 実行用イメージ }
+      - { id: db, ref: postgresql, note: 埋め込み SQL で接続 }
+      - { id: files, kind: files, label: 入出力ファイル, note: 固定長レコード }
+    edges:
+      - { repo -> ci: push }
+      - ci -> cobc
+      - { cobc -> image: 実行ファイル }
+      - { image -> db: SQL }
+      - { image -> files: 読み書き }
+    points:
+      - 文字コードは EBCDIC から UTF-8 などへの変換が必要で、PIC X の桁数（バイト数）に影響する
+      - IBM 方言の構文は cobc -std=ibm で受け付けられるが、CICS や JCL に依存する部分は別の仕組みに置き換える

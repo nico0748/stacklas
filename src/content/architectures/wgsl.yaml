@@ -1,0 +1,49 @@
+examples:
+  - id: browser-webgpu
+    title: ブラウザで GPU 計算と描画をする Web アプリ
+    summary: WGSL のシェーダーと TypeScript のホストコードを Vite でまとめて配信する。ブラウザの WebGPU 実装がシェーダーを検証し、OS ごとのグラフィックス API 向けに変換してから GPU で実行する。
+    nodes:
+      - { id: shader, ref: wgsl, label: .wgsl, note: コンピュート・描画 }
+      - { id: host, ref: typescript, label: ホストコード, note: バッファー・パイプライン }
+      - { id: vite, ref: vite, note: "?raw で文字列として読み込む" }
+      - { id: webgpu, label: WebGPU, icon: devicon:webgpu/webgpu-original.svg, note: 検証と変換, group: browser }
+      - { id: native, kind: api, label: Vulkan / Metal / D3D12, group: browser }
+      - { id: gpu, kind: device, label: GPU }
+      - { id: canvas, kind: browser, label: canvas, note: 描画結果 }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - shader -> vite
+      - host -> vite
+      - { vite -> webgpu: createShaderModule }
+      - { webgpu -> native: 各 API の言語に変換 }
+      - native -> gpu
+      - gpu -> canvas
+    points:
+      - WGSL の変換は Chrome が Tint、Firefox が naga、Safari が WebKit の独自コンパイラで行う
+      - 範囲外アクセスなどが GPU やほかのタブに影響しないよう、ブラウザが変換時に安全のためのチェックを挿入する
+  - id: wgpu-native
+    title: Rust の wgpu で作るクロスプラットフォームのアプリ
+    summary: Rust の wgpu でホスト側を書き、シェーダーは WGSL で 1 つにまとめる。naga がネイティブでは各 OS のグラフィックス API 向けに変換し、WebAssembly にビルドすればブラウザの WebGPU でも同じシェーダーが動く。
+    nodes:
+      - { id: shader, ref: wgsl, label: シェーダー }
+      - { id: app, ref: rust, label: アプリ本体 }
+      - { id: wgpu, label: wgpu, icon: si:wgpu, note: WebGPU の Rust 実装 }
+      - { id: naga, kind: build, label: naga, note: シェーダーの変換 }
+      - { id: vulkan, label: Vulkan, icon: devicon:vulkan/vulkan-original.svg, group: native }
+      - { id: metal, label: Metal, icon: devicon:apple/apple-original.svg, group: native }
+      - { id: d3d, kind: api, label: Direct3D 12, group: native }
+      - { id: wasm, ref: webassembly, note: ブラウザの WebGPU で実行 }
+    groups:
+      - { id: native, label: ネイティブ }
+    edges:
+      - { shader -> wgpu: include_str! }
+      - app -> wgpu
+      - wgpu -> naga
+      - { naga -> vulkan: SPIR-V }
+      - { naga -> metal: MSL }
+      - { naga -> d3d: HLSL }
+      - { app --> wasm: wasm32 ビルド }
+    points:
+      - Bevy などのゲームエンジンや、Firefox の WebGPU 実装も wgpu と naga を使っている
+      - naga のエラーは WGSL の行と列を指して表示されるので、ブラウザで動かす前の手元のチェックにも使える

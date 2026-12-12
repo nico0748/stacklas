@@ -1,0 +1,39 @@
+examples:
+  - id: safety-critical
+    title: 安全が重要な組み込みソフトの開発（SPARK）
+    summary: 飛行制御や鉄道信号のようなソフトウェアを Ada とそのサブセット SPARK で書き、実行時エラーがないことをツールで証明してから、組み込みボード向けにクロスコンパイルする。
+    direction: down
+    nodes:
+      - { id: req, kind: document, label: 要求仕様 }
+      - { id: ada, ref: ada, note: SPARK の契約付きコード }
+      - { id: prove, kind: test, label: GNATprove, note: 形式検証 }
+      - { id: gnat, kind: build, label: GNAT クロスコンパイラ }
+      - { id: board, kind: device, label: 組み込みボード, note: Ravenscar ランタイム }
+      - { id: cert, kind: report, label: 認証用の証跡, note: DO-178C など }
+    edges:
+      - { req -> ada: Pre / Post に落とす }
+      - { ada -> prove: 証明 }
+      - prove --> cert
+      - ada -> gnat
+      - gnat -> board
+    points:
+      - 範囲付きの型と契約を細かく書くほど、ツールが証明できる性質が増える
+      - Ravenscar プロファイルはタスクの機能を制限して、実行時間を解析しやすくする
+  - id: alire-workflow
+    title: Alire を使った Ada プロジェクトの開発
+    summary: Alire でコンパイラ（GNAT）と依存ライブラリをプロジェクトごとに取得し、gprbuild でビルドする。CI でも同じ alire.toml から環境を再現してテストを回す。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: alr, kind: package, label: Alire, note: alire.toml }
+      - { id: idx, kind: registry, label: Alire 公開インデックス }
+      - { id: ada, ref: ada, note: gprbuild でビルド }
+      - { id: test, kind: test, label: AUnit, note: 単体テスト }
+      - { id: ci, ref: github-actions }
+    edges:
+      - dev -> alr
+      - { alr -> idx: 依存を取得 }
+      - alr -> ada
+      - ada -> test
+      - ci --> alr
+    points:
+      - alr toolchain --select で、プロジェクトごとに GNAT と gprbuild のバージョンを固定できる

@@ -1,0 +1,50 @@
+examples:
+  - id: fpga-flow
+    title: FPGA 開発のシミュレーションと論理合成
+    summary: SystemVerilog で書いた RTL を、プルリクエストごとに CI で Verilator の lint と Python（cocotb）のテストにかける。通ったものを Vivado や Quartus で論理合成・配置配線し、ビットストリームを FPGA ボードに書き込む。
+    nodes:
+      - { id: repo, ref: git, label: RTL のリポジトリ }
+      - { id: rtl, ref: systemverilog, label: RTL, note: always_ff / always_comb }
+      - { id: ci, ref: github-actions, note: lint とテスト, group: verify }
+      - { id: sim, kind: test, label: Verilator, note: シミュレーション, group: verify }
+      - { id: cocotb, ref: python, label: cocotb のテスト, group: verify }
+      - { id: synth, kind: build, label: Vivado / Quartus, note: 論理合成・配置配線, group: impl }
+      - { id: bit, kind: artifact, label: ビットストリーム, group: impl }
+      - { id: board, kind: device, label: FPGA ボード, note: JTAG で書き込み }
+    groups:
+      - { id: verify, label: 検証 }
+      - { id: impl, label: 実装 }
+    edges:
+      - repo -> rtl
+      - { rtl -> ci: push }
+      - ci -> sim
+      - { cocotb -> sim: 入力と期待値 }
+      - { rtl -> synth: タイミング制約 }
+      - synth -> bit
+      - bit -> board
+    points:
+      - 合成ツールのプロジェクトは Tcl スクリプトで再現できるようにしておくと、CI でも同じ手順でビルドできる
+      - 波形（VCD / FST）を CI の成果物として残すと、失敗したテストを手元で GTKWave や Surfer で調べられる
+  - id: riscv-cosim
+    title: RISC-V コアとファームウェアの協調シミュレーション
+    summary: SystemVerilog で書いた RISC-V コアを Verilator で C++ のモデルに変換し、C++ のテストハーネスに組み込む。C で書いたファームウェアをクロスコンパイルしてモデルのメモリに読み込み、ハードとソフトを実機の前に一緒に動かす。
+    nodes:
+      - { id: rtl, ref: systemverilog, label: RISC-V コアの RTL }
+      - { id: verilator, kind: build, label: Verilator, note: C++ モデルを生成, group: sim }
+      - { id: harness, ref: cpp, label: テストハーネス, note: メモリ・UART のモデル, group: sim }
+      - { id: model, kind: desktop, label: シミュレーター, note: 実行ファイル, group: sim }
+      - { id: fw, ref: c, label: ファームウェア, note: riscv64-unknown-elf-gcc }
+      - { id: elf, kind: artifact, label: firmware.elf }
+      - { id: wave, kind: chart, label: 波形, note: FST }
+    groups:
+      - { id: sim, label: Verilator のビルド }
+    edges:
+      - rtl -> verilator
+      - verilator -> model
+      - harness -> model
+      - fw -> elf
+      - { elf -> model: メモリに読み込み }
+      - model --> wave
+    points:
+      - Verilator は 2 値・サイクルベースで動くため、イベント駆動のシミュレーターより桁違いに速く、OS の起動のような長いテストも回せる
+      - RISC-V の公式テストや命令ごとの比較（参照モデルとの突き合わせ）を同じハーネスで実行できる

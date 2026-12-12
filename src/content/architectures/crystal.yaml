@@ -1,0 +1,39 @@
+examples:
+  - id: kemal-api
+    title: Kemal で作る高速な Web API
+    summary: Crystal の軽量 Web フレームワーク Kemal で JSON API を書き、Alpine Linux 上で静的リンクした単一バイナリにして小さなコンテナで動かす。DB には crystal-pg ドライバで PostgreSQL につなぐ。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: lb, kind: loadbalancer, label: ロードバランサー }
+      - { id: api, ref: crystal, label: Kemal アプリ, note: Fiber で並行処理, group: container }
+      - { id: db, ref: postgresql, note: crystal-pg }
+      - { id: docker, ref: docker, note: --release --static }
+    groups:
+      - { id: container, label: コンテナ }
+    edges:
+      - { client -> lb: HTTPS }
+      - lb -> api
+      - { api -> db: SQL }
+      - { docker --> api: イメージ }
+    points:
+      - Fiber（軽量スレッド）とイベントループで I/O 待ちの間に別のリクエストを処理する
+      - 静的リンクしたバイナリは scratch に近い最小イメージに入れられる
+  - id: cli-release
+    title: CLI ツールのビルドと配布
+    summary: タグを打つと GitHub Actions が Linux 向けは Alpine のコンテナで静的リンク、macOS 向けは macOS ランナーでビルドし、GitHub Releases にバイナリを添付する。依存ライブラリは Shards で固定する。
+    nodes:
+      - { id: repo, ref: git, label: リポジトリ, note: タグ push }
+      - { id: ci, ref: github-actions }
+      - { id: shards, kind: package, label: Shards, note: shard.lock }
+      - { id: build, ref: crystal, label: crystal build, note: --release }
+      - { id: rel, label: GitHub Releases, icon: si:github }
+      - { id: user, kind: terminal, label: 利用者 }
+    edges:
+      - repo -> ci
+      - { ci -> shards: shards install }
+      - shards -> build
+      - { build -> rel: バイナリ }
+      - { rel -> user: ダウンロード }
+    points:
+      - 実行時にランタイムやインタープリターが不要なので、配布物はバイナリ 1 つで済む
+      - Linux では Alpine（musl）でビルドすると、どのディストリビューションでも動く静的バイナリになる

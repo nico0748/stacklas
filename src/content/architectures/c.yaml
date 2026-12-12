@@ -1,0 +1,43 @@
+examples:
+  - id: embedded-firmware
+    title: マイコン向けファームウェアの開発
+    summary: C で書いたファームウェアを CMake と arm-none-eabi-gcc でクロスコンパイルし、書き込み器経由でマイコンに書き込む。センサーの読み取りや通信を割り込みとループで処理する。
+    nodes:
+      - { id: repo, ref: git, label: ファームウェアのソース }
+      - { id: cmake, ref: cmake, note: ツールチェーンファイル, group: build }
+      - { id: c, ref: c, note: arm-none-eabi-gcc, group: build }
+      - { id: bin, kind: artifact, label: firmware.elf / .bin, group: build }
+      - { id: probe, kind: device, label: 書き込み器, note: SWD / JTAG }
+      - { id: mcu, kind: iot, label: マイコン, note: Cortex-M }
+      - { id: sensor, kind: device, label: センサー, note: I2C / SPI }
+    groups:
+      - { id: build, label: 開発 PC }
+    edges:
+      - repo -> cmake
+      - { cmake -> c: ビルド }
+      - c -> bin
+      - { bin -> probe: 書き込み }
+      - probe -> mcu
+      - { mcu <-> sensor: I2C }
+    points:
+      - ヒープを使わず静的な配列だけで書き、メモリ使用量をコンパイル時に確定させることが多い
+      - ハードウェアのレジスタは volatile 付きのポインタで読み書きする
+  - id: python-extension
+    title: Python から呼ぶ C の高速化モジュール
+    summary: 計算の重い部分だけを C で書き、Meson でビルドした拡張モジュールを wheel にして Python から import する。NumPy などの科学計算ライブラリもこの形。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: c, ref: c, note: CPython C API }
+      - { id: meson, ref: meson, note: meson-python }
+      - { id: wheel, kind: package, label: wheel, note: .so / .pyd を同梱 }
+      - { id: python, ref: python, note: import して呼ぶ }
+      - { id: ci, ref: github-actions, note: OS ごとにビルド }
+    edges:
+      - dev -> c
+      - { c -> meson: ビルド }
+      - meson -> wheel
+      - { wheel -> python: pip install }
+      - ci --> meson
+    points:
+      - 引数と戻り値の変換や参照カウントの管理を誤るとクラッシュするので、境界の関数は薄く保つ
+      - OS・CPU ごとにビルド済み wheel を配ると、利用者側に C コンパイラが要らない

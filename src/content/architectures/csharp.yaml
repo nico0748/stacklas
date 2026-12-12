@@ -1,0 +1,44 @@
+examples:
+  - id: aspnet-webapp
+    title: ASP.NET Core と Blazor の業務 Web アプリ
+    summary: 画面も API も C# で書く構成。Blazor の画面から ASP.NET Core の API を呼び、Entity Framework Core 経由で SQL Server に読み書きする。共通のモデルクラスをフロントとバックで共有できる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: ui, ref: blazor, note: 画面（Razor コンポーネント）, group: app }
+      - { id: api, ref: aspnet-core, note: Minimal API, group: app }
+      - { id: cs, ref: csharp, label: C# / .NET 10, note: 共通モデル, group: app }
+      - { id: ef, kind: database, label: Entity Framework Core, note: ORM・マイグレーション, group: app }
+      - { id: db, label: SQL Server, icon: devicon:microsoftsqlserver/microsoftsqlserver-original.svg }
+      - { id: auth, kind: auth, label: Microsoft Entra ID, note: OpenID Connect }
+    groups:
+      - { id: app, label: ASP.NET Core アプリ }
+    edges:
+      - { user -> ui: HTTPS }
+      - { ui -> api: HTTP / JSON }
+      - { cs --> ui: 型を共有 }
+      - { cs --> api: 型を共有 }
+      - api -> ef
+      - { ef -> db: SQL }
+      - { api --> auth: トークン検証 }
+    points:
+      - 業務アプリは LTS の .NET 10 を使い、サポート期間の短い STS 版（.NET 11）は新機能を早く使いたいときに選ぶ
+      - EF Core のマイグレーション（dotnet ef migrations add）でテーブル定義の変更をコードとして管理する
+  - id: unity-game
+    title: Unity で作るモバイルゲーム
+    summary: ゲームのロジックを C# のスクリプトとして書き、Unity が IL2CPP で C++ に変換して iOS・Android 向けにビルドする。ランキングなどのサーバー側も C# で書けば、データの型を共有できる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: unity, label: Unity Editor, icon: devicon:unity/unity-original.svg }
+      - { id: scripts, ref: csharp, label: C# スクリプト, note: MonoBehaviour }
+      - { id: il2cpp, kind: build, label: IL2CPP, note: C# → C++ }
+      - { id: mobile, kind: mobile, label: iOS / Android アプリ }
+      - { id: server, ref: aspnet-core, label: ゲームサーバー, note: ランキング API }
+    edges:
+      - dev -> unity
+      - { scripts -> unity: 読み込み }
+      - unity -> il2cpp
+      - { il2cpp -> mobile: ビルド }
+      - { mobile --> server: HTTPS }
+    points:
+      - iOS は実行時のコード生成が禁止されているため、事前コンパイル（IL2CPP）が必須になる
+      - Unity の C# は .NET の最新版とは別に Unity 側の対応範囲で使える言語機能が決まる

@@ -1,0 +1,44 @@
+examples:
+  - id: cross-compile
+    title: zig cc による C / Zig プロジェクトのクロスコンパイル
+    summary: Zig のツールチェーンには各 OS 向けの libc ヘッダーとリンカーが同梱されているため、1 台の CI ランナーから Linux・macOS・Windows 向けのバイナリをまとめて作れる。既存の C プロジェクトのビルドにも使われる。
+    nodes:
+      - { id: repo, ref: git, label: ソースコード, note: C と Zig が混在 }
+      - { id: zig, ref: zig, note: zig build / zig cc, group: ci }
+      - { id: linux, label: Linux arm64 / x86_64, icon: si:linux, group: out }
+      - { id: mac, label: macOS, icon: si:apple, group: out }
+      - { id: win, kind: desktop, label: Windows, group: out }
+      - { id: rel, label: GitHub Releases, icon: si:github }
+    groups:
+      - { id: ci, label: CI ランナー（Linux 1 台） }
+      - { id: out, label: 成果物 }
+    edges:
+      - repo -> zig
+      - { zig -> linux: -Dtarget }
+      - zig -> mac
+      - zig -> win
+      - linux --> rel
+      - mac --> rel
+      - win --> rel
+    points:
+      - musl をターゲットにすると、依存ライブラリなしで動く静的リンクの Linux バイナリになる
+      - CMake の代わりに build.zig で C ライブラリのビルドを記述し、Zig のパッケージとして配布する例も増えている
+  - id: js-runtime
+    title: Zig で書かれた JavaScript ランタイム（Bun）
+    summary: Bun はランタイム本体・バンドラー・パッケージマネージャーを Zig で実装し、JavaScript の実行は C++ 製の JavaScriptCore に任せている。OS の非同期 I/O を直接使って高速化している。
+    nodes:
+      - { id: app, kind: code, label: TS / JS のコード }
+      - { id: bun, ref: bun, note: bun run / bun install }
+      - { id: zig, ref: zig, note: ランタイム本体, group: impl }
+      - { id: jsc, kind: service, label: JavaScriptCore, note: C++ 製 JS エンジン, group: impl }
+      - { id: os, kind: server, label: OS, note: io_uring / kqueue }
+    groups:
+      - { id: impl, label: Bun の内部 }
+    edges:
+      - app -> bun
+      - bun -> zig
+      - { zig <-> jsc: C ABI }
+      - { zig -> os: システムコール }
+    points:
+      - Zig は C の ABI でそのまま関数を呼べるため、C / C++ 製のライブラリと混ぜて使いやすい
+      - アロケーターを明示的に渡す設計のおかげで、メモリ確保の場所を細かく制御できる

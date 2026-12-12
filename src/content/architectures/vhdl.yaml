@@ -1,0 +1,45 @@
+examples:
+  - id: fpga-ghdl-ci
+    title: VHDL の FPGA 設計をオープンソースで検証する
+    summary: VHDL で書いた回路を GHDL でシミュレーションし、VUnit（Python）でテストを自動実行する。CI で毎回テストを回し、通ったものを Vivado で論理合成して FPGA に書き込む。
+    nodes:
+      - { id: repo, ref: git, label: VHDL のソース }
+      - { id: vhdl, ref: vhdl, label: RTL とテストベンチ, note: VHDL-2008 }
+      - { id: ci, ref: github-actions, group: verify }
+      - { id: vunit, ref: python, label: VUnit, note: テストランナー, group: verify }
+      - { id: ghdl, kind: test, label: GHDL, note: シミュレーター, group: verify }
+      - { id: synth, kind: build, label: Vivado, note: 論理合成・配置配線 }
+      - { id: board, kind: device, label: FPGA ボード }
+    groups:
+      - { id: verify, label: CI での検証 }
+    edges:
+      - repo -> vhdl
+      - { vhdl -> ci: push }
+      - ci -> vunit
+      - { vunit -> ghdl: コンパイルと実行 }
+      - { vhdl -> synth: タグを打ったとき }
+      - { synth -> board: ビットストリーム }
+    points:
+      - VUnit や OSVVM を使うと、テストベンチごとの合否の集計や、乱数による入力の生成をまとめて扱える
+      - GHDL の --synth と Yosys を組み合わせると、ベンダーのツールなしで論理合成の確認もできる
+  - id: sdr-fpga
+    title: FPGA で信号処理を行う SoC 構成
+    summary: ADC から入ってくる高速なデータを、VHDL で書いたフィルターや FFT で FPGA の中で処理し、結果を AXI バス経由で同じチップの ARM コアに渡す。ARM 側の Linux で C のアプリが結果を受け取り、ネットワークに送る。
+    nodes:
+      - { id: adc, kind: device, label: ADC, note: 数百 MS/s }
+      - { id: dsp, ref: vhdl, label: フィルター / FFT, note: パイプライン処理, group: soc }
+      - { id: dma, kind: queue, label: AXI DMA, group: soc }
+      - { id: cpu, kind: server, label: ARM コア, note: Linux, group: soc }
+      - { id: app, ref: c, label: 制御アプリ, group: soc }
+      - { id: pc, kind: desktop, label: 監視用 PC }
+    groups:
+      - { id: soc, label: FPGA SoC（Zynq など） }
+    edges:
+      - { adc -> dsp: サンプル }
+      - dsp -> dma
+      - { dma -> cpu: AXI }
+      - cpu -> app
+      - { app -> pc: Ethernet }
+    points:
+      - 1 クロックごとに 1 サンプルを処理するパイプラインにすると、CPU では追いつかないデータ量をそのまま処理できる
+      - CPU とのやり取りは AXI4-Lite（設定レジスタ）と AXI4-Stream / DMA（データ）に分けるのが定番

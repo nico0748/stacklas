@@ -1,0 +1,41 @@
+examples:
+  - id: delphi-multidevice
+    title: Delphi で作るマルチデバイスの業務アプリ
+    summary: Delphi のフォームデザイナーで画面を作り、同じ Object Pascal のコードを Windows・macOS・iOS・Android 向けのネイティブアプリとしてビルドする。データベースへは FireDAC で接続し、外出先の端末からは REST API 経由で使う。
+    nodes:
+      - { id: ide, label: Delphi（RAD Studio）, icon: devicon:delphi/delphi-original.svg, note: フォームデザイナー }
+      - { id: code, ref: pascal, label: アプリのコード, note: FireMonkey }
+      - { id: desktop, kind: desktop, label: Windows / macOS }
+      - { id: mobile, kind: mobile, label: iOS / Android }
+      - { id: api, kind: api, label: REST サーバー, note: Delphi 製 }
+      - { id: db, ref: postgresql, note: FireDAC で接続 }
+    edges:
+      - { ide -> code: 開発 }
+      - { code -> desktop: ネイティブビルド }
+      - { code -> mobile: ネイティブビルド }
+      - { desktop -> db: FireDAC }
+      - { mobile -> api: HTTPS }
+      - { api -> db: SQL }
+    points:
+      - Windows 専用の画面部品なら VCL、複数の OS に対応させるなら FireMonkey（FMX）を選ぶ
+      - 実行ファイルは単体で動くネイティブコードなので、利用者の PC にランタイムを入れる必要がない
+  - id: lazarus-desktop
+    title: Lazarus と Free Pascal のデスクトップアプリ
+    summary: オープンソースの Lazarus でフォームを作り、Free Pascal でコンパイルする。同じソースから Windows と Linux（Raspberry Pi などの ARM 機も含む）向けのアプリを作れ、データの保存には組み込みの SQLite を使う。
+    nodes:
+      - { id: ide, label: Lazarus IDE, icon: si:lazarus, note: LCL フォーム }
+      - { id: code, ref: pascal, label: アプリのコード, note: Free Pascal }
+      - { id: lazbuild, kind: build, label: lazbuild, note: CI でビルド }
+      - { id: win, kind: desktop, label: Windows }
+      - { id: linux, kind: device, label: Linux / Raspberry Pi }
+      - { id: db, ref: sqlite, note: ローカル DB }
+    edges:
+      - { ide -> code: 開発 }
+      - code -> lazbuild
+      - { lazbuild -> win: exe }
+      - { lazbuild -> linux: ELF }
+      - { win --> db: SQLdb }
+      - { linux --> db: SQLdb }
+    points:
+      - LCL は各 OS の標準部品（Win32・GTK・Qt・Cocoa）で画面を描くので、見た目がその OS になじむ
+      - 工場の装置や計測器の制御ソフトのように、長く同じソースを保守する用途で選ばれることが多い

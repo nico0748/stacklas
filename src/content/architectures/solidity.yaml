@@ -1,0 +1,46 @@
+examples:
+  - id: dapp
+    title: スマートコントラクトを使う Web アプリ（dApp）
+    summary: ブラウザのフロントエンドがウォレットで署名したトランザクションを RPC ノード経由で送り、Solidity で書いたコントラクトの状態を変更する。コントラクトが発行したイベントはインデクサーが集めて検索しやすい形で提供する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: front, ref: typescript, label: フロントエンド, note: viem / wagmi }
+      - { id: wallet, label: ウォレット, icon: si:walletconnect, note: 署名 }
+      - { id: rpc, kind: server, label: RPC ノード }
+      - { id: contract, ref: solidity, label: コントラクト, note: Solidity, group: chain }
+      - { id: indexer, kind: database, label: インデクサー, note: イベントを集約 }
+    groups:
+      - { id: chain, label: Ethereum / L2 }
+    edges:
+      - user -> front
+      - { front -> wallet: 署名依頼 }
+      - { wallet -> rpc: トランザクション }
+      - rpc -> contract
+      - { contract --> indexer: イベントログ }
+      - { indexer -> front: GraphQL / API }
+    points:
+      - 読み取り（view 関数）は署名なしの eth_call で済み、ガス代はかからない
+      - デプロイ後のコードは書き換えられないため、更新が必要ならプロキシパターンを使う
+  - id: contract-pipeline
+    title: コントラクトの開発からデプロイまで
+    summary: Foundry でコントラクトとテストを書き、GitHub Actions で forge test を回す。OpenZeppelin の監査済みコントラクトを継承し、テストネットで確認してからメインネットへデプロイしてソースを検証公開する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: sol, ref: solidity, note: src/*.sol }
+      - { id: oz, label: OpenZeppelin Contracts, icon: si:openzeppelin, note: 継承するライブラリ }
+      - { id: forge, kind: test, label: forge test, note: ファズテスト }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: testnet, label: テストネット, icon: si:ethereum, note: Sepolia }
+      - { id: mainnet, label: メインネット, icon: si:ethereum }
+    edges:
+      - dev -> sol
+      - oz --> sol
+      - sol -> forge
+      - { sol -> ci: push }
+      - ci -> forge
+      - { ci -> testnet: forge script }
+      - { testnet -> mainnet: 確認後にデプロイ }
+    points:
+      - 資金を扱うコントラクトは、公開前に外部の監査や静的解析（Slither など）を受ける
+      - 秘密鍵は CI のシークレットやハードウェアウォレットで管理し、リポジトリに置かない

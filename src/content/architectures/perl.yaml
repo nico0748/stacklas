@@ -1,0 +1,41 @@
+examples:
+  - id: log-report
+    title: Web サーバーのログ集計バッチ
+    summary: cron で毎朝 Perl スクリプトを起動し、前日の Nginx アクセスログを正規表現で解析する。ステータスコード別・URL 別の件数を集計してレポートにまとめ、メールで送る。
+    nodes:
+      - { id: nginx, label: Nginx, icon: devicon:nginx/nginx-original.svg }
+      - { id: log, kind: log, label: access.log.1.gz }
+      - { id: cron, kind: scheduler, label: cron, note: 毎朝 6:00 }
+      - { id: perl, ref: perl, label: report.pl, note: 正規表現で解析 }
+      - { id: report, kind: report, label: 集計レポート, note: CSV / HTML }
+      - { id: mail, kind: email, label: 運用チーム }
+    edges:
+      - { nginx -> log: 書き出し }
+      - { cron -> perl: 起動 }
+      - { log -> perl: 1 行ずつ読む }
+      - perl -> report
+      - { report --> mail: 送信 }
+    points:
+      - while (<$fh>) で 1 行ずつ読むので、数 GB のログでもメモリをほとんど使わない
+      - 圧縮ログは IO::Uncompress::Gunzip（標準モジュール）で展開せずに読める
+  - id: mojolicious-app
+    title: Mojolicious で作る Web API
+    summary: Perl の Web フレームワーク Mojolicious のアプリを、付属のプリフォーク型サーバー hypnotoad で動かす。依存モジュールは cpanfile に書き、Carton で CPAN からバージョンを固定して入れる。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: proxy, label: Nginx, icon: devicon:nginx/nginx-original.svg, note: リバースプロキシ }
+      - { id: hypnotoad, kind: server, label: hypnotoad, group: srv }
+      - { id: app, ref: perl, label: Mojolicious アプリ, group: srv }
+      - { id: db, ref: postgresql }
+      - { id: cpan, kind: registry, label: CPAN, note: cpanfile / Carton }
+    groups:
+      - { id: srv, label: アプリサーバー }
+    edges:
+      - { client -> proxy: HTTPS }
+      - { proxy -> hypnotoad: HTTP }
+      - hypnotoad -> app
+      - { app -> db: DBI / Mojo::Pg }
+      - { cpan --> app: モジュール }
+    points:
+      - hypnotoad はワーカーを順に入れ替える「ホットデプロイ」に対応し、無停止で再起動できる
+      - 開発中は morbo でファイル変更を検知して自動で再起動する

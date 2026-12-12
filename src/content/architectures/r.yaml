@@ -1,0 +1,38 @@
+examples:
+  - id: scheduled-report
+    title: 定期的に更新される分析レポート
+    summary: 業務データベースから R でデータを取り出し、dplyr で集計・ggplot2 でグラフ化して、Quarto で HTML レポートにまとめる。GitHub Actions が毎朝レンダリングして社内に公開する。
+    nodes:
+      - { id: db, ref: postgresql, note: 業務データ }
+      - { id: r, ref: r, note: renv.lock で固定, group: job }
+      - { id: tidy, label: dplyr / ggplot2, icon: si:tidyverse, note: 集計・可視化, group: job }
+      - { id: quarto, label: Quarto, icon: si:quarto, note: report.qmd, group: job }
+      - { id: ci, ref: github-actions, note: 毎朝 cron }
+      - { id: report, kind: report, label: HTML レポート }
+    groups:
+      - { id: job, label: レンダリングジョブ }
+    edges:
+      - { db -> r: DBI / SQL }
+      - r -> tidy
+      - tidy -> quarto
+      - { ci --> quarto: quarto render }
+      - quarto -> report
+    points:
+      - 開発時は RStudio や Positron で .qmd を書き、プレビューしながら分析を進める
+      - CI では renv::restore() で開発時と同じパッケージを入れてから描画する
+  - id: shiny-dashboard
+    title: Shiny で作る社内向けダッシュボード
+    summary: R だけで書いた Shiny アプリが、ブラウザからの操作に応じてデータベースを集計し、グラフや表を返す。統計モデルの結果をそのまま対話的に見せられる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: shiny, kind: dashboard, label: Shiny アプリ, note: UI とサーバー処理 }
+      - { id: r, ref: r, note: 集計・モデル }
+      - { id: db, ref: postgresql }
+      - { id: ide, ref: positron, note: 開発・プレビュー }
+    edges:
+      - { user <-> shiny: WebSocket }
+      - shiny -> r
+      - { r -> db: SQL }
+      - ide --> shiny
+    points:
+      - 公開には Posit Connect や Shiny Server、コンテナ化して任意のサーバーで動かす方法がある

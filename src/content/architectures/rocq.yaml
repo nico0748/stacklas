@@ -1,0 +1,39 @@
+examples:
+  - id: verified-extraction
+    title: 証明済みの関数を OCaml に抽出して組み込む
+    summary: アルゴリズムの仕様と実装を Rocq で書き、正しさを証明したうえで OCaml のコードに抽出する。抽出したモジュールを通常の OCaml アプリケーションからライブラリとして呼び出す。CompCert などで使われている方法。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: rocq, ref: rocq, note: 仕様・実装・証明 }
+      - { id: kernel, kind: certificate, label: カーネル検査, note: Qed で確定 }
+      - { id: extracted, ref: ocaml, label: 抽出した OCaml, note: Extraction }
+      - { id: app, kind: service, label: アプリケーション, note: dune でビルド }
+      - { id: bin, kind: artifact, label: 実行ファイル }
+    edges:
+      - { dev -> rocq: 書く }
+      - { rocq -> kernel: 証明の検査 }
+      - { rocq -> extracted: 抽出 }
+      - { extracted -> app: モジュールとして利用 }
+      - app -> bin
+    points:
+      - 証明（Prop）の部分は抽出時に消え、計算に必要な部分だけがコードになる
+      - 抽出器や OCaml コンパイラー、手書きの部分は検証の対象外なので、どこまでが保証されているかを把握しておく
+  - id: proof-ci
+    title: 証明のプロジェクトを CI で検査する
+    summary: _RocqProject で構成した証明のリポジトリを、プッシュのたびに GitHub Actions で検査する。Rocq の公式 Docker イメージでビルドし、rocq doc で生成した HTML を公開する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: VsRocq で編集 }
+      - { id: repo, ref: git, note: .v と _RocqProject }
+      - { id: ci, ref: github-actions }
+      - { id: image, ref: docker, label: rocq/rocq-prover, note: 公式イメージ }
+      - { id: rocq, ref: rocq, note: rocq makefile と make }
+      - { id: pages, kind: document, label: 証明のドキュメント, note: rocq doc の HTML }
+    edges:
+      - { dev -> repo: push }
+      - repo -> ci
+      - { ci -> image: コンテナで実行 }
+      - image -> rocq
+      - rocq --> pages
+    points:
+      - Rocq の版によって証明が通らなくなることがあるため、イメージのタグで版を固定し、更新は別のプルリクエストで行う
+      - Admitted（証明を保留した定理）が残っていないかを CI でチェックしておくと安心
