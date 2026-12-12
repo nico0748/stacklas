@@ -1,0 +1,25 @@
+examples:
+  - id: nextjs-datagrid
+    title: Next.js + MUI の業務アプリ
+    summary: App Router 上で MUI のテーマを適用し、MUI X の Data Grid でサーバー側ページング・並べ替えの一覧画面を作る。CSS は Emotion がサーバーでも生成する。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: next, ref: nextjs, note: App Router, group: app }
+      - { id: cache, kind: code, label: AppRouterCache, note: Emotion 連携, group: app }
+      - { id: mui, ref: mui, note: テーマ, group: app }
+      - { id: grid, label: MUI X Data Grid, icon: si:mui, note: 一覧, group: app }
+      - { id: api, ref: spring-boot, note: 業務 API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Next.js アプリ }
+    edges:
+      - { user <-> next: HTTPS }
+      - next -> cache
+      - cache -> mui
+      - mui -> grid
+      - { grid -> api: page / sort }
+      - { api -> db: SQL }
+    points:
+      - "@mui/material-nextjs の AppRouterCacheProvider で SSR 時のスタイル抜けを防ぐ"
+      - Data Grid の行グループ化・Excel 出力などは Pro / Premium の有料ライセンスが要る

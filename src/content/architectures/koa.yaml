@@ -1,0 +1,25 @@
+examples:
+  - id: onion-middleware
+    title: Koa のミドルウェア（オニオン構造）で作る API
+    summary: app.use で積んだミドルウェアを async/await next() で順にくぐり、ハンドラーの後は逆順に戻ってくる。エラー処理やログは外側の層に置く。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: koa, ref: koa, note: app.use, group: app }
+      - { id: err, kind: alert, label: エラー処理, note: try / await next(), group: app }
+      - { id: body, kind: file, label: koa-body, note: 本文の解析, group: app }
+      - { id: router, kind: gateway, label: '@koa/router', group: app }
+      - { id: handler, kind: function, label: ハンドラー, note: ctx.body に設定, group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Node.js プロセス }
+    edges:
+      - { client -> koa: HTTP }
+      - koa -> err
+      - { err -> body: next() }
+      - body -> router
+      - router -> handler
+      - { handler -> db: SQL }
+    points:
+      - 最外層の try/catch で後ろの層の例外をまとめて受け、ステータスと JSON に変換する
+      - 本体はルーターも body 解析も持たないので、使うミドルウェアを自分で選んで積む

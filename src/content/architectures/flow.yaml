@@ -1,0 +1,26 @@
+# Flow の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: react-native-typecheck
+    title: React Native アプリで型検査と型除去を分ける
+    summary: Flow サーバーが常駐してリポジトリ全体を増分チェックし、エディタには LSP で結果を返す。ビルド時は型注釈を取り除くだけで、検査はしない。
+    nodes:
+      - { id: src, kind: code, label: '@flow ソース' }
+      - { id: cfg, kind: config, label: .flowconfig }
+      - { id: libdefs, kind: package, label: flow-typed, note: ライブラリ型定義 }
+      - { id: flow, ref: flow, note: 常駐サーバー }
+      - { id: editor, ref: vscode, note: flow lsp }
+      - { id: babel, ref: babel, note: 型注釈を除去 }
+      - { id: metro, ref: metro, note: バンドル }
+      - { id: rn, ref: react-native }
+    edges:
+      - { src -> flow: 増分チェック }
+      - { cfg -> flow: 設定 }
+      - { libdefs -> flow: 型 }
+      - { flow <-> editor: LSP }
+      - { src -> metro: ビルド }
+      - { metro -> babel: 変換 }
+      - { metro -> rn: JS バンドル }
+    points:
+      - '型エラーがあってもビルドは通るので、CI で flow check を別に回す'
+      - '外部ライブラリの型は flow-typed から入れるか自前で書く'
+      - '新規なら TypeScript が主流。Flow は既存資産の保守が中心'

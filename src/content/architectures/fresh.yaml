@@ -1,0 +1,21 @@
+examples:
+  - id: islands-deno-deploy
+    title: Deno Deploy 上のアイランド構成
+    summary: Fresh がリクエストごとにサーバーで HTML を描画し、islands/ に置いたコンポーネントの JS だけをブラウザへ送って Preact でハイドレーションする。データは Deno KV に保存する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: deploy, label: Deno Deploy, icon: si:denodeploy, note: エッジ実行 }
+      - { id: fresh, ref: fresh, note: SSR + ルート, group: deno }
+      - { id: kv, kind: database, label: Deno KV, group: deno }
+      - { id: island, ref: preact, note: islands のみ }
+    groups:
+      - { id: deno, label: Deno ランタイム }
+    edges:
+      - { user -> deploy: HTTPS }
+      - deploy -> fresh
+      - fresh <-> kv
+      - { fresh -> user: HTML }
+      - { fresh --> island: 島の JS }
+    points:
+      - islands/ 以外のコンポーネントはクライアントに JS を送らないので、状態を持つ部品だけ島にする
+      - 島に渡す props はシリアライズ可能な値に限られる

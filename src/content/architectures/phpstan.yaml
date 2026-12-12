@@ -1,0 +1,28 @@
+# PHPStan の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: laravel-baseline-ci
+    title: Larastan とベースラインで既存の Laravel アプリに入れる
+    summary: Composer で入れた PHPStan に Larastan 拡張を読ませ、既存エラーはベースラインに逃がして、PR では新しく増えたエラーだけを CI で止める。
+    direction: down
+    nodes:
+      - { id: composer, ref: composer, note: require-dev, group: local }
+      - { id: app, ref: laravel, note: app/ のコード, group: local }
+      - { id: neon, kind: config, label: phpstan.neon, note: level と拡張, group: local }
+      - { id: base, kind: file, label: phpstan-baseline.neon, note: 既存エラー, group: local }
+      - { id: gha, ref: github-actions, note: PR ごと, group: ci }
+      - { id: phpstan, ref: phpstan, note: Larastan 込み, group: ci }
+      - { id: pr, label: Pull Request, icon: si:github, note: 注釈 }
+    groups:
+      - { id: local, label: リポジトリ }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { composer -> phpstan: vendor/bin }
+      - { app -> phpstan: 解析 }
+      - { neon -> phpstan: 設定 }
+      - { base -> phpstan: 既知を除外 }
+      - { gha -> phpstan: analyse }
+      - { phpstan -> pr: エラー }
+    points:
+      - Facade や Eloquent のマジックメソッドは素の PHPStan では解決できないので Larastan を入れる
+      - ベースラインは「これ以上増やさない」ための台帳。直したら再生成して行を減らす
+      - レベルは低めから始め、ベースラインごと 1 段ずつ上げる

@@ -1,0 +1,22 @@
+examples:
+  - id: rag-unit-tests
+    title: RAG パイプラインのテストを CI で回す
+    summary: pytest 形式のテストで RAG に質問を投げ、回答と検索された文脈を LLMTestCase に詰めて DeepEval の指標で採点する。しきい値を下回ったらテストを失敗させる。
+    nodes:
+      - { id: ci, ref: github-actions, note: deepeval test run }
+      - { id: tests, kind: test, label: テストコード, note: LLMTestCase }
+      - { id: rag, kind: service, label: RAG パイプライン, note: テスト対象 }
+      - { id: vdb, kind: database, label: ベクトル DB }
+      - { id: de, ref: deepeval, note: 指標・しきい値 }
+      - { id: judge, kind: llm, label: ジャッジ LLM, note: G-Eval 等 }
+      - { id: conf, kind: dashboard, label: Confident AI, note: 結果閲覧（任意） }
+    edges:
+      - ci -> tests
+      - { tests -> rag: 質問 }
+      - { rag -> vdb: 検索 }
+      - { tests -> de: 回答・文脈 }
+      - { de -> judge: 採点 }
+      - { de --> conf: 結果 }
+    points:
+      - 忠実性や文脈の関連性を測るには、回答だけでなく retrieval_context もテストケースに渡す
+      - ジャッジ LLM の採点は揺れるので、小さなスコア差で落ちないようしきい値に余裕を持たせる

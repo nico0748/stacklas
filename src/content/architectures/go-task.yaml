@@ -1,0 +1,24 @@
+# Task (go-task) の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: go-service-taskfile
+    title: Taskfile.yml を Go サービスの共通入口にする
+    summary: 生成・Lint・ビルド・イメージ作成を Taskfile.yml のタスクとして定義し、開発者も CI も task コマンドだけを叩く。sources / generates で変更がなければスキップされる。
+    nodes:
+      - { id: cfg, kind: config, label: Taskfile.yml, note: deps / sources }
+      - { id: dev, kind: terminal, label: 開発者, note: task build }
+      - { id: ci, ref: github-actions, note: setup-task }
+      - { id: task, ref: go-task, note: 依存を解決 }
+      - { id: go, ref: go, note: generate / build }
+      - { id: lint, ref: golangci-lint, note: task lint }
+      - { id: docker, ref: docker, note: task image }
+    edges:
+      - { cfg -> task: 読込 }
+      - dev -> task
+      - ci -> task
+      - { task -> go: ビルド }
+      - { task -> lint: 検査 }
+      - { task -> docker: イメージ }
+    points:
+      - 'sources のチェックサムは .task/ に保存されるので .gitignore に入れる'
+      - 'deps に書いたタスクは並列実行される。順序が要るなら cmds 内で task: を呼ぶ'
+      - '`task --list` は desc のあるタスクだけ出るので、公開したいタスクには desc を付ける'

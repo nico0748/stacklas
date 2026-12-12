@@ -1,0 +1,25 @@
+examples:
+  - id: rust-api
+    title: Rust の型安全な Web API
+    summary: リバースプロキシの後ろで Rocket を動かし、リクエストガードで認証を型として表現し、rocket_db_pools で管理された接続プールから PostgreSQL を読み書きする。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: nginx, label: nginx, icon: si:nginx, note: TLS 終端 }
+      - { id: rocket, ref: rocket, note: ルート・ハンドラー, group: app }
+      - { id: guard, kind: auth, label: リクエストガード, note: "FromRequest", group: app }
+      - { id: pool, kind: service, label: rocket_db_pools, note: 接続プール, group: app }
+      - { id: config, kind: config, label: Rocket.toml, note: 環境ごとの設定, group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Rocket プロセス }
+    edges:
+      - { client -> nginx: HTTPS }
+      - { nginx -> rocket: HTTP }
+      - { rocket -> guard: 検証 }
+      - rocket -> pool
+      - { pool -> db: SQL }
+      - config --> rocket
+    points:
+      - ハンドラーの引数にガードの型を書くだけで、認証されていないリクエストはハンドラーまで届かない
+      - 設定は Rocket.toml と ROCKET_ 接頭辞の環境変数で上書きできる（Figment）

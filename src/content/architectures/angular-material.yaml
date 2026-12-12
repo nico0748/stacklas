@@ -1,0 +1,23 @@
+examples:
+  - id: m3-theme-cdk
+    title: M3 テーマと CDK で社内向け画面部品を揃える
+    summary: Sass の mat.theme でブランド色や密度を定義して Angular Material に適用し、既製にない部品は CDK の Overlay・ドラッグ＆ドロップなどの振る舞いだけを使って自作する。業務画面はその両方を組み合わせる。
+    nodes:
+      - { id: theme, ref: sass, note: mat.theme, group: lib }
+      - { id: mat, ref: angular-material, note: 既製コンポーネント, group: lib }
+      - { id: cdk, kind: package, label: Component Dev Kit, note: Overlay・a11y, group: lib }
+      - { id: custom, kind: code, label: 自作コンポーネント, group: lib }
+      - { id: app, ref: angular, note: 業務画面 }
+      - { id: sb, label: Storybook, icon: si:storybook, note: カタログ }
+    groups:
+      - { id: lib, label: 社内 UI ライブラリ }
+    edges:
+      - { theme -> mat: CSS 変数 }
+      - { cdk -> custom: 振る舞い }
+      - { theme -> custom: トークン }
+      - mat -> app
+      - custom -> app
+      - custom --> sb
+    points:
+      - 色やサイズは内部の CSS クラスを上書きせず、テーマとトークン（CSS 変数）で変える
+      - 自作部品も CDK の FocusTrap や LiveAnnouncer を使うと Material と同じアクセシビリティ水準にそろう

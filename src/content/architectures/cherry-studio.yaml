@@ -1,0 +1,26 @@
+examples:
+  - id: desktop-rag-mcp
+    title: ローカル文書の RAG と MCP を 1 つのデスクトップで
+    summary: Cherry Studio のナレッジベースに手元の文書を取り込み、質問ごとにローカル LLM とクラウドのモデルを使い分ける。MCP サーバーをつないでツールも呼べる。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: cherry, ref: cherry-studio, group: pc }
+      - { id: kb, kind: files, label: ナレッジベース, note: ローカル文書, group: pc }
+      - { id: emb, kind: model, label: 埋め込みモデル }
+      - { id: lms, ref: lm-studio, note: ローカル LLM, group: pc }
+      - { id: mcp, ref: mcp, note: ツール, group: pc }
+      - { id: ds, label: DeepSeek, icon: si:deepseek }
+      - { id: gemini, label: Gemini, icon: si:googlegemini }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - user -> cherry
+      - { cherry -> kb: 検索 }
+      - { kb --> emb: 埋め込み }
+      - cherry -> lms
+      - cherry -> mcp
+      - cherry -> ds
+      - cherry -> gemini
+    points:
+      - 埋め込みモデルをクラウドにすると文書の中身が外に出る。機密文書はローカルの埋め込みにする
+      - Community Edition は AGPL-3.0。改変して社外に提供する場合は義務に注意する

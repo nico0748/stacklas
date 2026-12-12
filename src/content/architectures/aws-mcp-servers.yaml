@@ -1,0 +1,24 @@
+examples:
+  - id: local-aws-agent
+    title: コーディングエージェントから AWS を調べて操作する
+    summary: エージェントが uvx で起動した AWS 用 MCP サーバーを stdio で呼び、ローカルの AWS プロファイルの権限で API を実行したり、公式ドキュメントを検索したりする。
+    nodes:
+      - { id: agent, ref: kiro, note: Claude Code 等 }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: api, ref: aws-mcp-servers, label: AWS API MCP, note: uvx で起動, group: pc }
+      - { id: doc, ref: aws-mcp-servers, label: AWS Docs MCP, note: ドキュメント検索, group: pc }
+      - { id: cred, kind: secret, label: AWS プロファイル, note: 読み取り専用ロール, group: pc }
+      - { id: aws, kind: cloud, label: AWS API }
+      - { id: docs, kind: document, label: AWS ドキュメント }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - agent <-> llm
+      - { agent -> api: stdio }
+      - { agent -> doc: stdio }
+      - cred --> api
+      - { api -> aws: 署名付き API }
+      - { doc -> docs: HTTPS }
+    points:
+      - 渡す IAM 権限で何ができるかが決まる。まず読み取り専用のロールで使う
+      - 後継の Agent Toolkit for AWS やマネージド版もある。使うサーバーが非推奨でないか確認する

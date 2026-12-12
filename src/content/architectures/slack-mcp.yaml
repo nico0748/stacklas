@@ -1,0 +1,23 @@
+examples:
+  - id: incident-summary
+    title: 障害対応スレッドを調べて要約を投稿する
+    direction: down
+    summary: エージェントが Slack MCP で障害チャンネルのスレッドを読み、Sentry MCP でエラーの詳細を確かめて、経緯と原因の要約を Canvas にまとめスレッドに投稿する。
+    nodes:
+      - { id: dev, kind: developer, label: 当番エンジニア }
+      - { id: agent, ref: claude-code, note: MCP クライアント }
+      - { id: smcp, ref: slack-mcp, note: mcp.slack.com }
+      - { id: app, kind: auth, label: Slack アプリ, note: OAuth・スコープ }
+      - { id: ws, label: Slack ワークスペース, icon: devicon:slack/slack-original.svg, note: "#incident" }
+      - { id: sentrymcp, ref: sentry-mcp }
+      - { id: sentry, ref: sentry }
+    edges:
+      - { dev -> agent: 依頼 }
+      - { agent <-> smcp: MCP }
+      - app --> smcp
+      - { smcp -> ws: 検索・投稿 }
+      - { agent <-> sentrymcp: MCP }
+      - sentrymcp -> sentry
+    points:
+      - 接続には登録済みの Slack アプリが必要で、読める範囲はユーザー本人の権限とスコープに従う
+      - 送信は下書きツールで人が確認してから出す運用にすると誤投稿を防げる

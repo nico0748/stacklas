@@ -1,0 +1,26 @@
+examples:
+  - id: offline-index-serving
+    title: 大量ベクトルの索引をバッチで作って検索サービスに載せる
+    summary: GPU で埋め込みを計算して IVF-PQ などのインデックスを学習・構築し、ファイルに書き出す。検索サービスはそれをメモリに読み込んで近傍 ID を返し、本文やメタデータは別の DB から引く。
+    direction: down
+    nodes:
+      - { id: corpus, kind: dataset, label: コーパス, group: batch }
+      - { id: emb, ref: pytorch, note: 埋め込み（GPU）, group: batch }
+      - { id: build, ref: faiss, label: インデックス構築, note: train → add, group: batch }
+      - { id: file, kind: bucket, label: インデックスファイル, note: write_index }
+      - { id: svc, ref: faiss, label: 検索サービス, note: read_index, group: serve }
+      - { id: meta, ref: postgresql, note: ID → 本文, group: serve }
+      - { id: client, kind: service, label: アプリ }
+    groups:
+      - { id: batch, label: バッチ（GPU ノード） }
+      - { id: serve, label: 検索 API }
+    edges:
+      - corpus -> emb
+      - { emb -> build: float32 }
+      - build -> file
+      - { file -> svc: ロード }
+      - { client -> svc: クエリ }
+      - { svc -> meta: ID }
+    points:
+      - Faiss は DB ではない。更新・削除・フィルタ・永続化は自前で設計する
+      - nprobe や efSearch で速度と再現率を調整する。総当たり（Flat）の結果と比べて再現率を測る

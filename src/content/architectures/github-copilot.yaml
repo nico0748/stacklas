@@ -1,0 +1,51 @@
+examples:
+  - id: cloud-agent
+    title: Issue を Copilot cloud agent に任せて PR を受け取る
+    summary: Issue を Copilot に割り当てると、GitHub Actions 上の一時環境でエージェントがコードを読み・編集・テストし、ブランチに push してドラフト PR を作る。人がレビューし、コメントで修正を依頼する。
+    direction: down
+    nodes:
+      - { id: issue, kind: document, label: Issue, note: Copilot に割り当て }
+      - { id: agent, ref: github-copilot, note: cloud agent, group: gh }
+      - { id: env, ref: github-actions, note: 一時実行環境, group: gh }
+      - { id: mcp, ref: github-mcp-server, note: 追加ツール, group: gh }
+      - { id: pr, label: ドラフト PR, icon: si:github, group: gh }
+      - { id: ci, kind: test, label: CI チェック, group: gh }
+      - { id: rev, kind: developer, label: レビュアー }
+    groups:
+      - { id: gh, label: GitHub }
+    edges:
+      - issue -> agent
+      - { agent -> env: 実行 }
+      - agent --> mcp
+      - { agent -> pr: push }
+      - pr -> ci
+      - { rev -> pr: レビュー }
+      - { pr --> agent: 修正依頼 }
+    points:
+      - エージェントの環境は copilot-setup-steps のワークフローで依存関係を事前に入れておくと速く・確実になる
+      - エージェントの PR は CI 実行に承認が要る設定にでき、マージは必ず人が判断する
+      - AGENTS.md や copilot-instructions.md にビルド・テスト手順を書いておくと品質が上がる
+  - id: ide-agent-mode
+    title: エディタの補完とエージェントモード
+    summary: VS Code の Copilot が補完とチャット・エージェントモードを提供し、リクエストは GitHub の Copilot サービスを経由して選択したモデルに送られる。エージェントモードではワークスペースの編集・ターミナル実行・MCP ツールを使う。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: vscode, ref: vscode, group: pc }
+      - { id: ext, ref: github-copilot, note: 拡張機能, group: pc }
+      - { id: ws, kind: files, label: ワークスペース, group: pc }
+      - { id: mcp, ref: playwright-mcp, note: MCP, group: pc }
+      - { id: svc, label: Copilot サービス, icon: si:githubcopilot, note: ポリシー・課金 }
+      - { id: models, kind: llm, label: 各社モデル, note: OpenAI / Anthropic 等 }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> vscode
+      - vscode -> ext
+      - { ext -> ws: 編集・実行 }
+      - ext --> mcp
+      - { ext -> svc: HTTPS }
+      - svc -> models
+    points:
+      - 使えるモデルや MCP の可否は Organization のポリシーで管理者が制御できる
+      - プレミアムリクエストの消費はモデルごとに倍率が違うため、重いモデルは要所で使う

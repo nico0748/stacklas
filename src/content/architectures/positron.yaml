@@ -1,0 +1,26 @@
+# Positron の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: r-python-analysis
+    title: R と Python を 1 つの IDE で行き来する分析
+    summary: Positron がプロジェクトごとに R と Python のセッションを起動し、データエクスプローラで表を確認しながら、Quarto で両言語のコードを含むレポートを作って共有する。
+    nodes:
+      - { id: ide, ref: positron, note: コンソール・変数, group: local }
+      - { id: r, label: R, icon: si:r, note: Ark カーネル, group: local }
+      - { id: py, ref: python, note: ipykernel, group: local }
+      - { id: data, kind: dataset, label: Parquet / CSV, group: local }
+      - { id: quarto, label: Quarto, icon: si:quarto, note: .qmd を描画, group: local }
+      - { id: ext, kind: registry, label: Open VSX, note: 拡張 }
+      - { id: connect, label: Posit Connect, icon: si:posit, note: 公開 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { ide <-> r: セッション }
+      - { ide <-> py: セッション }
+      - { data -> r: 読込 }
+      - { data -> py: 読込 }
+      - { ide -> quarto: render }
+      - { quarto -> connect: publish }
+      - { ext --> ide: 拡張 }
+    points:
+      - 拡張は Microsoft のマーケットプレイスではなく Open VSX から入るので、無いものもある
+      - 実行中のセッションは言語ごとに切り替えられ、変数ビューやプロットは選んだセッションの内容を表示する

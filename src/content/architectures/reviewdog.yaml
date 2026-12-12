@@ -1,0 +1,27 @@
+# reviewdog の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pr-review-comments
+    title: 複数の Linter の指摘を PR のレビューコメントにまとめる
+    summary: CI で各 Linter を実行し、その出力を reviewdog に流して、PR の差分に関係する行の指摘だけを GitHub のレビューコメントとして投稿する。
+    direction: down
+    nodes:
+      - { id: pr, label: Pull Request, icon: si:github, note: pull_request }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: eslint, ref: eslint, note: フロント, group: ci }
+      - { id: golangci, ref: golangci-lint, note: バックエンド, group: ci }
+      - { id: diff, kind: file, label: git diff, note: 変更行, group: ci }
+      - { id: rd, ref: reviewdog, note: 差分で絞る, group: ci }
+      - { id: review, kind: report, label: レビューコメント, note: GitHub API }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { pr -> gha: イベント }
+      - gha -> eslint
+      - gha -> golangci
+      - { eslint -> rd: rdjson }
+      - { golangci -> rd: errorformat }
+      - { diff -> rd: 範囲 }
+      - { rd -> review: 投稿 }
+    points:
+      - 既存コードの大量の指摘を出さずに、変更した行だけを指摘できるので段階導入に向く
+      - 投稿先は PR レビュー・Check の注釈などから選べる。フォークからの PR はトークンの権限に注意

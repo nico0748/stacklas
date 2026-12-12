@@ -1,0 +1,24 @@
+examples:
+  - id: self-hosted-qwen
+    title: 社内 GPU の Qwen3-Coder で動かす
+    summary: Qwen Code の接続先を OpenAI 互換の環境変数で社内の vLLM に向け、コードを外部に出さずにターミナルでエージェントを使う。クラウドの Qwen API との切り替えも設定だけで済む。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: qc, ref: qwen-code, note: ターミナル }
+      - { id: cfg, kind: config, label: settings / 環境変数, note: base URL・モデル }
+      - { id: ctx, kind: file, label: QWEN.md, note: プロジェクト指示 }
+      - { id: ws, kind: code, label: ワークスペース }
+      - { id: vllm, ref: vllm, note: Qwen3-Coder, group: dc }
+      - { id: cloud, label: Model Studio, icon: si:alibabacloud, note: Qwen API }
+    groups:
+      - { id: dc, label: 社内 GPU サーバー }
+    edges:
+      - { dev -> qc: 指示 }
+      - cfg --> qc
+      - ctx --> qc
+      - { qc -> ws: 編集・実行 }
+      - { qc <-> vllm: OpenAI 互換 }
+      - qc --> cloud
+    points:
+      - vLLM 側でツール呼び出しのパーサーを有効にしないとエージェントの関数呼び出しが壊れる
+      - 長いコンテキストを使うので、サーバーの最大長と KV キャッシュの容量を先に見積もる

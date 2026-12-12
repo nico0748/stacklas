@@ -1,0 +1,23 @@
+# VSCodium の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: open-vsx-setup
+    title: Open VSX 前提のエディタ環境
+    summary: VS Code の MIT ソースからテレメトリとブランドを除いてビルドされた VSCodium に、Open VSX から拡張を入れる。Marketplace 限定の Microsoft 製拡張は OSS の代替に置き換える。
+    nodes:
+      - { id: src, ref: vscode, note: MIT ソース }
+      - { id: build, kind: pipeline, label: ビルドスクリプト, note: 製品設定を差替え }
+      - { id: codium, ref: vscodium, note: codium }
+      - { id: ovsx, label: Open VSX, icon: si:openvsx, note: 拡張レジストリ }
+      - { id: vsix, kind: file, label: .vsix, note: 手動導入 }
+      - { id: bp, ref: basedpyright, note: Pylance の代替 }
+      - { id: eslint, ref: eslint, note: LSP }
+    edges:
+      - src -> build
+      - { build -> codium: 配布バイナリ }
+      - { codium -> ovsx: 拡張を取得 }
+      - { vsix --> codium: 例外的に }
+      - { codium <-> bp: LSP }
+      - { codium <-> eslint: LSP }
+    points:
+      - Pylance・C# Dev Kit・Remote 系など Microsoft 製の一部拡張はライセンス上使えない
+      - Open VSX に無い拡張は .vsix を入れられるが、提供元の利用規約を確認する

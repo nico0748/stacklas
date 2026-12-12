@@ -1,0 +1,24 @@
+examples:
+  - id: app-structure
+    title: Tauri アプリの構成
+    summary: OS の WebView で Web フロントエンドを表示し、ファイル操作や DB など権限の要る処理は Rust のコマンドに invoke で依頼する。
+    nodes:
+      - { id: ui, ref: svelte, label: フロントエンド, note: Svelte / React, group: app }
+      - { id: webview, kind: browser, label: OS の WebView, note: WebView2 / WKWebView, group: app }
+      - { id: core, ref: tauri, note: Rust コア, group: app }
+      - { id: db, ref: sqlite, note: プラグイン, group: app }
+      - { id: fs, kind: files, label: ファイル・OS API, group: app }
+      - { id: vite, ref: vite, note: 開発サーバー }
+      - { id: update, kind: deploy, label: 更新配信, note: 署名付き }
+    groups:
+      - { id: app, label: デスクトップアプリ }
+    edges:
+      - { vite --> ui: 開発時 HMR }
+      - ui -> webview
+      - { webview -> core: invoke / IPC }
+      - core -> db
+      - core -> fs
+      - { update --> core: updater }
+    points:
+      - capabilities で WebView から呼べるコマンドと権限を明示的に許可する
+      - Chromium を同梱しないのでバイナリは数 MB だが、OS ごとの WebView 差異に注意

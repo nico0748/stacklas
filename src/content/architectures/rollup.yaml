@@ -1,0 +1,20 @@
+examples:
+  - id: library-build
+    title: npm ライブラリのビルドと公開
+    summary: Rollup がプラグインで依存解決や TypeScript 変換を行い、ESM と CJS の 2 形式を出力して npm に公開する。利用側のバンドラが Tree shaking しやすい形で配る。
+    nodes:
+      - { id: src, kind: code, label: src/, note: .ts / .js }
+      - { id: plugins, kind: package, label: Rollup プラグイン, note: node-resolve 等 }
+      - { id: rollup, ref: rollup, note: rollup -c }
+      - { id: dist, kind: files, label: dist/, note: index.mjs / .cjs }
+      - { id: npm, ref: npm, note: レジストリ }
+      - { id: app, ref: vite, label: 利用側アプリ }
+    edges:
+      - src -> rollup
+      - plugins -> rollup
+      - rollup -> dist
+      - { dist -> npm: publish }
+      - { npm -> app: install }
+    points:
+      - peerDependencies（react など）は external に指定してバンドルに含めない
+      - package.json に "sideEffects":false を書くと利用側で未使用コードを削りやすくなる

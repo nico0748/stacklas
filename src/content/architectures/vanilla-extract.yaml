@@ -1,0 +1,24 @@
+examples:
+  - id: build-time-css-ts
+    title: .css.ts をビルド時に評価して静的 CSS に
+    summary: スタイルとテーマを .css.ts ファイルに TypeScript で書くと、ビルドプラグインがそれを実行して静的な CSS ファイルとクラス名だけを持つ JS に分ける。実行時の処理がないので Server Components からも使える。
+    direction: down
+    nodes:
+      - { id: theme, kind: code, label: theme.css.ts, note: createTheme }
+      - { id: styles, kind: code, label: button.css.ts, note: recipe }
+      - { id: ve, ref: vanilla-extract, note: Next / Vite プラグイン }
+      - { id: css, kind: file, label: 静的 .css }
+      - { id: js, kind: file, label: クラス名の文字列 }
+      - { id: next, ref: nextjs, note: Server Components }
+      - { id: browser, kind: browser, label: ブラウザ }
+    edges:
+      - { theme -> styles: CSS 変数 }
+      - { styles -> ve: ビルド時評価 }
+      - ve -> css
+      - ve -> js
+      - { js -> next: import }
+      - { next -> browser: HTML }
+      - { css -> browser: link }
+    points:
+      - スタイルは .css.ts の中でしか定義できない。props で変わる値は CSS 変数（assignInlineVars）で渡す
+      - テーマは CSS 変数として出力されるので、ダークモードは変数の差し替えだけで切り替わる

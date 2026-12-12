@@ -1,0 +1,35 @@
+examples:
+  - id: solidstart-ssr
+    title: SolidStart のフルスタックアプリ
+    summary: SolidStart がページを SSR してハイドレーションし、"use server" のサーバー関数から DB を読み書きする。デプロイ先はプリセットで Node や各種エッジに切り替える。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ, note: シグナルで更新 }
+      - { id: solid, ref: solidjs, note: SolidStart, group: server }
+      - { id: drizzle, ref: drizzle-orm, note: ORM, group: server }
+      - { id: db, ref: postgresql }
+      - { id: vite, ref: vite, note: ビルド }
+    groups:
+      - { id: server, label: サーバー / エッジ }
+    edges:
+      - { user -> solid: HTTPS }
+      - { solid -> drizzle: クエリ }
+      - { drizzle -> db: SQL }
+      - { vite --> solid: build }
+    points:
+      - サーバー関数はクライアントからは RPC になるので、入力検証と認可は関数の中で行う
+  - id: vite-spa
+    title: Solid + Vite の SPA
+    summary: Vite でビルドした静的ファイルを CDN から配り、Solid のシグナルで画面を細かく更新する。データは既存の API から取得する。
+    nodes:
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: cdn, kind: cdn, label: CDN }
+      - { id: solid, ref: solidjs, note: "@solidjs/router", group: browser }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { vite -> cdn: dist }
+      - cdn -> solid
+      - { solid -> api: fetch }
+    points:
+      - props を分割代入するとリアクティビティが切れるので、props.x のまま参照する

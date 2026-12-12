@@ -1,0 +1,25 @@
+# Vale の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: docs-as-code
+    title: docs-as-code の文章 Lint
+    summary: .vale.ini で Google などのスタイルと自社の用語集を組み合わせ、執筆中はエディタ、PR では CI が指摘する。マージ後にドキュメントサイトをビルドする。
+    nodes:
+      - { id: ini, kind: config, label: .vale.ini, note: スタイル指定 }
+      - { id: styles, kind: package, label: Google / Microsoft, note: vale sync }
+      - { id: vocab, kind: config, label: Vocab, note: 自社用語 }
+      - { id: vale, ref: vale, note: 文章 Lint }
+      - { id: editor, ref: vscode, note: Vale 拡張 }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: rd, ref: reviewdog, note: 行コメント }
+      - { id: site, ref: docusaurus, note: サイト生成 }
+    edges:
+      - ini -> vale
+      - { styles -> vale: ルール }
+      - { vocab -> vale: 許可・禁止語 }
+      - editor -> vale
+      - { ci -> vale: 変更ファイル }
+      - { vale -> rd: 指摘 }
+      - { ci --> site: マージ後 }
+    points:
+      - 外部スタイルは vale sync で取得し、自作ルールと Vocab だけをリポジトリで管理する
+      - 英語向けのルールが中心なので、日本語文書の校正には textlint の方が向く

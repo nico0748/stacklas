@@ -1,0 +1,30 @@
+# GoLand の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: go-service-dev
+    title: GoLand で API サービスを開発・デバッグする
+    summary: GoLand が Go ツールチェーンでビルド・テストし、Delve 経由でブレークポイント付きでサービスを起動する。DB ツールやコンテナ操作も IDE 内から行う。
+    direction: down
+    nodes:
+      - { id: goland, ref: goland, group: local }
+      - { id: go, ref: go, note: 'build / test', group: local }
+      - { id: dlv, kind: worker, label: Delve, note: デバッガ, group: local }
+      - { id: app, kind: server, label: API サービス, note: 開発中, group: local }
+      - { id: lint, ref: golangci-lint, note: 検査連携, group: local }
+      - { id: docker, ref: docker, note: Compose }
+      - { id: db, ref: postgresql, note: Database ツール }
+      - { id: git, ref: git }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { goland -> go: 実行 }
+      - { goland <-> dlv: デバッグ }
+      - { dlv -> app: アタッチ }
+      - { goland -> lint: 指摘表示 }
+      - { goland -> docker: 起動 }
+      - { docker --> db: コンテナ }
+      - { goland <-> db: SQL }
+      - { app -> db: SQL }
+      - goland -> git
+    points:
+      - 'go.mod を開くだけでモジュールと SDK が設定される'
+      - 'テストはカバレッジ付きで実行し、結果をエディタ上に重ねて表示できる'

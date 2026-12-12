@@ -1,0 +1,28 @@
+# Pinpoint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: java-msa-apm
+    title: Java マイクロサービスへのエージェント型 APM
+    summary: 各 JVM の起動オプションに Pinpoint エージェントを付けるだけで呼び出しが計装され、Collector 経由で HBase に保存される。Web UI の ServerMap でサービス間の呼び出しと遅延を見る。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, ref: spring-boot, note: API + agent, group: app }
+      - { id: order, ref: spring-boot, label: 注文サービス, note: agent, group: app }
+      - { id: db, ref: mysql }
+      - { id: col, ref: pinpoint, note: Collector, group: pp }
+      - { id: hbase, label: HBase, icon: si:apachehbase, note: トレース保存, group: pp }
+      - { id: web, kind: dashboard, label: Pinpoint Web, note: ServerMap, group: pp }
+    groups:
+      - { id: app, label: アプリ（-javaagent） }
+      - { id: pp, label: Pinpoint }
+    edges:
+      - { user -> api: HTTP }
+      - { api -> order: HTTP }
+      - { order -> db: JDBC }
+      - { api --> col: gRPC }
+      - { order --> col: gRPC }
+      - col -> hbase
+      - { web -> hbase: 参照 }
+    points:
+      - コード変更は不要だが、エージェントの版とライブラリの対応表は必ず確認する
+      - サンプリング率を下げないとトレース量で HBase が先に詰まる

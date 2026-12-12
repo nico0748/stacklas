@@ -1,0 +1,24 @@
+examples:
+  - id: coze-studio-selfhost
+    title: Coze Studio をセルフホストした社内向けエージェント
+    summary: Docker Compose で立てた Coze Studio で、ナレッジベース・プラグイン・ワークフローを組み合わせたエージェントを作り、自社サイトにチャットとして埋め込む。
+    nodes:
+      - { id: site, kind: browser, label: 自社サイト, note: Chat SDK }
+      - { id: coze, ref: coze, note: Coze Studio, group: compose }
+      - { id: mysql, ref: mysql, note: エージェント定義, group: compose }
+      - { id: milvus, ref: milvus, note: ナレッジのベクトル, group: compose }
+      - { id: minio, label: MinIO, icon: si:minio, note: アップロード文書, group: compose }
+      - { id: llm, kind: llm, label: LLM API, note: モデル設定で指定 }
+      - { id: plugin, kind: api, label: 社内 API, note: プラグイン }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { site -> coze: API }
+      - { coze -> mysql: 保存 }
+      - { coze -> milvus: ベクトル検索 }
+      - { coze -> minio: 文書 }
+      - { coze -> llm: 推論 }
+      - { coze -> plugin: HTTP }
+    points:
+      - セルフホスト版は使うモデルを自分で設定する必要があり、クラウド版の公式プラグインがそのまま使えるとは限らない
+      - 社内 API は OpenAPI で定義してプラグインにすると、エージェントやワークフローから呼べる

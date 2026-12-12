@@ -1,0 +1,25 @@
+# WebStorm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: js-ide-integrations
+    title: 設定なしでつながる JS/TS 開発ツール
+    summary: WebStorm がプロジェクトの node_modules にあるツールを検出し、型チェック・Lint・整形・テスト・デバッグを IDE の画面から直接使う。
+    nodes:
+      - { id: ws, ref: webstorm, note: IDE }
+      - { id: ts, ref: typescript, note: 言語サービス }
+      - { id: eslint, ref: eslint, note: 診断 }
+      - { id: prettier, ref: prettier, note: 保存時整形 }
+      - { id: pnpm, ref: pnpm, note: scripts }
+      - { id: vitest, ref: vitest, note: テストランナー }
+      - { id: node, ref: nodejs, note: デバッグ対象 }
+      - { id: chrome, label: Chrome, icon: si:googlechrome, note: ブラウザ側デバッグ }
+    edges:
+      - { ws <-> ts: 型情報 }
+      - ws -> eslint
+      - ws -> prettier
+      - { ws -> pnpm: 実行 }
+      - { ws -> vitest: 実行・結果 }
+      - { ws -> node: inspector }
+      - { ws -> chrome: CDP }
+    points:
+      - ツールはプロジェクトにインストールされた版を使うので、IDE と CI で結果が揃いやすい
+      - 型情報や補完は TypeScript の言語サービスと IDE 自身の解析を併用している

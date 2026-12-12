@@ -1,0 +1,42 @@
+# YARA の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: triage
+    title: 検体トリアージ
+    summary: 集まった検体をまず YARA で既知のファミリーに分類し、どれにも当たらないものだけをサンドボックスで動的解析に回す。
+    nodes:
+      - { id: samples, kind: malware, label: 検体, note: 隔離保管 }
+      - { id: rules, kind: repo, label: ルール集, note: 自社 + 公開 }
+      - { id: yara, ref: yara, note: -r -s }
+      - { id: known, kind: report, label: 既知ファミリー }
+      - { id: cape, ref: cape-sandbox, note: 未知のみ }
+      - { id: vt, label: VirusTotal, icon: si:virustotal, note: ハッシュ照会 }
+    edges:
+      - samples -> yara
+      - rules --> yara
+      - { yara -> known: マッチ }
+      - { yara -> cape: 不一致 }
+      - samples --> vt
+    points:
+      - 公開ルールは誤検知も多いので、正常ファイル群でのテストを経てから使う
+  - id: rule-ci
+    title: ルールを Git で管理して CI でテスト
+    summary: YARA ルールをリポジトリで管理し、プルリクエストごとに既知のマルウェア検体と正常ファイル群に対してスキャンして、検出漏れと誤検知を確かめてから配布する。
+    nodes:
+      - { id: repo, ref: git, label: ルールのリポジトリ }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: yara, ref: yara, note: コンパイル・テスト, group: ci }
+      - { id: mal, kind: malware, label: 既知の検体, group: corpus }
+      - { id: good, kind: files, label: 正常ファイル群, group: corpus }
+      - { id: scanners, kind: host, label: 各スキャナ, note: EDR・メール等 }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: corpus, label: テスト用コーパス }
+    edges:
+      - repo -> gha
+      - gha -> yara
+      - { mal -> yara: 全件ヒット }
+      - { good -> yara: ヒット 0 }
+      - { gha -> scanners: 配布 }
+    points:
+      - 検体は CI の公開ログに出さないよう、隔離されたランナーで扱う
+      - スキャン時間も計測し、遅いルールを早めに見つける

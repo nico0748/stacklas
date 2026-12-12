@@ -1,0 +1,22 @@
+examples:
+  - id: copy-into-project
+    title: コンポーネントをプロジェクトにコピーして使う
+    summary: shadcn CLI がレジストリからコンポーネントのソースを取得して components/ui に書き込む。以後は自分のコードとして編集し、Radix UI と Tailwind CSS の上で動く。
+    nodes:
+      - { id: registry, kind: registry, label: レジストリ, note: 公式 / 自社 }
+      - { id: cli, ref: shadcn-ui, note: shadcn add }
+      - { id: ui, kind: code, label: components/ui, note: 自前のソース, group: project }
+      - { id: radix, ref: radix-ui, note: 振る舞い・a11y, group: project }
+      - { id: tw, ref: tailwindcss, note: スタイル, group: project }
+      - { id: app, ref: nextjs, note: 画面, group: project }
+    groups:
+      - { id: project, label: アプリのリポジトリ }
+    edges:
+      - { registry -> cli: JSON }
+      - { cli -> ui: ソース生成 }
+      - ui -> radix
+      - ui -> tw
+      - { app -> ui: import }
+    points:
+      - 依存パッケージではないので、上流の更新は自動で入らない。差分は CLI で確認して手で取り込む
+      - 色やトークンは CSS 変数で管理されているので、テーマ変更は globals.css で行う

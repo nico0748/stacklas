@@ -1,0 +1,44 @@
+examples:
+  - id: remote-http-server
+    title: Node.js の Web サーバーにリモート MCP エンドポイントを追加
+    summary: SDK のサーバーで Zod のスキーマ付きツールを定義し、Streamable HTTP のトランスポートを既存の Express / Hono アプリの /mcp に載せる。アクセスは OAuth のトークンで検証する。
+    nodes:
+      - { id: cc, ref: claude-code }
+      - { id: cursor, ref: cursor }
+      - { id: web, ref: hono, note: "/mcp", group: svc }
+      - { id: srv, ref: mcp-typescript-sdk, note: Streamable HTTP, group: svc }
+      - { id: auth, kind: auth, label: 認可サーバー, note: OAuth }
+      - { id: db, ref: postgresql, note: アプリの DB }
+    groups:
+      - { id: svc, label: 自社サービス }
+    edges:
+      - { cc -> web: HTTPS }
+      - { cursor -> web: HTTPS }
+      - web -> srv
+      - web --> auth
+      - srv -> db
+    points:
+      - セッションを持つ構成では、複数台に分散する際にセッション ID でリクエストを同じ処理系に寄せる必要がある
+      - v1（@modelcontextprotocol/sdk）と v2（server / client 分割）で import 先が違うため、サンプルの版を確認する
+  - id: npm-stdio-server
+    title: npm で配布する stdio サーバー
+    summary: TypeScript で書いたサーバーをビルドして npm に公開し、利用者はクライアントの設定に npx コマンドを書くだけで起動できるようにする。
+    direction: down
+    nodes:
+      - { id: src, ref: typescript, note: ツール定義, group: dev }
+      - { id: sdk, ref: mcp-typescript-sdk, group: dev }
+      - { id: build, ref: tsup, note: ビルド, group: dev }
+      - { id: npm, ref: npm, note: レジストリ }
+      - { id: host, ref: claude-desktop, group: pc }
+      - { id: proc, kind: terminal, label: npx で起動, note: stdio, group: pc }
+    groups:
+      - { id: dev, label: 開発 }
+      - { id: pc, label: 利用者 PC }
+    edges:
+      - src -> sdk
+      - sdk -> build
+      - { build -> npm: publish }
+      - host -> proc
+      - { npm -> proc: 取得 }
+    points:
+      - npx はバージョン指定がないと最新版を取るため、利用者には版を固定した書き方を案内する

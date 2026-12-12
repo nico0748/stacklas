@@ -1,0 +1,27 @@
+# RubyMine の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rails-debug
+    title: Rails アプリを RubyMine で実行・デバッグする
+    summary: rbenv などで入れた Ruby を SDK として選び、Bundler で依存を入れた Rails を RubyMine から起動。ブラウザのリクエストをブレークポイントで止め、RSpec と RuboCop の結果もエディタ上に出す。
+    nodes:
+      - { id: rbenv, ref: rbenv, note: Ruby SDK, group: local }
+      - { id: ide, ref: rubymine, group: local }
+      - { id: bundler, ref: bundler, group: local }
+      - { id: rails, ref: rails, note: Puma, group: local }
+      - { id: rspec, kind: test, label: RSpec, group: local }
+      - { id: rubocop, ref: rubocop, note: 検査, group: local }
+      - { id: browser, kind: browser, label: ブラウザ, group: local }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { rbenv -> ide: インタープリタ }
+      - { ide -> bundler: bundle install }
+      - { ide -> rails: デバッグ実行 }
+      - { ide -> rspec: テスト }
+      - { ide --> rubocop: 注釈 }
+      - { browser -> rails: HTTP }
+      - { rails -> db: SQL }
+    points:
+      - Ruby の版ごとに gem が別なので、SDK を切り替えたら bundle install し直す
+      - モデル・コントローラ・ビュー間の移動や補完は、Gemfile.lock の gem を索引して効く

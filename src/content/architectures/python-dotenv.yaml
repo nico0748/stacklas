@@ -1,0 +1,23 @@
+examples:
+  - id: local-vs-prod
+    title: ローカルは .env、本番は実際の環境変数
+    summary: 開発中は load_dotenv() で .env を読み込み、Django の settings.py は os.environ だけを見る。本番ではコンテナ基盤が環境変数を注入し、既存の環境変数は上書きされないので同じコードのまま動く。
+    direction: down
+    nodes:
+      - { id: example, kind: file, label: .env.example, note: コミットする, group: pc }
+      - { id: env, kind: file, label: .env, note: gitignore, group: pc }
+      - { id: dotenv, ref: python-dotenv, note: load_dotenv(), group: pc }
+      - { id: django, ref: django, note: settings.py }
+      - { id: platform, kind: container, label: コンテナ基盤, note: 本番 }
+      - { id: asm, ref: aws-secrets-manager }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { example --> env: コピー }
+      - { env -> dotenv: 読み込み }
+      - { dotenv -> django: os.environ }
+      - { asm -> platform: 注入 }
+      - { platform -> django: 環境変数 }
+    points:
+      - 必要なキーの一覧は .env.example で共有し、値の入った .env は配らない
+      - 既定では既存の環境変数を上書きしない。.env を優先したいときだけ override=True

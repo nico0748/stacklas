@@ -1,0 +1,26 @@
+# Meson の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: setup-ninja
+    title: meson setup から Ninja でビルドするまで
+    summary: meson setup がビルドディレクトリを作って依存を解決し、Ninja のビルドファイルを生成する。以後のコンパイル・テスト・インストールは Ninja と meson のサブコマンドで回す。
+    direction: down
+    nodes:
+      - { id: src, kind: file, label: meson.build, note: 独自 DSL }
+      - { id: meson, ref: meson, note: meson setup build }
+      - { id: pkg, kind: package, label: pkg-config, note: システムの依存 }
+      - { id: wrap, kind: registry, label: WrapDB, note: subprojects/ に取得 }
+      - { id: ninja, kind: build, label: Ninja, note: build.ninja }
+      - { id: cc, kind: build, label: gcc / clang }
+      - { id: cdb, kind: file, label: compile_commands.json, note: clangd 用 }
+      - { id: out, kind: artifact, label: バイナリ・ライブラリ, note: meson test / install }
+    edges:
+      - { src -> meson: 読む }
+      - { meson -> pkg: dependency() }
+      - { meson --> wrap: 見つからない時 }
+      - { meson -> ninja: 生成 }
+      - { meson -> cdb: 生成 }
+      - { ninja -> cc: コンパイル }
+      - cc -> out
+    points:
+      - ソースツリーを汚さない別ディレクトリビルドが前提。デバッグ用とリリース用で build ディレクトリを分けられる
+      - meson.build を変えても、次の ninja 実行時に自動で再設定される

@@ -1,0 +1,24 @@
+examples:
+  - id: central-log-management
+    title: 社内システムのログ集中管理
+    summary: ネットワーク機器の Syslog、Windows のイベントログ、アプリの GELF を Graylog が受信し、ストリームとパイプラインで振り分け・正規化して保存する。条件に合えばアラートを出す。
+    nodes:
+      - { id: net, label: ネットワーク機器, icon: si:cisco, note: Syslog }
+      - { id: win, kind: server, label: Windows サーバー, note: Winlogbeat }
+      - { id: app, kind: service, label: アプリ, note: GELF }
+      - { id: gl, ref: graylog, note: ストリーム・パイプライン }
+      - { id: os, ref: opensearch, note: Data Node }
+      - { id: mongo, ref: mongodb, note: 設定 }
+      - { id: alert, kind: alert, label: アラート通知 }
+      - { id: sec, kind: user, label: 運用・セキュリティ担当 }
+    edges:
+      - { net -> gl: Syslog }
+      - { win -> gl: Beats }
+      - { app -> gl: GELF }
+      - { gl -> os: インデックス }
+      - gl --> mongo
+      - { gl -> alert: イベント }
+      - { sec -> gl: 検索 }
+    points:
+      - 送信元ごとに Input（ポート）を分け、ストリームでインデックスセットを分けると保持期間を個別に決められる
+      - パイプラインルールでフィールド名を揃えておくと、機器をまたいだ検索やダッシュボードが楽になる

@@ -1,0 +1,26 @@
+# Cppcheck の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: compile-db-ci
+    title: compile_commands.json を使って CI で解析
+    summary: CMake が出力するコンパイルデータベースを渡すと、実際のインクルードパスとマクロで解析できる。clang-tidy と並べて CI で回し、結果を XML で残す。
+    direction: down
+    nodes:
+      - { id: cmake, ref: cmake, note: EXPORT_COMPILE_COMMANDS }
+      - { id: db, kind: file, label: compile_commands.json }
+      - { id: cppcheck, ref: cppcheck, note: '--project' }
+      - { id: tidy, ref: clang-tidy, note: 併用 }
+      - { id: supp, kind: config, label: 抑制リスト, note: suppressions.txt }
+      - { id: ci, ref: github-actions, note: PR ごと }
+      - { id: report, kind: report, label: XML / HTML レポート }
+    edges:
+      - { cmake -> db: 生成 }
+      - { db -> cppcheck: ビルド設定 }
+      - { db -> tidy: ビルド設定 }
+      - { supp -> cppcheck: 除外 }
+      - { ci -> cppcheck: 実行 }
+      - ci -> tidy
+      - { cppcheck -> report: '--xml' }
+    points:
+      - '--enable=warning,performance 等で検査範囲を広げ、誤検知は抑制リストで管理する'
+      - '-j で並列化し、--cppcheck-build-dir で再解析を省ける'
+      - 'XML は cppcheck-htmlreport で HTML に変換できる'

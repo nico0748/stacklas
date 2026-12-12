@@ -1,0 +1,25 @@
+examples:
+  - id: affected-ci
+    title: moon で影響範囲だけを CI で実行するモノレポ
+    summary: 各プロジェクトの moon.yml にタスクを書き、CI では moon ci が変更の影響を受けたタスクだけを実行。ツールのバージョンは proto でそろえ、出力はリモートキャッシュで共有する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, ref: git, note: apps/*・packages/* }
+      - { id: actions, ref: github-actions, note: moon ci, group: ci }
+      - { id: moon, ref: moon, note: タスクグラフ, group: ci }
+      - { id: proto, ref: proto, note: ツールチェーン, group: ci }
+      - { id: node, ref: nodejs, note: 固定バージョン, group: ci }
+      - { id: cache, kind: cache, label: リモートキャッシュ }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> repo: push }
+      - repo -> actions
+      - actions -> moon
+      - { moon -> proto: インストール }
+      - proto -> node
+      - { moon <-> cache: 出力 }
+    points:
+      - 影響判定は入力ファイルのハッシュとプロジェクトの依存関係で行う。inputs の書き漏れに注意
+      - 手元と CI で同じツールのバージョンが使われるので「CI だけ落ちる」が減る

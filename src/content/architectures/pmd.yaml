@@ -1,0 +1,26 @@
+# PMD の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: maven-ruleset-gate
+    title: 自前のルールセットで Maven ビルドを止める
+    summary: ソースコードを対象に PMD のルールと CPD（コピペ検出）を mvn verify の中で走らせ、違反があればビルドを失敗させつつ、レポートを SonarQube にも取り込む。
+    nodes:
+      - { id: src, kind: code, label: src/main/java, group: ci }
+      - { id: rules, kind: config, label: pmd-ruleset.xml, note: チームの規約, group: ci }
+      - { id: maven, ref: maven, note: mvn verify, group: ci }
+      - { id: pmd, ref: pmd, note: pmd:check, group: ci }
+      - { id: cpd, kind: search, label: CPD, note: cpd-check, group: ci }
+      - { id: report, kind: report, label: pmd.xml, note: 違反一覧, group: ci }
+      - { id: sonar, ref: sonarqube, note: 外部指摘として }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - maven -> pmd
+      - maven -> cpd
+      - { src -> pmd: ソース解析 }
+      - src -> cpd
+      - { rules -> pmd: ルール }
+      - { pmd -> report: 出力 }
+      - { report --> sonar: 取り込み }
+    points:
+      - クイックスタートのルールセットをそのまま使わず、必要なルールだけ選んだ XML を育てる
+      - PMD はソース、SpotBugs はバイトコードを見るので、両方入れても指摘はあまり重ならない

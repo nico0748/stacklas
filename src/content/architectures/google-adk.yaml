@@ -1,0 +1,26 @@
+examples:
+  - id: cloud-run
+    title: マルチエージェントを Cloud Run にデプロイ
+    summary: root_agent がサブエージェントに処理を振り分け、Gemini とツール（関数・MCP）を使って応答する。ローカルの adk web で試し、adk deploy で Cloud Run に載せてセッションを DB に保存する。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: Web / チャット UI }
+      - { id: root, ref: google-adk, label: root_agent, note: ルーティング, group: run }
+      - { id: sub1, kind: agent, label: 検索エージェント, group: run }
+      - { id: sub2, kind: agent, label: 予約エージェント, group: run }
+      - { id: gemini, label: Gemini, icon: si:googlegemini, note: Vertex AI }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: db, ref: postgresql, note: セッション }
+    groups:
+      - { id: run, label: Cloud Run }
+    edges:
+      - { user -> root: HTTP }
+      - root -> sub1
+      - root -> sub2
+      - root <-> gemini
+      - sub1 -> mcp
+      - sub2 --> gemini
+      - { root --> db: セッション }
+    points:
+      - 既定のセッションはメモリ上なので、本番では DatabaseSessionService 等で永続化する
+      - adk eval で評価セットを回してからデプロイすると挙動の劣化に気づける

@@ -1,0 +1,27 @@
+# TFLint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: terraform-pr-checks
+    title: Terraform の PR チェック
+    summary: terraform validate では分からないプロバイダ固有の誤りを TFLint のルールセットで検出し、セキュリティ設定は Trivy、最終確認は plan で行う。
+    direction: down
+    nodes:
+      - { id: precommit, ref: pre-commit, note: コミット前 }
+      - { id: cfg, kind: config, label: .tflint.hcl, note: プラグイン・ルール }
+      - { id: ruleset, kind: package, label: AWS ルールセット, note: プラグイン }
+      - { id: tflint, ref: tflint, note: Lint }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: trivy, ref: trivy, note: 設定スキャン }
+      - { id: tf, ref: terraform, note: plan }
+      - { id: aws, kind: cloud, label: AWS }
+    edges:
+      - precommit -> tflint
+      - cfg -> tflint
+      - { ruleset -> tflint: --init で取得 }
+      - { ci -> tflint: lint }
+      - { ci -> trivy: config }
+      - { ci -> tf: plan }
+      - { tf -> aws: API }
+    points:
+      - CI で --init するときは GITHUB_TOKEN を渡さないとプラグイン取得が API 制限に当たる
+      - プラグインのディレクトリをキャッシュすると毎回のダウンロードを省ける
+      - モジュールが複数あるリポジトリでは各ディレクトリに対して実行する（再帰オプションもある）

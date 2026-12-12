@@ -1,0 +1,43 @@
+examples:
+  - id: queue-mode
+    title: キューモードでスケールさせるセルフホスト構成
+    summary: main プロセスが Webhook やスケジュールを受けて実行を Redis に積み、複数の worker が取り出して実行する。ワークフローと実行履歴は PostgreSQL に共有する。
+    direction: down
+    nodes:
+      - { id: ext, kind: api, label: 外部サービス, note: Webhook 送信 }
+      - { id: main, ref: n8n, note: main・エディタ, group: host }
+      - { id: redis, ref: redis, note: 実行キュー, group: host }
+      - { id: worker, kind: worker, label: n8n worker, note: 複数台, group: host }
+      - { id: pg, ref: postgresql, note: ワークフロー・履歴, group: host }
+      - { id: saas, kind: cloud, label: 連携先 SaaS }
+    groups:
+      - { id: host, label: セルフホスト（Docker / K8s） }
+    edges:
+      - { ext -> main: Webhook }
+      - { main -> redis: 実行 ID }
+      - redis -> worker
+      - main <-> pg
+      - worker <-> pg
+      - { worker -> saas: API }
+    points:
+      - EXECUTIONS_MODE=queue にし、全プロセスで同じ N8N_ENCRYPTION_KEY を使う（認証情報の復号に必要）
+      - キューモードは PostgreSQL 前提。SQLite のままでは使えない
+  - id: ai-agent
+    title: 社内ツールを呼べる AI エージェント
+    summary: Chat Trigger で受けた質問を AI Agent ノードが処理し、ローカル LLM・会話メモリ・ナレッジ検索・社内 API をツールとして使い分ける。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: n8n, ref: n8n, note: AI Agent ノード }
+      - { id: llm, ref: ollama, note: チャットモデル }
+      - { id: mem, ref: postgresql, note: 会話メモリ }
+      - { id: vec, ref: qdrant, note: ナレッジ検索 }
+      - { id: api, kind: api, label: 社内 API, note: HTTP ツール }
+    edges:
+      - { user -> n8n: チャット }
+      - { n8n -> llm: 推論 }
+      - n8n <-> mem
+      - { n8n -> vec: 検索 }
+      - { n8n -> api: tool call }
+    points:
+      - ナレッジの取り込み（分割・埋め込み・upsert）は別ワークフローにしておくと扱いやすい
+      - 書き込み系のツールは対象を絞るか、承認ステップを挟む

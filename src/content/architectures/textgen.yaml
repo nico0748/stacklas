@@ -1,0 +1,24 @@
+examples:
+  - id: local-backend
+    title: ローカル LLM を試しつつ API として他ツールに貸す
+    summary: Hub からダウンロードした GGUF などのモデルを TextGen でローダーを切り替えて読み込み、Web UI でチャットしながら、OpenAI 互換 API を SillyTavern や自作スクリプトから使う。
+    nodes:
+      - { id: hub, ref: huggingface-hub, note: モデル取得 }
+      - { id: models, kind: files, label: models/, note: GGUF・EXL3 など, group: pc }
+      - { id: tg, ref: textgen, note: Web UI + API, group: pc }
+      - { id: lcpp, ref: llama-cpp, note: ローダー, group: pc }
+      - { id: hf, ref: transformers, note: ローダー, group: pc }
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: st, ref: sillytavern, note: API クライアント }
+    groups:
+      - { id: pc, label: ローカル PC（GPU） }
+    edges:
+      - hub -> models
+      - models -> tg
+      - tg -> lcpp
+      - tg --> hf
+      - { user -> tg: チャット }
+      - { st -> tg: OpenAI 互換 }
+    points:
+      - API は起動オプションで有効にする。LAN に公開するなら API キーを設定する
+      - VRAM に収まるかで量子化形式とローダーを選ぶ（GPU 全載せなら EXL 系、CPU 併用なら GGUF）

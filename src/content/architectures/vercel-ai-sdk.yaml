@@ -1,0 +1,24 @@
+examples:
+  - id: nextjs-chat
+    title: Next.js のストリーミングチャット
+    summary: クライアントの useChat がメッセージを Route Handler に送り、streamText がツールを使いながら AI Gateway 経由でモデルを呼んで、トークンを UI にストリーミングで返す。
+    direction: down
+    nodes:
+      - { id: ui, ref: react, label: useChat, note: "@ai-sdk/react" }
+      - { id: route, ref: nextjs, label: Route Handler, note: /api/chat, group: vercel }
+      - { id: sdk, ref: vercel-ai-sdk, note: streamText + tools, group: vercel }
+      - { id: gw, label: AI Gateway, icon: si:vercel }
+      - { id: llm, kind: llm, label: 各社モデル }
+      - { id: db, ref: postgresql, note: ツールで参照 }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { ui -> route: POST }
+      - route -> sdk
+      - { sdk -> gw: provider/model }
+      - gw -> llm
+      - { sdk -> db: ツール }
+      - { sdk --> ui: UI ストリーム }
+    points:
+      - モデル文字列の切り替えだけでプロバイダを変えられる。直接つなぐなら @ai-sdk/anthropic 等を使う
+      - ツールの入力は zod スキーマで定義され、実行前に検証される

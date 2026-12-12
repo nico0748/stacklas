@@ -1,0 +1,24 @@
+examples:
+  - id: react-ui-animation
+    title: React アプリの UI アニメーション
+    summary: コンポーネントの状態変化を Motion の motion 要素に渡すと、transform・opacity は Web Animations API に、spring などは JS のフレームループに振り分けられて DOM に反映される。
+    nodes:
+      - { id: user, kind: user, label: ユーザー操作, note: クリック・スクロール }
+      - { id: react, ref: react, note: 状態更新, group: browser }
+      - { id: motion, ref: motion, note: motion.div, group: browser }
+      - { id: waapi, kind: worker, label: Web Animations API, note: GPU 合成, group: browser }
+      - { id: raf, kind: scheduler, label: rAF ループ, note: spring・レイアウト, group: browser }
+      - { id: dom, kind: document, label: DOM, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { user -> react: イベント }
+      - { react -> motion: animate }
+      - { motion -> waapi: transform }
+      - { motion -> raf: 値の補間 }
+      - waapi -> dom
+      - raf -> dom
+    points:
+      - Next.js の Server Components では使えないので "use client" の側に置く
+      - アンマウント時の exit は AnimatePresence で包まないと再生されない
+      - 位置・サイズの変化は layout prop（FLIP）で transform に変換すると軽い

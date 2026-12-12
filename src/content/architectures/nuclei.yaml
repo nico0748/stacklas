@@ -1,0 +1,45 @@
+# Nuclei の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: asm-pipeline
+    title: 自社公開資産の継続的な脆弱性チェック
+    summary: subfinder で集めたサブドメインを httpx で生存確認し、Nuclei のテンプレートで既知 CVE や設定ミスを定期的に検査する。
+    nodes:
+      - { id: domains, kind: document, label: 自社ドメイン一覧 }
+      - { id: subfinder, ref: subfinder, note: サブドメイン, group: runner }
+      - { id: httpx, ref: httpx-pd, note: 生存確認, group: runner }
+      - { id: nuclei, ref: nuclei, note: -severity high, group: runner }
+      - { id: tpl, kind: repo, label: nuclei-templates, note: 定期更新 }
+      - { id: assets, kind: target, label: 自社の公開 Web }
+      - { id: jira, label: Jira, icon: si:jira, note: 起票 }
+    groups:
+      - { id: runner, label: スキャン用サーバー }
+    edges:
+      - domains -> subfinder
+      - { subfinder -> httpx: ホスト名 }
+      - { httpx -> nuclei: URL }
+      - tpl --> nuclei
+      - { nuclei -> assets: HTTP }
+      - { nuclei -> jira: JSONL }
+    points:
+      - -rate-limit で負荷を抑え、WAF や監視チームに事前に周知しておく
+      - 新テンプレートが出た直後に全資産へ流すと、新しい CVE の影響を素早く確認できる
+  - id: ci-staging
+    title: CI でステージング環境を検査する
+    summary: デプロイ後のステージングに対して、自社向けに書いたカスタムテンプレートと high/critical のテンプレートを流し、検出があればパイプラインを止める。
+    nodes:
+      - { id: repo, ref: git, label: アプリのリポジトリ }
+      - { id: gha, ref: github-actions, note: デプロイ後ジョブ }
+      - { id: nuclei, ref: nuclei, note: カスタムテンプレート, group: ci }
+      - { id: staging, kind: server, label: ステージング, group: stg }
+      - { id: sarif, kind: report, label: 結果レポート }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: stg, label: 許可された検証環境 }
+    edges:
+      - repo -> gha
+      - gha -> nuclei
+      - { nuclei -> staging: HTTP }
+      - nuclei -> sarif
+    points:
+      - 過去に見つかった脆弱性をテンプレート化しておくと回帰テストになる
+      - 本番ではなく自社管理のステージングに向ける

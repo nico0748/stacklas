@@ -1,0 +1,22 @@
+examples:
+  - id: format-everywhere
+    title: 保存時・コミット時・CI で同じ整形をかける
+    summary: リポジトリ直下の .clang-format を唯一のスタイル定義にし、エディタの保存時整形、pre-commit、CI の差分チェックで同じ版の clang-format を使う。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: vscode, ref: vscode, note: 保存時に整形 }
+      - { id: pc, ref: pre-commit, note: 版を固定 }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: cfg, kind: config, label: .clang-format, note: BasedOnStyle }
+      - { id: cf, ref: clang-format }
+    edges:
+      - dev -> vscode
+      - { vscode -> cf: 整形 }
+      - { dev -> pc: git commit }
+      - { pc -> cf: 整形 }
+      - { gha -> cf: "--dry-run" }
+      - { cfg -> cf: スタイル }
+    points:
+      - clang-format は版が違うと出力が変わる。エディタ・フック・CI の版を必ずそろえる
+      - 導入時の一括整形コミットは .git-blame-ignore-revs に登録して blame を汚さない
+      - 手で揃えた表などは // clang-format off / on で囲って除外する

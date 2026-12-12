@@ -1,0 +1,27 @@
+examples:
+  - id: managed-long-task
+    title: Next.js から長時間タスクを Trigger.dev 上で実行
+    summary: Next.js のサーバー処理が tasks.trigger でタスクを投入し、CLI でデプロイ済みのコードが Trigger.dev の実行環境でタイムアウトなしに動く。進捗は Realtime でブラウザに届く。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: trigger.dev deploy }
+      - { id: browser, kind: browser, label: ブラウザ, note: useRealtimeRun }
+      - { id: next, ref: nextjs, note: tasks.trigger }
+      - { id: tdev, ref: trigger-dev, note: キュー・スケジュール, group: cloud }
+      - { id: runner, kind: container, label: タスク実行環境, note: 長時間・再試行, group: cloud }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: bucket, kind: bucket, label: オブジェクトストレージ, note: 生成物 }
+    groups:
+      - { id: cloud, label: Trigger.dev Cloud }
+    edges:
+      - { dev -> tdev: イメージ }
+      - { browser -> next: リクエスト }
+      - { next -> tdev: trigger }
+      - { tdev -> runner: 実行 }
+      - { runner -> llm: API }
+      - { runner -> bucket: 保存 }
+      - { tdev --> browser: Realtime }
+    points:
+      - タスクのコードは自社サーバーではなく Trigger.dev 側で動くため、環境変数はダッシュボードや同期設定で渡す
+      - 待機中はチェックポイントされ、待ち時間の計算資源は消費しない
+      - 自社のエンドポイントを呼ばせる Inngest と違い、実行環境ごと任せられるのが特徴

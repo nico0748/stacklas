@@ -1,0 +1,25 @@
+examples:
+  - id: plugin-pipeline
+    title: Vite 上の CSS 変換パイプライン
+    summary: Vite が CSS を読むたびに PostCSS が AST に変換し、postcss.config に並べたプラグインを順に適用して、ベンダープレフィックス付きの CSS を出力する。
+    direction: down
+    nodes:
+      - { id: src, kind: file, label: ソースの CSS }
+      - { id: vite, ref: vite, note: CSS を渡す, group: build }
+      - { id: postcss, ref: postcss, note: パース → AST, group: build }
+      - { id: tw, ref: tailwindcss, note: プラグイン 1, group: build }
+      - { id: ap, label: Autoprefixer, icon: si:autoprefixer, note: プラグイン 2, group: build }
+      - { id: bl, label: Browserslist, icon: si:browserslist, note: 対象ブラウザ }
+      - { id: out, kind: file, label: 出力 CSS }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - src -> vite
+      - vite -> postcss
+      - { postcss -> tw: AST }
+      - { tw -> ap: AST }
+      - { bl --> ap: 対象 }
+      - { ap -> out: 文字列化 }
+    points:
+      - PostCSS 自体は何もしない。変換はすべてプラグインの仕事で、並び順に意味がある
+      - Tailwind CSS v4 は Vite プラグインや Lightning CSS で完結でき、PostCSS は必須ではない

@@ -1,0 +1,26 @@
+# AgentOps の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: crew-session-replay
+    title: マルチエージェントの実行記録と再生
+    summary: CrewAI アプリの起動時に agentops.init() を呼ぶと、LLM 呼び出しとツール呼び出しが自動で計測され、セッション単位で AgentOps に送られてダッシュボードで再生・コスト確認ができる。
+    nodes:
+      - { id: crew, ref: crewai, note: エージェント, group: app }
+      - { id: sdk, ref: agentops, note: init() で計測, group: app }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: tools, kind: api, label: 外部ツール API }
+      - { id: api, kind: api, label: AgentOps API, group: ao }
+      - { id: dash, kind: dashboard, label: セッション再生, group: ao }
+      - { id: dev, kind: developer, label: 開発者 }
+    groups:
+      - { id: app, label: アプリ（Python） }
+      - { id: ao, label: AgentOps（クラウド / セルフホスト） }
+    edges:
+      - { crew -> llm: 推論 }
+      - { crew -> tools: ツール呼出 }
+      - { crew -> sdk: イベント }
+      - { sdk --> api: トレース }
+      - api -> dash
+      - { dev -> dash: 確認 }
+    points:
+      - プロンプトと応答もそのまま送られるので、機密データを扱うならマスクかセルフホストを選ぶ
+      - API キーは環境変数で渡し、短いスクリプトではセッションの終了まで記録されたか確認する

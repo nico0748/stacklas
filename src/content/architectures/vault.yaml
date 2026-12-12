@@ -1,0 +1,42 @@
+# HashiCorp Vault の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: k8s-dynamic-db
+    title: Kubernetes のアプリに動的な DB 認証情報を配る
+    summary: Pod の ServiceAccount で Vault にログインし、Vault が PostgreSQL に期限付きのユーザーをその場で作って渡す構成。アプリは固定パスワードを持たない。
+    nodes:
+      - { id: agent, kind: agent, label: Vault Agent, note: サイドカー, group: pod }
+      - { id: app, kind: container, label: アプリ, group: pod }
+      - { id: vault, ref: vault, note: DB シークレットエンジン }
+      - { id: k8s, ref: kubernetes, note: TokenReview }
+      - { id: db, ref: postgresql }
+      - { id: audit, kind: log, label: 監査ログ, note: SIEM へ }
+    groups:
+      - { id: pod, label: Pod }
+    edges:
+      - { agent -> vault: SA トークン }
+      - vault --> k8s
+      - { vault -> db: ユーザー作成 }
+      - { agent -> app: 認証情報ファイル }
+      - { app -> db: SQL }
+      - vault -> audit
+    points:
+      - 認証情報は TTL 付きで、期限が来ると Vault が DB ユーザーを削除する
+      - Agent がファイルを更新するので、アプリ側は再読み込みに対応させる
+  - id: ci-oidc
+    title: CI から OIDC でシークレットを取り出す
+    summary: GitHub Actions の OIDC トークンで Vault の JWT 認証にログインし、ジョブの間だけ有効なクラウド認証情報を受け取って Terraform を実行する。
+    nodes:
+      - { id: gha, ref: github-actions, note: id-token, group: ci }
+      - { id: tf, ref: terraform, note: apply, group: ci }
+      - { id: vault, ref: vault, note: JWT 認証 }
+      - { id: cloud, kind: cloud, label: クラウド API }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { gha -> vault: OIDC JWT }
+      - { vault -> gha: 短期認証情報 }
+      - gha -> tf
+      - { tf -> cloud: API }
+    points:
+      - CI のシークレット設定に長期キーを置かなくて済む
+      - ロールの bound_claims でリポジトリ・ブランチを絞る

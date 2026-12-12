@@ -1,0 +1,25 @@
+# pipx の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: isolated-cli
+    title: Python 製 CLI をアプリごとの venv に入れる
+    summary: pipx が CLI ごとに専用の仮想環境を作って PyPI からインストールし、実行ファイルだけを ~/.local/bin に並べて PATH から使えるようにする。
+    nodes:
+      - { id: dev, kind: terminal, label: ターミナル, group: local }
+      - { id: pipx, ref: pipx, note: pipx install, group: local }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: poetry, ref: poetry, note: 専用 venv, group: local }
+      - { id: precommit, ref: pre-commit, note: 専用 venv, group: local }
+      - { id: bin, kind: files, label: ~/.local/bin, note: PATH 上, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> pipx: install }
+      - { pypi -> pipx: wheel }
+      - { pipx -> poetry: venv 作成 }
+      - { pipx -> precommit: venv 作成 }
+      - { poetry --> bin: リンク }
+      - { precommit --> bin: リンク }
+    points:
+      - アプリ同士の依存が衝突せず、システムの Python も汚さない
+      - '基になる Python を上げると venv が壊れることがある → `pipx reinstall-all`'
+      - '一度だけ試すなら `pipx run`（uv なら `uvx`）'

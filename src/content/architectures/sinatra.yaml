@@ -1,0 +1,23 @@
+examples:
+  - id: webhook-receiver
+    title: Webhook を受ける小さなサービス
+    summary: Stripe などの Webhook を Puma 上の Sinatra アプリで受け、署名を検証したらすぐ 200 を返し、重い処理は Sidekiq のジョブとして Redis に積んで非同期に処理する。
+    direction: down
+    nodes:
+      - { id: stripe, label: Stripe, icon: si:stripe, note: Webhook 送信元 }
+      - { id: puma, label: Puma, icon: si:puma, note: Rack サーバー, group: app }
+      - { id: sinatra, ref: sinatra, note: 署名検証, group: app }
+      - { id: redis, ref: redis, note: ジョブキュー }
+      - { id: sidekiq, ref: sidekiq, note: ワーカー }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Web コンテナ }
+    edges:
+      - { stripe -> puma: HTTPS }
+      - { puma -> sinatra: Rack }
+      - { sinatra -> redis: enqueue }
+      - redis -> sidekiq
+      - { sidekiq -> db: SQL }
+    points:
+      - 送信元はタイムアウトすると再送してくるので、受信側は検証とキュー投入だけにしてすぐ応答する
+      - 再送で同じイベントが届くので、イベント ID で重複処理を防ぐ

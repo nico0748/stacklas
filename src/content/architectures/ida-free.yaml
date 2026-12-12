@@ -1,0 +1,22 @@
+examples:
+  - id: re-workflow
+    title: IDA Free での解析ワークフロー
+    summary: 検体を IDA Free で逆アセンブルし、x86/x64 のコードは Hex-Rays のクラウドデコンパイラで擬似コード化して読む。挙動の確認は x64dbg、判明した特徴は YARA ルールにする。
+    nodes:
+      - { id: sample, kind: malware, label: 検体, group: vm }
+      - { id: ida, ref: ida-free, note: 逆アセンブル, group: vm }
+      - { id: x64dbg, ref: x64dbg, note: 動的解析, group: vm }
+      - { id: decomp, kind: cloud, label: Hex-Rays クラウド, note: デコンパイル }
+      - { id: ghidra, ref: ghidra, note: 他アーキ用 }
+      - { id: yara, ref: yara, note: 検知ルール }
+    groups:
+      - { id: vm, label: 解析 VM }
+    edges:
+      - { sample -> ida: 読み込み }
+      - { ida <-> decomp: 関数単位 }
+      - { ida <-> x64dbg: アドレス対応 }
+      - { sample --> ghidra: ARM など }
+      - { ida -> yara: 特徴 }
+    points:
+      - クラウドデコンパイラはコードを外部へ送るので、守秘義務のある検体や隔離ネットワークでは使えない
+      - Free 版は商用利用不可で、デコンパイラも x86/x64 のみ。他アーキテクチャは Ghidra で補う

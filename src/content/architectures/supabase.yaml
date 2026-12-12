@@ -1,0 +1,48 @@
+examples:
+  - id: client-direct-rls
+    title: クライアントから直接 DB を使う BaaS 構成
+    summary: フロントエンドが supabase-js でログインし、受け取った JWT を付けて自動生成 API を直接呼ぶ。アクセス制御は PostgreSQL の行レベルセキュリティ（RLS）で行う。
+    nodes:
+      - { id: app, ref: react, note: supabase-js }
+      - { id: gw, ref: supabase, note: API ゲートウェイ, group: sb }
+      - { id: auth, kind: auth, label: Auth, note: JWT 発行, group: sb }
+      - { id: rest, kind: api, label: PostgREST, note: 自動 REST, group: sb }
+      - { id: storage, kind: bucket, label: Storage, group: sb }
+      - { id: realtime, kind: stream, label: Realtime, group: sb }
+      - { id: db, ref: postgresql, note: RLS, group: sb }
+    groups:
+      - { id: sb, label: Supabase プロジェクト }
+    edges:
+      - { app -> gw: HTTPS + JWT }
+      - gw -> auth
+      - gw -> rest
+      - gw -> storage
+      - { rest -> db: SQL }
+      - { db -> realtime: WAL }
+      - { realtime --> app: WebSocket }
+    points:
+      - ブラウザに置くのは anon（公開）キーだけ。service_role キーは RLS を無視するのでサーバー専用
+      - RLS を有効にしていないテーブルは anon キーで誰でも読み書きできてしまう
+  - id: cli-migrations
+    title: Supabase CLI によるローカル開発とマイグレーション
+    summary: CLI が Docker でローカルに同じスタックを立ち上げ、スキーマ差分を SQL マイグレーションとして保存する。CI から本番プロジェクトへ適用し、型も生成する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: cli, ref: supabase, note: supabase CLI, group: local }
+      - { id: docker, ref: docker, note: ローカルスタック, group: local }
+      - { id: mig, kind: files, label: supabase/migrations }
+      - { id: types, kind: code, label: database.types.ts }
+      - { id: gha, ref: github-actions, note: db push }
+      - { id: prod, kind: cloud, label: 本番プロジェクト }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - dev -> cli
+      - { cli -> docker: start }
+      - { cli -> mig: db diff }
+      - { cli -> types: gen types }
+      - { mig -> gha: git push }
+      - { gha -> prod: マイグレーション }
+    points:
+      - 本番の管理画面で直接スキーマを変えると差分がずれるので、変更は必ずマイグレーション経由にする

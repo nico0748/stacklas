@@ -1,0 +1,24 @@
+# detekt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gradle-baseline-sarif
+    title: Gradle プラグインとベースラインで段階導入
+    summary: 既存の指摘をベースラインに棚上げし、新しく増えた問題だけでビルドを落とす。結果は SARIF で GitHub のコードスキャンに載せる。
+    nodes:
+      - { id: src, ref: kotlin, note: ソース }
+      - { id: gradle, ref: gradle, note: detekt タスク }
+      - { id: detekt, ref: detekt }
+      - { id: cfg, kind: config, label: detekt.yml, note: ルールのしきい値 }
+      - { id: base, kind: file, label: baseline.xml, note: 既存の指摘 }
+      - { id: ci, ref: github-actions, note: ./gradlew detekt }
+      - { id: scan, label: Code scanning, icon: si:github, note: PR に注釈 }
+    edges:
+      - { src -> gradle: ソースセット }
+      - gradle -> detekt
+      - { cfg -> detekt: 設定 }
+      - { base -> detekt: 除外 }
+      - { ci -> gradle: 実行 }
+      - { detekt -> scan: SARIF }
+    points:
+      - '型解決が必要なルールは detektMain など型解決付きのタスクで動かす'
+      - '整形は ktlint ラッパーの formatting ルールセットか、ktlint 本体に任せる'
+      - '2.0 ではプラグイン ID が dev.detekt に変わるので移行時に注意'

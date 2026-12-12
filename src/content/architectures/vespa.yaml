@@ -1,0 +1,28 @@
+examples:
+  - id: hybrid-search-rag
+    title: ハイブリッド検索と多段ランキングの RAG 基盤
+    summary: 更新イベントをリアルタイムに Vespa へ書き込み、クエリ時は BM25 とベクトル近傍を同時に評価して候補を絞り、上位だけを ML モデルで再ランクして LLM に渡す。
+    direction: down
+    nodes:
+      - { id: kafka, label: Kafka, icon: si:apachekafka, note: 更新イベント }
+      - { id: feeder, kind: worker, label: フィーダー, note: Document API }
+      - { id: user, kind: user, label: 利用者 }
+      - { id: app, kind: api, label: RAG API }
+      - { id: llm, kind: llm, label: LLM, note: 回答生成 }
+      - { id: vespa, ref: vespa, note: コンテナ（クエリ処理）, group: cluster }
+      - { id: content, kind: database, label: コンテンツノード, note: BM25 + HNSW, group: cluster }
+      - { id: model, label: ONNX モデル, icon: si:onnx, note: global-phase, group: cluster }
+    groups:
+      - { id: cluster, label: Vespa クラスタ }
+    edges:
+      - { kafka -> feeder: イベント }
+      - { feeder -> vespa: 書き込み }
+      - { user -> app: 質問 }
+      - { app -> vespa: YQL }
+      - { vespa <-> content: 分散検索 }
+      - { model --> vespa: 再ランク }
+      - { app -> llm: 文脈 }
+    points:
+      - ランキング式はスキーマの rank-profile に書き、アプリケーションパッケージとしてデプロイする
+      - 安い式で全件から絞り、重いモデルは上位候補だけに適用する多段構成にする
+      - 部分更新（価格・在庫など）が即座に検索結果へ反映される

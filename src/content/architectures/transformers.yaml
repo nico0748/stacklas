@@ -1,0 +1,42 @@
+examples:
+  - id: finetune-serve
+    title: ファインチューニングから推論サーバーまで
+    summary: Hub からベースモデルとデータセットを取得し、Trainer と LoRA で GPU 上でファインチューニングする。保存したモデルを vLLM で OpenAI 互換 API として提供する。
+    direction: down
+    nodes:
+      - { id: hub, label: Hugging Face Hub, icon: si:huggingface, note: モデル・データ }
+      - { id: tr, ref: transformers, note: Trainer + LoRA, group: gpu }
+      - { id: torch, ref: pytorch, note: バックエンド, group: gpu }
+      - { id: out, kind: artifact, label: 学習済みモデル }
+      - { id: vllm, ref: vllm, note: 推論サーバー }
+      - { id: app, kind: service, label: アプリ }
+    groups:
+      - { id: gpu, label: GPU マシン }
+    edges:
+      - { hub -> tr: from_pretrained }
+      - tr -> torch
+      - { tr -> out: save_pretrained }
+      - out -> vllm
+      - { app -> vllm: OpenAI 互換 }
+    points:
+      - LoRA は PEFT ライブラリと組み合わせる。配布前にベースへマージするかアダプタのまま使うか決める
+      - 学習は Transformers、高スループットな本番推論は vLLM などの専用エンジンに任せるのが定番
+  - id: pipeline-api
+    title: pipeline() による小さな推論 API
+    summary: 分類や埋め込みなど軽めのモデルを pipeline() で読み込み、API サーバーのプロセス内で推論する。重みは初回に Hub から取得してローカルにキャッシュされる。
+    nodes:
+      - { id: client, kind: service, label: 呼び出し元 }
+      - { id: api, ref: fastapi, note: API, group: srv }
+      - { id: tr, ref: transformers, note: pipeline(), group: srv }
+      - { id: cache, kind: storage, label: HF キャッシュ, group: srv }
+      - { id: hub, label: Hugging Face Hub, icon: si:huggingface }
+    groups:
+      - { id: srv, label: API サーバー }
+    edges:
+      - { client -> api: テキスト }
+      - api -> tr
+      - { hub --> cache: 初回 DL }
+      - { cache -> tr: 重み }
+    points:
+      - revision を固定し、trust_remote_code は中身を確認したモデルにだけ使う
+      - 本番イメージには重みを事前に入れておくと、起動時のダウンロード待ちや Hub 障害の影響を受けない

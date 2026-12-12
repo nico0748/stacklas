@@ -1,0 +1,41 @@
+# Vim の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ssh-server-edit
+    title: SSH 先サーバーでの設定ファイル編集
+    summary: 手元の端末から SSH でサーバーに入り、どの環境にもある Vim で設定を直してサービスを再読み込みする。自分の .vimrc は dotfiles リポジトリから配る。
+    nodes:
+      - { id: term, kind: terminal, label: ローカル端末, group: local }
+      - { id: dotfiles, ref: git, note: dotfiles }
+      - { id: vim, ref: vim, note: sudoedit, group: server }
+      - { id: conf, kind: file, label: /etc の設定ファイル, group: server }
+      - { id: svc, kind: service, label: systemd サービス, group: server }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: server, label: Linux サーバー }
+    edges:
+      - { term -> vim: SSH }
+      - { dotfiles --> vim: .vimrc }
+      - { vim -> conf: 編集 }
+      - { conf -> svc: reload }
+    points:
+      - sudo vim ではなく sudoedit を使うと自分の設定のまま root 所有ファイルを安全に編集できる
+      - 最小構成のサーバーは機能を絞った vim-tiny や vi しかないこともある
+  - id: ale-async-lint
+    title: ALE で外部 Linter をつなぐ Vim
+    summary: プラグイン ALE が保存や入力のたびに Linter・フォーマッタを非同期で呼び、結果をサインやロケーションリストに表示する。LSP クライアントとしても使える。
+    nodes:
+      - { id: vim, ref: vim, note: vimrc }
+      - { id: ale, kind: package, label: ALE, note: 非同期 Lint }
+      - { id: shellcheck, ref: shellcheck, note: シェル }
+      - { id: ruff, ref: ruff, note: Python }
+      - { id: eslint, ref: eslint, note: JS / TS }
+      - { id: prettier, ref: prettier, note: fixer }
+    edges:
+      - vim -> ale
+      - ale -> shellcheck
+      - ale -> ruff
+      - ale -> eslint
+      - { ale -> prettier: 保存時 fix }
+    points:
+      - ツール本体はプロジェクトや PATH にあるものを使うので、CI と同じ版を入れておく
+      - Neovim の組み込み LSP 構成と違い、Vim 単体で Lint と整形を完結させる定番の形

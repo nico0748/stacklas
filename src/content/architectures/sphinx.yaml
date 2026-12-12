@@ -1,0 +1,23 @@
+examples:
+  - id: read-the-docs
+    title: Python ライブラリのドキュメントサイト
+    summary: docs/ の reStructuredText や MyST Markdown と、autodoc でソースから取り出した docstring を Sphinx がまとめ、push のたびに Read the Docs で HTML と PDF をビルドして公開する。
+    nodes:
+      - { id: code, ref: python, note: docstring, group: repo }
+      - { id: docs, kind: files, label: docs/, note: rst・MyST, group: repo }
+      - { id: github, label: GitHub, icon: si:github, note: push }
+      - { id: sphinx, ref: sphinx, note: autodoc・intersphinx, group: rtd }
+      - { id: html, kind: document, label: HTML サイト, note: バージョン別, group: rtd }
+      - { id: pdf, label: PDF, icon: si:latex, note: LaTeX 経由, group: rtd }
+    groups:
+      - { id: repo, label: リポジトリ }
+      - { id: rtd, label: Read the Docs }
+    edges:
+      - code -> github
+      - docs -> github
+      - { github -> sphinx: Webhook }
+      - sphinx -> html
+      - sphinx --> pdf
+    points:
+      - autodoc はモジュールを実際に import するので、ビルド環境にも依存パッケージを入れる（.readthedocs.yaml）
+      - intersphinx を設定すると、Python 標準ライブラリなど他プロジェクトのドキュメントへ自動でリンクされる

@@ -1,0 +1,23 @@
+# Telegraf の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: iot-infra-metrics
+    title: 工場センサーとネットワーク機器の時系列収集
+    summary: Telegraf 1 台で MQTT ブローカーのセンサー値と、スイッチの SNMP、ホスト自身の CPU を集め、InfluxDB に書き込む。Grafana でダッシュボードとしきい値アラートを作る。
+    nodes:
+      - { id: sensor, kind: iot, label: センサー群, group: site }
+      - { id: mqtt, label: Mosquitto, icon: si:eclipsemosquitto, note: MQTT, group: site }
+      - { id: sw, kind: network, label: スイッチ, note: SNMP, group: site }
+      - { id: tg, ref: telegraf, note: inputs → outputs, group: site }
+      - { id: influx, ref: influxdb }
+      - { id: graf, ref: grafana }
+    groups:
+      - { id: site, label: 工場ネットワーク }
+    edges:
+      - { sensor -> mqtt: publish }
+      - { tg -> mqtt: subscribe }
+      - { tg -> sw: SNMP poll }
+      - { tg -> influx: line protocol }
+      - { graf -> influx: クエリ }
+    points:
+      - 回線断に備えて metric_buffer_limit を大きめにし、復旧後にまとめて送らせる
+      - 出力先を Prometheus や Kafka に変えても、入力側の設定はそのまま使える

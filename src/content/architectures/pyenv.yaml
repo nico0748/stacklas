@@ -1,0 +1,24 @@
+# pyenv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: shim-resolution
+    title: shims によるバージョン切り替え
+    summary: PATH の先頭に置いた shims が python コマンドを受け取り、pyenv が .python-version などから使うバージョンを決めて実体に渡す。
+    nodes:
+      - { id: shell, label: zsh, icon: si:zsh, note: python を実行 }
+      - { id: shims, kind: proxy, label: ~/.pyenv/shims, note: PATH の先頭 }
+      - { id: pyenv, ref: pyenv, note: 版を決定 }
+      - { id: ver, kind: config, label: .python-version, note: プロジェクト }
+      - { id: py312, ref: python, note: 3.12.x }
+      - { id: py311, ref: python, note: 3.11.x }
+      - { id: venv, kind: package, label: .venv, note: 仮想環境 }
+    edges:
+      - shell -> shims
+      - { shims -> pyenv: exec }
+      - { ver -> pyenv: バージョン }
+      - pyenv -> py312
+      - pyenv --> py311
+      - { py312 -> venv: venv }
+    points:
+      - 優先順位は PYENV_VERSION → .python-version → グローバル設定（pyenv global）
+      - '`pyenv install` はソースからビルドするので、事前に OpenSSL などの開発ヘッダが要る'
+      - 依存パッケージは pyenv ではなく venv 側で管理する

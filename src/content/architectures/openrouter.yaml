@@ -1,0 +1,23 @@
+examples:
+  - id: unified-api
+    title: 1 つの API キーで複数社のモデルを使い分ける
+    summary: アプリは OpenAI 互換の SDK の接続先を OpenRouter に向けるだけで、モデル名を変えて各社のモデルを呼ぶ。プロバイダ障害時は指定したフォールバック先へ自動で回る。
+    nodes:
+      - { id: app, kind: service, label: 自社アプリ }
+      - { id: sdk, ref: openai-sdk, note: base_url を変更 }
+      - { id: or, ref: openrouter, note: ルーティング・課金 }
+      - { id: claude, label: Anthropic, icon: si:anthropic }
+      - { id: gemini, label: Google, icon: si:googlegemini }
+      - { id: ds, label: DeepSeek, icon: si:deepseek }
+      - { id: hosts, kind: cloud, label: 推論ホスティング各社, note: オープンウェイト }
+    edges:
+      - app -> sdk
+      - { sdk -> or: HTTPS }
+      - or -> claude
+      - or -> gemini
+      - or -> ds
+      - { or --> hosts: フォールバック }
+    points:
+      - 同じオープンウェイトモデルでもホストごとに量子化・価格・速度が違うので、プロバイダ指定を検討する
+      - データの保存・学習利用のポリシーはプロバイダ単位で違う。機密用途は許可するプロバイダを絞る
+      - セルフホストのゲートウェイが要るなら LiteLLM、マネージドで済ませるなら OpenRouter という棲み分け

@@ -1,0 +1,24 @@
+examples:
+  - id: parent-child-streaming
+    title: Parent／Child のストリーミング構成
+    summary: 各ノードの Netdata（Child）が 1 秒粒度のメトリクスを Parent にストリーミングし、Parent が保存・アラート・異常検知をまとめて行う。UI は Netdata Cloud、Prometheus は Parent から取り込む。
+    nodes:
+      - { id: c1, kind: server, label: ノード A, note: Child, group: dc }
+      - { id: c2, kind: container, label: Docker ホスト, note: Child, group: dc }
+      - { id: c3, kind: server, label: DB サーバー, note: Child, group: dc }
+      - { id: parent, ref: netdata, note: Parent（集約・保存）, group: dc }
+      - { id: cloud, kind: cloud, label: Netdata Cloud, note: UI・通知 }
+      - { id: prom, ref: prometheus, note: 長期集約 }
+      - { id: ops, kind: user, label: 運用担当 }
+    groups:
+      - { id: dc, label: 自社環境 }
+    edges:
+      - { c1 -> parent: ストリーム }
+      - { c2 -> parent: ストリーム }
+      - { c3 -> parent: ストリーム }
+      - { parent -> cloud: ACLK }
+      - { prom -> parent: scrape }
+      - { ops -> cloud: ダッシュボード }
+    points:
+      - Child の保存を最小にして Parent に任せると、本番ノードの CPU・ディスク負荷を抑えられる
+      - Cloud への接続は Agent からの外向き接続（ACLK）だけで、インバウンドの開放は要らない

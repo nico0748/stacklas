@@ -2,11 +2,16 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryIcon from '../../components/EntryIcon.astro';
+import ArchDiagram from '../../components/ArchDiagram.astro';
+import ArchCard from '../../components/ArchCard.astro';
+import KindSprite from '../../components/KindSprite.astro';
+import Icon from '../../components/Icon.astro';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
   languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
   formatDateTime, href, type MetaField,
 } from '../../lib/data';
+import { examplesFor } from '../../lib/arch';
 
 export async function getStaticPaths() {
   const entries = await getEntries();
@@ -15,126 +20,191 @@ export async function getStaticPaths() {
 
 const { entry } = Astro.props as { entry: Entry };
 const all = await getEntries();
+const byId = new Map(all.map((e) => [e.id, e]));
 const d = entry.data;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
 const hasCheatsheet = !!entry.body?.trim();
 const meta = getMeta(entry.id);
 const cat = categoryOf(d.category.main);
 const sub = subOf(d.category.main, d.category.sub);
 const rel = relationsOf(entry, all);
 const relKinds = (Object.keys(rel) as RelationKind[]).filter((k) => rel[k].length);
+const { own, featured } = await examplesFor(entry.id);
 
-type Row = { label: string; value: string; field?: MetaField<any>; manual?: boolean; link?: string };
-const rows: Row[] = [];
-if (meta.version?.value) {
-  rows.push({
-    label: '最新バージョン',
-    value: meta.version.value + (meta.version.date ? `（${formatDate(meta.version.date)}）` : ''),
-    field: meta.version,
-  });
-} else if (d.version) rows.push({ label: '最新バージョン', value: d.version, manual: true });
-if (meta.license?.value) rows.push({ label: 'ライセンス', value: meta.license.value, field: meta.license });
-else if (d.license) rows.push({ label: 'ライセンス', value: d.license, manual: true });
-if (meta.stars?.value != null) rows.push({ label: 'GitHub スター', value: meta.stars.value.toLocaleString('ja-JP'), field: meta.stars });
-if (meta.lastCommit?.value) rows.push({ label: '最終更新', value: formatDate(meta.lastCommit.value), field: meta.lastCommit });
+type Stat = { label: string; value: string; field?: MetaField<any>; manual?: boolean };
+const stats: Stat[] = [];
+if (meta.version?.value) stats.push({ label: '最新バージョン', value: meta.version.value, field: meta.version });
+else if (d.version) stats.push({ label: '最新バージョン', value: d.version, manual: true });
+if (meta.license?.value) stats.push({ label: 'ライセンス', value: meta.license.value, field: meta.license });
+else if (d.license) stats.push({ label: 'ライセンス', value: d.license, manual: true });
+if (meta.stars?.value != null) stats.push({ label: 'GitHub スター', value: meta.stars.value.toLocaleString('ja-JP'), field: meta.stars });
+if (meta.lastCommit?.value) stats.push({ label: '最終更新', value: formatDate(meta.lastCommit.value), field: meta.lastCommit });
+else if (meta.version?.date) stats.push({ label: 'リリース日', value: formatDate(meta.version.date), field: meta.version });
 
 const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
+const links = [
+  d.links.website && { href: d.links.website, label: '公式サイト', icon: 'globe' },
+  d.links.repo && { href: d.links.repo, label: d.links.repo.includes('github.com') ? 'GitHub' : 'リポジトリ', icon: 'git-branch' },
+  d.links.docs && { href: d.links.docs, label: 'ドキュメント', icon: 'book-open' },
+].filter(Boolean) as { href: string; label: string; icon: string }[];
+const toc = [
+  own.length > 0 && { id: 'architecture', text: '構成例' },
+  hasCheatsheet && { id: 'cheatsheet', text: 'チートシート' },
+  featured.length > 0 && { id: 'featured', text: 'ほかの構成例での登場' },
+].filter(Boolean) as { id: string; text: string }[];
+const cheatHeadings = headings.filter((h) => h.depth <= 3);
 ---
 <Base title={displayName(entry)} description={d.summary.ja} pagefind>
-  <nav class="crumbs" aria-label="パンくず" data-pagefind-ignore>
-    <a href={href('/')}>一覧</a><span class="sep">/</span><a href={href(`/c/${cat.id}/`)}>{label(cat.name)}</a><span class="sep">/</span><a href={href(`/c/${cat.id}/#${sub.id}`)}>{label(sub.name)}</a>
-  </nav>
+  <div class="container">
+    <nav class="crumbs" aria-label="パンくず" data-pagefind-ignore>
+      <a href={href('/')}>ツール</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/`)}>{label(cat.name)}</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/#${sub.id}`)}>{label(sub.name)}</a>
+    </nav>
 
-  <article class="detail" data-cat={cat.id}>
-    <header class="head">
-      <div class="titlebar">
-        <EntryIcon entry={entry} size={64} eager />
-        <h1 data-pagefind-meta="title">{displayName(entry)}{nameSub && <small>{nameSub}</small>}</h1>
+    <header class="head" data-cat={cat.id}>
+      <div class="head-main">
+        <EntryIcon entry={entry} size={76} eager transitionName />
+        <div class="head-text">
+          <h1 data-pagefind-meta="title">{displayName(entry)}{nameSub && <span class="h1-en" lang="en">{nameSub}</span>}</h1>
+          <p class="lead">{d.summary.ja}</p>
+          {d.summary.en && <p class="lead-en" lang="en">{d.summary.en}</p>}
+          <p class="chips" data-pagefind-ignore>
+            <a class="chip chip-cat" href={href(`/c/${cat.id}/`)}>{label(cat.name)} › {label(sub.name)}</a>
+            {d.security?.caution && <span class="chip chip-warn">要許可ツール</span>}
+            {d.tags.map((t) => <a class="chip" href={href(`/?tag=${t}`)}>{tagLabel(t)}</a>)}
+          </p>
+        </div>
       </div>
-      <p class="chips">
-        <a class="chip chip-cat" href={href(`/c/${cat.id}/`)}>{label(cat.name)} › {label(sub.name)}</a>
-        {d.tags.map((t) => <a class="chip" href={href(`/?tag=${t}`)}>{tagLabel(t)}</a>)}
-      </p>
-      {d.aliases.length > 0 && <p class="aliases muted">別名: {d.aliases.join('、')}</p>}
+      {links.length > 0 && (
+        <div class="actions" data-pagefind-ignore>
+          {links.map((l, i) => (
+            <a class:list={['btn', { 'btn-primary': i === 0 }]} href={l.href} rel="noopener" target="_blank">
+              <Icon name={l.icon} />{l.label}<Icon name="arrow-up-right" size={14} class="ext" />
+            </a>
+          ))}
+        </div>
+      )}
     </header>
+
+    {stats.length > 0 && (
+      <dl class="stats" data-pagefind-ignore>
+        {stats.map((s) => (
+          <div class="stat">
+            <dt>{s.label}</dt>
+            <dd>
+              <span class="stat-v num">{s.value}</span>
+              <span class="stat-src">
+                {s.field ? (
+                  <>{s.field.url ? <a href={s.field.url} rel="noopener" target="_blank">{s.field.source}</a> : s.field.source}から {formatDateTime(s.field.fetchedAt)} に取得</>
+                ) : null}
+              </span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    )}
 
     {d.security?.caution && (
       <div class="caution" role="note">
-        <strong>⚠ 許可された環境・対象に対してのみ使用してください。</strong>
-        <span>このツールは攻撃にも転用できます。自分が管理する環境、または書面で許可を得た対象以外への使用は、不正アクセス禁止法などの法令に違反するおそれがあります。</span>
+        <Icon name="triangle-alert" size={20} />
+        <p><strong>許可された環境・対象に対してのみ使用してください。</strong>
+        このツールは攻撃にも転用できます。自分が管理する環境、または書面で許可を得た対象以外への使用は、不正アクセス禁止法などの法令に違反するおそれがあります。</p>
       </div>
     )}
+  </div>
 
-    <section class="summary">
-      <p>{d.summary.ja}</p>
-      {d.summary.en && <p class="en muted" lang="en">{d.summary.en}</p>}
+  {own.length > 0 && (
+    <section class="arch-section" id="architecture" aria-labelledby="architecture-h">
+      <div class="container">
+        <div class="section-head">
+          <h2 id="architecture-h">構成例</h2>
+          <p data-pagefind-ignore>{displayName(entry)} が実際のシステムのどこに入るか。ノードを選ぶとそのツールのページへ移動します。</p>
+        </div>
+        <div class="arch-list">
+          {own.map((ex) => <ArchDiagram example={ex} focus={entry.id} />)}
+        </div>
+      </div>
     </section>
+  )}
 
-    <div class="cols">
-      <section class="box">
-        <h2>基本情報</h2>
-        <dl>
-          {d.links.website && <><dt>公式サイト</dt><dd><a href={d.links.website} rel="noopener" target="_blank">{d.links.website.replace(/^https:\/\//, '')}</a></dd></>}
-          {d.links.repo && <><dt>リポジトリ</dt><dd><a href={d.links.repo} rel="noopener" target="_blank">{d.links.repo.replace(/^https:\/\//, '')}</a></dd></>}
-          {d.links.docs && <><dt>ドキュメント</dt><dd><a href={d.links.docs} rel="noopener" target="_blank">{d.links.docs.replace(/^https:\/\//, '')}</a></dd></>}
-          {d.platforms.length > 0 && <><dt>対応OS</dt><dd>{d.platforms.map(platformLabel).join(' / ')}</dd></>}
-          {d.languages.length > 0 && <><dt>対応言語</dt><dd>{d.languages.map(languageLabel).join(' / ')}</dd></>}
-        </dl>
-      </section>
-
-      <section class="box" data-pagefind-ignore>
-        <h2>メタ情報</h2>
-        {rows.length === 0 ? (
-          <p class="muted">自動取得できるメタ情報はまだありません。</p>
-        ) : (
-          <dl>
-            {rows.map((r) => (
-              <>
-                <dt>{r.label}</dt>
-                <dd>
-                  <span class="mono">{r.value}</span>
-                  <span class="src">
-                    {r.field ? (
-                      <>取得元: {r.field.url ? <a href={r.field.url} rel="noopener" target="_blank">{r.field.source}</a> : r.field.source} · {formatDateTime(r.field.fetchedAt)}</>
-                    ) : r.manual ? '手動入力' : null}
-                  </span>
-                </dd>
-              </>
-            ))}
-          </dl>
-        )}
-      </section>
+  <div class:list={['container body', { 'no-main': !hasCheatsheet }]}>
+    <div class="body-main">
+      {hasCheatsheet ? (
+        <section class="cheatsheet" id="cheatsheet" aria-labelledby="cheatsheet-h">
+          <div class="section-head"><h2 id="cheatsheet-h">チートシート</h2></div>
+          <div class="md"><Content /></div>
+        </section>
+      ) : null}
     </div>
 
-    {relKinds.length > 0 && (
-      <section class="box rel" data-pagefind-ignore>
-        <h2>関係</h2>
-        <dl>
+    <aside class="body-aside" data-pagefind-ignore>
+      {toc.length > 1 && (
+        <nav class="panel toc" aria-label="このページ">
+          <h2>このページ</h2>
+          <ul>
+            {toc.map((t) => (
+              <li>
+                <a href={`#${t.id}`}>{t.text}</a>
+                {t.id === 'cheatsheet' && cheatHeadings.length > 0 && (
+                  <ul>{cheatHeadings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+                )}
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      {relKinds.length > 0 && (
+        <section class="panel">
+          <h2>関係するツール</h2>
           {relKinds.map((k) => (
-            <>
-              <dt>{relationLabels[k]}</dt>
-              <dd class="relchips">
+            <div class="rel-group">
+              <h3>{relationLabels[k]}</h3>
+              <ul class="rel-list">
                 {rel[k].map((r) => (
-                  <a class="chip relchip" href={href(`/entries/${r.id}/`)}><EntryIcon entry={r} size={18} />{displayName(r)}</a>
+                  <li><a href={href(`/entries/${r.id}/`)}><EntryIcon entry={r} size={24} /><span>{displayName(r)}</span></a></li>
                 ))}
-              </dd>
-            </>
+              </ul>
+            </div>
           ))}
+        </section>
+      )}
+
+      <section class="panel">
+        <h2>基本情報</h2>
+        <dl class="facts">
+          {d.platforms.length > 0 && <><dt>対応 OS</dt><dd>{d.platforms.map(platformLabel).join('、')}</dd></>}
+          {d.languages.length > 0 && <><dt>対応言語</dt><dd>{d.languages.map(languageLabel).join('、')}</dd></>}
+          {d.aliases.length > 0 && <><dt>別名</dt><dd>{d.aliases.join('、')}</dd></>}
+          {d.links.repo && <><dt>リポジトリ</dt><dd><a href={d.links.repo} rel="noopener" target="_blank">{d.links.repo.replace(/^https:\/\/(github\.com\/)?/, '')}</a></dd></>}
         </dl>
       </section>
-    )}
+    </aside>
+  </div>
 
-    {hasCheatsheet && (
-      <section class="cheatsheet">
-        <h2>チートシート</h2>
-        <div class="md"><Content /></div>
-      </section>
-    )}
+  {featured.length > 0 && <KindSprite kinds={featured.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).map((n) => n.kind ?? 'service'))} />}
+  {featured.length > 0 && (
+    <section class="container featured" id="featured" aria-labelledby="featured-h" data-pagefind-ignore>
+      <div class="section-head">
+        <h2 id="featured-h">ほかの構成例での登場</h2>
+        <p>{featured.length} 件の構成例に {displayName(entry)} が出てきます。</p>
+      </div>
+      <ul class="featured-list">
+        {featured.slice(0, 8).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} highlight={entry.id} /></li>)}
+      </ul>
+      {featured.length > 8 && (
+        <details class="more-feat">
+          <summary>残り {featured.length - 8} 件を表示</summary>
+          <ul class="featured-list">
+            {featured.slice(8).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} highlight={entry.id} /></li>)}
+          </ul>
+        </details>
+      )}
+    </section>
+  )}
 
-    <p class="edit muted" data-pagefind-ignore>
-      データ: <code>src/content/entries/{entry.id}.md</code> — 修正はリポジトリへの PR でお願いします。
-    </p>
-  </article>
+  <p class="container edit" data-pagefind-ignore>
+    データ: <code>src/content/entries/{entry.id}.md</code>{own.length > 0 && <>、<code>src/content/architectures/{entry.id}.yaml</code></>}。修正はリポジトリへの PR で受け付けています。
+  </p>
 </Base>
 
 <script>
@@ -151,7 +221,7 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
         await navigator.clipboard.writeText(text.replace(/\n$/, ''));
         btn.textContent = 'コピーしました';
       } catch {
-        btn.textContent = 'コピー失敗';
+        btn.textContent = 'コピーできませんでした';
       }
       setTimeout(() => (btn.textContent = 'コピー'), 1500);
     });
@@ -163,59 +233,111 @@ const nameSub = d.name.ja && d.name.ja !== d.name.en ? d.name.en : null;
 </script>
 
 <style>
-  .crumbs { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
-  .crumbs a { color: var(--muted); }
-  .sep { margin: 0 6px; }
-  .titlebar { display: flex; align-items: center; gap: 16px; margin-bottom: 10px; }
-  .head h1 { margin: 0; font-size: clamp(26px, 4vw, 36px); display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; min-width: 0; }
-  .head h1 small { font-size: 16px; color: var(--muted); font-weight: 500; }
-  .relchip { color: var(--text); padding: 3px 9px 3px 4px; gap: 6px; font-size: 12.5px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
-  .aliases { font-size: 13px; margin: 0; }
+  .crumbs a { white-space: nowrap; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--faint); margin: 28px 0 20px; }
+  .crumbs a { color: var(--muted); text-decoration: none; }
+  .crumbs a:hover { color: var(--text); text-decoration: underline; }
+
+  .head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px 40px; flex-wrap: wrap; }
+  .head-main { display: flex; gap: 22px; align-items: flex-start; min-width: 0; flex: 1 1 560px; }
+  .head-text { min-width: 0; }
+  h1 { margin: 2px 0 8px; font-size: clamp(30px, 4.2vw, 44px); line-height: 1.15; letter-spacing: -0.01em; display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .h1-en { font-size: 17px; font-weight: 500; color: var(--muted); letter-spacing: 0; }
+  .lead { margin: 0 0 4px; font-size: 16.5px; max-width: 62ch; line-height: 1.8; }
+  .lead-en { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); max-width: 72ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+  .chips .chip-cat { white-space: normal; max-width: 100%; line-height: 1.35; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+  .actions :global(.ext) { opacity: .55; margin-left: -2px; }
+
+  .stats {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
+    margin: 28px 0 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+  }
+  .stat { padding: 14px 20px 14px 0; min-width: 0; }
+  .stat + .stat { padding-left: 20px; border-left: 1px solid var(--border); }
+  .stat dt { font-size: 12.5px; color: var(--muted); }
+  .stat dd { margin: 0; display: flex; flex-direction: column; min-width: 0; }
+  .stat-v { font-size: 19px; font-weight: 500; overflow-wrap: anywhere; line-height: 1.4; }
+  .stat-src { font-size: 11.5px; color: var(--faint); }
+  .stat-src a { color: inherit; }
+
   .caution {
-    margin: 18px 0; padding: 12px 16px; border-radius: var(--radius);
+    margin: 24px 0 0; padding: 14px 18px; border-radius: var(--r);
     background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-text);
-    display: flex; flex-direction: column; gap: 4px; font-size: 14px;
+    display: flex; gap: 12px; align-items: flex-start; font-size: 14px;
   }
-  .summary { font-size: 16px; margin: 18px 0; }
-  .summary p { margin: 0 0 6px; }
-  .summary .en { font-size: 14px; }
-  .cols { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
-  .box {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px 18px; box-shadow: var(--shadow);
-  }
-  .rel { margin-top: 16px; }
-  h2 { font-size: 15px; margin: 0 0 10px; letter-spacing: .04em; color: var(--muted); }
-  dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
-  dt { color: var(--muted); }
-  dd { margin: 0; min-width: 0; overflow-wrap: anywhere; display: flex; flex-direction: column; }
-  .src { font-size: 11.5px; color: var(--muted); }
-  .src a { color: var(--muted); }
-  .relchips { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-  .cheatsheet { margin-top: 28px; }
-  .cheatsheet h2 { font-size: 18px; color: var(--text); }
-  .md :global(h3) { font-size: 15px; margin: 20px 0 6px; }
-  .md :global(p) { margin: 4px 0 8px; }
-  .md :global(:not(pre) > code) { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.92em; }
-  .md :global(.pre-wrap) { position: relative; margin: 6px 0 14px; }
+  .caution p { margin: 0; }
+  .caution :global(svg) { flex: none; margin-top: 3px; }
+
+  .arch-section { margin-top: 56px; padding: 40px 0 48px; background: var(--surface-2); border-block: 1px solid var(--border); }
+  .arch-list { display: flex; flex-direction: column; gap: 48px; }
+
+  .body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; margin-top: 48px; align-items: start; }
+  .body-main { min-width: 0; }
+  .body.no-main { grid-template-columns: minmax(0, 1fr); }
+  .body.no-main .body-main { display: none; }
+  .body.no-main .body-aside { position: static; flex-direction: row; flex-wrap: wrap; align-items: flex-start; }
+  .body.no-main .panel { flex: 1 1 300px; }
+  .body.no-main .toc { display: none; }
+  .body-aside { position: sticky; top: calc(var(--header-h) + 20px); display: flex; flex-direction: column; gap: 14px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; }
+  .panel h2 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 10px; letter-spacing: 0.02em; }
+  .toc ul { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .toc ul ul { padding-left: 12px; margin: 2px 0 4px; border-left: 1px solid var(--border); }
+  .toc a { color: var(--text); text-decoration: none; display: block; padding: 2px 0; }
+  .toc ul ul a { color: var(--muted); font-size: 13px; }
+  .toc a:hover { color: var(--accent); }
+  .rel-group + .rel-group { margin-top: 12px; }
+  .rel-group h3 { font-size: 12px; font-weight: 500; color: var(--faint); margin: 0 0 6px; }
+  .rel-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .rel-list a { display: flex; align-items: center; gap: 10px; padding: 4px 6px; margin: 0 -6px; border-radius: 7px; color: var(--text); text-decoration: none; font-size: 14px; }
+  .rel-list a:hover { background: var(--surface-2); }
+  .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 13.5px; }
+  .facts dt { color: var(--muted); }
+  .facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+  .cheatsheet .section-head { border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+  .md { max-width: 80ch; }
+  .md :global(h3) { font-size: 16px; margin: 32px 0 8px; }
+  .md :global(h3:first-child) { margin-top: 8px; }
+  .md :global(h4) { font-size: 14.5px; margin: 20px 0 6px; }
+  .md :global(p) { margin: 6px 0 8px; }
+  .md :global(:not(pre) > code) { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 0.9em; }
+  .md :global(.pre-wrap) { position: relative; margin: 6px 0 16px; }
   .md :global(pre) {
-    margin: 0; padding: 12px 14px; padding-right: 92px; border-radius: 8px; overflow-x: auto;
-    background: var(--code-bg) !important; color: var(--code-text); font-size: 13px; line-height: 1.6;
+    margin: 0; padding: 14px 16px; padding-right: 96px; border-radius: var(--r); overflow-x: auto;
+    background: var(--code-bg) !important; color: var(--code-text); font-size: 13.5px; line-height: 1.65;
+    border: 1px solid color-mix(in srgb, var(--code-bg) 80%, #fff);
   }
   .md :global(.copy) {
-    position: absolute; top: 8px; right: 8px; font: inherit; font-size: 11.5px; cursor: pointer;
-    padding: 3px 8px; border-radius: 6px; border: 1px solid #3a4658; background: #243042; color: #e6edf3;
+    position: absolute; top: 9px; right: 9px; font: inherit; font-size: 12px; cursor: pointer;
+    padding: 3px 9px; border-radius: 6px; border: 1px solid #33445f; background: #1b2b45; color: #e4eaf3;
   }
-  .md :global(.copy:hover) { background: #2f3d54; }
-  .md :global(table) { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 14px; display: block; overflow-x: auto; }
-  .md :global(th), .md :global(td) { border: 1px solid var(--border); padding: 6px 10px; text-align: left; vertical-align: top; }
-  .md :global(th) { background: var(--surface-2); }
-  .edit { margin-top: 32px; font-size: 12px; }
+  .md :global(.copy:hover) { background: #263a5c; }
+  .md :global(table) { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 16px; display: block; overflow-x: auto; }
+  .md :global(th), .md :global(td) { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; }
+  .md :global(th) { background: var(--surface-2); font-weight: 500; }
+  .md :global(ul), .md :global(ol) { padding-left: 1.4em; }
+
+  .featured { margin-top: 64px; }
+  .featured-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); column-gap: 32px; }
+  .featured-list > li { border-bottom: 1px solid var(--border); }
+  .more-feat summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 12px 0; }
+  .edit { margin-top: 48px; font-size: 12.5px; color: var(--faint); }
+
+  @media (max-width: 980px) {
+    .body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .body-aside { position: static; order: -1; }
+    .toc { display: none; }
+  }
   @media (max-width: 640px) {
-    .titlebar { gap: 12px; }
-    .cols { grid-template-columns: 1fr; }
-    dl { grid-template-columns: 1fr; gap: 2px; }
-    dd { margin-bottom: 8px; }
+    .head-main { gap: 14px; flex-direction: column; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stat { padding: 12px 12px 12px 0; }
+    .stat + .stat { padding-left: 12px; }
+    .stat:nth-child(odd) { padding-left: 0; border-left: 0; }
+    .stat:nth-child(n + 3) { border-top: 1px solid var(--border); }
+    .arch-section { margin-top: 40px; padding: 28px 0 32px; }
   }
 </style>

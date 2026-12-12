@@ -1,0 +1,23 @@
+# markdownlint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: docs-repo
+    title: ドキュメントリポジトリの Markdown 品質ゲート
+    summary: 1 つの設定ファイルをエディタ拡張と markdownlint-cli2 の両方が読み、書式は markdownlint、日本語の文章表現は textlint と役割を分けて CI で検査してからサイトをビルドする。
+    nodes:
+      - { id: cfg, kind: config, label: .markdownlint.jsonc, note: ルール調整 }
+      - { id: vscode, ref: vscode, note: 拡張で即時表示, group: local }
+      - { id: mdl, ref: markdownlint, note: markdownlint-cli2 }
+      - { id: textlint, ref: textlint, note: 日本語の表現 }
+      - { id: gha, ref: github-actions, note: PR で検査 }
+      - { id: site, ref: mkdocs-material, note: サイト生成 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> vscode: 読む }
+      - { cfg -> mdl: 読む }
+      - { gha -> mdl: 書式 }
+      - { gha -> textlint: 文章 }
+      - { gha -> site: 合格後 }
+    points:
+      - 'MD013（行長）は日本語と相性が悪いので、最初に無効化するか緩めることが多い'
+      - 'markdownlint-cli2 --fix で見出し前後の空行などの機械的な違反はまとめて直せる'

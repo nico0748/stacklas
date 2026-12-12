@@ -1,0 +1,20 @@
+examples:
+  - id: vite-transformer
+    title: Vite の CSS 変換・圧縮を Lightning CSS に任せる
+    summary: ネストなど新しい構文で書いた CSS を、browserslist の対象ブラウザに合わせて Lightning CSS が下位変換・ベンダープレフィックス付与・圧縮する。
+    nodes:
+      - { id: src, kind: file, label: CSS ソース, note: ネスト・CSS Modules }
+      - { id: bl, kind: config, label: browserslist, note: 対象ブラウザ }
+      - { id: vite, ref: vite, note: css.transformer }
+      - { id: lcss, ref: lightningcss, note: 変換・圧縮 }
+      - { id: tw, ref: tailwindcss, note: v4 も内部で利用 }
+      - { id: dist, kind: file, label: dist/*.css }
+    edges:
+      - src -> vite
+      - { vite -> lcss: CSS }
+      - { bl -> lcss: targets }
+      - lcss -> dist
+      - tw --> lcss
+    points:
+      - autoprefixer・postcss-preset-env・cssnano をまとめて置き換えられる
+      - PostCSS のプラグイン資産は使えない。独自の変換が要るなら PostCSS を残す

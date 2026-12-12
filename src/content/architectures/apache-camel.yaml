@@ -1,0 +1,22 @@
+examples:
+  - id: file-to-events
+    title: 取引先ファイルを取り込んでイベント化する連携
+    summary: Spring Boot 上の Camel ルートが SFTP の CSV を定期取得し、行ごとに分割・変換して内容に応じて Kafka と基幹 API に振り分ける。失敗したメッセージはデッドレターに退避する。
+    nodes:
+      - { id: sftp, kind: storage, label: SFTP サーバー, note: 取引先の CSV }
+      - { id: camel, ref: apache-camel, note: ルート（YAML DSL）, group: app }
+      - { id: kafka, label: Apache Kafka, icon: si:apachekafka, note: 受注イベント }
+      - { id: erp, kind: api, label: 基幹システム, note: REST }
+      - { id: dlq, kind: queue, label: デッドレター, note: 再処理待ち }
+      - { id: prom, ref: prometheus, note: ルートのメトリクス }
+    groups:
+      - { id: app, label: Spring Boot アプリ }
+    edges:
+      - { sftp -> camel: ポーリング }
+      - { camel -> kafka: Split・変換 }
+      - { camel -> erp: 振り分け }
+      - { camel --> dlq: 失敗時 }
+      - camel --> prom
+    points:
+      - Split・Content-Based Router・Dead Letter Channel など EIP の部品を組み合わせて書ける
+      - 取り込み済みファイルの移動や冪等リポジトリで、二重取り込みを防ぐ

@@ -1,0 +1,28 @@
+examples:
+  - id: unified-cli
+    title: 1 つの CLI で開発からビルドまで
+    summary: vp が開発サーバー・Lint と整形・テスト・アプリとライブラリのビルドをそれぞれのツールに振り分ける。ローカルと CI で同じコマンドを使い、モノレポではタスク結果をキャッシュする。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: ci, ref: github-actions, note: 同じコマンド }
+      - { id: vp, ref: vite-plus, note: vp }
+      - { id: vite, ref: vite, note: dev / build }
+      - { id: oxlint, ref: oxlint, note: check }
+      - { id: oxfmt, ref: oxfmt, note: check }
+      - { id: vitest, ref: vitest, note: test }
+      - { id: tsdown, ref: tsdown, note: pack }
+      - { id: rolldown, ref: rolldown, note: バンドル }
+    edges:
+      - dev -> vp
+      - ci -> vp
+      - vp -> vite
+      - vp -> oxlint
+      - vp -> oxfmt
+      - vp -> vitest
+      - vp -> tsdown
+      - vite -> rolldown
+      - tsdown -> rolldown
+    points:
+      - 個々のツールの設定を 1 つの設定ファイルにまとめられ、ツールごとの設定ファイルが減る
+      - 既存の Vite プロジェクトは vp migrate で移行できる

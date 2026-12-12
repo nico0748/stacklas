@@ -1,0 +1,23 @@
+examples:
+  - id: api-websocket
+    title: Actix Web の REST API と WebSocket
+    summary: HttpServer が CPU コア数ぶんのワーカーを起動し、各ワーカーが同じ App を複製して処理する。共有状態は web::Data で持ち、DB は sqlx のコネクションプール経由で PostgreSQL に問い合わせる。
+    direction: down
+    nodes:
+      - { id: web, kind: browser, label: Web / モバイル }
+      - { id: lb, kind: loadbalancer, label: リバースプロキシ, note: TLS 終端 }
+      - { id: actix, ref: actix-web, note: ワーカー × コア数, group: svc }
+      - { id: pool, kind: database, label: sqlx Pool, note: web::Data, group: svc }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: セッション }
+    groups:
+      - { id: svc, label: API コンテナ }
+    edges:
+      - { web -> lb: HTTPS / WS }
+      - lb -> actix
+      - actix -> pool
+      - { pool -> db: SQL }
+      - actix --> redis
+    points:
+      - web::Data は Arc 共有。ワーカーごとに作り直したくない状態は HttpServer::new の外で作って渡す
+      - 同期的に重い処理は web::block などでワーカーのスレッドから外す

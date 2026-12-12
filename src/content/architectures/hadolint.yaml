@@ -1,0 +1,27 @@
+# Hadolint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dockerfile-gate
+    title: イメージをビルドする前に Dockerfile を検査
+    summary: CI の最初に Hadolint で Dockerfile を検査し、RUN 内のシェルは ShellCheck に回す。通ったらビルドして Trivy でイメージを走査し、レジストリへ push する。
+    direction: down
+    nodes:
+      - { id: df, kind: file, label: Dockerfile }
+      - { id: cfg, kind: config, label: .hadolint.yaml, note: 除外・信頼レジストリ }
+      - { id: ci, ref: github-actions, note: PR ごと }
+      - { id: hadolint, ref: hadolint, note: DL ルール }
+      - { id: sc, ref: shellcheck, note: RUN のシェル }
+      - { id: build, ref: docker, note: docker build }
+      - { id: trivy, ref: trivy, note: 脆弱性走査 }
+      - { id: reg, kind: registry, label: コンテナレジストリ }
+    edges:
+      - { df -> ci: push }
+      - { ci -> hadolint: 1. 静的検査 }
+      - { cfg -> hadolint: 設定 }
+      - { hadolint -> sc: SC ルール }
+      - { ci -> build: 2. ビルド }
+      - { build -> trivy: イメージ }
+      - { trivy -> reg: 3. push }
+    points:
+      - 'Hadolint は Dockerfile だけを見る。イメージの中身は Trivy 等で別に調べる'
+      - '個別の除外は行内の # hadolint ignore=DL3008 で理由と一緒に書く'
+      - '--failure-threshold で落とす重大度を決められる'

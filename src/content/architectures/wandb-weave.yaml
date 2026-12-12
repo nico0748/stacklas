@@ -1,0 +1,25 @@
+# W&B Weave の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: notebook-evaluation
+    title: LLM 関数をトレースしながら評価を回す
+    summary: アプリの関数に @weave.op を付けて呼び出しを記録し、ノートブックから Weave のデータセットとスコアラーで Evaluation を実行する。プロンプトやモデルを変えた版どうしのスコアとトレースを Weave の UI で並べて比較する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: nb, ref: jupyterlab, note: Evaluation 実行 }
+      - { id: ds, kind: dataset, label: 評価データセット }
+      - { id: fn, kind: function, label: 回答関数, note: "@weave.op" }
+      - { id: sdk, ref: openai-sdk }
+      - { id: llm, kind: llm, label: OpenAI API }
+      - { id: weave, ref: wandb-weave, note: W&B クラウド }
+    edges:
+      - dev -> nb
+      - { ds -> nb: 行 }
+      - { nb -> fn: 予測 }
+      - fn -> sdk
+      - { sdk -> llm: chat }
+      - { fn --> weave: トレース }
+      - { nb -> weave: スコア }
+    points:
+      - データセットや評価結果はバージョン付きで保存され、どの版で何点だったかを後から追える
+      - 同じ @weave.op をそのまま本番でも使えば、本番トレースと評価が同じ画面に並ぶ

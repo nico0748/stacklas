@@ -1,0 +1,24 @@
+examples:
+  - id: themed-spa
+    title: Bootstrap テーマを React で使う
+    summary: Bootstrap の Sass 変数を上書きした自社テーマを Sass でビルドし、マークアップは jQuery を使わない React Bootstrap のコンポーネントで書く。
+    nodes:
+      - { id: bs, ref: bootstrap, note: SCSS ソース }
+      - { id: theme, kind: file, label: custom.scss, note: 変数の上書き }
+      - { id: sass, ref: sass, note: コンパイル, group: build }
+      - { id: rb, ref: react-bootstrap, note: Modal・Navbar 等 }
+      - { id: app, ref: react, note: アプリ }
+      - { id: vite, ref: vite, note: バンドル, group: build }
+      - { id: browser, kind: browser, label: ブラウザ }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - { bs -> theme: "@import" }
+      - theme -> sass
+      - { sass -> vite: CSS }
+      - rb -> app
+      - { app -> vite: JSX }
+      - vite -> browser
+    points:
+      - React Bootstrap は CSS を同梱しないので、Bootstrap の CSS（またはテーマ）を別途読み込む
+      - Bootstrap 本体の JS（bootstrap.bundle.js）は読み込まない。DOM 操作が React とぶつかる

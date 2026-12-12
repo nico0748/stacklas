@@ -1,0 +1,43 @@
+examples:
+  - id: classic-web-app
+    title: Gunicorn + Celery の定番 Django 構成
+    summary: Nginx の背後で Gunicorn が Django を動かし、重い処理は Redis 経由で Celery ワーカーに渡す。運用データは Django 管理画面から編集する。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: 静的ファイル, group: vm }
+      - { id: gunicorn, label: Gunicorn, icon: si:gunicorn, note: WSGI, group: vm }
+      - { id: django, ref: django, note: ORM・管理画面, group: vm }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: ブローカー }
+      - { id: celery, label: Celery ワーカー, icon: si:celery, note: 非同期タスク }
+    groups:
+      - { id: vm, label: アプリサーバー }
+    edges:
+      - { user -> nginx: HTTPS }
+      - nginx -> gunicorn
+      - gunicorn -> django
+      - { django -> db: SQL }
+      - { django --> redis: タスク投入 }
+      - redis -> celery
+      - { celery -> db: SQL }
+    points:
+      - 静的ファイルは collectstatic で集め、Django ではなく Nginx や CDN から返す
+      - スキーマ変更は makemigrations / migrate でコードと一緒に管理する
+  - id: drf-api-backend
+    title: Django REST Framework で SPA とモバイルの API
+    summary: Django を API サーバーとして使い、React の SPA とモバイルアプリが同じ REST API を叩く。管理画面は社内向けにそのまま使う。
+    nodes:
+      - { id: spa, ref: react, note: SPA }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: django, ref: django, note: REST Framework }
+      - { id: admin, kind: user, label: 社内スタッフ }
+      - { id: db, ref: postgresql }
+    edges:
+      - { spa -> django: JSON }
+      - { mobile -> django: JSON }
+      - { admin -> django: 管理画面 }
+      - { django -> db: SQL }
+    points:
+      - SPA と別オリジンなら CORS と CSRF / トークン認証の方式を先に決める
+      - Serializer で入力検証とレスポンス整形をまとめて定義する

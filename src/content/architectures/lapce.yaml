@@ -1,0 +1,25 @@
+# Lapce の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: remote-proxy
+    title: リモートマシンのコードを手元の Lapce で編集
+    summary: UI は手元で GPU 描画し、ファイル操作・LSP・プラグインはリモート側で動くプロキシプロセスが担う。SSH や WSL の先でも手元と同じ感覚で編集できる。
+    nodes:
+      - { id: ui, ref: lapce, note: Floem UI, group: local }
+      - { id: proxy, kind: service, label: lapce-proxy, note: リモートで起動, group: remote }
+      - { id: fs, kind: files, label: ソースコード, group: remote }
+      - { id: ls, kind: service, label: 言語サーバー, note: rust-analyzer 等, group: remote }
+      - { id: plugin, kind: package, label: WASI プラグイン, note: LSP の導入など, group: remote }
+      - { id: git, ref: git, group: remote }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: remote, label: SSH / WSL の先 }
+    edges:
+      - { ui <-> proxy: SSH }
+      - { proxy <-> fs: 読み書き }
+      - { proxy <-> ls: LSP }
+      - { proxy -> plugin: 実行 }
+      - { proxy -> git: 差分 }
+    points:
+      - 重い処理がリモート側にあるので、手元の回線が細くても入力の反応は落ちにくい
+      - 言語サーバーは多くの場合プラグイン経由で入る。リモート側に同じものが要る
+      - 1.0 前なので、設定やプラグイン API は版によって変わることがある

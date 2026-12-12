@@ -1,0 +1,39 @@
+examples:
+  - id: mobile-app-analysis
+    title: モバイルアプリの通信解析
+    summary: エミュレータのプロキシを mitmproxy に向けて自前の CA を信頼させ、アプリと API の HTTPS 通信を復号して閲覧する。Python アドオンでリクエストを自動で書き換えて挙動を確かめる。
+    nodes:
+      - { id: android, label: Android エミュレータ, icon: si:android, note: CA 導入済み, group: lab }
+      - { id: mitm, ref: mitmproxy, note: mitmweb :8080, group: lab }
+      - { id: addon, ref: python, note: アドオン, group: lab }
+      - { id: flows, kind: file, label: flows ファイル, group: lab }
+      - { id: api, kind: api, label: 検証対象 API }
+    groups:
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - { android -> mitm: HTTPS }
+      - { mitm -> api: HTTPS }
+      - { addon -> mitm: 書き換え }
+      - { mitm -> flows: 保存 }
+    points:
+      - Android 7 以降のアプリはユーザー CA を信頼しない。システム CA に入れるか、デバッグビルドの network_security_config で許可する
+      - 証明書ピンニングがあると復号できないので、検証用ビルドで無効化してもらうのが確実
+  - id: e2e-replay
+    title: E2E テストでの外部 API リプレイ
+    summary: 一度だけ実 API との通信を mitmdump で記録し、以降の E2E テストでは記録済みレスポンスを返して外部依存なしで安定して実行する。
+    nodes:
+      - { id: pw, ref: playwright, note: テスト, group: ci }
+      - { id: browser, kind: browser, label: Chromium, group: ci }
+      - { id: mitm, ref: mitmproxy, note: mitmdump, group: ci }
+      - { id: flows, kind: file, label: 記録済み flows, group: ci }
+      - { id: api, kind: api, label: 外部 API }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { pw -> browser: CDP }
+      - { browser -> mitm: プロキシ }
+      - { flows -> mitm: リプレイ }
+      - { mitm --> api: 記録時のみ }
+    points:
+      - --server-replay で記録済みの応答を返し、一致しないリクエストは --server-replay-extra で扱いを決める
+      - タイムスタンプやトークンなど毎回変わるパラメータは照合から外す

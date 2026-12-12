@@ -1,0 +1,26 @@
+examples:
+  - id: compile-and-serve
+    title: プログラムを最適化してから本番で使う
+    summary: シグネチャとモジュールで書いたプログラムを、学習データと評価指標を使ってオプティマイザがコンパイルし、最適化済みのプロンプトと少数例を JSON に保存して API から読み込む。
+    direction: down
+    nodes:
+      - { id: data, kind: dataset, label: 学習・検証データ, group: dev }
+      - { id: metric, kind: test, label: 評価指標, note: Python 関数, group: dev }
+      - { id: opt, ref: dspy, label: オプティマイザ, note: MIPROv2 / GEPA, group: dev }
+      - { id: prog, ref: dspy, label: DSPy プログラム, note: Signature + Module }
+      - { id: lm, kind: llm, label: LM }
+      - { id: saved, kind: file, label: 最適化済み JSON }
+      - { id: api, ref: fastapi, note: 推論 API }
+    groups:
+      - { id: dev, label: 最適化（オフライン） }
+    edges:
+      - data -> opt
+      - metric -> opt
+      - { opt -> prog: 試行 }
+      - prog <-> lm
+      - { opt -> saved: save() }
+      - { saved -> api: load() }
+      - api --> lm
+    points:
+      - 最適化は LM 呼び出しが大量に走る。少量のデータとキャッシュで試してから本番データで回す
+      - 評価指標の質が最適化結果の上限になる。まず指標と検証セットを固める

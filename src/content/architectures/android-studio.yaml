@@ -1,0 +1,27 @@
+examples:
+  - id: android-dev-loop
+    title: Android アプリの開発ループ
+    summary: Android Studio で Kotlin / Compose を書き、プレビューで画面を確認しながら Gradle でビルドする。成果物はエミュレータや実機に adb で入れ、リリース時は署名済み AAB を Play Console に上げる。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: as, ref: android-studio, group: pc }
+      - { id: compose, ref: jetpack-compose, note: "@Preview", group: pc }
+      - { id: gradle, ref: gradle, note: AGP, group: pc }
+      - { id: aab, kind: artifact, label: APK / AAB, group: pc }
+      - { id: emu, label: Android Emulator, icon: si:android, group: pc }
+      - { id: device, kind: mobile, label: 実機, note: USB / Wi-Fi }
+      - { id: play, label: Play Console, icon: si:googleplay }
+    groups:
+      - { id: pc, label: 開発 PC }
+    edges:
+      - dev -> as
+      - { as --> compose: プレビュー }
+      - { as -> gradle: ビルド }
+      - gradle -> aab
+      - { aab -> emu: adb }
+      - { aab -> device: adb }
+      - { aab --> play: 署名済み AAB }
+    points:
+      - CI では Android Studio は不要で、同じ ./gradlew タスクを実行する
+      - アプリ署名鍵は Play App Signing に預け、手元ではアップロード鍵だけを管理する

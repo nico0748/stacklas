@@ -1,0 +1,26 @@
+examples:
+  - id: multi-modal-api
+    title: 社内向けのマルチモーダル推論 API
+    summary: LocalAI を GPU サーバーで動かし、チャット・埋め込み・音声認識・画像生成を 1 つの OpenAI 互換 API として提供する。リクエストのモデル名に応じて llama.cpp や whisper などのバックエンドに振り分ける。
+    direction: down
+    nodes:
+      - { id: app, kind: service, label: 社内アプリ, note: OpenAI SDK }
+      - { id: rag, ref: langchain, note: RAG }
+      - { id: lai, ref: localai, note: OpenAI 互換 API, group: gpu }
+      - { id: llama, ref: llama-cpp, note: チャット・埋め込み, group: gpu }
+      - { id: whisper, kind: model, label: whisper, note: 音声認識, group: gpu }
+      - { id: diff, kind: image, label: 画像生成, note: diffusers, group: gpu }
+      - { id: models, kind: storage, label: モデル置き場, note: ギャラリー, group: gpu }
+    groups:
+      - { id: gpu, label: GPU サーバー }
+    edges:
+      - { app -> lai: /v1/chat }
+      - { rag -> lai: /v1/embeddings }
+      - lai -> llama
+      - lai -> whisper
+      - lai -> diff
+      - models --> lai
+    points:
+      - クライアントは base URL を差し替えるだけで、OpenAI 向けのコードをそのまま使える
+      - モデルごとの設定（バックエンド・コンテキスト長など）は YAML で定義し、ギャラリーから導入できる
+      - 既定では認証がないため、API キーを設定してから社内ネットワークに公開する

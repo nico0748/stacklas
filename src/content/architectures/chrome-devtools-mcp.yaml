@@ -1,0 +1,27 @@
+examples:
+  - id: perf-debug
+    title: エージェントに表示速度の問題を調べさせる
+    summary: エージェントが Chrome DevTools MCP 経由で Chrome を起動し、開発中のページのパフォーマンストレースやコンソール・通信を記録して、改善点を挙げてコードを直す。
+    direction: down
+    nodes:
+      - { id: agent, ref: gemini-cli, note: Claude Code 等, group: pc }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: mcp, ref: chrome-devtools-mcp, note: stdio, group: pc }
+      - { id: pptr, label: Puppeteer, icon: si:puppeteer, group: pc }
+      - { id: chrome, label: Chrome, icon: si:googlechrome, note: 専用プロファイル, group: pc }
+      - { id: app, ref: nextjs, label: 開発サーバー, group: pc }
+      - { id: trace, kind: chart, label: トレース, note: LCP・通信・ログ, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - agent <-> llm
+      - { agent -> mcp: ツール呼出 }
+      - mcp -> pptr
+      - { pptr -> chrome: CDP }
+      - { chrome -> app: HTTP }
+      - chrome --> trace
+      - { trace --> agent: 分析結果 }
+    points:
+      - ブラウザの中身はすべてエージェントに見える。ログイン済みの普段のプロファイルにはつながない
+      - 使用統計の送信が既定で有効。不要なら --no-usage-statistics を付ける
+      - 操作の確認だけなら Playwright MCP、性能や通信の調査ならこちらと使い分ける

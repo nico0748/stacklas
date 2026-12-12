@@ -1,0 +1,28 @@
+examples:
+  - id: support-handoff
+    title: 問い合わせを担当エージェントへ振り分ける
+    summary: 受付エージェントが問い合わせ内容を判断して請求・技術の担当エージェントへハンドオフし、解決できないものは人のオペレーターに引き継ぐ。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 顧客 }
+      - { id: ag2, ref: ag2, note: オーケストレーション }
+      - { id: triage, kind: agent, label: 受付エージェント, group: team }
+      - { id: billing, kind: agent, label: 請求担当, group: team }
+      - { id: tech, kind: agent, label: 技術サポート, group: team }
+      - { id: db, ref: postgresql, note: 注文・契約 }
+      - { id: human, kind: user, label: オペレーター, note: エスカレーション }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: team, label: エージェント群 }
+    edges:
+      - { user -> ag2: 問い合わせ }
+      - ag2 -> triage
+      - { triage -> billing: ハンドオフ }
+      - { triage -> tech: ハンドオフ }
+      - { billing -> db: ツール }
+      - { tech --> human: 引き継ぎ }
+      - ag2 <-> llm
+    points:
+      - 顧客 ID などの共有コンテキストを持たせ、担当が替わっても聞き直さないようにする
+      - 最大ターン数や終了条件を決めておかないと、エージェント間で往復し続ける
+      - v1.0 は旧 API と非互換。既存の AutoGen 0.2 系コードは ag2-classic に固定する

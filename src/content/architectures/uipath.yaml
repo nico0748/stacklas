@@ -1,0 +1,26 @@
+examples:
+  - id: invoice-unattended
+    title: 請求書処理を無人ロボットで回す
+    summary: Studio で作ったワークフローを Orchestrator に公開し、VM 上の Unattended ロボットがメールの請求書を読み取って基幹システムへ画面入力する。処理単位はキューで管理する。
+    nodes:
+      - { id: studio, kind: developer, label: UiPath Studio, note: ワークフロー開発 }
+      - { id: orch, ref: uipath, note: Orchestrator, group: cloud }
+      - { id: queue, kind: queue, label: キュー, note: 1 件 = 1 請求書, group: cloud }
+      - { id: robot, kind: worker, label: Unattended ロボット, note: 無人実行, group: vm }
+      - { id: mail, kind: email, label: 請求書メール, note: PDF 添付 }
+      - { id: sap, label: SAP GUI, icon: si:sap, note: 画面入力 }
+      - { id: excel, kind: file, label: 処理結果 Excel }
+    groups:
+      - { id: cloud, label: Automation Cloud }
+      - { id: vm, label: 社内 Windows VM }
+    edges:
+      - { studio -> orch: パッケージ公開 }
+      - { orch -> robot: ジョブ起動 }
+      - { mail -> robot: 添付 PDF }
+      - { robot <-> queue: 取得・結果 }
+      - { robot -> sap: UI 操作 }
+      - robot --> excel
+    points:
+      - 取り込み（Dispatcher）と処理（Performer）を分け、キューで 1 件ずつ再試行できるようにする
+      - 画面の変更でセレクタが壊れやすい。API があるシステムは API 呼び出しを優先する
+      - ログイン情報はワークフローに書かず Orchestrator の Assets / 資格情報で渡す

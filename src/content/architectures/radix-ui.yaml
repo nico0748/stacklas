@@ -1,0 +1,23 @@
+examples:
+  - id: shadcn-stack
+    title: shadcn/ui の土台としての Radix
+    summary: shadcn/ui の CLI がコンポーネントのソースをリポジトリにコピーし、その中で Radix Primitives がアクセシビリティと操作を、Tailwind CSS が見た目を担う。
+    direction: down
+    nodes:
+      - { id: shadcn, ref: shadcn-ui, note: CLI }
+      - { id: ui, kind: code, label: components/ui, note: コピーされた実装, group: app }
+      - { id: radix, ref: radix-ui, note: Primitives, group: app }
+      - { id: tw, ref: tailwindcss, note: クラスで装飾, group: app }
+      - { id: next, ref: nextjs, note: アプリ本体, group: app }
+      - { id: user, kind: browser, label: ブラウザ }
+    groups:
+      - { id: app, label: アプリのリポジトリ }
+    edges:
+      - { shadcn -> ui: add }
+      - { ui -> radix: 振る舞い }
+      - { ui -> tw: className }
+      - { next -> ui: import }
+      - { next -> user: HTML / CSS }
+    points:
+      - Radix はスタイルを持たないので、data-state 属性を CSS で拾って開閉状態を装飾する
+      - コピーしたコードは自分の管理物。Radix の更新は依存パッケージ側で上げる

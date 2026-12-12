@@ -1,0 +1,25 @@
+examples:
+  - id: read-the-docs
+    title: Material for MkDocs のドキュメントを Read the Docs で公開
+    summary: Markdown とソースの docstring からドキュメントを作り、push のたびに Read the Docs がブランチ・タグ別のバージョンをビルドして公開する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: md, kind: files, label: docs/*.md, group: repo }
+      - { id: py, ref: python, note: docstring, group: repo }
+      - { id: rtdb, label: Read the Docs, icon: si:readthedocs, note: .readthedocs.yaml, group: rtd }
+      - { id: mkdocs, ref: mkdocs-material, note: mkdocs build, group: rtd }
+      - { id: site, kind: cdn, label: ドキュメントサイト, note: バージョン別 }
+    groups:
+      - { id: repo, label: GitHub リポジトリ }
+      - { id: rtd, label: Read the Docs }
+    edges:
+      - { dev -> md: push }
+      - { md -> rtdb: Webhook }
+      - rtdb -> mkdocs
+      - { py --> mkdocs: mkdocstrings }
+      - mkdocs -> site
+    points:
+      - 検索はビルド時に作る索引をブラウザで引く方式で、サーバーは要らない
+      - mkdocs build --strict にするとリンク切れや警告でビルドを止められる
+      - 2027 年 5 月に EOL 予定。新規なら後継の Zensical も検討する

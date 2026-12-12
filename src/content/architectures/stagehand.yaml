@@ -1,0 +1,22 @@
+examples:
+  - id: browser-extraction
+    title: クラウドブラウザで定期的にデータ収集
+    summary: 定期ジョブが Stagehand でクラウドのブラウザを操作し、安定した手順は通常のコード、変わりやすい画面操作は act()、データ取得は extract() でスキーマどおりに抜き出して DB に保存する。
+    direction: down
+    nodes:
+      - { id: cron, kind: scheduler, label: 定期ジョブ, note: cron / CI }
+      - { id: sh, ref: stagehand, note: act・extract・observe }
+      - { id: llm, kind: llm, label: LLM API, note: 操作の解釈 }
+      - { id: bb, kind: cloud, label: Browserbase, note: リモート Chromium }
+      - { id: site, kind: internet, label: 対象 Web サイト, note: 利用許諾あり }
+      - { id: db, ref: postgresql, note: 抽出結果 }
+    edges:
+      - cron -> sh
+      - sh <-> llm
+      - { sh -> bb: CDP }
+      - bb -> site
+      - { sh -> db: 構造化データ }
+    points:
+      - observe() で得たセレクタや操作をキャッシュすると、毎回 LLM を呼ばずに済み安く速くなる
+      - ローカルの Chrome でも動くので、開発はローカル、本番はクラウドブラウザと分けやすい
+      - 規約で自動取得が禁止されたサイトには使わない

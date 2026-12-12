@@ -1,0 +1,24 @@
+# dotenv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: local-env-vs-prod
+    title: ローカルは .env、本番は実行基盤の環境変数
+    summary: 開発者は .env.example を元にローカルの .env を作り、dotenv がアプリ起動時に process.env へ読み込む。本番には .env を置かず、実行基盤がシークレットストアの値を環境変数として渡す。
+    direction: down
+    nodes:
+      - { id: ex, kind: file, label: .env.example, note: コミットする }
+      - { id: env, kind: file, label: .env, note: gitignore, group: pc }
+      - { id: dotenv, ref: dotenv, note: config(), group: pc }
+      - { id: app, ref: express, note: ローカル, group: pc }
+      - { id: store, ref: aws-secrets-manager, group: prod }
+      - { id: run, kind: container, label: 本番コンテナ, note: 環境変数, group: prod }
+    groups:
+      - { id: pc, label: 開発者 PC }
+      - { id: prod, label: 本番環境 }
+    edges:
+      - { ex --> env: コピー }
+      - env -> dotenv
+      - { dotenv -> app: process.env }
+      - { store -> run: 起動時に注入 }
+    points:
+      - dotenv は既に設定された環境変数を上書きしないので、本番の値が .env に負けない
+      - 新しい変数を足したら .env.example も更新し、必須の変数は起動時に検証する

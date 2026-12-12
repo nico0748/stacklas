@@ -1,0 +1,41 @@
+examples:
+  - id: agent-serving
+    title: エージェント向けのマルチターン推論サーバー
+    summary: 同じシステムプロンプトや会話履歴を何度も送るエージェントのリクエストを SGLang で受け、RadixAttention で共通プレフィックスの KV キャッシュを再利用して高スループットで返す。
+    nodes:
+      - { id: agents, kind: agent, label: エージェント群, note: 共通プロンプト }
+      - { id: gw, ref: litellm, note: ゲートウェイ }
+      - { id: sgl, ref: sglang, note: TP=8, group: gpu }
+      - { id: cache, kind: cache, label: Radix KV キャッシュ, note: プレフィックス共有, group: gpu }
+      - { id: hub, ref: huggingface-hub, note: 重み }
+    groups:
+      - { id: gpu, label: GPU ノード }
+    edges:
+      - { agents -> gw: OpenAI 互換 }
+      - gw -> sgl
+      - sgl <-> cache
+      - { hub --> sgl: 起動時 }
+    points:
+      - プロンプトの先頭を固定し可変部分を後ろに置くと、キャッシュのヒット率が上がる
+      - JSON スキーマなどの構造化出力もサーバー側で制約できる
+  - id: pd-disaggregation
+    title: Prefill と Decode を分離した大規模構成
+    summary: ルーターが Prefill 用と Decode 用のサーバー群にリクエストを振り分け、Prefill で作った KV キャッシュを高速ネットワークで Decode 側へ転送する。
+    nodes:
+      - { id: apps, kind: users, label: アプリ }
+      - { id: router, ref: sglang, label: SGLang Router, note: キャッシュ考慮 }
+      - { id: prefill, ref: sglang, label: Prefill サーバー, group: cluster }
+      - { id: decode, ref: sglang, label: Decode サーバー, group: cluster }
+      - { id: k8s, ref: kubernetes, note: 配置・スケール }
+    groups:
+      - { id: cluster, label: GPU クラスタ }
+    edges:
+      - { apps -> router: HTTP }
+      - router -> prefill
+      - router -> decode
+      - { prefill -> decode: KV 転送 }
+      - k8s --> prefill
+      - k8s --> decode
+    points:
+      - 長い入力の処理が生成中のリクエストを止めないので、トークン間レイテンシが安定する
+      - KV 転送は RDMA などの高速インターコネクト前提。帯域が足りないと逆効果になる

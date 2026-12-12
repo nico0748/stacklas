@@ -1,0 +1,41 @@
+examples:
+  - id: backend-tool-use
+    title: バックエンドから Claude を呼び、ツール使用で DB を引く
+    summary: API サーバーが SDK で Messages API を呼び、Claude が返した tool_use をアプリ側で実行して結果を返すループを回し、最終回答をブラウザへストリーミングする。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: app, ref: fastapi, note: API サーバー, group: be }
+      - { id: sdk, ref: anthropic-sdk, note: ツール使用ループ, group: be }
+      - { id: db, ref: postgresql, note: ツールの実体 }
+      - { id: api, label: Claude API, icon: si:anthropic }
+      - { id: bedrock, kind: cloud, label: Amazon Bedrock, note: 代替の経路 }
+    groups:
+      - { id: be, label: バックエンド }
+    edges:
+      - { browser -> app: HTTP }
+      - app -> sdk
+      - { sdk <-> api: Messages }
+      - { sdk --> bedrock: 別クライアント }
+      - { app -> db: ツール実行 }
+      - { app --> browser: SSE }
+    points:
+      - API キーはサーバー側だけに置き、ブラウザから直接呼ばない
+      - tool_use を実行して tool_result を返すループは、回数上限を決めて暴走を防ぐ
+      - リトライは内蔵。タイムアウトと max_retries は用途に合わせて明示する
+  - id: batch-classify
+    title: Message Batches で大量データを夜間に分類
+    summary: 夜間ジョブが未処理レコードをまとめてバッチ投入し、完了後に結果を取得して custom_id で元データに書き戻す。
+    nodes:
+      - { id: cron, kind: scheduler, label: 夜間ジョブ }
+      - { id: db, ref: postgresql, note: 問い合わせ等 }
+      - { id: sdk, ref: anthropic-sdk, note: Batches }
+      - { id: api, label: Claude API, icon: si:anthropic }
+    edges:
+      - { cron -> sdk: 起動 }
+      - { db -> sdk: 未処理行 }
+      - { sdk -> api: バッチ投入 }
+      - { api --> sdk: 結果 }
+      - { sdk -> db: 書き戻し }
+    points:
+      - 即時性が要らない処理は Batches で非同期にすると単価が下がる
+      - 共通のシステムプロンプトはプロンプトキャッシュの対象にしてさらに節約する

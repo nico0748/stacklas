@@ -1,0 +1,37 @@
+examples:
+  - id: embedded-prototype
+    title: ノートブックで RAG を試作する
+    summary: PersistentClient でローカルディレクトリに保存し、Chroma 内蔵の埋め込み関数で文書をベクトル化して、メタデータフィルタ付きで検索する。
+    nodes:
+      - { id: nb, ref: jupyterlab, group: pc }
+      - { id: chroma, ref: chroma, note: PersistentClient, group: pc }
+      - { id: emb, kind: model, label: 埋め込み関数, note: 既定はローカル, group: pc }
+      - { id: dir, kind: storage, label: ./chroma_data, group: pc }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { nb -> chroma: add / query }
+      - chroma -> emb
+      - chroma -> dir
+      - { nb -> llm: 文脈+質問 }
+    points:
+      - コレクション作成時の埋め込み関数を後から変えると検索が壊れる。モデルを固定する
+  - id: client-server
+    title: サーバーモードで複数アプリから使う
+    summary: Chroma を Docker でサーバーとして動かし、取り込みジョブとアプリが HttpClient で同じコレクションを読み書きする。運用を任せるなら Chroma Cloud に置き換える。
+    nodes:
+      - { id: ingest, kind: worker, label: 取り込みジョブ }
+      - { id: app, ref: langchain, note: RAG アプリ }
+      - { id: chroma, ref: chroma, note: ":8000", group: docker }
+      - { id: vol, kind: storage, label: 永続ボリューム, group: docker }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: docker, label: Docker }
+    edges:
+      - { ingest -> chroma: upsert }
+      - { app -> chroma: query }
+      - chroma -> vol
+      - app -> llm
+    points:
+      - サーバーには認証がない構成もあるので、ネットワークで閉じるか認証を設定する

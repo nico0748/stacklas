@@ -1,0 +1,22 @@
+examples:
+  - id: fullstack-monolith
+    title: AdonisJS のフルスタックモノリス
+    summary: ルーター・コントローラー・Lucid ORM・認証・バリデーションを AdonisJS の公式パッケージで揃えた構成。画面は Edge テンプレートか Inertia で返し、セッションは Redis、ファイルは S3 に置く。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: adonis, ref: adonisjs, note: コントローラー }
+      - { id: lucid, kind: database, label: Lucid ORM, note: マイグレーション }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: セッション・キャッシュ }
+      - { id: s3, label: Amazon S3, kind: bucket, note: Drive }
+      - { id: mail, kind: email, label: SMTP / メール API, note: Mail }
+    edges:
+      - { user -> adonis: HTTPS }
+      - adonis -> lucid
+      - { lucid -> db: SQL }
+      - adonis --> redis
+      - adonis --> s3
+      - adonis --> mail
+    points:
+      - VineJS のバリデーターで受けた値だけを Lucid に渡すのが基本の流れ
+      - node ace で生成・マイグレーションを回す Laravel に近い開発体験

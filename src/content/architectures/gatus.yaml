@@ -1,0 +1,26 @@
+examples:
+  - id: in-cluster-health
+    title: クラスタ内からの内部エンドポイント監視
+    summary: Git 管理の設定を ConfigMap として Gatus に渡し、社内 API・DB・DNS・公開サイトの証明書をクラスタ内部からチェックする。条件を満たさなければ PagerDuty に通知する。
+    nodes:
+      - { id: repo, kind: repo, label: config.yaml, note: Git 管理 }
+      - { id: gatus, ref: gatus, note: Pod, group: cluster }
+      - { id: api, kind: api, label: 社内 API, note: /health, group: cluster }
+      - { id: db, ref: postgresql, note: TCP 疎通, group: cluster }
+      - { id: dns, kind: dns, label: DNS, note: レコード確認 }
+      - { id: site, kind: cdn, label: 公開サイト, note: 証明書期限 }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: devs, kind: users, label: 開発者 }
+    groups:
+      - { id: cluster, label: Kubernetes クラスタ }
+    edges:
+      - { repo -> gatus: ConfigMap }
+      - { gatus -> api: HTTP }
+      - { gatus -> db: TCP }
+      - { gatus -> dns: DNS }
+      - { gatus -> site: HTTPS }
+      - { gatus -> pd: アラート }
+      - { devs -> gatus: 状態ページ }
+    points:
+      - 条件は "[STATUS] == 200" や "[CERTIFICATE_EXPIRATION] > 48h" のように式で書く
+      - 既定のストレージはメモリで再起動すると履歴が消える。残すなら SQLite か PostgreSQL を指定

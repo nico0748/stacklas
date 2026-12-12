@@ -1,0 +1,28 @@
+examples:
+  - id: event-etl
+    title: ファイル到着をきっかけにしたサーバーレス ETL
+    summary: Cloud Storage へのファイル到着を Eventarc が拾って Workflows を起動し、Cloud Run の変換 API、BigQuery へのロード、外部 SaaS への通知を順に呼ぶ。夜間の再集計は Cloud Scheduler から起動する。
+    direction: down
+    nodes:
+      - { id: gcs, label: Cloud Storage, icon: si:googlecloudstorage, note: ファイル到着, group: gcp }
+      - { id: eventarc, kind: event, label: Eventarc, group: gcp }
+      - { id: sched, kind: scheduler, label: Cloud Scheduler, note: 夜間, group: gcp }
+      - { id: wf, ref: google-cloud-workflows, note: YAML 定義, group: gcp }
+      - { id: run, label: Cloud Run, icon: devicon:cloudrun/cloudrun-original.svg, note: 変換 API, group: gcp }
+      - { id: bq, label: BigQuery, icon: si:googlebigquery, note: ロード・集計, group: gcp }
+      - { id: sm, ref: google-secret-manager, note: API キー, group: gcp }
+      - { id: saas, kind: api, label: 外部 SaaS API, note: 完了通知 }
+    groups:
+      - { id: gcp, label: Google Cloud プロジェクト }
+    edges:
+      - { gcs -> eventarc: finalize }
+      - { eventarc -> wf: 実行開始 }
+      - { sched --> wf: 定期実行 }
+      - { wf -> run: OIDC }
+      - { wf -> bq: コネクタ }
+      - { wf --> sm: 取得 }
+      - { wf -> saas: HTTP }
+    points:
+      - Workflows 自体は計算をしない。重い処理は Cloud Run などに任せ、呼び出し順と再試行だけを書く
+      - コネクタは BigQuery ジョブなどの長時間処理の完了を自動で待ってくれる
+      - 変数や応答のサイズに上限があるので、大きなデータは GCS に置いてパスだけを受け渡す

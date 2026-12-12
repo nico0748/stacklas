@@ -1,0 +1,44 @@
+# TruffleHog の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: org-audit
+    title: 自組織の資産を横断して漏えいを棚卸し
+    summary: 自組織の GitHub・コンテナイメージ・S3 を TruffleHog で走査し、見つかった認証情報を各サービスの API で検証して、有効なものから失効させる。
+    nodes:
+      - { id: gh, label: 自組織の GitHub, icon: si:github, note: 全履歴, group: own }
+      - { id: images, kind: registry, label: コンテナイメージ, group: own }
+      - { id: s3, kind: bucket, label: S3 バケット, group: own }
+      - { id: th, ref: trufflehog, note: 検出・検証 }
+      - { id: api, kind: api, label: 各サービス API, note: 有効性確認 }
+      - { id: report, kind: report, label: JSON 結果, note: verified 優先 }
+      - { id: sec, kind: user, label: セキュリティ担当, note: 失効・再発行 }
+    groups:
+      - { id: own, label: 許可された調査範囲 }
+    edges:
+      - gh -> th
+      - images -> th
+      - s3 -> th
+      - { th -> api: 検証 }
+      - { th -> report: --json }
+      - report -> sec
+    points:
+      - 検証は実際に API へ認証を試みるため、自組織の資産で承認を得てから実行する
+      - verified は即失効。unknown も検証できなかっただけなので目視で確認する
+  - id: ci-diff
+    title: プルリクエストの差分だけを CI で検査
+    summary: GitHub Actions でベースブランチからの差分コミットだけを TruffleHog で走査し、有効な認証情報が見つかったらジョブを失敗させてマージを止める。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, label: GitHub, icon: si:github, note: プルリクエスト }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: th, ref: trufflehog, note: --since-commit, group: ci }
+      - { id: result, kind: alert, label: チェック失敗, note: マージ不可 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> repo: push }
+      - repo -> gha
+      - gha -> th
+      - { th -> result: --fail }
+    points:
+      - 差分だけを見るので速く、既存リポジトリにも導入しやすい
+      - チェックアウトは fetch-depth 0 にして比較元のコミットを取得しておく

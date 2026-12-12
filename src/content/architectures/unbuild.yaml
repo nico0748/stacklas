@@ -1,0 +1,25 @@
+examples:
+  - id: nuxt-module-stub
+    title: Nuxt モジュールのビルドとスタブ開発
+    summary: unbuild がモジュール本体を Rollup でバンドルし、runtime ディレクトリは mkdist でファイル単位に変換する。開発中は --stub で dist をソースへのリダイレクトにし、playground で再ビルドなしに確認する。
+    nodes:
+      - { id: src, kind: code, label: src/module.ts }
+      - { id: runtime, kind: files, label: src/runtime/ }
+      - { id: unbuild, ref: unbuild, note: build.config.ts }
+      - { id: rollup, ref: rollup, note: バンドル }
+      - { id: mkdist, kind: build, label: mkdist, note: ファイル単位 }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: play, ref: nuxt, note: playground }
+      - { id: npm, ref: npm }
+    edges:
+      - src -> unbuild
+      - runtime -> unbuild
+      - unbuild -> rollup
+      - unbuild -> mkdist
+      - rollup -> dist
+      - mkdist -> dist
+      - { dist -> npm: publish }
+      - { dist --> play: --stub }
+    points:
+      - runtime 配下は利用側の Nuxt がビルドするので、バンドルせず 1 ファイルずつ出力する
+      - スタブは jiti でソースを直接読み込むため、本番公開前には必ず通常ビルドに戻す

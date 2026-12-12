@@ -1,0 +1,27 @@
+examples:
+  - id: compose-oidc
+    title: 環境を合成して短命な認証情報を配る
+    summary: 共通の環境を import した ESC 環境が、AWS へ OIDC でログインして短命な認証情報を作り、Secrets Manager や 1Password の値も取り込む。開発者の CLI・CI・Pulumi スタックが同じ環境を開いて使う。
+    direction: down
+    nodes:
+      - { id: base, kind: config, label: 共通環境, note: import 元, group: cloud }
+      - { id: esc, ref: pulumi-esc, note: myorg/app/dev, group: cloud }
+      - { id: sts, label: AWS IAM, kind: cloud, note: OIDC → STS }
+      - { id: asm, ref: aws-secrets-manager }
+      - { id: op, ref: 1password, note: 値の取り込み }
+      - { id: dev, kind: terminal, label: pulumi env run, note: 開発者 }
+      - { id: gha, ref: github-actions }
+      - { id: stack, label: Pulumi スタック, icon: si:pulumi, note: pulumiConfig }
+    groups:
+      - { id: cloud, label: Pulumi Cloud }
+    edges:
+      - { base -> esc: import }
+      - { esc <-> sts: OIDC }
+      - { asm -> esc: 値 }
+      - { op -> esc: 値 }
+      - { esc -> dev: 環境変数 }
+      - { esc -> gha: 環境変数 }
+      - { esc -> stack: 設定 }
+    points:
+      - 長期のアクセスキーを配らず、開くたびに短命な認証情報が発行される
+      - 環境ごとに開ける人・チームを分けられるので、prod は CI だけに絞る

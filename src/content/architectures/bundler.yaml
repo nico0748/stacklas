@@ -1,0 +1,22 @@
+examples:
+  - id: rails-deploy-bundle
+    title: Rails アプリの依存をロックしてイメージに焼く
+    summary: Gemfile.lock で全員・全環境の gem の版をそろえ、Docker ビルドでは deployment モードで bundle install する。公開 gem は rubygems.org、社内 gem は別ソースから取る。
+    nodes:
+      - { id: lock, kind: file, label: Gemfile / Gemfile.lock }
+      - { id: dependabot, ref: dependabot, note: 更新 PR }
+      - { id: docker, ref: docker, note: イメージビルド }
+      - { id: bundler, ref: bundler, note: bundle install }
+      - { id: rubygems, ref: rubygems, note: rubygems.org }
+      - { id: private, kind: registry, label: 社内 gem サーバー }
+      - { id: rails, ref: rails, note: Bundler.require }
+    edges:
+      - { dependabot --> lock: PR }
+      - { lock -> bundler: 版の固定 }
+      - { docker -> bundler: RUN }
+      - { bundler -> rubygems: gem 取得 }
+      - { bundler --> private: source ブロック }
+      - { bundler -> rails: 読み込み }
+    points:
+      - Gemfile と Gemfile.lock だけを先に COPY して bundle install し、レイヤーキャッシュを効かせる
+      - 本番イメージでは deployment モードにし、開発・テスト用グループは入れない

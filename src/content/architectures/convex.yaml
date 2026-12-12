@@ -1,0 +1,23 @@
+examples:
+  - id: reactive-app
+    title: Convex を使ったリアルタイム Web アプリ
+    summary: React の useQuery が WebSocket でクエリを購読し、ミューテーションで DB が変わると結果が自動で再配信される。外部 API の呼び出しはアクションに分け、認証は Clerk の JWT を検証する。
+    nodes:
+      - { id: dev, kind: developer, label: convex/ 関数, note: TypeScript }
+      - { id: react, ref: react, note: useQuery }
+      - { id: clerk, label: Clerk, icon: si:clerk, note: 認証 }
+      - { id: convex, ref: convex, note: 関数 + DB, group: cloud }
+      - { id: sched, kind: scheduler, label: スケジューラー, group: cloud }
+      - { id: stripe, label: Stripe, icon: si:stripe, note: 外部 API }
+    groups:
+      - { id: cloud, label: Convex デプロイメント }
+    edges:
+      - { dev --> convex: npx convex dev }
+      - { react <-> convex: WebSocket }
+      - { react -> clerk: ログイン }
+      - { convex --> clerk: JWT 検証 }
+      - { convex -> stripe: action }
+      - sched --> convex
+    points:
+      - query / mutation は決定的である必要があり、fetch などの外部通信は action に書く
+      - スキーマと関数は convex/ に置き、dev 中は保存のたびに開発用デプロイメントへ反映される

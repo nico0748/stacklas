@@ -1,0 +1,26 @@
+# Apache NetBeans の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: java-classroom
+    title: Maven プロジェクトの Swing アプリを NetBeans で開発
+    summary: NetBeans は pom.xml をそのままプロジェクトとして開き、ビルドと実行は Maven に任せる。GUI ビルダーで画面を描くと .form と Java コードが生成され、デバッガで JDK 上のアプリを追える。
+    direction: down
+    nodes:
+      - { id: nb, ref: netbeans, note: pom.xml を直接開く, group: local }
+      - { id: gui, kind: desktop, label: GUI ビルダー, note: .form → Java, group: local }
+      - { id: maven, ref: maven, note: ビルド・実行, group: local }
+      - { id: jdk, label: JDK, icon: si:openjdk, note: javac・JDWP, group: local }
+      - { id: central, kind: registry, label: Maven Central }
+      - { id: git, ref: git, note: 提出・共有 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { nb -> gui: 画面設計 }
+      - { gui -> nb: 生成コード }
+      - { nb -> maven: アクション }
+      - { maven -> jdk: コンパイル }
+      - { central -> maven: 依存 }
+      - { nb <-> jdk: デバッグ }
+      - nb -> git
+    points:
+      - Maven プロジェクトなら NetBeans 固有の設定に縛られず、IDE なしでも mvn で同じようにビルドできる
+      - GUI ビルダーが生成したガード領域のコードは手で編集できない。.form と一緒に管理する

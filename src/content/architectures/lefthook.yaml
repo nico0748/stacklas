@@ -1,0 +1,26 @@
+# Lefthook の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: polyglot-hooks
+    title: 多言語モノレポのコミット前チェックを並列実行
+    summary: lefthook.yml に言語ごとのジョブを glob 付きで書き、ステージ済みファイルだけを ESLint・Ruff・golangci-lint に並列で渡す。単一バイナリなので Node.js 以外のプロジェクトでも使える。
+    nodes:
+      - { id: git, ref: git, note: git commit, group: local }
+      - { id: cfg, kind: config, label: lefthook.yml, note: 'parallel: true' }
+      - { id: lefthook, ref: lefthook, note: pre-commit, group: local }
+      - { id: eslint, ref: eslint, note: '*.ts', group: local }
+      - { id: ruff, ref: ruff, note: '*.py', group: local }
+      - { id: gcl, ref: golangci-lint, note: '*.go', group: local }
+      - { id: gitleaks, ref: gitleaks, note: 秘密情報, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { git -> lefthook: フック }
+      - { cfg -> lefthook: 設定 }
+      - { lefthook -> eslint: staged_files }
+      - { lefthook -> ruff: staged_files }
+      - { lefthook -> gcl: 差分のみ }
+      - lefthook -> gitleaks
+    points:
+      - 'stage_fixed: true にすると自動修正したファイルを再ステージする'
+      - 'lefthook-local.yml（gitignore）で個人だけ上書き・スキップできる'
+      - 'ジョブの変更は次のフック実行で読み込まれる。npm 経由なら postinstall でフックが入る'

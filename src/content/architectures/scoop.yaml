@@ -1,0 +1,27 @@
+# Scoop の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: user-install
+    title: 管理者権限なしで開発ツールを揃える
+    summary: Scoop は bucket（マニフェストを置いた Git リポジトリ）から定義を読み、配布元からアーカイブを落としてハッシュを確かめ、ユーザーのホーム配下に展開してシム経由で PATH に出す。
+    nodes:
+      - { id: ps, kind: terminal, label: PowerShell }
+      - { id: scoop, ref: scoop }
+      - { id: main, kind: repo, label: main bucket, note: マニフェスト }
+      - { id: extras, kind: repo, label: extras bucket, note: GUI アプリ }
+      - { id: dl, label: GitHub Releases, icon: si:github, note: 配布元 }
+      - { id: apps, kind: storage, label: ~\scoop\apps, note: 版ごとに展開, group: home }
+      - { id: shims, kind: proxy, label: ~\scoop\shims, note: PATH に追加, group: home }
+      - { id: list, kind: config, label: scoopfile.json, note: export / import }
+    groups:
+      - { id: home, label: ユーザーのホーム }
+    edges:
+      - { ps -> scoop: install }
+      - { main -> scoop: 定義 }
+      - { extras --> scoop: 定義 }
+      - { dl -> scoop: ダウンロード }
+      - { scoop -> apps: 展開 }
+      - { shims -> apps: 実体 }
+      - { scoop <-> list: 構成の共有 }
+    points:
+      - ユーザー領域に入るので管理者権限も UAC も要らない。PATH にはシムのフォルダだけが加わる
+      - 'apps\<名前>\current が最新版へのリンクになっており、旧版に戻す reset もできる'

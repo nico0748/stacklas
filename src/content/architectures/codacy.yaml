@@ -1,0 +1,28 @@
+examples:
+  - id: pr-quality-gate
+    title: PR ごとの品質ゲートとカバレッジ
+    summary: PR を作ると Codacy が内部で ESLint・PMD・Semgrep などを実行して指摘し、CI から送られたカバレッジと合わせて品質ゲートの結果を PR のステータスに返す。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gh, label: GitHub, icon: si:github, note: PR }
+      - { id: codacy, ref: codacy, note: 品質ゲート, group: saas }
+      - { id: eslint, ref: eslint, group: saas }
+      - { id: pmd, ref: pmd, group: saas }
+      - { id: semgrep, ref: semgrep, group: saas }
+      - { id: gha, ref: github-actions, note: テスト実行 }
+      - { id: cov, kind: report, label: カバレッジ, note: LCOV など }
+    groups:
+      - { id: saas, label: Codacy }
+    edges:
+      - { dev -> gh: PR }
+      - { gh -> codacy: Webhook }
+      - codacy -> eslint
+      - codacy -> pmd
+      - codacy -> semgrep
+      - gha -> cov
+      - { cov -> codacy: アップロード }
+      - { codacy -> gh: ステータス・指摘 }
+    points:
+      - Codacy 自身はテストを実行しない。カバレッジは CI から専用のレポーターで送る
+      - ルールはリポジトリ内の設定ファイルを使うか Codacy 側で管理するかを決めて統一する
+      - 品質ゲートを必須チェックにすると、基準を下回る PR をマージできなくなる

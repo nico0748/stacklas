@@ -1,0 +1,21 @@
+# StandardJS の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: zero-config-npm-package
+    title: 設定ファイルなしの npm パッケージ
+    summary: package.json の test スクリプトで standard を先に走らせ、コミット時は変更ファイルだけ自動修正する。ESLint の設定を持たないぶん小さなライブラリで手軽。
+    nodes:
+      - { id: editor, ref: vscode, note: StandardJS 拡張 }
+      - { id: husky, ref: husky, note: pre-commit }
+      - { id: lintstaged, ref: lint-staged, note: 変更ファイル }
+      - { id: standard, ref: standardjs, note: standard --fix }
+      - { id: ci, ref: github-actions, note: npm test }
+      - { id: npm, ref: npm, note: publish }
+    edges:
+      - { editor -> standard: 保存時 }
+      - husky -> lintstaged
+      - lintstaged -> standard
+      - { ci -> standard: standard && test }
+      - { ci --> npm: タグで公開 }
+    points:
+      - ルールは変更できない。合わないなら .eslintrc を持つ構成へ移るのが筋
+      - ESLint 9 の Flat Config へ移るときはコミュニティ後継の neostandard が受け皿になる

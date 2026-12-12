@@ -1,0 +1,22 @@
+examples:
+  - id: react-scroll-animation
+    title: React ページのスクロール連動アニメーション
+    summary: useGSAP フックの中でタイムラインを組み、ScrollTrigger がスクロール位置をタイムラインの進行度に変換して DOM の transform を動かす。
+    nodes:
+      - { id: user, kind: user, label: 閲覧者 }
+      - { id: react, ref: react, note: useGSAP }
+      - { id: gsap, ref: gsap, note: タイムライン, group: browser }
+      - { id: st, kind: event, label: ScrollTrigger, note: プラグイン, group: browser }
+      - { id: dom, kind: browser, label: DOM 要素, note: ref で参照, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { react -> gsap: 生成・破棄 }
+      - { user -> dom: スクロール }
+      - { dom -> st: 位置 }
+      - { st -> gsap: 進行度 }
+      - { gsap -> dom: transform }
+    points:
+      - useGSAP はアンマウント時にアニメーションと ScrollTrigger をまとめて revert する
+      - transform と opacity を動かせばレイアウト再計算を避けられる
+      - SSR 環境ではプラグインの registerPlugin をクライアント側でだけ実行する

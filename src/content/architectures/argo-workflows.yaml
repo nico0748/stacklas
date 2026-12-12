@@ -1,0 +1,26 @@
+examples:
+  - id: ml-pipeline
+    title: Kubernetes 上の機械学習パイプライン
+    summary: CI から argo submit で Workflow を投入し、コントローラーが DAG の各ステップを Pod として起動する。ステップ間のデータはオブジェクトストレージのアーティファクトで受け渡す。
+    direction: down
+    nodes:
+      - { id: ci, ref: github-actions, note: argo submit }
+      - { id: argo, ref: argo-workflows, note: コントローラー, group: cluster }
+      - { id: prep, kind: container, label: 前処理 Pod, group: cluster }
+      - { id: train, kind: container, label: 学習 Pod, note: GPU ノード, group: cluster }
+      - { id: eval, kind: container, label: 評価 Pod, group: cluster }
+      - { id: s3, label: MinIO / S3, icon: si:minio, note: アーティファクト }
+      - { id: k8s, ref: kubernetes, note: Pod を配置, group: cluster }
+    groups:
+      - { id: cluster, label: Kubernetes クラスタ }
+    edges:
+      - { ci -> argo: Workflow CRD }
+      - argo -> prep
+      - argo --> k8s
+      - prep -> train
+      - train -> eval
+      - { prep --> s3: 入出力 }
+      - train --> s3
+    points:
+      - ステップごとに別イメージ・別リソース（GPU など）を指定できるのが Airflow 等との違い
+      - 完了した Pod とアーティファクトは溜まるので、TTL と削除ポリシーを設定する

@@ -1,0 +1,28 @@
+examples:
+  - id: php-fpm-messenger
+    title: PHP-FPM 上の Symfony アプリと非同期処理
+    summary: Nginx から FastCGI で Symfony を呼び、Doctrine で DB を扱う。メール送信などの重い処理は Messenger でキューに積み、別プロセスのワーカーが処理する。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx }
+      - { id: sf, ref: symfony, note: PHP-FPM, group: app }
+      - { id: doctrine, label: Doctrine ORM, icon: si:doctrine, group: app }
+      - { id: worker, kind: worker, label: messenger:consume, group: app }
+      - { id: mq, label: RabbitMQ, icon: si:rabbitmq }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: キャッシュ }
+    groups:
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { browser -> nginx: HTTPS }
+      - { nginx -> sf: FastCGI }
+      - sf -> doctrine
+      - { doctrine -> db: SQL }
+      - { sf --> mq: メッセージ }
+      - mq -> worker
+      - worker -> doctrine
+      - sf --> redis
+    points:
+      - ワーカーは長時間動くのでメモリが増えやすい。--limit や --memory-limit で定期的に再起動させる
+      - デプロイ後は messenger:stop-workers で古いコードのワーカーを入れ替える

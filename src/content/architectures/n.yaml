@@ -1,0 +1,23 @@
+# n の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: prefix-install
+    title: n で Node.js をシステムのパスに直接入れ替える
+    summary: n はシェルの設定を書き換えず、nodejs.org から取得した版を N_PREFIX 配下に展開して bin/node をその版で上書きする。n auto でプロジェクトの指定ファイルに合わせられる。
+    direction: down
+    nodes:
+      - { id: pin, kind: file, label: .node-version, note: .nvmrc なども可 }
+      - { id: n, ref: n, note: n auto / n lts }
+      - { id: dist, label: nodejs.org, icon: si:nodedotjs, note: 配布物 }
+      - { id: cache, kind: storage, label: n/versions, note: 取得済みの版 }
+      - { id: node, ref: nodejs, note: '$N_PREFIX/bin/node' }
+      - { id: npm, ref: npm, note: 同梱版 }
+    edges:
+      - { pin -> n: 読む }
+      - { dist -> n: tarball }
+      - { n -> cache: 保存 }
+      - { cache -> node: コピーして切り替え }
+      - node -> npm
+    points:
+      - 既定の /usr/local は sudo が要るので、N_PREFIX をホーム配下にすると権限問題を避けられる
+      - グローバルに入れた npm パッケージは版を切り替えても同じ場所に残る（版ごとには分かれない）
+      - 版はマシン全体で 1 つ。シェルごとに版を変えたいなら nvm や fnm のほうが向く

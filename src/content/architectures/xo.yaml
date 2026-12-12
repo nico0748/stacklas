@@ -1,0 +1,25 @@
+# XO の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: xo-internals
+    title: 設定済み ESLint としての XO
+    summary: XO は ESLint 本体と typescript-eslint・unicorn などのプラグインを内包し、厳しめの既定ルールを組み立てて実行する。プロジェクト側は差分だけを xo.config.js に書く。
+    nodes:
+      - { id: cfg, kind: config, label: xo.config.js, note: 差分のみ }
+      - { id: xo, ref: xo, note: ラッパー }
+      - { id: eslint, ref: eslint, note: エンジン }
+      - { id: tse, ref: typescript-eslint, note: TS 解析 }
+      - { id: unicorn, kind: package, label: eslint-plugin-unicorn }
+      - { id: prettier, ref: prettier, note: 任意 }
+      - { id: editor, ref: vscode, note: XO 拡張 }
+      - { id: ci, ref: github-actions, note: npm test }
+    edges:
+      - cfg -> xo
+      - { xo -> eslint: 設定を生成 }
+      - eslint -> tse
+      - eslint -> unicorn
+      - { xo --> prettier: 有効時 }
+      - editor -> xo
+      - { ci -> xo: xo && テスト }
+    points:
+      - XO の版を上げると内包するプラグインのルールも増えるので、更新は単独の PR で行う
+      - 既存の ESLint 設定と併用せず、XO に一本化するのが前提の作り

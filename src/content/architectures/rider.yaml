@@ -1,0 +1,40 @@
+# Rider の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: unity-dev
+    title: Unity のスクリプトエディタとして使う
+    summary: Unity エディタが生成したソリューションを Rider が開き、Unity API を理解した解析で C# を書く。Rider から再生・リフレッシュを操作し、エディタや実機ビルドにデバッガを接続する。
+    nodes:
+      - { id: unity, label: Unity Editor, icon: si:unity, group: local }
+      - { id: sln, kind: file, label: .sln / .csproj, note: Unity が生成, group: local }
+      - { id: rider, ref: rider, note: Unity 連携, group: local }
+      - { id: player, kind: mobile, label: 実機ビルド, note: Development Build }
+      - { id: git, ref: git }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { unity -> sln: 生成 }
+      - { sln -> rider: 開く }
+      - { rider <-> unity: プラグイン }
+      - { rider --> player: デバッガ接続 }
+      - { rider -> git: commit }
+    points:
+      - Unity 側の外部エディタに Rider を指定し、Unity 側のパッケージと Rider の Unity 対応の両方で連携する
+      - 実機へのデバッガ接続は Development Build でスクリプトデバッグを有効にしたときだけ
+  - id: aspnet-core-api
+    title: Mac / Linux で ASP.NET Core の API を開発する
+    summary: Rider が .NET SDK でビルド・テストし、NuGet から依存を復元。API はローカルの Docker で動かす PostgreSQL に接続し、Rider のデバッガとデータベースツールで両方を見る。
+    nodes:
+      - { id: rider, ref: rider, group: local }
+      - { id: sdk, label: .NET SDK, icon: si:dotnet, note: dotnet build, group: local }
+      - { id: nuget, ref: nuget, note: パッケージ }
+      - { id: api, ref: aspnet-core, note: Web API, group: local }
+      - { id: db, ref: postgresql, note: Docker, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { rider -> sdk: ビルド・テスト }
+      - { nuget -> sdk: restore }
+      - { sdk -> api: 実行 }
+      - { rider --> api: デバッグ }
+      - { api -> db: SQL }
+      - { rider -> db: DB ツール }

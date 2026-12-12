@@ -1,0 +1,24 @@
+examples:
+  - id: laravel-inertia
+    title: Laravel + Inertia の業務アプリ
+    summary: Laravel のコントローラーが Inertia 経由でページ用の props を返し、Vue のページコンポーネントが PrimeVue の DataTable やフォーム部品で描画する。API を別に作らずに済む構成。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: laravel, ref: laravel, note: ルート・コントローラー, group: server }
+      - { id: db, ref: mysql, group: server }
+      - { id: inertia, ref: inertia, note: ページ props }
+      - { id: vue, ref: vue, note: ページ, group: client }
+      - { id: primevue, ref: primevue, note: DataTable・Form, group: client }
+    groups:
+      - { id: server, label: サーバー }
+      - { id: client, label: ブラウザ内 }
+    edges:
+      - { browser -> laravel: リクエスト }
+      - { laravel -> db: Eloquent }
+      - { laravel -> inertia: "Inertia::render" }
+      - { inertia -> vue: JSON }
+      - vue -> primevue
+    points:
+      - 画面遷移は Inertia が XHR で props だけを取り直すので、SPA の操作感になる
+      - 使うコンポーネントだけを登録（または自動 import）して、バンドルを小さく保つ

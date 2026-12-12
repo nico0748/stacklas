@@ -1,0 +1,27 @@
+# Grunt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: legacy-site-build
+    title: 既存の jQuery サイトを Grunt でビルド
+    summary: Gruntfile.js に grunt-contrib-* プラグインの設定を並べ、Less のコンパイル・JS の結合と圧縮を順に実行して dist/ に出力する。watch で変更時に再実行する。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: Gruntfile.js, note: タスク設定 }
+      - { id: src, kind: files, label: src/, note: '.less / .js' }
+      - { id: grunt, ref: grunt, note: grunt build }
+      - { id: less, ref: less, note: contrib-less }
+      - { id: js, kind: package, label: concat + uglify, note: 結合・圧縮 }
+      - { id: watch, kind: event, label: grunt watch, note: 変更監視 }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: jq, ref: jquery, note: 既存コード }
+    edges:
+      - { cfg -> grunt: 設定 }
+      - { watch --> grunt: 再実行 }
+      - { src -> grunt: 入力 }
+      - { grunt -> less: CSS }
+      - { grunt -> js: JS }
+      - { less -> dist: 出力 }
+      - { js -> dist: 出力 }
+      - { jq --> src: 依存 }
+    points:
+      - 'タスクは一時ファイルを介して順に動くので、大きな案件では遅くなりがち'
+      - '新規採用は避け、保守中は grunt-cli と各プラグインの版を固定して使う'

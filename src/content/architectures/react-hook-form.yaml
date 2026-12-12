@@ -1,0 +1,26 @@
+examples:
+  - id: shared-schema
+    title: スキーマをサーバーと共有するフォーム
+    summary: Zod のスキーマを zodResolver で React Hook Form に渡して入力時に検証し、送信先の Server Action でも同じスキーマで再検証してから DB に書く。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: ui, ref: shadcn-ui, note: 入力部品, group: client }
+      - { id: rhf, ref: react-hook-form, note: useForm, group: client }
+      - { id: zod, label: Zod, icon: si:zod, note: 共有スキーマ }
+      - { id: next, ref: nextjs, note: Server Action, group: server }
+      - { id: db, ref: postgresql, group: server }
+    groups:
+      - { id: client, label: ブラウザ }
+      - { id: server, label: サーバー }
+    edges:
+      - { user -> ui: 入力 }
+      - { ui -> rhf: register }
+      - { rhf -> zod: 検証 }
+      - { rhf -> next: 送信 }
+      - { next -> zod: 再検証 }
+      - { next -> db: INSERT }
+    points:
+      - 非制御入力（ref）で値を持つので、入力のたびにフォーム全体が再レンダリングされない
+      - 制御コンポーネントしか受け付けない UI 部品は Controller で包む
+      - クライアントの検証は UX のため。サーバーでの再検証は省略しない

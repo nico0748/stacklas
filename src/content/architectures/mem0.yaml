@@ -1,0 +1,42 @@
+examples:
+  - id: chat-memory
+    title: チャットアプリにユーザーごとの長期記憶を持たせる
+    summary: 応答の前にユーザー ID でメモリを検索してプロンプトに加え、応答後に会話を Mem0 に渡す。Mem0 は LLM で事実を抽出し、既存の記憶と照合して追加・更新・削除してからベクトルストアに保存する。
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: app, ref: fastapi, note: チャット API, group: svc }
+      - { id: mem0, ref: mem0, note: user_id 単位, group: svc }
+      - { id: llm, kind: llm, label: LLM, note: 応答・事実抽出 }
+      - { id: emb, kind: model, label: 埋め込みモデル }
+      - { id: vec, ref: qdrant, note: 記憶 }
+    groups:
+      - { id: svc, label: アプリサーバー }
+    edges:
+      - { user -> app: メッセージ }
+      - { app -> mem0: search / add }
+      - app <-> llm
+      - { mem0 -> llm: 抽出 }
+      - mem0 -> emb
+      - mem0 -> vec
+    points:
+      - 会話全体ではなく抽出した事実だけを入れるため、履歴を丸ごと渡すよりトークンが少なく済む
+      - 記憶の追加は応答後に非同期で行うと、応答の遅延を増やさない
+      - 既定では OpenAI の LLM と埋め込みを使うため、他のプロバイダを使うときは設定を明示する
+  - id: openmemory-mcp
+    title: OpenMemory でコーディングエージェント間の記憶を共有
+    summary: ローカルの OpenMemory（Mem0 の MCP サーバー）に複数のエージェントをつなぎ、あるツールで覚えた好みやプロジェクトの決定を別のツールからも検索できるようにする。
+    nodes:
+      - { id: cc, ref: claude-code, group: pc }
+      - { id: cursor, ref: cursor, group: pc }
+      - { id: om, ref: mem0, label: OpenMemory, note: MCP サーバー, group: pc }
+      - { id: vec, ref: qdrant, group: pc }
+      - { id: ui, kind: dashboard, label: 管理 UI, note: 記憶の確認, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC（Docker） }
+    edges:
+      - { cc -> om: MCP }
+      - { cursor -> om: MCP }
+      - om -> vec
+      - ui --> om
+    points:
+      - 記憶が手元に残るため、どのクライアントが何を書き込んだかを UI で確認・削除できる

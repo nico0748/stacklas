@@ -1,0 +1,31 @@
+# TRAE の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: solo-agent-workflow
+    title: 要件からデプロイまで任せるエージェント開発
+    direction: down
+    summary: 開発者が要件を伝えると、TRAE のエージェントがプロジェクトルールに沿ってコードを書き、ターミナル実行・プレビュー確認を繰り返す。外部情報は MCP、推論はクラウドのモデルで行う。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: rules, kind: config, label: プロジェクトルール, group: local }
+      - { id: trae, ref: trae, note: SOLO / エージェント, group: local }
+      - { id: term, kind: terminal, label: ターミナル, group: local }
+      - { id: preview, kind: browser, label: プレビュー, group: local }
+      - { id: git, ref: git, note: 変更を確認, group: local }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: llm, kind: llm, label: ホスト型 LLM, note: TRAE 経由 }
+      - { id: deploy, label: Vercel, icon: si:vercel, note: デプロイ先 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> trae: 要件 }
+      - rules -> trae
+      - { trae <-> llm: 推論 }
+      - { trae -> mcp: MCP }
+      - { trae -> term: コマンド }
+      - { trae -> preview: 動作確認 }
+      - { trae -> git: diff }
+      - { trae --> deploy: デプロイ }
+    points:
+      - コードや文脈がクラウドのモデルに送られるので、社外秘リポジトリは利用規程を先に確認する
+      - グローバル版と中国版はアカウントも提供モデルも別物
+      - 自律モードでも最終的な差分は Git でレビューしてからコミットする

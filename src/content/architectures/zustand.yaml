@@ -1,0 +1,23 @@
+examples:
+  - id: client-store
+    title: ミドルウェア付きのクライアントストア
+    summary: create で作ったストアを各コンポーネントがセレクターで部分的に購読する。persist で localStorage に保存し、React の外にある WebSocket ハンドラーからも setState で更新する。
+    nodes:
+      - { id: comps, ref: react, note: セレクターで購読, group: browser }
+      - { id: store, ref: zustand, note: create(), group: browser }
+      - { id: ls, kind: storage, label: localStorage, note: persist, group: browser }
+      - { id: ws, kind: stream, label: WebSocket, note: React の外, group: browser }
+      - { id: devtools, kind: dashboard, label: Redux DevTools, note: devtools }
+      - { id: server, kind: server, label: 通知サーバー }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { comps <-> store: selector / set }
+      - { store -> ls: 保存 }
+      - { server -> ws: push }
+      - { ws -> store: setState }
+      - store --> devtools
+    points:
+      - セレクターで新しいオブジェクトや配列を返すと毎回再描画されるので useShallow を使う
+      - API から取得したデータの保持は TanStack Query などに任せ、ストアは UI 状態に絞る
+      - persist は SSR 時にはストレージが無いので、ハイドレーション前後の表示のずれに注意する

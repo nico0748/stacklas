@@ -1,0 +1,25 @@
+examples:
+  - id: watch-and-notify
+    title: Web ページ・RSS の監視と通知
+    summary: Huginn の Agent が監視対象サイトや RSS を定期取得し、条件に合うイベントだけを Trigger Agent で絞って Telegram に即時通知、残りは日次のダイジェストメールにまとめる。
+    nodes:
+      - { id: site, kind: browser, label: 監視対象サイト, note: Website Agent }
+      - { id: rss, label: RSS フィード, icon: si:rss, note: RSS Agent }
+      - { id: hook, kind: api, label: 外部 Webhook, note: Webhook Agent }
+      - { id: huginn, ref: huginn, note: Agent グラフ, group: vps }
+      - { id: db, ref: mysql, note: イベント保存, group: vps }
+      - { id: telegram, label: Telegram, icon: si:telegram, note: 即時通知 }
+      - { id: mail, kind: email, label: ダイジェストメール, note: Email Digest }
+    groups:
+      - { id: vps, label: 自宅サーバー / VPS }
+    edges:
+      - { site -> huginn: 定期取得 }
+      - { rss -> huginn: 定期取得 }
+      - { hook -> huginn: POST }
+      - { huginn -> db: イベント }
+      - { huginn -> telegram: 条件一致 }
+      - { huginn --> mail: 日次 }
+    points:
+      - Agent はスケジューラとジョブワーカーで動くので、Web とワーカーの両プロセスを起動しておく
+      - 古いイベントは保持期間を設定して消さないと DB が膨らむ
+      - 監視するサイトの利用規約を守り、取得間隔を空ける

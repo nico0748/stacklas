@@ -1,0 +1,26 @@
+examples:
+  - id: python-browser-agent
+    title: Python から LLM にブラウザ作業を任せる
+    summary: スクリプトがタスクを渡すと、エージェントが LLM と相談しながら Chrome を CDP で操作し、結果を構造化データとして返す。ブラウザはホスト型に置き換えられる。
+    direction: down
+    nodes:
+      - { id: script, ref: python, label: 自動化スクリプト }
+      - { id: bu, ref: browser-use, note: Agent }
+      - { id: llm, kind: llm, label: LLM, note: 自前のキー }
+      - { id: chrome, label: Chrome, icon: si:googlechrome, note: 専用プロファイル, group: pc }
+      - { id: cloud, kind: cloud, label: Browser Use Cloud, note: ホスト型ブラウザ }
+      - { id: site, kind: internet, label: 対象 Web サイト }
+      - { id: out, kind: dataset, label: 抽出結果 }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { script -> bu: タスク }
+      - bu <-> llm
+      - { bu -> chrome: CDP }
+      - { bu --> cloud: 代替 }
+      - { chrome -> site: HTTPS }
+      - { bu -> out: 構造化出力 }
+    points:
+      - 破壊的変更が多いのでバージョンを固定する
+      - 普段使いのログイン済みプロファイルは渡さず、操作できるドメインも絞る
+      - 対象サイトの利用規約を確認し、自動操作が許される範囲で使う

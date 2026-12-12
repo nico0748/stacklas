@@ -1,0 +1,38 @@
+examples:
+  - id: concurrent-client
+    title: 多数の API を並行して取得するクローラー
+    summary: 1 つの ClientSession を使い回し、コネクタの同時接続数とセマフォで負荷を抑えながら asyncio タスクで並行にリクエストする。結果は非同期ドライバーで DB に書く。
+    nodes:
+      - { id: sched, kind: scheduler, label: 定期実行 }
+      - { id: py, ref: python, note: asyncio タスク, group: worker }
+      - { id: aio, ref: aiohttp, note: ClientSession, group: worker }
+      - { id: apis, kind: api, label: 外部 API 群, note: レート制限あり }
+      - { id: db, ref: postgresql, note: asyncpg }
+    groups:
+      - { id: worker, label: ワーカー }
+    edges:
+      - sched -> py
+      - py -> aio
+      - { aio -> apis: 並行 HTTP }
+      - { py -> db: 保存 }
+    points:
+      - リクエストごとにセッションを作るとコネクションプールが効かない。アプリ全体で 1 つにする
+      - TCPConnector(limit=…) とタイムアウトを必ず設定し、相手のレート制限に合わせる
+  - id: websocket-server
+    title: WebSocket を配信する aiohttp サーバー
+    summary: aiohttp.web のアプリを Gunicorn の aiohttp ワーカーで複数プロセス起動し、各プロセスが WebSocket 接続を保持する。プロセス間の配信は Redis の Pub/Sub で中継する。
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: Upgrade 転送 }
+      - { id: gunicorn, label: Gunicorn, icon: si:gunicorn, note: プロセス管理, group: host }
+      - { id: aio, ref: aiohttp, note: web.Application, group: host }
+      - { id: redis, ref: redis, note: Pub/Sub }
+    groups:
+      - { id: host, label: アプリサーバー }
+    edges:
+      - { client <-> nginx: WebSocket }
+      - nginx <-> gunicorn
+      - gunicorn -> aio
+      - { aio <-> redis: 配信 }
+    points:
+      - プロキシ側で Upgrade / Connection ヘッダーの転送と長めの読み取りタイムアウトが必要

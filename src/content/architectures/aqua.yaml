@@ -1,0 +1,22 @@
+examples:
+  - id: pinned-cli-tools
+    title: リポジトリごとに CLI ツールの版を固定する
+    summary: aqua.yaml にツールと版を書いておくと、ローカルでも CI でもコマンドを初めて実行した時点で同じ版が入る。版の更新は Renovate が PR にする。
+    nodes:
+      - { id: cfg, kind: config, label: aqua.yaml, note: + checksums }
+      - { id: dev, kind: terminal, label: 開発者のシェル }
+      - { id: gha, ref: github-actions, note: aqua-installer }
+      - { id: aqua, ref: aqua, note: 遅延インストール }
+      - { id: reg, kind: registry, label: aqua-registry, note: 取得方法の定義 }
+      - { id: gh, label: GitHub Releases, icon: si:github, note: バイナリ }
+      - { id: renovate, ref: renovate, note: 版の更新 PR }
+    edges:
+      - { cfg -> aqua: 設定 }
+      - { dev -> aqua: terraform 実行 }
+      - { gha -> aqua: 同じ版 }
+      - { aqua -> reg: 定義参照 }
+      - { aqua -> gh: DL + 検証 }
+      - { renovate --> cfg: PR }
+    points:
+      - チェックサムファイルもコミットすると、改ざんされたバイナリを検知できる
+      - CI で大量に取得するとき GitHub API のレート制限に注意。GITHUB_TOKEN を渡す

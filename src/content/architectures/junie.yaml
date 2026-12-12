@@ -1,0 +1,45 @@
+examples:
+  - id: ide-and-cli
+    title: IDE とターミナルで同じエージェントを使う
+    summary: Junie CLI がエージェント本体になり、IntelliJ IDEA などの IDE からもターミナルからも同じエージェントを使う。モデルは JetBrains AI のクレジットか、自前の API キー、または LiteLLM 経由のローカルモデルから選ぶ。
+    nodes:
+      - { id: ide, ref: intellij-idea, group: pc }
+      - { id: term, kind: terminal, label: ターミナル, group: pc }
+      - { id: junie, ref: junie, note: Junie CLI, group: pc }
+      - { id: build, ref: gradle, note: ビルド・テスト, group: pc }
+      - { id: jb, label: JetBrains AI, icon: si:jetbrains, note: クレジット }
+      - { id: byok, kind: llm, label: 各社 API, note: BYOK }
+      - { id: proxy, ref: litellm, group: pc }
+      - { id: local, ref: ollama, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - ide -> junie
+      - term -> junie
+      - { junie -> build: 実行 }
+      - junie --> jb
+      - junie --> byok
+      - junie --> proxy
+      - proxy -> local
+    points:
+      - プランモードで手順を確認してから実行させると、大きな変更の手戻りが減る
+      - テストを実行して結果を見ながら直すため、テストが速く通るプロジェクトほど効果が出る
+  - id: ci-review
+    title: CI / Git ホスティング上でのコードレビュー
+    summary: PR・MR のイベントで CI が Junie CLI を非対話で起動し、レビューモードで差分を確認してコメントを返す。認証は Junie の API キーか BYOK の鍵をシークレットで渡す。
+    nodes:
+      - { id: pr, kind: repo, label: PR / MR, note: GitHub・GitLab }
+      - { id: ci, kind: pipeline, label: CI ジョブ, group: runner }
+      - { id: junie, ref: junie, note: レビューモード, group: runner }
+      - { id: secret, kind: secret, label: API キー, group: runner }
+      - { id: llm, kind: llm, label: LLM }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { pr -> ci: イベント }
+      - ci -> junie
+      - secret --> junie
+      - junie <-> llm
+      - { junie -> pr: コメント }
+    points:
+      - 外部からの PR では差分の中の指示をそのまま実行させない。書き込み権限は最小にする

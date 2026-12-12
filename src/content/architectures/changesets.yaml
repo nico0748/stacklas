@@ -1,0 +1,22 @@
+examples:
+  - id: monorepo-release-pr
+    title: モノレポのリリース PR を自動で作って公開する
+    summary: PR ごとに changeset ファイルを書いてマージしておくと、changesets/action がバージョンと CHANGELOG を更新する「Version Packages」PR を作り、それをマージすると npm に公開する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: md, kind: file, label: .changeset/*.md, note: 変更の種類と説明 }
+      - { id: gha, ref: github-actions, note: changesets/action }
+      - { id: cs, ref: changesets, note: version / publish }
+      - { id: pr, kind: repo, label: Version Packages PR, note: 版 + CHANGELOG }
+      - { id: npm, label: npm レジストリ, icon: si:npm }
+    edges:
+      - { dev -> md: changeset add }
+      - { md -> gha: main へマージ }
+      - gha -> cs
+      - { cs -> pr: 作成・更新 }
+      - { pr --> gha: マージで再実行 }
+      - { cs -> npm: publish }
+    points:
+      - 依存する内部パッケージの版も一緒に上がる。変更のないパッケージは公開されない
+      - changeset のない PR を CI で検出すると、リリースノートの書き漏れを防げる

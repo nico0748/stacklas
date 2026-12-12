@@ -1,0 +1,20 @@
+examples:
+  - id: checkout-flow
+    title: 決済フローを状態機械で管理する
+    summary: 入力・確認・決済中・完了・失敗といった画面の状態と遷移をステートチャートで定義し、React からはイベントを送るだけにする。決済 API の呼び出しは状態に入ったときに起動するアクターにする。
+    nodes:
+      - { id: studio, kind: dashboard, label: Stately Studio, note: 図で設計 }
+      - { id: machine, kind: code, label: checkoutMachine }
+      - { id: xstate, ref: xstate, note: アクター実行 }
+      - { id: react, ref: react, note: useMachine }
+      - { id: pay, label: Stripe API, icon: si:stripe }
+      - { id: test, ref: vitest, note: 遷移テスト }
+    edges:
+      - { studio <-> machine: コード同期 }
+      - machine -> xstate
+      - { react <-> xstate: イベント / 状態 }
+      - { xstate -> pay: invoke }
+      - test --> machine
+    points:
+      - 「決済中に二重送信」のような不正な遷移は、その状態でイベントを受け付けないだけで防げる
+      - ロジックが UI から独立しているので、画面なしで遷移をテストできる

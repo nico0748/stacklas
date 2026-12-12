@@ -1,0 +1,23 @@
+# Swift Package Manager の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: modular-app-deps
+    title: Package.swift で依存とモジュールを管理する iOS アプリ
+    summary: Package.swift に外部ライブラリと自前モジュールを宣言し、Git タグから依存を解決して Package.resolved で版を固定する。Xcode と CI が同じ解決結果を使う。
+    nodes:
+      - { id: manifest, kind: config, label: Package.swift, note: 依存・ターゲット }
+      - { id: spm, ref: swift-package-manager, note: 解決・ビルド }
+      - { id: deps, label: 依存パッケージ, icon: si:github, note: Git の semver タグ }
+      - { id: resolved, kind: file, label: Package.resolved, note: 版を固定 }
+      - { id: lint, ref: swiftlint, note: ビルドプラグイン }
+      - { id: xcode, ref: xcode, note: アプリ本体 }
+      - { id: ci, ref: github-actions, note: swift test }
+    edges:
+      - { manifest -> spm: マニフェスト }
+      - { spm -> deps: git fetch }
+      - { spm -> resolved: 書き出し }
+      - { spm -> lint: プラグイン実行 }
+      - { xcode -> spm: 統合 }
+      - { ci -> spm: swift build }
+    points:
+      - Package.resolved をコミットしないとマシンごとに解決される版がずれる
+      - 画面以外のロジックをローカルパッケージに切り出すと swift test だけで高速に回せる

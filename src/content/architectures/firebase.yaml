@@ -1,0 +1,40 @@
+examples:
+  - id: serverless-mobile
+    title: クライアントから直接読み書きするモバイルアプリ
+    summary: アプリは Firebase Auth でログインし、Security Rules の範囲で Firestore を直接読み書きする。書き込みをトリガーに Cloud Functions が動き、FCM で通知を送る。
+    nodes:
+      - { id: app, ref: flutter, note: モバイルアプリ }
+      - { id: fb, ref: firebase, note: Auth + Firestore, group: gcp }
+      - { id: rules, kind: auth, label: Security Rules, group: gcp }
+      - { id: fn, kind: function, label: Cloud Functions, note: 書き込みトリガー, group: gcp }
+      - { id: fcm, kind: event, label: FCM, note: プッシュ通知, group: gcp }
+    groups:
+      - { id: gcp, label: Firebase プロジェクト }
+    edges:
+      - { app -> rules: SDK }
+      - rules -> fb
+      - { fb --> fn: onDocumentCreated }
+      - fn -> fcm
+      - { fcm --> app: 通知 }
+    points:
+      - クライアントが DB に直接触るので、アクセス制御は Security Rules がすべて
+      - 集計や外部 API 呼び出しなど信頼が必要な処理は Cloud Functions 側で行う
+  - id: emulator-ci
+    title: Emulator Suite でルールを試験してからデプロイ
+    summary: CI でローカルの Emulator Suite を起動して Security Rules と Functions をテストし、通ったものだけを firebase deploy で本番プロジェクトへ反映する。
+    nodes:
+      - { id: repo, kind: repo, label: firebase.json・rules }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: emu, kind: container, label: Emulator Suite, note: Firestore・Auth, group: runner }
+      - { id: test, ref: vitest, note: ルールのテスト, group: runner }
+      - { id: fb, ref: firebase, note: 本番プロジェクト }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - repo -> gha
+      - gha -> test
+      - { test -> emu: SDK }
+      - { gha -> fb: firebase deploy }
+    points:
+      - "@firebase/rules-unit-testing で、ユーザーごとに許可・拒否されるべき操作をテストする"
+      - デプロイは --only で rules / functions / hosting を分けて出すと影響範囲を絞れる

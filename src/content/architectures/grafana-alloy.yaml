@@ -1,0 +1,25 @@
+examples:
+  - id: single-agent-lgtm
+    title: 1 つのエージェントで 4 シグナルを収集
+    summary: 各ホストの Alloy がホストメトリクス・journald ログ・アプリの OTLP トレース・プロファイルをまとめて集め、Mimir・Loki・Tempo・Pyroscope へそれぞれ送る。
+    nodes:
+      - { id: app, kind: service, label: アプリ, note: OTel SDK, group: host }
+      - { id: journal, kind: log, label: journald, group: host }
+      - { id: alloy, ref: grafana-alloy, note: unix exporter 内蔵, group: host }
+      - { id: mimir, ref: grafana-mimir, note: メトリクス }
+      - { id: loki, ref: loki, note: ログ }
+      - { id: tempo, ref: grafana-tempo, note: トレース }
+      - { id: pyro, ref: pyroscope, note: プロファイル }
+    groups:
+      - { id: host, label: 各ホスト }
+    edges:
+      - { app -> alloy: OTLP }
+      - { journal -> alloy: ログ }
+      - { alloy -> mimir: remote write }
+      - { alloy -> loki: push }
+      - { alloy -> tempo: OTLP }
+      - { alloy -> pyro: eBPF 収集 }
+    points:
+      - node_exporter 相当は prometheus.exporter.unix コンポーネントで内蔵しており、別プロセスが要らない
+      - 設定はコンポーネントをつなぐ形で書き、組んだパイプラインは Alloy の Web UI でグラフ表示して確認できる
+      - 旧 Grafana Agent や Prometheus の設定は alloy convert で変換できる

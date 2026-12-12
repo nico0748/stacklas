@@ -1,0 +1,43 @@
+examples:
+  - id: dockerfile-apt-get
+    title: Dockerfile の中で apt-get を使う
+    summary: イメージのビルド時に apt-get でパッケージを入れる。社内のキャッシュプロキシ経由で Ubuntu のアーカイブを取得し、外部リポジトリは署名鍵を指定して追加する。
+    nodes:
+      - { id: docker, ref: docker, note: docker build, group: build }
+      - { id: apt, ref: apt, note: apt-get install, group: build }
+      - { id: proxy, kind: proxy, label: APT キャッシュ, note: apt-cacher-ng など }
+      - { id: ubuntu, label: Ubuntu アーカイブ, icon: si:ubuntu }
+      - { id: third, kind: registry, label: 外部リポジトリ, note: signed-by 鍵 }
+      - { id: image, kind: container, label: コンテナイメージ }
+    groups:
+      - { id: build, label: ビルド環境 }
+    edges:
+      - { docker -> apt: RUN }
+      - { apt -> proxy: HTTP }
+      - { proxy -> ubuntu: 取得 }
+      - { apt --> third: HTTPS }
+      - docker -> image
+    points:
+      - update と install は同じ RUN で行い、最後に /var/lib/apt/lists を消して層を小さくする
+      - --no-install-recommends で推奨パッケージを入れず、イメージを最小限にする
+      - 外部リポジトリの鍵は /etc/apt/keyrings に置き、そのリポジトリだけに signed-by で紐づける
+  - id: fleet-patching
+    title: サーバー群のセキュリティ更新
+    summary: 各サーバーで unattended-upgrades がセキュリティ更新を自動適用し、まとまった更新や再起動は Ansible からローリングで行う。取得元は社内ミラーにそろえる。
+    direction: down
+    nodes:
+      - { id: ansible, ref: ansible, note: apt モジュール }
+      - { id: auto, kind: scheduler, label: unattended-upgrades, note: 毎日, group: fleet }
+      - { id: apt, ref: apt, group: fleet }
+      - { id: mirror, kind: registry, label: 社内ミラー }
+      - { id: upstream, label: Ubuntu security, icon: si:ubuntu }
+    groups:
+      - { id: fleet, label: Ubuntu サーバー群 }
+    edges:
+      - { ansible -> apt: SSH }
+      - { auto -> apt: 自動更新 }
+      - { apt -> mirror: HTTP }
+      - { mirror -> upstream: 同期 }
+    points:
+      - /var/run/reboot-required を見て、カーネル更新後の再起動を順番に行う
+      - ミラーを挟むと全台が同じ版をそろえて取れ、外向き通信も 1 か所にまとまる

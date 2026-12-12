@@ -1,0 +1,26 @@
+examples:
+  - id: internal-platform
+    title: スクリプト中心の社内自動化基盤
+    summary: 開発者が書いたスクリプトを Windmill が API・フォーム・スケジュールとして公開し、PostgreSQL のジョブキューから worker が取り出して実行する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: user, kind: users, label: 社内ユーザー, note: App・フォーム }
+      - { id: wm, ref: windmill, note: API・UI サーバー, group: host }
+      - { id: pg, ref: postgresql, note: DB 兼ジョブキュー, group: host }
+      - { id: worker, kind: worker, label: Windmill worker, note: Python / TS / Go, group: host }
+      - { id: git, ref: git, note: Git 同期 }
+      - { id: bizdb, ref: mysql, note: 業務 DB }
+      - { id: ext, kind: api, label: 社内 API }
+    groups:
+      - { id: host, label: セルフホスト }
+    edges:
+      - { dev -> wm: wmill CLI }
+      - { user -> wm: 実行 }
+      - { wm --> git: 変更を同期 }
+      - { wm -> pg: ジョブ投入 }
+      - { worker -> pg: 取り出し }
+      - { worker -> bizdb: SQL }
+      - { worker -> ext: HTTP }
+    points:
+      - キューが PostgreSQL なので、worker を増やすだけで水平スケールできる
+      - worker グループとタグで、GPU や社内ネットワーク用など実行場所を振り分ける

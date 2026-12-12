@@ -1,0 +1,22 @@
+examples:
+  - id: laravel-vue
+    title: Laravel + Inertia.js + Vue のモノリス
+    summary: ルーティングとデータ取得は Laravel のコントローラに置き、Inertia が Vue のページコンポーネントと props を受け渡す。API を別に作らずに SPA の操作感を得る。
+    nodes:
+      - { id: inertia, ref: inertia, note: '@inertiajs/vue3', group: browser }
+      - { id: vue, ref: vue, note: Pages/*.vue, group: browser }
+      - { id: laravel, ref: laravel, note: Inertia::render }
+      - { id: db, ref: mysql }
+      - { id: vite, ref: vite, note: バンドル・HMR }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { inertia -> laravel: X-Inertia }
+      - { laravel -> inertia: ページ JSON }
+      - { inertia -> vue: props }
+      - { laravel -> db: Eloquent }
+      - vite --> vue
+    points:
+      - 初回は HTML、以降の遷移はコンポーネント名と props の JSON だけが返る
+      - props はそのままブラウザに渡るので、モデルを丸ごと渡さず必要な項目だけにする
+      - アセットのバージョンが変わると 409 が返り、全体を読み直す

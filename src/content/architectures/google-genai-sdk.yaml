@@ -1,0 +1,24 @@
+examples:
+  - id: dev-api-or-cloud
+    title: 同じコードで Developer API と Google Cloud を切り替え
+    summary: バックエンドは Gen AI SDK のクライアント経由で Gemini を呼ぶ。開発中は API キーで Gemini Developer API を、本番はサービスアカウントで Google Cloud 側の Gemini を使い、切り替えはクライアント初期化の設定だけで行う。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, ref: fastapi, note: バックエンド, group: run }
+      - { id: sdk, ref: google-genai-sdk, note: genai.Client, group: run }
+      - { id: dev, label: Gemini Developer API, icon: si:googlegemini, note: API キー }
+      - { id: cloud, label: Gemini（Google Cloud）, icon: si:googlecloud, note: ADC・IAM }
+      - { id: gcs, label: Cloud Storage, icon: si:googlecloudstorage, note: 入力ファイル }
+    groups:
+      - { id: run, label: アプリサーバー }
+    edges:
+      - { user -> api: HTTPS }
+      - api -> sdk
+      - { sdk --> dev: 開発 }
+      - { sdk -> cloud: 本番 }
+      - cloud --> gcs
+    points:
+      - 環境変数（API キーか、プロジェクト・リージョン指定）で接続先が決まるため、コードを分岐させずに済む
+      - 本番は API キーではなく ADC とサービスアカウントで認証し、鍵の配布をなくす
+      - 旧 google-generativeai からの移行ではクライアントの作り方と呼び出しの形が変わる

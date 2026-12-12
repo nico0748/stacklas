@@ -1,0 +1,39 @@
+examples:
+  - id: streaming-backend
+    title: Web アプリのバックエンドから Responses API を呼ぶ
+    summary: バックエンドが SDK で Responses API を呼び、関数ツールの呼び出しを自社 DB で解決しながら、生成結果をストリーミングでブラウザへ中継する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, ref: fastapi, note: バックエンド, group: srv }
+      - { id: sdk, ref: openai-sdk, note: リトライ・型付き, group: srv }
+      - { id: openai, kind: llm, label: Responses API }
+      - { id: db, ref: postgresql, note: ツールの実処理 }
+    groups:
+      - { id: srv, label: 自社サーバー }
+    edges:
+      - { user -> api: 質問 }
+      - api -> sdk
+      - { sdk <-> openai: HTTPS / SSE }
+      - { api -> db: 関数実行 }
+      - { api --> user: SSE }
+    points:
+      - API キーはサーバー側だけに置き、ブラウザから直接呼ばせない
+      - 429・5xx は SDK が自動で再試行する。タイムアウトと最大リトライ回数は明示しておく
+  - id: batch-job
+    title: Batch API で大量データを夜間に処理
+    summary: ワークフローから日次ジョブを起動し、リクエストを JSONL にまとめて Files API に上げ、Batch API の完了後に結果をダウンロードして分析用 DB に取り込む。
+    nodes:
+      - { id: sched, ref: airflow, note: 日次スケジュール }
+      - { id: job, ref: openai-sdk, label: バッチジョブ, note: Python + SDK }
+      - { id: jsonl, kind: file, label: 入力 JSONL }
+      - { id: batch, kind: llm, label: Batch API, note: 24h 以内に完了 }
+      - { id: out, ref: duckdb, note: 結果を集計 }
+    edges:
+      - sched -> job
+      - job -> jsonl
+      - { jsonl -> batch: Files API }
+      - { batch --> job: ポーリング }
+      - { job -> out: 出力 JSONL }
+    points:
+      - 即時性が要らない分類・要約は Batch に回すと単価が下がり、通常のレート制限とも別枠になる
+      - 各行に custom_id を付け、結果の突き合わせと失敗行の再投入に使う

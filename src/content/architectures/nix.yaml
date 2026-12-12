@@ -1,0 +1,42 @@
+# Nix の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: flake-devshell
+    title: flake の devShell で開発環境を固定し、cd で自動に入る
+    summary: flake.nix に必要なツールを宣言し、flake.lock で nixpkgs のリビジョンを固定する。direnv が cd 時に devShell を読み込み、ビルド済みのものはバイナリキャッシュから取ってくる。
+    nodes:
+      - { id: flake, kind: file, label: flake.nix + flake.lock, note: nixpkgs を固定 }
+      - { id: direnv, ref: direnv, note: use flake, group: local }
+      - { id: nix, ref: nix, note: nix develop, group: local }
+      - { id: store, kind: storage, label: /nix/store, note: ハッシュで隔離, group: local }
+      - { id: cache, label: cache.nixos.org, icon: si:nixos, note: バイナリキャッシュ }
+      - { id: shell, kind: terminal, label: 開発シェル, note: PATH を差し替え, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { flake -> direnv: cd で検知 }
+      - direnv -> nix
+      - { cache -> store: 取得 }
+      - { nix -> store: 実現 }
+      - { store -> shell: PATH }
+    points:
+      - flake は git 管理下のファイルしか見ないので、新規ファイルは git add しないと読まれない
+      - 'nix-direnv を使うと評価結果がキャッシュされ、cd のたびに待たされない'
+  - id: ci-to-nixos
+    title: CI でビルドしてキャッシュに上げ、NixOS に配備
+    summary: CI で nix build した結果を自前のバイナリキャッシュに push し、本番の NixOS はビルドせずにキャッシュからシステム構成を取得して切り替える。
+    direction: down
+    nodes:
+      - { id: repo, kind: repo, label: flake リポジトリ, note: nixosConfigurations }
+      - { id: ci, ref: github-actions, note: nix build }
+      - { id: nix, ref: nix, note: 再現可能ビルド }
+      - { id: cache, kind: cache, label: バイナリキャッシュ, note: 署名付き }
+      - { id: host, label: NixOS サーバー, icon: si:nixos, note: nixos-rebuild switch }
+    edges:
+      - repo -> ci
+      - ci -> nix
+      - { nix -> cache: push }
+      - { cache -> host: 取得 }
+      - { repo -> host: 構成 }
+    points:
+      - 同じ入力からは同じストアパスになるので、CI で作ったものがそのまま本番で使われる
+      - 切り替えは世代として残るため、問題があれば前の世代へすぐ戻せる

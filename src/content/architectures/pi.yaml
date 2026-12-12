@@ -1,0 +1,24 @@
+examples:
+  - id: minimal-harness
+    title: 最小のハーネスを拡張で自分用に育てる
+    summary: Pi はモデル呼び出しと少数の基本ツールだけを持つ。足りない機能は TypeScript の拡張・スキル・プロンプトテンプレートで足し、パッケージとして別プロジェクトにも持ち回る。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: pi, ref: pi, note: ターミナル }
+      - { id: llm, kind: llm, label: Claude / GPT など, note: サブスク / API キー }
+      - { id: tools, kind: terminal, label: 基本ツール, note: 読む・書く・bash }
+      - { id: ext, kind: code, label: 拡張（TS）, note: コマンド・UI・フック }
+      - { id: skills, ref: agent-skills, note: 手順の再利用 }
+      - { id: rules, ref: agents-md, note: 規約 }
+      - { id: ws, kind: code, label: ワークスペース }
+    edges:
+      - { dev -> pi: 指示 }
+      - pi <-> llm
+      - pi -> tools
+      - { tools -> ws: 編集・実行 }
+      - ext --> pi
+      - skills --> pi
+      - rules --> pi
+    points:
+      - サブエージェントやプランモードは標準で持たない設計。必要なら拡張で自分の流儀に合わせて作る
+      - システムプロンプトが短く、コンテキストに何が入っているか把握しやすい

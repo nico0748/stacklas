@@ -1,0 +1,23 @@
+examples:
+  - id: build-time-data
+    title: ビルド時に外部データを取り込む静的サイト
+    summary: _data/ の JavaScript がビルド時に CMS や API からデータを取得し、Markdown やテンプレートと合わせて素の HTML を生成する。CMS の更新は Build Hook で再ビルドする。
+    nodes:
+      - { id: src, kind: files, label: Markdown / Nunjucks }
+      - { id: data, kind: code, label: _data/*.js, note: ビルド時に取得 }
+      - { id: cms, kind: api, label: CMS / 外部 API }
+      - { id: eleventy, ref: eleventy, note: テンプレート処理, group: build }
+      - { id: out, kind: files, label: _site/, note: HTML・CSS, group: build }
+      - { id: netlify, label: Netlify, icon: si:netlify, note: CDN 配信 }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - src -> eleventy
+      - { data -> cms: fetch }
+      - { data -> eleventy: データカスケード }
+      - eleventy -> out
+      - { out -> netlify: デプロイ }
+      - { cms --> netlify: Build Hook }
+    points:
+      - データは生成時点で HTML に焼き込まれるので、更新を反映するには再ビルドが要る
+      - 開発中に API を叩きすぎないよう、取得結果をキャッシュする（Eleventy Fetch など）

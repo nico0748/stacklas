@@ -1,0 +1,24 @@
+examples:
+  - id: compile-db-lint
+    title: ビルド設定を共有してエディタと CI で静的解析する
+    summary: CMake が出力する compile_commands.json を clang-tidy と clangd が読み、同じフラグでコードを解析する。エディタでは clangd 経由で診断を表示し、CI では変更ファイルだけを検査して PR に指摘する。
+    direction: down
+    nodes:
+      - { id: cmake, ref: cmake, note: EXPORT_COMPILE_COMMANDS }
+      - { id: db, kind: file, label: compile_commands.json }
+      - { id: clangd, label: clangd, icon: si:llvm, note: 言語サーバー }
+      - { id: vscode, ref: vscode }
+      - { id: gha, ref: github-actions, note: 変更ファイルのみ }
+      - { id: tidy, ref: clang-tidy, note: .clang-tidy }
+      - { id: rd, ref: reviewdog, note: PR 注釈 }
+    edges:
+      - { cmake -> db: 生成 }
+      - { db -> clangd: フラグ }
+      - { db -> tidy: フラグ }
+      - { clangd <-> vscode: LSP }
+      - { gha -> tidy: 実行 }
+      - { tidy -> rd: 指摘 }
+    points:
+      - 全ファイルの解析は遅い。CI では差分だけを対象にし、全体は夜間ジョブに回す
+      - ヘッダの指摘は HeaderFilterRegex で自前コードに絞り、サードパーティを除外する
+      - WarningsAsErrors は通ったチェックから順に有効にしていく

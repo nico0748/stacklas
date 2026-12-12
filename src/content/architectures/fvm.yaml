@@ -1,0 +1,26 @@
+# FVM の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: per-project-flutter-sdk
+    title: プロジェクトごとに Flutter SDK を固定する
+    summary: .fvmrc に書いた版を FVM が共有キャッシュから選び、プロジェクト内の .fvm/flutter_sdk に結び付ける。IDE と CI はそのパスの SDK を使う。
+    nodes:
+      - { id: rc, kind: config, label: .fvmrc, note: 'flutter: 3.x' }
+      - { id: fvm, ref: fvm, note: fvm use }
+      - { id: repo, label: flutter/flutter, icon: si:github, note: SDK 取得元 }
+      - { id: cache, kind: cache, label: 共有キャッシュ, note: 複数の版 }
+      - { id: link, kind: file, label: .fvm/flutter_sdk, note: シンボリックリンク }
+      - { id: vscode, ref: vscode, note: dart.flutterSdkPath }
+      - { id: as, ref: android-studio, note: SDK パス指定 }
+      - { id: ci, ref: github-actions, note: fvm flutter build }
+    edges:
+      - { rc -> fvm: 版指定 }
+      - { repo -> cache: 初回 clone }
+      - { fvm -> cache: 選択 }
+      - { fvm -> link: リンク作成 }
+      - link -> vscode
+      - link -> as
+      - { ci -> fvm: install }
+    points:
+      - '.fvm/ は .gitignore に入れ、.fvmrc だけをコミットする'
+      - 'fvm flutter ... で固定版の flutter コマンドを呼べる'
+      - '同じ版は 1 回だけダウンロードされ、プロジェクト間で共有される'

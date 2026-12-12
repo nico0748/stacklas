@@ -1,0 +1,25 @@
+examples:
+  - id: firebase-app
+    title: Flutter + Firebase のモバイルアプリ
+    summary: 1 つの Dart コードから iOS / Android アプリをビルドし、認証・データ・プッシュ通知を Firebase に任せる。
+    nodes:
+      - { id: flutter, ref: flutter, note: Dart / Riverpod }
+      - { id: ios, kind: mobile, label: iOS アプリ }
+      - { id: android, kind: mobile, label: Android アプリ }
+      - { id: auth, label: Firebase Auth, icon: si:firebase, group: fb }
+      - { id: store, label: Cloud Firestore, icon: si:firebase, group: fb }
+      - { id: fcm, label: FCM, icon: si:firebase, note: プッシュ通知, group: fb }
+    groups:
+      - { id: fb, label: Firebase }
+    edges:
+      - { flutter -> ios: ビルド }
+      - { flutter -> android: ビルド }
+      - ios -> auth
+      - android -> auth
+      - { ios <-> store: 同期 }
+      - { android <-> store: 同期 }
+      - fcm --> ios
+      - fcm --> android
+    points:
+      - UI は自前のエンジンで描画するので OS 間で見た目がほぼ同一になる
+      - カメラ等の OS 機能はプラグイン（プラットフォームチャネル）経由で呼ぶ

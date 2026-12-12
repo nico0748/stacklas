@@ -1,0 +1,22 @@
+examples:
+  - id: shared-folder-cli
+    title: 共有フォルダをブラウザ拡張と lpass から使う
+    summary: チームの資格情報を共有フォルダにまとめ、普段はブラウザ拡張で自動入力、運用スクリプトでは lpass で必要な項目だけ取り出す。管理者は管理コンソールでポリシーと共有範囲を決める。
+    nodes:
+      - { id: admin, kind: user, label: 管理者, note: 管理コンソール }
+      - { id: lp, ref: lastpass, note: 共有フォルダ }
+      - { id: ext, kind: browser, label: ブラウザ拡張, note: 自動入力 }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: lpass, kind: terminal, label: lpass, note: CLI, group: ops }
+      - { id: script, kind: code, label: 運用スクリプト, group: ops }
+    groups:
+      - { id: ops, label: 運用端末 }
+    edges:
+      - { admin -> lp: ポリシー }
+      - { lp <-> ext: 同期 }
+      - { lp <-> mobile: 同期 }
+      - { lp -> lpass: HTTPS }
+      - { lpass -> script: lpass show }
+    points:
+      - 2022 年の侵害で暗号化された保管庫が流出した。当時から使っているならマスターパスワードと重要な認証情報の変更を
+      - lpass はログイン後にエージェントが復号鍵を保持する。共有端末では使い終わったら lpass logout

@@ -1,0 +1,24 @@
+examples:
+  - id: workflow-lint-local-ci
+    title: ワークフロー YAML をコミット前と PR で検査する
+    summary: .github/workflows の変更を pre-commit でローカル検査し、PR でも CI で actionlint を走らせる。run ステップのシェルは ShellCheck に渡し、指摘は reviewdog で PR に注釈する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: wf, kind: file, label: .github/workflows }
+      - { id: pc, ref: pre-commit, note: コミット時 }
+      - { id: gha, ref: github-actions, note: PR チェック }
+      - { id: actionlint, ref: actionlint }
+      - { id: sc, ref: shellcheck, note: "run: を検査" }
+      - { id: rd, ref: reviewdog, note: PR 注釈 }
+    edges:
+      - { dev -> wf: 編集 }
+      - { wf -> pc: git commit }
+      - { wf --> gha: push }
+      - { pc -> actionlint: ローカル }
+      - { gha -> actionlint: CI }
+      - { actionlint -> sc: スクリプト }
+      - { actionlint -> rd: 指摘 }
+    points:
+      - 式の型や needs / outputs の参照ミスなど、push して動かすまで気づけない誤りを先に拾える
+      - ShellCheck が入っていれば自動で使われる。CI イメージに入れ忘れると run ステップの検査が抜ける

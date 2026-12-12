@@ -1,0 +1,25 @@
+examples:
+  - id: ksm-ci-sync
+    title: Keeper Secrets Manager から CI とクラウドへ配る
+    summary: 共有フォルダを Secrets Manager の「アプリケーション」に割り当て、CI はそのデバイス設定で値を取得する。クラウド側のシークレットストアへは ksm sync で複製し、アプリはそこから読む。
+    direction: down
+    nodes:
+      - { id: admin, kind: user, label: 管理者, note: Web Vault }
+      - { id: folder, ref: keeper, note: 共有フォルダ, group: keeper }
+      - { id: app, kind: auth, label: KSM アプリ, note: 読み取り権限, group: keeper }
+      - { id: gha, ref: github-actions, note: ksm-action }
+      - { id: sync, kind: terminal, label: ksm sync, note: 定期ジョブ }
+      - { id: asm, ref: aws-secrets-manager }
+      - { id: svc, kind: container, label: アプリ, note: ECS など }
+    groups:
+      - { id: keeper, label: Keeper（ゼロナレッジ） }
+    edges:
+      - { admin -> folder: 登録 }
+      - folder -> app
+      - { app -> gha: 値の取得 }
+      - { app -> sync: 値の取得 }
+      - { sync -> asm: 複製 }
+      - { asm -> svc: 参照 }
+    points:
+      - ワンタイムトークンは初回の設定作成に使うだけ。以後はできた設定ファイル（またはその base64）を CI の秘密に置く
+      - アプリケーションには必要な共有フォルダだけを読み取り専用で割り当てる

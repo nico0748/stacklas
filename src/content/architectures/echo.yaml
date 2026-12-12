@@ -1,0 +1,22 @@
+examples:
+  - id: jwt-api-cloudrun
+    title: Cloud Run 上の JWT 認証付き REST API
+    summary: SPA が IdP から受け取った JWT を Bearer で送り、Echo の JWT ミドルウェアが署名を検証してからハンドラへ渡す。ハンドラは Bind と Validate で入力を確認して DB に書き込む。
+    nodes:
+      - { id: spa, ref: react, note: SPA }
+      - { id: idp, label: Auth0, icon: si:auth0, note: JWT 発行 }
+      - { id: echo, ref: echo, note: ミドルウェア, group: run }
+      - { id: db, ref: postgresql, note: Cloud SQL }
+      - { id: sentry, ref: sentry, note: エラー通知 }
+    groups:
+      - { id: run, label: Cloud Run }
+    edges:
+      - { spa -> idp: ログイン }
+      - { spa -> echo: Bearer JWT }
+      - { echo --> idp: JWKS 取得 }
+      - { echo -> db: SQL }
+      - echo --> sentry
+    points:
+      - JWT ミドルウェアは本体とは別モジュール（echo-jwt）として提供されている
+      - c.Validate を使うには e.Validator に go-playground/validator などを自分で登録する
+      - ヘルスチェックなど認証不要のルートはグループを分けてミドルウェアを外す

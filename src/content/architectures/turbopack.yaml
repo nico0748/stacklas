@@ -1,0 +1,20 @@
+examples:
+  - id: nextjs-bundler
+    title: Next.js の開発・本番ビルド
+    summary: next dev / next build が内部で Turbopack を呼ぶ。変更のあったモジュールだけを再計算し、結果をディスクにキャッシュして再起動後も再利用する。
+    nodes:
+      - { id: src, kind: code, label: app/ ・ components/ }
+      - { id: next, ref: nextjs, note: next dev / build }
+      - { id: tp, ref: turbopack, note: 差分ビルド }
+      - { id: cache, kind: cache, label: .next/cache }
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: vercel, label: Vercel, icon: si:vercel, note: 本番 }
+    edges:
+      - src -> next
+      - next -> tp
+      - tp <-> cache
+      - { tp --> user: HMR }
+      - { tp -> vercel: .next }
+    points:
+      - next.config の webpack() によるカスタマイズは効かない。turbopack.rules で書き直すか --webpack で戻す
+      - Next.js 専用で、単体のバンドラとしては使えない

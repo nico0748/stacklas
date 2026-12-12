@@ -15,9 +15,13 @@
     "update-meta": "node scripts/update-meta.mjs"
   },
   "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/ibm-plex-sans-jp": "^5.3.2",
     "astro": "^7.4.14",
     "devicon": "^2.18.0",
+    "elkjs": "^0.12.2",
     "js-yaml": "^5.5.1",
+    "lucide-static": "^1.91.0",
     "pagefind": "^1.6.0",
     "simple-icons": "^16.40.0"
   },

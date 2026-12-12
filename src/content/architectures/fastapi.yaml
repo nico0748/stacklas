@@ -1,0 +1,42 @@
+examples:
+  - id: crud-api
+    title: SPA 向けの型付き API サーバー
+    summary: Pydantic モデルで入出力を定義し、SQLAlchemy で PostgreSQL を操作する。自動生成された OpenAPI からフロントエンドの API クライアントを作る。
+    nodes:
+      - { id: spa, ref: react, note: SPA }
+      - { id: fastapi, ref: fastapi, note: Uvicorn, group: app }
+      - { id: pydantic, label: Pydantic, icon: si:pydantic, note: 入力検証, group: app }
+      - { id: orm, ref: sqlalchemy, note: ORM, group: app }
+      - { id: db, ref: postgresql }
+      - { id: openapi, label: OpenAPI スキーマ, icon: si:openapiinitiative, note: /openapi.json }
+    groups:
+      - { id: app, label: API コンテナ }
+    edges:
+      - { spa -> fastapi: JSON }
+      - fastapi -> pydantic
+      - { fastapi -> orm: async }
+      - { orm -> db: SQL }
+      - fastapi --> openapi
+      - { openapi --> spa: クライアント生成 }
+    points:
+      - async エンドポイント内で同期 I/O を呼ぶとイベントループが止まる
+      - DB セッションなどは Depends で依存性注入すると、テストで差し替えやすい
+  - id: ml-inference
+    title: 機械学習モデルの推論 API
+    summary: 起動時に学習済みモデルを読み込み、リクエストごとに推論結果を返す。学習はノートブックや別パイプラインで行い、成果物だけをコンテナに載せる。
+    nodes:
+      - { id: client, kind: api, label: 呼び出し元サービス }
+      - { id: fastapi, ref: fastapi, note: /predict, group: svc }
+      - { id: model, ref: pytorch, note: 推論, group: svc }
+      - { id: weights, kind: storage, label: モデル成果物 }
+      - { id: train, ref: jupyterlab, note: 学習 }
+    groups:
+      - { id: svc, label: 推論コンテナ }
+    edges:
+      - { client -> fastapi: JSON }
+      - fastapi -> model
+      - { weights -> model: 起動時ロード }
+      - { train --> weights: 保存 }
+    points:
+      - モデルは lifespan で 1 回だけ読み込み、リクエストごとに読まない
+      - GPU 推論のような重い処理は def エンドポイントにしてスレッドプールで回す

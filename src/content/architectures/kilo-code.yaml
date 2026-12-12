@@ -1,0 +1,26 @@
+examples:
+  - id: vscode-gateway
+    title: VS Code 拡張からモデルを切り替えて使う
+    summary: Kilo Code の拡張で設計・実装・デバッグなどのモードを切り替えながら作業し、モデルは Kilo のゲートウェイ経由の従量課金、自前の API キー、ローカルモデルのいずれかを選ぶ。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: vscode, ref: vscode, group: pc }
+      - { id: kilo, ref: kilo-code, note: 拡張機能, group: pc }
+      - { id: ws, kind: files, label: ワークスペース, note: 編集・コマンド, group: pc }
+      - { id: mcp, ref: context7, note: MCP }
+      - { id: gw, kind: gateway, label: Kilo Gateway, note: 従量課金 }
+      - { id: byok, ref: openrouter, note: 自前のキー }
+      - { id: local, ref: ollama, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> vscode
+      - vscode -> kilo
+      - kilo -> ws
+      - kilo --> mcp
+      - kilo -> gw
+      - kilo --> byok
+      - kilo --> local
+    points:
+      - 設計は高性能なモデル、実装やテスト修正は安いモデルと、モードごとにモデルを分けるとコストを抑えられる
+      - 同じエージェントを CLI や PR の自動レビューでも使えるため、ルールファイルをリポジトリで共有しておく

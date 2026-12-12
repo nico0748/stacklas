@@ -1,0 +1,23 @@
+# Zipkin の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: spring-b3-tracing
+    title: Spring Boot サービス間の分散トレース
+    summary: Micrometer Tracing（Brave）で各サービスが B3 ヘッダーを伝播し、スパンを Zipkin サーバーへ HTTP で送る。Zipkin は Elasticsearch に保存し、UI でトレース ID から遅いリクエストの経路を追う。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: gw, kind: gateway, label: API ゲートウェイ }
+      - { id: a, ref: spring-boot, label: 注文サービス, note: Brave }
+      - { id: b, ref: spring-boot, label: 在庫サービス, note: Brave }
+      - { id: zk, ref: zipkin, note: Collector + UI }
+      - { id: es, label: Elasticsearch, icon: si:elasticsearch, note: スパン保存 }
+    edges:
+      - { user -> gw: HTTP }
+      - { gw -> a: B3 }
+      - { a -> b: B3 }
+      - { a --> zk: スパン }
+      - { b --> zk: スパン }
+      - zk -> es
+    points:
+      - ゲートウェイでトレースを開始しないと、サービスごとに別トレースに分断される
+      - 新規構築なら OTLP で計装し、バックエンドを Zipkin 以外にも選べるようにしておくとよい

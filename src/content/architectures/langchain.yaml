@@ -1,0 +1,22 @@
+examples:
+  - id: rag
+    title: LangChain で社内文書 RAG
+    summary: 文書を分割・埋め込みしてベクトル DB に入れておき、質問時に関連チャンクを検索してプロンプトに差し込み LLM に回答させる。
+    nodes:
+      - { id: docs, kind: files, label: 社内文書, note: PDF・Wiki }
+      - { id: lc, ref: langchain, note: Loader・Retriever }
+      - { id: emb, kind: model, label: 埋め込みモデル }
+      - { id: vdb, ref: pgvector, note: ベクトル検索 }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: api, ref: fastapi, note: API サーバー }
+      - { id: user, kind: browser, label: ユーザー }
+    edges:
+      - { docs -> lc: 取り込み }
+      - lc -> emb
+      - { lc -> vdb: ベクトル }
+      - { user -> api: 質問 }
+      - api -> lc
+      - { lc -> llm: プロンプト }
+    points:
+      - チャンクの大きさと重なりで検索精度が大きく変わる
+      - モデルは統一インターフェースなので OpenAI / Claude / Ollama を差し替えやすい

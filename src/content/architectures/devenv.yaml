@@ -1,0 +1,26 @@
+# devenv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: declarative-services
+    title: 言語・サービス・フックを devenv.nix で宣言
+    summary: devenv.nix に言語ツールチェーンと PostgreSQL・Redis、Git フックまで書き、direnv で自動的にシェルへ入る。ビルド済みの成果物はバイナリキャッシュから取る。
+    nodes:
+      - { id: cfg, kind: config, label: devenv.nix, note: 'languages / services' }
+      - { id: direnv, ref: direnv, note: use devenv }
+      - { id: devenv, ref: devenv, note: 'shell / up' }
+      - { id: nix, ref: nix, note: 評価・ビルド }
+      - { id: cache, kind: cache, label: Cachix, note: バイナリキャッシュ }
+      - { id: pg, ref: postgresql, note: devenv up }
+      - { id: redis, ref: redis, note: devenv up }
+      - { id: hooks, kind: repo, label: Git フック, note: git-hooks 設定 }
+    edges:
+      - { direnv -> devenv: cd で読込 }
+      - { cfg -> devenv: 宣言 }
+      - { devenv -> nix: 評価 }
+      - { cache -> nix: ビルド済み }
+      - { devenv -> pg: 起動 }
+      - { devenv -> redis: 起動 }
+      - { devenv -> hooks: インストール }
+    points:
+      - 'Nix の事前インストールが必要（Devbox と違い Nix 言語で書く）'
+      - 'サービスのデータはプロジェクト内の .devenv/ 以下に置かれる'
+      - 'devenv.lock をコミットして入力（nixpkgs の版）を固定する'

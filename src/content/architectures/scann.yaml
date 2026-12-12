@@ -1,0 +1,25 @@
+examples:
+  - id: semantic-search-api
+    title: ScaNN で作るセマンティック検索 API
+    summary: 文書をエンコーダでベクトル化し、バッチで ScaNN の searcher（分割木と量子化）を構築・保存する。検索 API は保存済みの searcher を読み込み、クエリの埋め込みで近傍を返す。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: tf, ref: tensorflow, note: 文書の埋め込み, group: batch }
+      - { id: build, kind: worker, label: 構築ジョブ, note: 木 + AVQ 学習, group: batch }
+      - { id: store, kind: bucket, label: searcher 保存先 }
+      - { id: api, ref: fastapi, note: 検索 API, group: serve }
+      - { id: scann, ref: scann, note: 検索 + 再ランク, group: serve }
+    groups:
+      - { id: batch, label: バッチ }
+      - { id: serve, label: Linux コンテナ }
+    edges:
+      - { tf -> build: ベクトル }
+      - { build -> store: serialize }
+      - { store -> scann: load }
+      - { user -> api: クエリ }
+      - { api -> scann: search }
+    points:
+      - num_leaves・探索する葉の数・再ランク件数で速度と再現率を調整する
+      - PyPI の wheel は Linux 向けのみ（x86 は AVX 必須）。macOS / Windows 開発ではコンテナで動かす
+      - クエリは文書と同じモデルで埋め込む。コサイン類似度なら正規化して内積で検索する

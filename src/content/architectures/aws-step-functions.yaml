@@ -1,0 +1,44 @@
+examples:
+  - id: document-pipeline
+    title: S3 へのアップロードを起点にした文書処理
+    summary: S3 にファイルが置かれたイベントで Standard ワークフローを起動し、Lambda で検証、Bedrock で要約、DynamoDB へ保存までを状態遷移で組む。失敗は Catch で通知に回す。
+    nodes:
+      - { id: s3, kind: bucket, label: Amazon S3, note: アップロード, group: aws }
+      - { id: eb, kind: event, label: EventBridge, note: Object Created, group: aws }
+      - { id: sfn, ref: aws-step-functions, note: Standard, group: aws }
+      - { id: lambda, kind: function, label: AWS Lambda, note: 検証・抽出, group: aws }
+      - { id: bedrock, kind: llm, label: Amazon Bedrock, note: 要約, group: aws }
+      - { id: ddb, label: DynamoDB, icon: devicon:dynamodb/dynamodb-original.svg, note: 結果保存, group: aws }
+      - { id: sns, kind: alert, label: Amazon SNS, note: 失敗通知, group: aws }
+      - { id: cw, ref: aws-cloudwatch, note: 実行ログ, group: aws }
+    groups:
+      - { id: aws, label: AWS アカウント }
+    edges:
+      - { s3 -> eb: イベント }
+      - { eb -> sfn: 実行開始 }
+      - { sfn -> lambda: Invoke }
+      - { sfn -> bedrock: InvokeModel }
+      - { sfn -> ddb: PutItem }
+      - { sfn --> sns: Catch }
+      - sfn --> cw
+    points:
+      - Bedrock や DynamoDB は SDK 統合で直接呼べるので、つなぐだけの Lambda を書かずに済む
+      - 状態間で渡せるデータは 256 KB まで。大きな中身は S3 に置き、キーだけを渡す
+      - 大量・短時間の処理は Express（最長 5 分、少なくとも 1 回実行）にするとコストが下がる
+  - id: distributed-map
+    title: Distributed Map で S3 の大量ファイルを並列処理
+    summary: EventBridge Scheduler が毎晩起動し、Distributed Map が S3 上の大量のオブジェクトを子ワークフローに分けて並列に処理し、結果を S3 に書き出す。
+    nodes:
+      - { id: sched, kind: scheduler, label: EventBridge Scheduler, note: 毎晩 }
+      - { id: sfn, ref: aws-step-functions, note: Distributed Map }
+      - { id: input, kind: bucket, label: S3（入力）, note: 数十万ファイル }
+      - { id: child, kind: function, label: AWS Lambda, note: 子実行ごとに処理 }
+      - { id: output, kind: bucket, label: S3（結果）, note: ResultWriter }
+    edges:
+      - { sched -> sfn: 実行開始 }
+      - { input -> sfn: ItemReader }
+      - { sfn -> child: 並列実行 }
+      - { sfn -> output: 結果書き出し }
+    points:
+      - MaxConcurrency で並列数を絞り、呼び出し先の API や DB を守る
+      - 許容失敗率（ToleratedFailurePercentage）を決めておくと、一部の失敗で全体を止めずに済む

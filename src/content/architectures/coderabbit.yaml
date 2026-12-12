@@ -1,0 +1,29 @@
+examples:
+  - id: ai-pr-review
+    title: PR に AI レビューを一次フィルタとして入れる
+    summary: PR が作られると CodeRabbit が差分を要約し、Linter の結果や課題の文脈も踏まえて行単位の指摘を投稿する。コミット前には IDE 拡張で同じレビューを受けられる。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: vscode, ref: vscode, note: IDE 拡張 }
+      - { id: gh, label: GitHub, icon: si:github, note: PR }
+      - { id: cr, ref: coderabbit, note: 要約・指摘 }
+      - { id: cfg, kind: config, label: .coderabbit.yaml, note: パス別の指示 }
+      - { id: eslint, ref: eslint, note: 解析結果 }
+      - { id: semgrep, ref: semgrep, note: 解析結果 }
+      - { id: jira, label: Jira, icon: si:jira, note: 課題の文脈 }
+      - { id: human, kind: user, label: レビュアー }
+    edges:
+      - { dev -> gh: PR }
+      - { dev --> vscode: コミット前 }
+      - { vscode --> cr: ローカル差分 }
+      - { gh -> cr: Webhook }
+      - { cfg -> cr: 設定 }
+      - cr -> eslint
+      - cr -> semgrep
+      - { jira --> cr: 課題 }
+      - { cr -> gh: レビュー }
+      - { gh -> human: 最終確認 }
+    points:
+      - 人のレビューの代わりではなく、細かい指摘を先に済ませるための一次レビューとして使う
+      - 指摘が多すぎるときは、設定でパスごとの指示や対象外のファイルを決めて絞る

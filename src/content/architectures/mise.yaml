@@ -1,0 +1,24 @@
+# mise の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: project-toolchain
+    title: mise.toml でチームのツール版を揃える
+    summary: リポジトリに mise.toml をコミットし、Node.js や Python のバージョン・環境変数・タスクを宣言する。ローカルでも CI でも同じ版が入る。
+    nodes:
+      - { id: cfg, kind: config, label: mise.toml, note: リポジトリに同梱 }
+      - { id: shell, label: zsh, icon: si:zsh, note: mise activate, group: local }
+      - { id: mise, ref: mise, note: 版の解決, group: local }
+      - { id: node, ref: nodejs, note: 22.x, group: local }
+      - { id: python, ref: python, note: '3.13', group: local }
+      - { id: ci, ref: github-actions, note: mise-action }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> mise: 読込 }
+      - { shell -> mise: cd で切替 }
+      - { mise -> node: PATH }
+      - { mise -> python: PATH }
+      - { cfg --> ci: 同じ版 }
+    points:
+      - 'cd するだけで PATH と [env] の環境変数が切り替わる（direnv の代わりにもなる）'
+      - '`mise run <task>` で [tasks] を実行でき、npm scripts や Makefile を寄せられる'
+      - '.nvmrc や .python-version も読めるが既定では無効。idiomatic_version_file_enable_tools で言語ごとに有効化する'

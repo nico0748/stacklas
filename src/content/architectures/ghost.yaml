@@ -1,0 +1,46 @@
+examples:
+  - id: self-hosted-membership
+    title: セルフホストの Ghost で会員制メディア
+    summary: 1 台の VPS で nginx の背後に Ghost を動かし、記事配信・会員登録・有料購読・ニュースレターを Ghost だけでまかなう構成。
+    nodes:
+      - { id: reader, kind: browser, label: 読者 }
+      - { id: nginx, label: nginx, icon: si:nginx, note: TLS 終端, group: vps }
+      - { id: ghost, ref: ghost, note: Node.js プロセス, group: vps }
+      - { id: db, ref: mysql, note: MySQL 8, group: vps }
+      - { id: mailgun, label: Mailgun, icon: si:mailgun, note: 一斉配信 }
+      - { id: stripe, label: Stripe, icon: si:stripe, note: 有料購読 }
+    groups:
+      - { id: vps, label: VPS（ghost-cli で構築） }
+    edges:
+      - { reader -> nginx: HTTPS }
+      - nginx -> ghost
+      - { ghost -> db: SQL }
+      - { ghost --> mailgun: ニュースレター }
+      - { ghost <-> stripe: 決済・Webhook }
+    points:
+      - 本番の DB は MySQL 8 が前提。SQLite は開発用と考える
+      - ニュースレターの一斉送信は Mailgun 連携が必要（ログイン用メールは SMTP で別設定）
+      - 画像はローカル保存が既定。台数を増やすならストレージアダプタで外に出す
+  - id: headless-static
+    title: Ghost をヘッドレス CMS にした静的サイト
+    summary: 編集者は Ghost の管理画面で書き、公開時の Webhook で Astro サイトを再ビルド。Content API から記事を取り込んで静的配信する。
+    direction: down
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: ghost, ref: ghost, note: 管理画面・API }
+      - { id: build, label: Netlify Build, icon: si:netlify, group: netlify }
+      - { id: astro, ref: astro, note: SSG, group: netlify }
+      - { id: cdn, kind: cdn, label: Netlify CDN, group: netlify }
+      - { id: reader, kind: browser, label: 読者 }
+    groups:
+      - { id: netlify, label: Netlify }
+    edges:
+      - { editor -> ghost: 入稿 }
+      - { ghost --> build: Webhook }
+      - build -> astro
+      - { ghost -> astro: Content API }
+      - { astro -> cdn: HTML }
+      - cdn -> reader
+    points:
+      - Content API キーは読み取り専用なのでビルド環境に置いてよい。Admin API キーは置かない
+      - 会員・有料購読の機能はテーマ側の仕組みなので、ヘッドレスにすると自前で作り直しになる

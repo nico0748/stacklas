@@ -1,0 +1,23 @@
+examples:
+  - id: self-hosted
+    title: 社内向けチャット UI を OpenAI 互換 API につなぐ
+    summary: Chat UI を Docker で動かし、OPENAI_BASE_URL に指定したエンドポイントの /models からモデル一覧を読み込む。会話履歴と設定は MongoDB に保存し、ログインは OpenID Connect で行う。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: ui, ref: hf-chat-ui, note: SvelteKit, group: host }
+      - { id: db, ref: mongodb, note: 会話履歴, group: host }
+      - { id: idp, kind: auth, label: OIDC プロバイダ }
+      - { id: llama, ref: llama-cpp, note: llama-server, group: host }
+      - { id: hf, label: Inference Providers, icon: si:huggingface, note: クラウド }
+    groups:
+      - { id: host, label: 社内サーバー }
+    edges:
+      - { user -> ui: HTTPS }
+      - ui -> db
+      - ui --> idp
+      - { ui -> llama: OpenAI 互換 }
+      - { ui --> hf: OpenAI 互換 }
+    points:
+      - バックエンドは OpenAI 互換 API なら差し替え可能で、Ollama や vLLM、OpenRouter も同じ設定で使える
+      - 開発用には MongoDB を同梱したイメージがあるが、本番は DB を分けてバックアップを取る

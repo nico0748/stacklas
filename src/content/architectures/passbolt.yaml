@@ -1,0 +1,23 @@
+examples:
+  - id: self-hosted-ce
+    title: セルフホストの Passbolt でチーム共有
+    summary: Docker Compose で Passbolt と MariaDB を動かす。秘密の暗号化・復号はブラウザ拡張が各自の OpenPGP 秘密鍵で行い、共有するとメンバーの公開鍵ごとに暗号化したコピーがサーバーに保存される。
+    nodes:
+      - { id: ext, kind: browser, label: ブラウザ拡張, note: 秘密鍵を保持 }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: cli, kind: terminal, label: go-passbolt-cli, note: 自動化 }
+      - { id: pb, ref: passbolt, note: API・Web, group: host }
+      - { id: db, label: MariaDB, icon: si:mariadb, note: 暗号文・権限, group: host }
+      - { id: smtp, kind: email, label: SMTP, note: 招待・通知 }
+    groups:
+      - { id: host, label: Docker ホスト }
+    edges:
+      - { ext -> pb: HTTPS }
+      - { mobile -> pb: HTTPS }
+      - { cli -> pb: API }
+      - { pb -> db: SQL }
+      - pb --> smtp
+    points:
+      - 復号はクライアント側だけ。サーバー管理者でも秘密の中身は読めない
+      - 秘密鍵（リカバリーキット）を失うと復元できない。初回セットアップ時に必ず保管させる
+      - 招待とアカウント回復がメール前提なので SMTP 設定は実質必須

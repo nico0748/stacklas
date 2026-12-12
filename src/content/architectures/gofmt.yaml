@@ -1,0 +1,24 @@
+# gofmt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: format-on-save-and-check
+    title: 保存時に gopls で整形、CI は差分の有無だけ見る
+    summary: エディタは gopls 経由で保存のたびに gofmt 相当の整形と import 整理を行う。CI では gofmt -l で未整形ファイルが無いことだけを確認する。
+    nodes:
+      - { id: editor, ref: vscode, note: Go 拡張, group: local }
+      - { id: gopls, kind: service, label: gopls, note: 言語サーバー, group: local }
+      - { id: gofmt, ref: gofmt, note: go/format }
+      - { id: goimports, kind: code, label: goimports, note: import 整理 }
+      - { id: go, ref: go, note: go fmt ./... }
+      - { id: ci, ref: github-actions, note: 'gofmt -l .' }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { editor <-> gopls: LSP }
+      - { gopls -> gofmt: 整形 }
+      - { gopls -> goimports: import }
+      - { go -> gofmt: '-l -w' }
+      - { ci -> gofmt: 検査 }
+    points:
+      - '設定項目が無いので、チーム内で書式の議論が起きない'
+      - 'gofmt -l は出力が空なら合格。CI では出力があれば失敗にする'
+      - 'gofmt -s で冗長な複合リテラルなども簡略化できる'

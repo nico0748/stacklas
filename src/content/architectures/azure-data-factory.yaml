@@ -1,0 +1,28 @@
+examples:
+  - id: hybrid-elt
+    title: オンプレミス DB からデータレイクへの日次 ELT
+    summary: セルフホステッド統合ランタイム経由でオンプレミスの SQL Server をデータレイクにコピーし、Databricks で加工して Azure SQL Database のマートに載せる。ADF はスケジュールと依存関係を管理する。
+    direction: down
+    nodes:
+      - { id: sql, label: SQL Server, icon: devicon:microsoftsqlserver/microsoftsqlserver-original.svg, note: 業務 DB, group: onprem }
+      - { id: shir, kind: server, label: セルフホステッド IR, note: 送信のみ, group: onprem }
+      - { id: adf, ref: azure-data-factory, note: パイプライン, group: azure }
+      - { id: adls, kind: storage, label: ADLS Gen2, note: raw / curated, group: azure }
+      - { id: dbx, label: Azure Databricks, icon: si:databricks, note: 変換, group: azure }
+      - { id: mart, label: Azure SQL Database, icon: devicon:azuresqldatabase/azuresqldatabase-original.svg, note: マート, group: azure }
+      - { id: kv, ref: azure-key-vault, note: 接続情報, group: azure }
+    groups:
+      - { id: onprem, label: オンプレミス }
+      - { id: azure, label: Azure }
+    edges:
+      - { shir -> adf: HTTPS 443 }
+      - { sql -> shir: 読み取り }
+      - { shir -> adls: Copy }
+      - { adf -> dbx: Notebook 実行 }
+      - { dbx -> adls: Parquet }
+      - { dbx -> mart: ロード }
+      - { adf --> kv: シークレット }
+    points:
+      - セルフホステッド IR は外向き通信だけで動くので、社内側の受信ポートを開けなくてよい
+      - リンクサービスやデータセットをパラメーター化し、テーブルごとに同じパイプラインを回す
+      - Git 連携で ARM テンプレートを出力し、開発→本番のファクトリへ CI/CD で反映する

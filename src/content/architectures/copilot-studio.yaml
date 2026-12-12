@@ -1,0 +1,26 @@
+examples:
+  - id: helpdesk-agent
+    title: Teams で使う社内ヘルプデスク・エージェント
+    summary: 社員が Teams でエージェントに質問すると、SharePoint の規程を本人の権限で検索して答え、申請が必要なら Power Automate のフローを呼んで Dataverse に起票する。
+    direction: down
+    nodes:
+      - { id: user, kind: users, label: 社員, note: Teams }
+      - { id: agent, ref: copilot-studio, note: エージェント, group: m365 }
+      - { id: entra, kind: auth, label: Microsoft Entra ID, note: SSO, group: m365 }
+      - { id: sp, kind: document, label: SharePoint, note: 社内規程, group: m365 }
+      - { id: flow, ref: power-automate, note: ツール, group: m365 }
+      - { id: dv, kind: database, label: Dataverse, note: 申請レコード, group: m365 }
+      - { id: mcp, kind: server, label: 社内 MCP サーバー, note: 在庫・勤怠照会 }
+    groups:
+      - { id: m365, label: Microsoft 365 テナント }
+    edges:
+      - { user <-> agent: チャット }
+      - { entra --> agent: SSO }
+      - { agent -> sp: ナレッジ検索 }
+      - { agent -> flow: 呼び出し }
+      - { flow -> dv: 起票 }
+      - { agent -> mcp: MCP }
+    points:
+      - SSO を有効にすると、ナレッジ検索は質問した本人が閲覧できる文書だけが対象になる
+      - 使えるコネクタは Power Platform 管理センターの DLP ポリシーで環境ごとに制限する
+      - 課金はメッセージ（利用量）単位。生成回答やツール呼び出しの回数がコストに直結する

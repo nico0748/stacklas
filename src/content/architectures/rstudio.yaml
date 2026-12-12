@@ -1,0 +1,27 @@
+# RStudio の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rstudio-server-team
+    title: 研究室・チームで共有する RStudio Server
+    summary: 各自はブラウザから共有サーバーの RStudio Server に入り、renv で固定したパッケージを社内ミラーから入れて DB のデータを分析し、Shiny アプリやレポートを Posit Connect に公開する。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: rstudio, ref: rstudio, note: Server 版, group: srv }
+      - { id: r, label: R, icon: si:r, note: ユーザーごと, group: srv }
+      - { id: renv, kind: package, label: renv, note: renv.lock, group: srv }
+      - { id: repo, kind: registry, label: CRAN ミラー, note: Package Manager }
+      - { id: db, ref: postgresql, note: DBI / odbc }
+      - { id: git, ref: git }
+      - { id: connect, label: Posit Connect, icon: si:posit, note: Shiny / Quarto }
+    groups:
+      - { id: srv, label: 分析用 Linux サーバー }
+    edges:
+      - { browser -> rstudio: HTTPS }
+      - { rstudio <-> r: セッション }
+      - { repo -> renv: パッケージ }
+      - { renv -> r: ライブラリ }
+      - { r -> db: SQL }
+      - { rstudio -> git: commit }
+      - { rstudio -> connect: publish }
+    points:
+      - 共有サーバーではパッケージの版がプロジェクトごとにずれやすいので、renv.lock で固定する
+      - Linux 向けのバイナリパッケージを配るミラーを使うと、ソースからのコンパイルを待たずに済む

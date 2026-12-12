@@ -1,0 +1,32 @@
+# tox の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: version-matrix
+    title: 複数の Python 版でテストする
+    summary: tox.toml に宣言した環境ごとに tox が venv を作ってパッケージをインストールし、pytest や Ruff を実行する。CI でも同じコマンドで回す。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: tox.toml, note: env_list }
+      - { id: ci, ref: github-actions, note: tox -e py313 }
+      - { id: tox, ref: tox, note: tox -p }
+      - { id: uv, ref: uv, note: tox-uv で高速化 }
+      - { id: py312, kind: storage, label: py312 環境, group: envs }
+      - { id: py313, kind: storage, label: py313 環境, group: envs }
+      - { id: lint, kind: storage, label: lint 環境, group: envs }
+      - { id: pytest, ref: pytest }
+      - { id: ruff, ref: ruff }
+    groups:
+      - { id: envs, label: .tox/ }
+    edges:
+      - { cfg -> tox: 読込 }
+      - ci -> tox
+      - uv --> tox
+      - { tox -> py312: 作成 }
+      - { tox -> py313: 作成 }
+      - { tox -> lint: 作成 }
+      - py312 -> pytest
+      - py313 -> pytest
+      - lint -> ruff
+    points:
+      - パッケージをビルドしてから各環境に入れるので、パッケージングの不備もテストで見つかる
+      - '`tox -e py313 -- -k foo` のように -- 以降は posargs としてテストに渡せる'
+      - Python でテスト手順を書きたいなら nox も選択肢

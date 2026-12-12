@@ -1,0 +1,24 @@
+examples:
+  - id: serverless-rag
+    title: マルチテナントの RAG を Pinecone で
+    summary: 取り込み時はテキストを送るだけで統合埋め込みがベクトル化し、テナントごとの namespace に保存する。検索時はメタデータフィルタとリランキングで上位を絞り、LLM に渡す。
+    nodes:
+      - { id: docs, kind: document, label: テナントの文書 }
+      - { id: ingest, kind: worker, label: 取り込みジョブ }
+      - { id: pc, ref: pinecone, note: サーバーレス index, group: saas }
+      - { id: emb, kind: model, label: 統合埋め込み, note: リランク, group: saas }
+      - { id: app, kind: server, label: アプリ API }
+      - { id: user, kind: user, label: 利用者 }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: saas, label: Pinecone（SaaS） }
+    edges:
+      - docs -> ingest
+      - { ingest -> pc: upsert }
+      - pc -> emb
+      - { user -> app: 質問 }
+      - { app -> pc: 検索+filter }
+      - app -> llm
+    points:
+      - テナント分離は namespace 単位で行うと、削除や検索範囲の制御が簡単
+      - 読み書き量で課金されるので、top_k・返すフィールドを必要最小限にする

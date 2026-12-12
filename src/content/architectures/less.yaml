@@ -1,0 +1,25 @@
+examples:
+  - id: webpack-theme
+    title: webpack で Less のテーマを上書きしてビルド
+    summary: UI ライブラリの .less をアプリ側の変数で上書きして（modifyVars）コンパイルし、PostCSS で後処理してから 1 本の CSS に抽出する。
+    direction: down
+    nodes:
+      - { id: antd, ref: ant-design, note: v4 の .less }
+      - { id: src, kind: file, label: '*.less', note: 変数・mixin }
+      - { id: vars, kind: config, label: modifyVars, note: テーマ変数 }
+      - { id: less, ref: less, note: less-loader, group: wp }
+      - { id: postcss, ref: postcss, note: autoprefixer, group: wp }
+      - { id: webpack, ref: webpack, note: CSS 抽出, group: wp }
+      - { id: css, kind: file, label: main.css }
+    groups:
+      - { id: wp, label: webpack ビルド }
+    edges:
+      - antd -> less
+      - src -> less
+      - vars -> less
+      - { less -> postcss: CSS }
+      - postcss -> webpack
+      - webpack -> css
+    points:
+      - Ant Design は v5 で CSS-in-JS に移り、Less 変数でのテーマ上書きは使えない
+      - Less 4 の既定では割り算は括弧の中でしか計算されない。古いコードの移行で崩れやすい

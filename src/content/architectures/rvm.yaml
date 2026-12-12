@@ -1,0 +1,25 @@
+# RVM の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gemsets
+    title: シェル関数として Ruby と gemset を切り替える
+    summary: RVM はシェル関数として cd をフックし、.ruby-version と .ruby-gemset を読んで PATH と GEM_HOME を書き換える。プロジェクトごとに gem の置き場（gemset）を分けられる。
+    nodes:
+      - { id: shell, label: bash, icon: si:gnubash, note: ログインシェル }
+      - { id: rvm, ref: rvm, note: シェル関数 }
+      - { id: cfg, kind: config, label: .ruby-version, note: .ruby-gemset も }
+      - { id: ruby, label: Ruby, icon: si:ruby, note: ~/.rvm/rubies }
+      - { id: gsa, kind: package, label: gemset app-a, note: GEM_HOME }
+      - { id: gsb, kind: package, label: gemset app-b }
+      - { id: bundler, ref: bundler }
+      - { id: rg, ref: rubygems, label: rubygems.org }
+    edges:
+      - { shell -> rvm: cd フック }
+      - { cfg -> rvm: 版と gemset }
+      - { rvm -> ruby: PATH }
+      - { rvm -> gsa: 有効化 }
+      - rvm --> gsb
+      - { bundler -> gsa: install }
+      - { rg -> bundler: gem }
+    points:
+      - シムではなく環境変数の書き換えで動くので、ログインシェルとして読み込まれていないと効かない
+      - Bundler で依存を固定するなら gemset はほぼ不要。rbenv と同居させると PATH が衝突する

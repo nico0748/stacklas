@@ -1,0 +1,25 @@
+examples:
+  - id: up-to-date-docs
+    title: エージェントに最新のライブラリドキュメントを渡す
+    summary: プロンプトに「use context7」と書くと、エージェントが MCP でライブラリ ID を解決し、該当バージョンのドキュメント抜粋とコード例を取得して回答に使う。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: agent, ref: cursor, note: Claude Code 等 }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: mcp, ref: context7, label: Context7 MCP, note: resolve・query }
+      - { id: api, ref: context7, label: Context7 API, group: svc }
+      - { id: idx, kind: database, label: ドキュメント索引, note: バージョン別, group: svc }
+      - { id: src, label: GitHub, icon: si:github, note: 公式ドキュメント }
+    groups:
+      - { id: svc, label: Upstash（ホスト型） }
+    edges:
+      - { dev -> agent: use context7 }
+      - agent <-> llm
+      - { agent -> mcp: ツール呼出 }
+      - { mcp -> api: HTTPS }
+      - api -> idx
+      - { src --> idx: 取り込み }
+    points:
+      - 問い合わせ内容は外部サービスに送られる。秘密情報や社内固有の名前を含めない
+      - ライブラリ ID にバージョンを指定すると、古い API の混入を防げる

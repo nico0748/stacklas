@@ -1,0 +1,25 @@
+examples:
+  - id: nuxt-ssr-hydration
+    title: Nuxt の SSR で状態を引き継ぐ
+    summary: サーバー側でリクエストごとに作った Pinia ストアに API の結果を入れて描画し、その状態を HTML に埋め込んでクライアントのストアへ復元する。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: nuxt, ref: nuxt, note: SSR, group: server }
+      - { id: spinia, ref: pinia, note: リクエスト単位, group: server }
+      - { id: api, kind: api, label: バックエンド API }
+      - { id: html, kind: document, label: HTML + payload, note: 状態をシリアライズ }
+      - { id: cpinia, ref: pinia, note: 状態を復元, group: client }
+    groups:
+      - { id: server, label: Nuxt サーバー }
+      - { id: client, label: ブラウザ（ハイドレーション後） }
+    edges:
+      - { browser -> nuxt: GET }
+      - nuxt -> spinia
+      - { spinia -> api: fetch }
+      - { nuxt -> html: 描画 }
+      - { html -> cpinia: 復元 }
+    points:
+      - "@pinia/nuxt を使うと、ストアのリクエスト分離と状態の受け渡しを任せられる"
+      - state に関数やクラスインスタンスを入れると、サーバーからクライアントへ受け渡せない
+      - データ取得は callOnce や useFetch の中で行い、サーバーとクライアントで二重に呼ばない

@@ -1,0 +1,26 @@
+# Rector の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: php-upgrade
+    title: PHP のバージョンアップを Rector で一括書き換え
+    summary: rector.php に対象の PHP バージョンやフレームワークのルールセットを書き、PHPStan の型情報を使ってコードを書き換える。整形は別ツールに任せ、CI では dry-run で後戻りを防ぐ。
+    nodes:
+      - { id: cfg, kind: config, label: rector.php, note: ルールセット, group: local }
+      - { id: rector, ref: rector, note: process, group: local }
+      - { id: phpstan, ref: phpstan, note: 型情報, group: local }
+      - { id: src, kind: code, label: src/, group: local }
+      - { id: fixer, ref: php-cs-fixer, note: 整形し直す, group: local }
+      - { id: gha, ref: github-actions, note: '--dry-run' }
+      - { id: tests, kind: test, label: PHPUnit, note: 挙動の確認 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> rector: 設定 }
+      - { phpstan -> rector: 型推論 }
+      - { rector <-> src: 書き換え }
+      - { fixer -> src: 整形 }
+      - { src -> gha: PR }
+      - gha -> tests
+    points:
+      - 一度に全部のセットを当てず、セットごとに PR を分けるとレビューしやすい
+      - Rector の出力は整形が崩れることがあるので、直後に PHP-CS-Fixer などを流す
+      - 型が分からない箇所は書き換えられないので、PHPStan のレベルを上げておくほど効果が出る

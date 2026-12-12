@@ -1,0 +1,25 @@
+examples:
+  - id: tui-and-editor
+    title: ターミナルとエディタから同じエージェントを使う
+    summary: grok CLI をフルスクリーン TUI で直接使うほか、Agent Client Protocol 対応エディタからサブプロセスとして起動して使う。エージェントは作業ツリーを読み書きし、コマンドを実行しながら xAI のモデルと対話する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: zed, ref: zed, group: pc }
+      - { id: acp, ref: agent-client-protocol, group: pc }
+      - { id: grok, ref: grok-build, note: grok CLI, group: pc }
+      - { id: repo, ref: git, note: 作業ツリー, group: pc }
+      - { id: sh, kind: terminal, label: シェル, note: ビルド・テスト, group: pc }
+      - { id: api, kind: llm, label: xAI API, note: アカウント / API キー }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { dev -> grok: TUI }
+      - dev -> zed
+      - zed -> acp
+      - { acp -> grok: stdio }
+      - grok -> repo
+      - grok -> sh
+      - grok <-> api
+    points:
+      - 初期版で作業ディレクトリをクラウドにアップロードする挙動が問題になった経緯があるため、機密リポジトリでは版と設定を確認してから使う
+      - CI ではヘッドレスモードで同じエージェントを非対話実行できる

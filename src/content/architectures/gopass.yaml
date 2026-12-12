@@ -1,0 +1,21 @@
+examples:
+  - id: team-store
+    title: Git で共有するチームのシークレットストア
+    summary: 個人ストアとチーム用ストアを gopass にマウントし、チーム分は全メンバーの公開鍵で暗号化して Git リモートで同期する。Ansible からもストアの値を引ける。
+    direction: down
+    nodes:
+      - { id: a, ref: gopass, note: 自分の PC, group: a-pc }
+      - { id: gpg, kind: auth, label: gpg-agent, note: 秘密鍵, group: a-pc }
+      - { id: remote, label: team-secrets, icon: si:gitlab, note: Git リモート }
+      - { id: b, kind: terminal, label: 同僚の gopass, note: 受信者 }
+      - { id: ansible, ref: ansible, note: passwordstore lookup, group: a-pc }
+    groups:
+      - { id: a-pc, label: 開発者 PC }
+    edges:
+      - { a <-> gpg: 復号 }
+      - { a <-> remote: gopass sync }
+      - { remote <-> b: gopass sync }
+      - { ansible -> a: lookup }
+    points:
+      - メンバー追加は recipients add のあと全エントリが再暗号化される。退職時は鍵の削除に加えて値のローテーションも必要
+      - Git の履歴には過去の暗号文が残る。外したメンバーの鍵で古い版は読める前提で運用する

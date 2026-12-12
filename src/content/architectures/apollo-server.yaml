@@ -1,0 +1,42 @@
+examples:
+  - id: express-dataloader
+    title: Express に組み込んだ GraphQL API
+    summary: Apollo Server を Express のミドルウェアとしてマウントし、リクエストごとのコンテキストで認証情報と DataLoader を渡す。リゾルバーは DB と既存の REST サービスからデータを集める。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: Web / モバイル, note: Apollo Client など }
+      - { id: express, ref: express, note: 認証ミドルウェア, group: node }
+      - { id: apollo, ref: apollo-server, note: リゾルバー, group: node }
+      - { id: loader, kind: cache, label: DataLoader, note: N+1 対策, group: node }
+      - { id: db, ref: postgresql }
+      - { id: rest, kind: api, label: 既存 REST API }
+    groups:
+      - { id: node, label: Node.js プロセス }
+    edges:
+      - { client -> express: POST /graphql }
+      - { express -> apollo: context }
+      - apollo -> loader
+      - { loader -> db: バッチ SQL }
+      - { apollo -> rest: HTTP }
+    points:
+      - DataLoader はリクエストごとに作り直す。使い回すとユーザー間でキャッシュが混ざる
+      - 本番では introspection や深いクエリを制限し、クエリの深さ・コストに上限を設ける
+  - id: federation
+    title: Federation で複数サービスのスキーマを束ねる
+    summary: 各チームが Apollo Server でサブグラフを公開し、合成したスーパーグラフを Apollo Router がゲートウェイとして配信する。クライアントは 1 つのエンドポイントだけを見る。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: router, label: Apollo Router, icon: si:apollographql, note: ゲートウェイ }
+      - { id: users, ref: apollo-server, note: users サブグラフ }
+      - { id: orders, ref: apollo-server, note: orders サブグラフ }
+      - { id: compose, kind: pipeline, label: スキーマ合成, note: CI で検査 }
+    edges:
+      - { client -> router: GraphQL }
+      - { router -> users: クエリ計画 }
+      - { router -> orders: クエリ計画 }
+      - { users --> compose: スキーマ }
+      - { orders --> compose: スキーマ }
+      - { compose -> router: スーパーグラフ }
+    points:
+      - サブグラフのスキーマ変更は合成チェックを通してから公開し、他チームを壊さない
+      - Router は Rust 製の別プロダクト。Apollo Server はサブグラフ側に置く

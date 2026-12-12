@@ -1,0 +1,22 @@
+examples:
+  - id: wordpress-theme
+    title: WordPress テーマの jQuery
+    summary: WordPress が同梱する jQuery を wp_enqueue_script の依存として読み込み、テーマのスクリプトやプラグインが DOM 操作と admin-ajax.php への Ajax を行う。
+    nodes:
+      - { id: wp, ref: wordpress, note: PHP テーマ }
+      - { id: db, ref: mysql }
+      - { id: page, kind: browser, label: HTML ページ, group: browser }
+      - { id: jq, ref: jquery, note: 同梱版, group: browser }
+      - { id: plugins, kind: package, label: jQuery プラグイン, note: スライダー等, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { wp -> page: HTML }
+      - { jq -> page: DOM 操作 }
+      - { plugins -> jq: $.fn 拡張 }
+      - { jq -> wp: admin-ajax }
+      - { wp -> db: SQL }
+    points:
+      - 同梱版は noConflict モードなので $ はグローバルにない。jQuery(function ($) { … }) で包む
+      - 別の jQuery を CDN から重ねて読むと、プラグインが二重定義で壊れる
+      - Ajax では nonce を送り、サーバー側で検証する

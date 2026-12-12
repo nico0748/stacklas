@@ -1,0 +1,23 @@
+# Vector の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: agent-aggregator
+    title: エージェント + アグリゲータでログを振り分け
+    summary: 各ノードの Vector エージェントがコンテナログを集めて中央の Vector アグリゲータへ送り、アグリゲータが VRL で整形・マスク・サンプリングしてから、検索用の Loki と保管用の S3 に分けて書き出す。
+    nodes:
+      - { id: pods, kind: container, label: アプリ Pod, group: k8s }
+      - { id: agent, ref: vector, label: Vector Agent, note: DaemonSet, group: k8s }
+      - { id: agg, ref: vector, label: Vector Aggregator, note: VRL で加工, group: k8s }
+      - { id: loki, ref: loki, note: 直近の検索 }
+      - { id: s3, kind: bucket, label: Amazon S3, note: 長期保管 }
+      - { id: dd, ref: datadog, note: エラーのみ }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { pods -> agent: ログファイル }
+      - { agent -> agg: vector プロトコル }
+      - agg -> loki
+      - { agg -> s3: 全件 }
+      - agg --> dd
+    points:
+      - アグリゲータを挟むと、送り先の変更や個人情報のマスクを 1 か所の設定で済ませられる
+      - ディスクバッファを有効にしておくと、送り先の障害時にもログを落としにくい

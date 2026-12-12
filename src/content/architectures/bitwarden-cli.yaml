@@ -1,0 +1,23 @@
+# Bitwarden CLI の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: script-unlock
+    title: スクリプトから保管庫の認証情報を取り出す
+    summary: API キーでログインした bw をマスターパスワードでアンロックし、BW_SESSION を使ってスクリプトが必要なパスワードだけを取り出して外部サービスに使う。
+    nodes:
+      - { id: script, kind: terminal, label: シェルスクリプト, group: host }
+      - { id: bw, ref: bitwarden-cli, note: bw get, group: host }
+      - { id: cache, kind: file, label: ローカル保管庫, note: 暗号化キャッシュ, group: host }
+      - { id: server, ref: bitwarden, note: クラウド / セルフホスト }
+      - { id: target, kind: api, label: 対象サービス }
+    groups:
+      - { id: host, label: 実行ホスト }
+    edges:
+      - { script -> bw: BW_SESSION }
+      - { bw <-> server: bw sync }
+      - { bw -> cache: 復号して参照 }
+      - { bw -> script: 値 (stdout) }
+      - { script -> target: 認証情報 }
+    points:
+      - API キー（BW_CLIENTID / BW_CLIENTSECRET）でログインしても、復号にはアンロックが必要
+      - bw get はローカルの同期データを読むので、先に bw sync しておく
+      - 終わったら bw lock でセッションキーを無効化する

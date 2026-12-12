@@ -1,0 +1,42 @@
+# WinGet の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dev-pc-setup
+    title: 構成ファイルによる開発 PC のセットアップ
+    summary: 必要なアプリを構成ファイルに宣言し、winget configure で一括導入する。アプリは winget-pkgs のマニフェストに書かれた配布元 URL から取得され、ハッシュで検証される。
+    nodes:
+      - { id: cfg, kind: config, label: configuration.dsc.yaml, note: 宣言的な構成 }
+      - { id: winget, ref: winget, note: winget configure }
+      - { id: pkgs, label: winget-pkgs, icon: si:github, note: マニフェスト }
+      - { id: store, kind: registry, label: Microsoft Store, note: msstore }
+      - { id: git, ref: git }
+      - { id: vscode, ref: vscode }
+      - { id: node, ref: nodejs }
+    edges:
+      - cfg -> winget
+      - { winget -> pkgs: 検索 }
+      - { winget -> store: 検索 }
+      - { winget -> git: install }
+      - { winget -> vscode: install }
+      - { winget -> node: install }
+    points:
+      - 手早く移すだけなら winget export / import のパッケージ一覧でも足りる
+      - インストーラーは各社の配布元から落ちてくるので、社内ポリシーで許可ソースを絞れる
+  - id: publish-app
+    title: 自社アプリを winget で配布する
+    direction: down
+    summary: リリースを作ると CI が wingetcreate でマニフェストを更新し、winget-pkgs へ PR を出す。自動検証を通ってマージされると利用者の winget upgrade に届く。
+    nodes:
+      - { id: release, label: GitHub Releases, icon: si:github, note: インストーラー }
+      - { id: ci, ref: github-actions, note: release イベント }
+      - { id: create, kind: build, label: wingetcreate, note: マニフェスト更新 }
+      - { id: pkgs, kind: repo, label: winget-pkgs, note: PR }
+      - { id: validate, kind: pipeline, label: 自動検証, note: インストール試験 }
+      - { id: winget, ref: winget, note: 利用者の PC }
+    edges:
+      - { release -> ci: 公開 }
+      - ci -> create
+      - { create -> pkgs: PR }
+      - { pkgs -> validate: 検証 }
+      - { validate -> winget: マージ後に配信 }
+    points:
+      - マニフェストには URL と SHA256 が入るので、同じ URL のファイルを差し替えると検証で失敗する

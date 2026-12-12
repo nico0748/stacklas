@@ -1,0 +1,24 @@
+# CSpell の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: editor-and-ci-dictionary
+    title: エディタと CI で同じ単語リストを共有する
+    summary: VS Code 拡張とCLIが同じ cspell.json を読む。識別子を単語に分解して辞書と照合し、プロジェクト固有の語はリポジトリ内の単語リストに追記していく。
+    nodes:
+      - { id: vscode, ref: vscode, note: Code Spell Checker, group: local }
+      - { id: cfg, kind: config, label: cspell.json, note: 言語・除外パス }
+      - { id: words, kind: file, label: project-words.txt, note: 固有の語 }
+      - { id: dicts, kind: package, label: '@cspell/dict-*', note: 言語別辞書 }
+      - { id: cspell, ref: cspell, note: camelCase 分解 }
+      - { id: ci, ref: github-actions, note: 'cspell lint' }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { vscode -> cspell: 入力中 }
+      - { ci -> cspell: 全ファイル }
+      - { cfg -> cspell: 設定 }
+      - { words -> cspell: 許可語 }
+      - { dicts -> cspell: 辞書 }
+      - { vscode --> words: 単語を追加 }
+    points:
+      - 'codespell と違い辞書にない語はすべて指摘するので、単語リストの運用が前提'
+      - '--no-progress と変更ファイル指定で CI を軽くできる'

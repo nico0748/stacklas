@@ -1,0 +1,25 @@
+examples:
+  - id: train-export-edge
+    title: 独自データでの学習とエッジ展開
+    summary: アノテーション済み画像で YOLO を GPU 上でファインチューニングし、得た重みを ONNX / TensorRT などに export してエッジ端末で推論する。
+    direction: down
+    nodes:
+      - { id: ds, kind: dataset, label: アノテーション済み画像, note: YOLO 形式 }
+      - { id: yolo, ref: ultralytics, note: yolo train, group: gpu }
+      - { id: torch, ref: pytorch, note: バックエンド, group: gpu }
+      - { id: wts, kind: artifact, label: best.pt }
+      - { id: onnx, label: ONNX / TensorRT, icon: si:onnx, note: export }
+      - { id: cam, kind: camera, label: カメラ }
+      - { id: edge, kind: device, label: エッジ端末, note: 推論 }
+    groups:
+      - { id: gpu, label: GPU マシン }
+    edges:
+      - { ds -> yolo: data.yaml }
+      - yolo -> torch
+      - { yolo -> wts: 学習済み重み }
+      - { wts -> onnx: export }
+      - onnx -> edge
+      - { cam -> edge: 映像 }
+    points:
+      - ライセンスは AGPL-3.0。ソースを公開しない商用利用は Enterprise ライセンスが必要
+      - 学習時と推論時で imgsz をそろえる。export 先は端末に合わせる（Jetson なら TensorRT）

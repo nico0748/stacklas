@@ -1,0 +1,23 @@
+# GNU nano の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: admin-editor
+    title: サーバー運用で $EDITOR として呼ばれる nano
+    summary: 運用作業ではエディタを直接開くより、sudoedit・visudo・crontab -e・git commit などから $EDITOR として nano が呼ばれる場面が多い。各コマンドが一時ファイルを用意し、保存後に検証・反映する。
+    nodes:
+      - { id: term, kind: laptop, label: 手元の端末 }
+      - { id: sudoedit, kind: auth, label: sudoedit, note: 権限は sudo 側, group: srv }
+      - { id: visudo, kind: config, label: 'visudo / crontab -e', note: 構文チェック, group: srv }
+      - { id: git, ref: git, note: git commit, group: srv }
+      - { id: nano, ref: nano, note: 一時ファイルを編集, group: srv }
+      - { id: rc, kind: config, label: ~/.nanorc, note: ハイライト・行番号, group: srv }
+    groups:
+      - { id: srv, label: Linux サーバー }
+    edges:
+      - { term -> sudoedit: SSH }
+      - { sudoedit -> nano: 一時コピー }
+      - { visudo -> nano: $EDITOR }
+      - { git -> nano: $EDITOR }
+      - { rc -> nano: 設定 }
+    points:
+      - sudo nano より sudoedit が安全。エディタ自体は一般ユーザー権限で動き、保存時に元ファイルへ書き戻される
+      - 'visudo は保存後に構文を検査するので、/etc/sudoers を直接編集して締め出される事故を防げる'

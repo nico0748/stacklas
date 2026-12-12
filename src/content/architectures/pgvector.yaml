@@ -1,0 +1,27 @@
+examples:
+  - id: rag-on-postgres
+    title: 既存の PostgreSQL で作る RAG
+    summary: 社内文書を分割・埋め込みして pgvector の列に保存し、質問時はクエリの埋め込みで近傍検索して LLM に渡す。専用のベクトル DB を足さずに済む構成。
+    direction: down
+    nodes:
+      - { id: docs, kind: document, label: 社内文書 }
+      - { id: ingest, kind: worker, label: 取り込みジョブ, note: 分割・埋め込み }
+      - { id: user, kind: user, label: 利用者 }
+      - { id: api, ref: fastapi, note: RAG API }
+      - { id: emb, ref: ollama, note: 埋め込みモデル }
+      - { id: vec, ref: pgvector, note: HNSW 索引, group: pg }
+      - { id: llm, kind: llm, label: LLM, note: 回答生成 }
+    groups:
+      - { id: pg, label: PostgreSQL }
+    edges:
+      - docs -> ingest
+      - { ingest --> emb: テキスト }
+      - { ingest -> vec: INSERT }
+      - { user -> api: 質問 }
+      - { api -> emb: 埋め込み }
+      - { api -> vec: 近傍検索 }
+      - { api -> llm: 文脈+質問 }
+    points:
+      - 権限やテナントの WHERE と ORDER BY embedding <=> $1 を 1 本の SQL に書ける
+      - vector(1024) のように次元は列型で固定。埋め込みモデルを変えたら全件再埋め込み
+      - フィルタが強いと HNSW の取りこぼしが増える。iterative scan（0.8〜）で緩和できる

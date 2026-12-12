@@ -1,0 +1,46 @@
+examples:
+  - id: asgi-realtime
+    title: Uvicorn 上の軽量 ASGI アプリ
+    summary: Starlette のルーティングとミドルウェアだけで HTTP API と WebSocket を同じプロセスで提供する。FastAPI ほどの機能が要らない小さなサービス向けの構成。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: TLS 終端 }
+      - { id: uvicorn, kind: server, label: Uvicorn, note: ASGI サーバー, group: app }
+      - { id: star, ref: starlette, note: Route / WebSocket, group: app }
+      - { id: orm, ref: sqlalchemy, note: async, group: app }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: Pub/Sub }
+    groups:
+      - { id: app, label: アプリコンテナ }
+    edges:
+      - { client -> nginx: HTTPS / WS }
+      - nginx -> uvicorn
+      - { uvicorn -> star: ASGI }
+      - star -> orm
+      - { orm -> db: SQL }
+      - { star <-> redis: 配信 }
+    points:
+      - Nginx で WebSocket を通すには Upgrade / Connection ヘッダーの転送設定が必要
+      - 複数ワーカーで動かすと WebSocket 接続がプロセスに分散するので、配信は Redis などで束ねる
+  - id: mcp-mount
+    title: 既存の ASGI アプリに MCP サーバーをマウント
+    summary: MCP Python SDK の Streamable HTTP アプリは Starlette アプリとして作られるため、Mount で既存アプリの 1 パスに載せ、認証ミドルウェアを共有できる。
+    nodes:
+      - { id: agent, ref: claude-code, note: MCP クライアント }
+      - { id: uvicorn, kind: server, label: Uvicorn, group: app }
+      - { id: star, ref: starlette, note: Mount / 認証, group: app }
+      - { id: mcp, ref: mcp-python-sdk, note: /mcp, group: app }
+      - { id: api, kind: api, label: 既存の /api, group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: 同一プロセス }
+    edges:
+      - { agent -> uvicorn: HTTP }
+      - uvicorn -> star
+      - star -> mcp
+      - star -> api
+      - mcp -> db
+      - api -> db
+    points:
+      - SDK のセッション管理は lifespan で起動するので、マウント時は親アプリの lifespan にもつなぐ

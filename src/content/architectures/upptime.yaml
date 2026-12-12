@@ -1,0 +1,25 @@
+# Upptime の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: github-only-status
+    title: GitHub だけで回す外形監視とステータスページ
+    summary: テンプレートから作ったリポジトリの .upptimerc.yml に監視先を書くと、GitHub Actions が定期的に応答を確認して結果をコミットし、障害時は Issue を起票、GitHub Pages のステータスページを更新する。
+    nodes:
+      - { id: cfg, ref: upptime, note: .upptimerc.yml, group: gh }
+      - { id: gha, ref: github-actions, note: cron, group: gh }
+      - { id: repo, label: リポジトリ, icon: si:github, note: 応答時間の履歴, group: gh }
+      - { id: issue, label: Issues, icon: si:github, note: 障害記録, group: gh }
+      - { id: pages, label: GitHub Pages, icon: si:githubpages, note: ステータス, group: gh }
+      - { id: site, kind: server, label: 監視対象サイト }
+      - { id: user, kind: browser, label: 利用者 }
+    groups:
+      - { id: gh, label: GitHub }
+    edges:
+      - cfg -> gha
+      - { gha -> site: HTTP 確認 }
+      - { gha -> repo: commit }
+      - { gha -> issue: 起票 / close }
+      - { gha -> pages: ビルド }
+      - user -> pages
+    points:
+      - 実行間隔は GitHub Actions の cron 次第で、数分単位の遅れやずれが出る
+      - 社内ネットワーク内の対象は GitHub のランナーから届かないので監視できない

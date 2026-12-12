@@ -1,0 +1,25 @@
+# Pydantic Logfire の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: fastapi-agent-observability
+    title: FastAPI + Pydantic AI エージェントの本番観測
+    summary: アプリ起動時に Logfire SDK で FastAPI・DB・LLM 呼び出しを計装し、リクエストからエージェントのツール呼び出し、LLM のトークン数までを 1 本のトレースとして Logfire に送る。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: api, ref: fastapi, group: app }
+      - { id: agent, ref: pydantic-ai, note: Agent, group: app }
+      - { id: db, ref: postgresql }
+      - { id: llm, kind: llm, label: OpenAI API }
+      - { id: lf, ref: pydantic-logfire, note: SaaS }
+      - { id: dev, kind: developer, label: 開発者, note: SQL で検索 }
+    groups:
+      - { id: app, label: アプリ（コンテナ） }
+    edges:
+      - { user -> api: HTTPS }
+      - api -> agent
+      - { agent -> llm: chat }
+      - { api -> db: SQL }
+      - { api --> lf: OTLP }
+      - { dev -> lf: SQL }
+    points:
+      - 中身は OpenTelemetry なので、送り先を他の OTLP バックエンドに変えることもできる
+      - プロンプトや応答に個人情報が入る場合はスクラビング設定を見直す

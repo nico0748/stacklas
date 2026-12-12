@@ -1,0 +1,25 @@
+examples:
+  - id: personal-store
+    title: GPG と Git で持ち歩く個人のパスワードストア
+    summary: ~/.password-store に 1 件 1 ファイルで GPG 暗号化して置き、Git のプライベートリポジトリ経由でスマホとも同期する。シェルやメールクライアントは pass show の出力をそのまま使う。
+    direction: down
+    nodes:
+      - { id: shell, kind: terminal, label: シェル, group: pc }
+      - { id: pass, ref: pass, group: pc }
+      - { id: key, kind: device, label: YubiKey, note: GPG 鍵, group: pc }
+      - { id: store, kind: files, label: ~/.password-store, note: .gpg ファイル, group: pc }
+      - { id: msmtp, kind: email, label: msmtp など, note: passwordeval, group: pc }
+      - { id: remote, ref: git, note: 非公開リモート }
+      - { id: mobile, kind: mobile, label: モバイルアプリ, note: 互換クライアント }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { shell -> pass: pass -c }
+      - { pass <-> key: 復号 }
+      - pass <-> store
+      - { msmtp -> pass: pass show }
+      - { store <-> remote: pass git }
+      - { remote <-> mobile: pull/push }
+    points:
+      - ファイル名（サイト名やユーザー名）は暗号化されない。ディレクトリ構成自体が見える前提で置く
+      - スマホ側にも同じ GPG 鍵（または追加の受信者鍵）が必要

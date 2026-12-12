@@ -1,0 +1,26 @@
+examples:
+  - id: monorepo-package
+    title: モノレポ内パッケージの開発と型定義の高速生成
+    summary: tsdown を監視モードで動かし、同じワークスペースのアプリから dist を参照して開発する。isolatedDeclarations を有効にすると型定義を Oxc で高速に生成でき、リリースは Changesets に任せる。
+    direction: down
+    nodes:
+      - { id: src, kind: code, label: packages/ui/src }
+      - { id: tsdown, ref: tsdown, note: --watch }
+      - { id: rolldown, ref: rolldown, note: JS バンドル }
+      - { id: oxc, label: Oxc, icon: si:oxc, note: .d.ts 生成 }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: app, kind: code, label: apps/web, note: "workspace:*" }
+      - { id: cs, ref: changesets, note: バージョン管理 }
+      - { id: npm, ref: npm }
+    edges:
+      - src -> tsdown
+      - tsdown -> rolldown
+      - { tsdown -> oxc: 型宣言 }
+      - rolldown -> dist
+      - oxc -> dist
+      - { dist -> app: import }
+      - { dist --> cs: リリース }
+      - { cs -> npm: publish }
+    points:
+      - tsconfig で isolatedDeclarations を有効にしないと、型定義の生成は tsc 経由になり遅い
+      - publint などのパッケージ検査を設定で組み込み、exports の書き間違いを公開前に見つける

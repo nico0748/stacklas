@@ -1,0 +1,27 @@
+# ty の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: astral-toolchain
+    title: uv・Ruff と組み合わせた型チェック
+    summary: uv が作った .venv を ty が自動で見つけて import を解決し、エディタでは言語サーバーとして、CI では uvx ty check として型エラーを出す。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.ty]' }
+      - { id: uv, ref: uv, note: 依存を同期, group: local }
+      - { id: venv, kind: storage, label: .venv, group: local }
+      - { id: ty, ref: ty, note: 型チェック / LSP, group: local }
+      - { id: ruff, ref: ruff, note: lint / format, group: local }
+      - { id: vscode, ref: vscode, note: ty 拡張, group: local }
+      - { id: ci, ref: github-actions, note: uvx ty check }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> uv: 依存 }
+      - { uv -> venv: sync }
+      - { venv -> ty: import 解決 }
+      - { cfg -> ty: 設定 }
+      - { vscode <-> ty: LSP }
+      - { vscode <-> ruff: LSP }
+      - { ci -> ty: check }
+    points:
+      - '.venv や VIRTUAL_ENV を自動検出するので、uv プロジェクトなら追加設定はほぼ不要'
+      - ルールごとの重大度は [tool.ty.rules] で調整できる
+      - mypy / Pyright とは判定が異なる箇所があるので、移行時は差分を確認する

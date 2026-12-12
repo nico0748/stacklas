@@ -1,0 +1,24 @@
+examples:
+  - id: embeddable-widget
+    title: 他社サイトに埋め込むウィジェット
+    summary: チャットや予約フォームなどのウィジェットを Preact で作り、数十 KB 以下の 1 ファイルとして CDN から配信して、導入先ページには script タグ 1 行で埋め込んでもらう。
+    direction: down
+    nodes:
+      - { id: preact, ref: preact, note: UI + Signals, group: build }
+      - { id: vite, ref: vite, note: ライブラリモード, group: build }
+      - { id: js, kind: file, label: widget.js, note: 単一ファイル }
+      - { id: cdn, label: Cloudflare, icon: si:cloudflare, note: CDN 配信 }
+      - { id: host, kind: browser, label: 導入先のページ, note: Shadow DOM に描画 }
+      - { id: api, kind: api, label: 自社 API }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - preact -> vite
+      - vite -> js
+      - { js -> cdn: アップロード }
+      - { cdn -> host: script }
+      - { host -> api: fetch }
+    points:
+      - 導入先の読み込み速度に響くので、ランタイムが約 3KB の Preact が向いている
+      - 導入先の CSS と衝突しないよう Shadow DOM の中に描画する
+      - React 向けのライブラリは preact/compat へのエイリアスで多くがそのまま動く

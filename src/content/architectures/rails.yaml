@@ -1,0 +1,42 @@
+examples:
+  - id: hotwire-kamal
+    title: Kamal でデプロイする Hotwire モノリス
+    summary: Rails 8 の標準構成。Kamal で Docker コンテナを VM に配り、HTML を返すモノリスが Turbo で画面を部分更新する。ジョブは Solid Queue が DB をキューとして処理する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ, note: Turbo / Stimulus }
+      - { id: proxy, kind: proxy, label: kamal-proxy, note: TLS 終端, group: vm }
+      - { id: rails, ref: rails, note: Puma, group: vm }
+      - { id: jobs, kind: worker, label: Solid Queue, note: ジョブ実行, group: vm }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: vm, label: VM（Docker） }
+    edges:
+      - { user -> proxy: HTTPS }
+      - proxy -> rails
+      - { rails -> db: SQL }
+      - { jobs -> db: ポーリング }
+      - { rails --> user: Turbo Stream }
+    points:
+      - Solid Queue / Cache / Cable が DB を使うので、小規模なら Redis なしで運用できる
+      - kamal deploy は新コンテナのヘルスチェック後に切り替えるため、無停止で入れ替わる
+  - id: api-mode
+    title: SPA・モバイル向けの API サーバー
+    summary: rails new --api で作ったJSON API を React の SPA とモバイルアプリが共有する。重い処理は Sidekiq に回し、Redis をキューにする。
+    nodes:
+      - { id: spa, ref: react, label: React SPA }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: rails, ref: rails, note: API モード }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: ジョブキュー }
+      - { id: sidekiq, label: Sidekiq, icon: si:sidekiq, note: ワーカー }
+      - { id: mail, kind: email, label: メール配信 }
+    edges:
+      - { spa -> rails: JSON }
+      - { mobile -> rails: JSON }
+      - { rails -> db: SQL }
+      - { rails -> redis: enqueue }
+      - redis -> sidekiq
+      - sidekiq --> mail
+    points:
+      - API モードはビュー・Cookie 系のミドルウェアを外すので、認証はトークン方式にすることが多い
+      - SPA を別オリジンに置くなら rack-cors で CORS を許可する

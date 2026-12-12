@@ -1,0 +1,40 @@
+examples:
+  - id: interactive-server
+    title: Interactive Server で動く社内業務アプリ
+    summary: 初回は ASP.NET Core がサーバー側で描画した HTML を返し、その後は SignalR の回線越しに UI イベントと差分を送り合う。コンポーネントのコードはサーバーで動くので DB に直接アクセスできる。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, note: blazor.web.js }
+      - { id: host, ref: aspnet-core, note: ホスト, group: server }
+      - { id: blazor, ref: blazor, note: Razor コンポーネント, group: server }
+      - { id: ef, kind: database, label: EF Core, group: server }
+      - { id: sql, kind: database, label: SQL Server }
+    groups:
+      - { id: server, label: Web サーバー }
+    edges:
+      - { browser -> host: HTTP }
+      - { browser <-> blazor: SignalR }
+      - host -> blazor
+      - blazor -> ef
+      - { ef -> sql: SQL }
+    points:
+      - ユーザーごとに回線（状態）をサーバーのメモリに持つ。複数台ならスティッキーセッションが必要
+      - 回線が切れると操作できなくなるため、遅延の大きい環境には向かない
+  - id: webassembly
+    title: WebAssembly で動く Blazor と別建ての API
+    summary: .NET ランタイムとアプリをブラウザにダウンロードして WebAssembly で実行する。静的ファイルとして CDN から配信でき、データは HttpClient で ASP.NET Core の Web API から取る。
+    nodes:
+      - { id: cdn, kind: cdn, label: 静的ホスティング, note: CDN }
+      - { id: wasm, ref: blazor, note: WebAssembly, group: browser }
+      - { id: api, ref: aspnet-core, note: Web API }
+      - { id: idp, kind: auth, label: IdP, note: OIDC }
+      - { id: db, kind: database, label: データベース }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { cdn -> wasm: .wasm・DLL }
+      - { wasm -> idp: サインイン }
+      - { wasm -> api: HttpClient }
+      - { api -> db: SQL }
+    points:
+      - コードはすべてブラウザに配られる。秘密や権限チェックは API 側に置く
+      - 初回ダウンロードが大きいので、トリミングや圧縮配信で減らす

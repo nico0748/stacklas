@@ -1,0 +1,26 @@
+# pnpm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: workspace-monorepo
+    title: pnpm workspace のモノレポ
+    direction: down
+    summary: pnpm-workspace.yaml でアプリと共有パッケージを 1 リポジトリにまとめる。依存はグローバルストアに 1 度だけ保存され、各 node_modules にはリンクで配置される。
+    nodes:
+      - { id: registry, label: npm registry, icon: si:npm }
+      - { id: pnpm, ref: pnpm, note: pnpm install }
+      - { id: store, kind: storage, label: pnpm ストア, note: コンテンツアドレス }
+      - { id: web, ref: nextjs, note: apps/web, group: repo }
+      - { id: api, ref: hono, note: apps/api, group: repo }
+      - { id: ui, kind: package, label: packages/ui, note: 共有部品, group: repo }
+    groups:
+      - { id: repo, label: モノレポ }
+    edges:
+      - { registry -> pnpm: tarball }
+      - { pnpm -> store: 保存 }
+      - { store -> web: ハードリンク }
+      - store -> api
+      - { ui -> web: workspace:* }
+      - ui -> api
+    points:
+      - package.json に書いていない依存は読めない（ゴースト依存を防ぐ）
+      - '`pnpm --filter web build` のように対象パッケージを絞って実行する'
+      - 'workspace:* は公開時に実際のバージョン番号へ置き換えられる'

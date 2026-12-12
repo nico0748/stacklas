@@ -1,0 +1,50 @@
+# IntelliJ IDEA の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: spring-dev-loop
+    title: Spring Boot アプリの開発ループ
+    summary: IDEA が Gradle のビルドモデルを読み込んでプロジェクトを構成し、実行・デバッグ・DB 確認・Git 操作までを 1 つのウィンドウで回す。
+    nodes:
+      - { id: idea, ref: intellij-idea, note: 解析・リファクタ, group: local }
+      - { id: gradle, ref: gradle, note: モデル同期, group: local }
+      - { id: jdk, label: JDK, icon: si:openjdk, note: SDK 設定, group: local }
+      - { id: app, ref: spring-boot, note: 実行・デバッグ, group: local }
+      - { id: db, ref: postgresql, note: Database ツール }
+      - { id: git, ref: git, note: VCS 統合 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { idea <-> gradle: 同期 }
+      - { gradle -> jdk: コンパイル }
+      - { idea -> app: 起動 }
+      - { idea <-> app: JDWP }
+      - { app -> db: JDBC }
+      - { idea --> db: SQL コンソール }
+      - idea -> git
+    points:
+      - ビルド・実行を Gradle に委譲するか IDEA 自身で行うかは設定で選べる。CI と挙動を揃えるなら Gradle 委譲
+      - build.gradle を変えたら Gradle 同期を走らせないと依存が IDE に反映されない
+  - id: inspections-qodana
+    title: IDE のインスペクションを CI でも同じ設定で回す
+    summary: エディタ上で出ている IDEA のインスペクションを、同じエンジンの Qodana で CI でも実行し、プロファイルを共有して指摘のずれをなくす。
+    direction: down
+    nodes:
+      - { id: idea, ref: intellij-idea, note: エディタ上で警告, group: local }
+      - { id: profile, kind: config, label: インスペクション設定, note: .idea/ を共有 }
+      - { id: repo, ref: git, note: push }
+      - { id: ci, ref: github-actions, group: runner }
+      - { id: qodana, ref: qodana, note: 同じエンジン, group: runner }
+      - { id: report, kind: report, label: 解析レポート, note: SARIF }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { idea -> profile: 書き出し }
+      - idea -> repo
+      - repo -> ci
+      - ci -> qodana
+      - { profile -> qodana: qodana.yaml }
+      - { qodana -> report: 結果 }
+      - { report --> idea: 結果を開く }
+    points:
+      - プロファイルをリポジトリに入れないと、各自の IDE 設定でチェック内容がばらつく
+      - ベースラインを作ると既存の大量警告を棚上げし、新規分だけをゲートにできる

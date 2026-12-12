@@ -1,0 +1,23 @@
+examples:
+  - id: elt-dbt
+    title: ブロックをつなぐ ELT パイプライン
+    summary: SaaS API と業務 DB をデータローダーで読み、Python のトランスフォーマーで整えて Snowflake に書き出し、dbt ブロックでモデルを組み立てる。スケジュールトリガーで毎時実行する。
+    nodes:
+      - { id: dev, kind: developer, label: データエンジニア, note: ブラウザで編集 }
+      - { id: api, kind: api, label: SaaS API, note: データローダー }
+      - { id: db, ref: postgresql, note: 業務 DB }
+      - { id: mage, ref: mage, note: パイプライン }
+      - { id: dbt, kind: code, label: dbt, note: dbt ブロック }
+      - { id: dwh, label: Snowflake, icon: si:snowflake, note: DWH }
+      - { id: github, label: GitHub, icon: si:github, note: プロジェクト管理 }
+    edges:
+      - { dev -> mage: ノートブック UI }
+      - { api -> mage: 抽出 }
+      - { db -> mage: 抽出 }
+      - { mage -> dwh: エクスポーター }
+      - mage -> dbt
+      - { dbt -> dwh: SQL }
+      - { mage --> github: Git 同期 }
+    points:
+      - ブロックはプロジェクト内の .py / .sql ファイルなので、Git でレビュー・管理できる
+      - 開発中は各ブロックの出力をその場でプレビューでき、本番はトリガーで実行する

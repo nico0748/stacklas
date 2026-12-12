@@ -1,0 +1,23 @@
+examples:
+  - id: asgi-api
+    title: Litestar の ASGI API サーバー
+    summary: Uvicorn 上で Litestar を動かし、依存性注入で SQLAlchemy のセッションを渡す。入出力は msgspec と DTO で検証・変換し、OpenAPI を自動生成する。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: uvicorn, kind: server, label: Uvicorn, note: ASGI サーバー, group: app }
+      - { id: litestar, ref: litestar, note: DI・DTO, group: app }
+      - { id: sa, ref: sqlalchemy, note: SQLAlchemyPlugin, group: app }
+      - { id: db, ref: postgresql }
+      - { id: docs, label: OpenAPI, icon: si:swagger, note: /schema }
+    groups:
+      - { id: app, label: コンテナ }
+    edges:
+      - { client -> uvicorn: HTTP }
+      - uvicorn -> litestar
+      - { litestar -> sa: セッション }
+      - { sa -> db: SQL }
+      - litestar --> docs
+    points:
+      - DTO で公開するフィールドを絞れるので、ORM モデルをそのまま返しても漏れを防げる
+      - セッションの生成とコミットはプラグインに任せ、ハンドラーは引数で受け取るだけにする

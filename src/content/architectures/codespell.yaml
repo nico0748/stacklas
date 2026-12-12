@@ -1,0 +1,24 @@
+# codespell の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: precommit-and-ci
+    title: pre-commit と CI でスペルミスを止める
+    summary: 誤記辞書にある綴り間違いだけを拾うので、コードにもドキュメントにもそのまま掛けられる。ローカルの pre-commit と CI で同じ設定を使う。
+    nodes:
+      - { id: git, ref: git, note: git commit, group: local }
+      - { id: pc, ref: pre-commit, note: フック, group: local }
+      - { id: cs, ref: codespell }
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.codespell]' }
+      - { id: dict, kind: dataset, label: 誤記辞書, note: 'teh → the 等' }
+      - { id: ci, ref: github-actions, note: PR チェック }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { git -> pc: フック }
+      - { pc -> cs: 変更ファイル }
+      - { ci -> cs: 全ファイル }
+      - { cfg -> cs: 設定 }
+      - { dict -> cs: 照合 }
+    points:
+      - 辞書にない単語は指摘しないので、固有名詞や略語で誤検知しにくい
+      - '誤検知は ignore-words-list か ignore-regex で除外する'
+      - '`-w` で自動修正できるが、候補が複数ある語は手で直す'

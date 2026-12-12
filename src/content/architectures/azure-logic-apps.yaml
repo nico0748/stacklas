@@ -1,0 +1,27 @@
+examples:
+  - id: order-integration
+    title: 受注メッセージを基幹 DB と承認フローにつなぐ
+    summary: Service Bus に届いた受注を Logic Apps が受け取り、Azure Functions で変換してオンプレミスの SQL Server に登録する。高額の受注は Outlook の承認メールで止めて判断を待つ。
+    direction: down
+    nodes:
+      - { id: sb, kind: queue, label: Azure Service Bus, note: 受注メッセージ, group: azure }
+      - { id: la, ref: azure-logic-apps, note: ワークフロー, group: azure }
+      - { id: func, kind: function, label: Azure Functions, note: 独自変換, group: azure }
+      - { id: kv, ref: azure-key-vault, note: 接続情報, group: azure }
+      - { id: gw, kind: gateway, label: オンプレミスデータゲートウェイ, group: onprem }
+      - { id: sql, label: SQL Server, icon: devicon:microsoftsqlserver/microsoftsqlserver-original.svg, note: 基幹 DB, group: onprem }
+      - { id: approver, kind: email, label: 承認者, note: Outlook 承認メール }
+    groups:
+      - { id: azure, label: Azure }
+      - { id: onprem, label: 社内ネットワーク }
+    edges:
+      - { sb -> la: トリガー }
+      - { la -> func: 変換 }
+      - { la --> kv: 参照 }
+      - { la -> gw: SQL コネクタ }
+      - { gw -> sql: INSERT }
+      - { la <-> approver: 承認待ち }
+    points:
+      - ゲートウェイは社内から Azure へ外向きにつなぐので、受信ポートを開けずにオンプレミスへ届く
+      - Consumption はアクション実行ごとの課金。VNet 統合や高頻度の処理は Standard が向く
+      - Service Bus のピークロックを使い、失敗時はメッセージを戻して再処理・デッドレターに回す

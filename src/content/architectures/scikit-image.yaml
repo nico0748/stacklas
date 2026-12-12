@@ -1,0 +1,20 @@
+examples:
+  - id: microscopy-analysis
+    title: 顕微鏡画像の定量解析
+    summary: TIFF の顕微鏡画像を NumPy 配列として読み、scikit-image で閾値処理・ラベリングして細胞ごとの面積や輝度を表に起こし、統計とグラフにまとめる。
+    nodes:
+      - { id: img, kind: image, label: 顕微鏡画像, note: TIFF }
+      - { id: np, ref: numpy, note: ndarray }
+      - { id: sk, ref: scikit-image, note: 閾値・ラベリング }
+      - { id: pd, ref: pandas, note: 計測値の表 }
+      - { id: chart, kind: chart, label: 統計・グラフ }
+      - { id: jl, ref: jupyterlab, note: パラメータ調整 }
+    edges:
+      - { img -> np: imread }
+      - np -> sk
+      - { sk -> pd: regionprops_table }
+      - pd -> chart
+      - jl --> sk
+    points:
+      - 関数によって uint8 と float（0〜1）の扱いが違う。img_as_float などで型をそろえる
+      - 処理パラメータはノートブックで調整し、決まったらスクリプト化して全画像に流す

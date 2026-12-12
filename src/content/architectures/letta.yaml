@@ -1,0 +1,24 @@
+examples:
+  - id: stateful-coding-agent
+    title: セッションをまたいで記憶するコーディングエージェント
+    summary: Letta Code のエージェントは会話が終わっても状態を持ち続け、学んだことをメモリに書き込む。保存先は Letta Cloud かローカルの App Server を選べ、同じエージェントを CLI と自作アプリ（Agent SDK）から使える。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: cli, ref: letta, note: letta CLI, group: pc }
+      - { id: repo, ref: git, note: 作業リポジトリ, group: pc }
+      - { id: srv, ref: letta, label: App Server / Cloud, note: エージェント状態 }
+      - { id: mem, kind: files, label: メモリ・スキル, note: git 管理 }
+      - { id: app, kind: code, label: 自作アプリ, note: TS Agent SDK }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> cli
+      - cli -> repo
+      - cli <-> srv
+      - srv -> mem
+      - app --> srv
+      - srv <-> llm
+    points:
+      - 1 回ごとに使い捨てるエージェントと違い、同じエージェントを長く使い続けるほど前提の説明が減る
+      - メモリが git で管理されるため、何を覚えたかを差分で確認・巻き戻しできる

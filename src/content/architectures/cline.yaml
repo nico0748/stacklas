@@ -1,0 +1,27 @@
+examples:
+  - id: vscode-plan-act
+    title: VS Code で計画してから承認つきで実行する
+    summary: Cline が Plan モードで方針を相談したあと Act モードでファイルを差分つきで編集し、コマンドは承認してから実行する。各ステップでチェックポイントを取り、いつでも巻き戻せる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: cline, ref: cline, note: Plan / Act, group: ide }
+      - { id: rules, kind: document, label: .clinerules, note: 規約・手順, group: ide }
+      - { id: ws, kind: code, label: ワークスペース, note: 差分表示, group: ide }
+      - { id: term, kind: terminal, label: ターミナル, note: 承認後に実行, group: ide }
+      - { id: cp, kind: repo, label: チェックポイント, note: 別管理の Git, group: ide }
+      - { id: or, ref: openrouter, note: 任意のモデル }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+    groups:
+      - { id: ide, label: VS Code }
+    edges:
+      - { dev -> cline: 指示・承認 }
+      - rules -> cline
+      - cline <-> or
+      - { cline -> ws: 編集 }
+      - { cline -> term: コマンド }
+      - { cline --> cp: スナップショット }
+      - cline -> mcp
+    points:
+      - 自動承認は便利だが、ターミナルコマンドまで広げるときは範囲を慎重に決める
+      - タスクごとのトークン量と費用が表示されるので、文脈を絞る目安にする
+      - チェックポイントは自分の Git 履歴とは別に保存される

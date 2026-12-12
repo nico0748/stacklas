@@ -1,0 +1,25 @@
+examples:
+  - id: forwarder-aggregator
+    title: フォワーダー＋アグリゲーター構成のログ集約
+    summary: 各ホストの Fluent Bit が軽量に収集して forward で送り、中央の Fluentd がタグでルーティング・バッファリングして OpenSearch・S3・Kafka に振り分ける。
+    nodes:
+      - { id: nginx, label: nginx, icon: si:nginx, note: access.log, group: host }
+      - { id: app, kind: service, label: アプリ, note: JSON ログ, group: host }
+      - { id: fb, ref: fluent-bit, note: フォワーダー, group: host }
+      - { id: fd, ref: fluentd, note: アグリゲーター }
+      - { id: os, ref: opensearch, note: 検索 }
+      - { id: s3, kind: bucket, label: Amazon S3, note: アーカイブ }
+      - { id: kafka, label: Kafka, icon: si:apachekafka, note: 後段処理 }
+    groups:
+      - { id: host, label: 各アプリホスト }
+    edges:
+      - { nginx -> fb: tail }
+      - { app -> fb: tail }
+      - { fb -> fd: forward }
+      - { fd -> os: 直近分 }
+      - { fd -> s3: 時間単位 }
+      - fd --> kafka
+    points:
+      - 出力ごとにファイルバッファを設定し、送り先が落ちても再送できるようにする
+      - forward の ACK を有効にするとアグリゲーター再起動時のロスを減らせる
+      - Ruby 製で 1 プロセスあたりの処理量に限りがあるため、末端は Fluent Bit にして中央だけ Fluentd にするのが定番

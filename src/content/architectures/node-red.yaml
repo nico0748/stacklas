@@ -1,0 +1,23 @@
+examples:
+  - id: iot-monitoring
+    title: Raspberry Pi で動かすセンサー監視
+    summary: ESP32 のセンサー値を MQTT で集め、Node-RED で整形して InfluxDB に保存し、Grafana で可視化する。閾値を超えたら通知を送る。
+    direction: down
+    nodes:
+      - { id: sensor, icon: si:espressif, label: ESP32 センサー }
+      - { id: mqtt, icon: si:eclipsemosquitto, label: Mosquitto, note: MQTT ブローカー, group: pi }
+      - { id: nr, ref: node-red, note: 整形・判定, group: pi }
+      - { id: influx, icon: si:influxdb, label: InfluxDB, note: 時系列 DB, group: pi }
+      - { id: grafana, ref: grafana, note: ダッシュボード }
+      - { id: alert, kind: alert, label: 通知, note: メール・チャット }
+    groups:
+      - { id: pi, label: Raspberry Pi }
+    edges:
+      - { sensor -> mqtt: publish }
+      - { mqtt -> nr: subscribe }
+      - { nr -> influx: 書き込み }
+      - { influx -> grafana: クエリ }
+      - { nr --> alert: 閾値超え }
+    points:
+      - エディタを LAN 外に出すなら settings.js の adminAuth で認証を必ず有効にする
+      - Docker で動かすときは /data をボリュームにしてフローと追加ノードを永続化する

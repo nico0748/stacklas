@@ -1,0 +1,24 @@
+# Error Prone の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: javac-plugin-nullaway
+    title: javac に組み込んでバグをコンパイルエラーにする
+    summary: Gradle のプラグインで javac に Error Prone を差し込み、コンパイルと同時にバグパターンと NullAway の null 検査を走らせる。違反はビルド失敗として CI で止まる。
+    nodes:
+      - { id: src, kind: code, label: Java ソース }
+      - { id: gradle, ref: gradle, note: errorprone プラグイン }
+      - { id: javac, label: javac, icon: si:openjdk, note: コンパイラ }
+      - { id: ep, ref: error-prone, note: '-Xplugin' }
+      - { id: nullaway, kind: package, label: NullAway, note: null 安全性 }
+      - { id: ci, ref: github-actions, note: ./gradlew build }
+      - { id: result, kind: report, label: エラー・警告, note: 修正案付き }
+    edges:
+      - { ci -> gradle: 実行 }
+      - { src -> javac: コンパイル }
+      - { gradle -> javac: 引数 }
+      - { javac <-> ep: AST 検査 }
+      - { nullaway -> ep: チェック追加 }
+      - { javac -> result: 診断 }
+    points:
+      - 'JDK 16 以降は --add-exports などの JVM 引数が必要で、プラグインが面倒を見る'
+      - 'チェックごとに -Xep:名前:ERROR/WARN/OFF で重さを調整できる'
+      - '修正案はパッチとして出力し、一括適用もできる'

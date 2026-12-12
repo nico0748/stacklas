@@ -1,0 +1,43 @@
+examples:
+  - id: enterprise-spa
+    title: 業務システムの Angular SPA
+    summary: Angular CLI でビルドした静的ファイルを Nginx から配信し、ブラウザ上の Angular が HttpClient で Spring Boot の REST API を呼ぶ。業務系で多い構成。
+    direction: down
+    nodes:
+      - { id: cli, kind: build, label: ng build, note: esbuild ベース }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: 静的配信 }
+      - { id: ng, ref: angular, note: SPA, group: browser }
+      - { id: api, ref: spring-boot, note: REST API }
+      - { id: db, ref: postgresql }
+      - { id: idp, kind: auth, label: IdP, note: OIDC }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { cli -> nginx: dist/ }
+      - { nginx -> ng: JS / CSS }
+      - { ng -> api: JSON }
+      - { api -> db: SQL }
+      - { ng --> idp: ログイン }
+    points:
+      - トークン付与やエラー処理は HttpInterceptor にまとめる
+      - ディープリンク用に Nginx で未知のパスを index.html へフォールバックさせる
+  - id: ssr-hydration
+    title: Angular SSR とハイドレーション
+    summary: "@angular/ssr が生成する Node.js（Express）サーバーで初回 HTML を描画し、ブラウザ側で同じアプリをハイドレーションする。ビルド時プリレンダリングも併用できる。"
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: cdn, kind: cdn, label: CDN, note: 静的・プリレンダ }
+      - { id: ssr, ref: express, note: server.ts, group: node }
+      - { id: ng, ref: angular, note: SSR 描画, group: node }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: node, label: Node.js サーバー }
+    edges:
+      - { user -> cdn: HTTPS }
+      - cdn -> ssr
+      - ssr -> ng
+      - { ng -> api: JSON }
+      - { ng --> user: HTML + 状態 }
+    points:
+      - サーバーで取得した HttpClient の結果は転送キャッシュで再利用され、二重フェッチを防ぐ
+      - window や localStorage はサーバーに無いので、ブラウザ専用処理は afterNextRender などで分ける

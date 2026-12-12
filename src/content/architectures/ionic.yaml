@@ -1,0 +1,22 @@
+examples:
+  - id: capacitor-hybrid
+    title: Ionic + Capacitor で iOS / Android / Web を出す
+    summary: React と Ionic の UI 部品で作った Web アプリを Vite でビルドし、Capacitor でネイティブプロジェクトに同期して各ストア向けにビルドする。
+    nodes:
+      - { id: react, ref: react, note: 画面ロジック }
+      - { id: ionic, ref: ionic, note: UI 部品 }
+      - { id: vite, ref: vite, note: dist/ }
+      - { id: cap, label: Capacitor, icon: si:capacitor, note: cap sync }
+      - { id: xcode, ref: xcode, note: iOS ビルド }
+      - { id: as, ref: android-studio, note: Android ビルド }
+      - { id: web, kind: cdn, label: Web / PWA }
+    edges:
+      - react -> vite
+      - ionic -> vite
+      - { vite -> cap: Web 資産 }
+      - cap -> xcode
+      - cap -> as
+      - vite --> web
+    points:
+      - Ionic は見た目と操作感、ネイティブ API（カメラ・通知など）は Capacitor プラグインの担当
+      - Web 側を直したら必ず build → cap sync。忘れると端末に古い資産が載る

@@ -1,0 +1,43 @@
+# Verdaccio の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: private-registry-proxy
+    title: 社内 npm レジストリ兼 npmjs のキャッシュ
+    summary: 社内パッケージは Verdaccio に公開し、それ以外は npmjs.org へのアップリンク経由で取得してキャッシュする。開発者も CI も .npmrc でレジストリを Verdaccio に向ける。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: pnpm, ref: pnpm, note: .npmrc }
+      - { id: ci, ref: github-actions, note: "@corp/* 公開" }
+      - { id: verdaccio, ref: verdaccio, note: config.yaml, group: corp }
+      - { id: auth, kind: auth, label: htpasswd / LDAP, group: corp }
+      - { id: storage, kind: storage, label: tarball 保存, group: corp }
+      - { id: npmjs, label: npmjs.org, icon: si:npm }
+    groups:
+      - { id: corp, label: 社内ネットワーク }
+    edges:
+      - dev -> pnpm
+      - { pnpm -> verdaccio: install }
+      - { ci -> verdaccio: publish }
+      - verdaccio -> auth
+      - verdaccio -> storage
+      - { verdaccio -> npmjs: uplink }
+    points:
+      - 社内スコープには proxy を設定しない。npmjs 側の同名パッケージを拾う依存関係の取り違えを防ぐ
+      - npmjs が落ちてもキャッシュ済みの版はインストールできる
+  - id: local-publish-test
+    title: モノレポの公開前テスト
+    summary: CI の中で一時的な Verdaccio を起動し、Changesets でスナップショット版を公開してから、別のプロジェクトとしてインストールして動作を確かめる。
+    nodes:
+      - { id: repo, kind: repo, label: モノレポ }
+      - { id: cs, ref: changesets, note: snapshot 版, group: runner }
+      - { id: verdaccio, ref: verdaccio, note: 一時レジストリ, group: runner }
+      - { id: e2e, kind: test, label: E2E テスト, note: 新規プロジェクト, group: runner }
+      - { id: npmjs, label: npmjs.org, icon: si:npm }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - repo -> cs
+      - { cs -> verdaccio: publish }
+      - { e2e -> verdaccio: install }
+      - { verdaccio --> npmjs: 外部依存 }
+    points:
+      - workspace のリンクでは気づけない files 漏れや exports の誤りを、実際の tarball で検出できる

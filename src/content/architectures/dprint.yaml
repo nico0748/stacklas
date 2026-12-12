@@ -1,0 +1,26 @@
+# dprint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: wasm-plugins
+    title: Wasm プラグインで多言語をまとめて整形
+    summary: dprint.json に言語ごとのプラグインを URL で並べ、1 回の実行で TypeScript・JSON・Markdown・TOML を整形する。エディタと CI で同じ設定を使う。
+    nodes:
+      - { id: cfg, kind: config, label: dprint.json, note: プラグイン URL }
+      - { id: reg, kind: registry, label: plugins.dprint.dev, note: Wasm 配布 }
+      - { id: dprint, ref: dprint, note: 並列実行 }
+      - { id: plugins, kind: package, label: Wasm プラグイン, note: 'TS / JSON / MD' }
+      - { id: cache, kind: cache, label: 増分キャッシュ, note: 未変更は省略 }
+      - { id: editor, ref: vscode, note: dprint 拡張, group: local }
+      - { id: ci, ref: github-actions, note: dprint check }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> dprint: 設定 }
+      - { reg -> plugins: 初回取得 }
+      - { dprint -> plugins: 言語別に委譲 }
+      - dprint <-> cache
+      - { editor -> dprint: 保存時 }
+      - { ci -> dprint: 検査 }
+    points:
+      - 'プラグイン URL にはチェックサムを付けて改ざんを防げる'
+      - 'dprint config update でプラグインを最新版に上げられる'
+      - 'Prettier などの外部ツールもプロセスプラグイン経由で呼べる'

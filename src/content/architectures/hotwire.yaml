@@ -1,0 +1,25 @@
+examples:
+  - id: rails-turbo-streams
+    title: Rails + Hotwire のリアルタイム画面
+    summary: Turbo がリンクとフォームを横取りして HTML で画面を差し替え、別ユーザーの変更は Action Cable 経由の Turbo Stream で配信する。Stimulus は小さな振る舞いだけを担う。
+    direction: down
+    nodes:
+      - { id: turbo, ref: hotwire, label: Turbo, note: Drive / Frames, group: browser }
+      - { id: stim, kind: code, label: Stimulus, note: 小さな JS, group: browser }
+      - { id: rails, ref: rails, note: コントローラ・ビュー }
+      - { id: cable, kind: stream, label: Action Cable, note: WebSocket }
+      - { id: redis, ref: redis, note: pub/sub }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { turbo <-> rails: HTML }
+      - { rails -> db: SQL }
+      - { rails -> redis: broadcast }
+      - redis -> cable
+      - { cable -> turbo: Turbo Stream }
+      - stim --> turbo
+    points:
+      - サーバーは JSON ではなく HTML を返す。部分更新は turbo-frame の id で対応付ける
+      - Rails 8 の既定は DB を使う Solid Cable で、Redis なしでも配信できる
+      - フォームの検証エラーは 422 を返さないと Turbo が画面を描き替えない

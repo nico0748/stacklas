@@ -1,0 +1,23 @@
+examples:
+  - id: self-hosted
+    title: セルフホストの軽量エラートラッキング
+    summary: フロントとバックエンドは Sentry SDK のまま DSN だけ GlitchTip に向ける。GlitchTip は PostgreSQL と Valkey だけで動き、稼働監視と通知も兼ねる。
+    nodes:
+      - { id: fe, ref: react, note: "@sentry/react" }
+      - { id: be, ref: django, note: sentry-sdk }
+      - { id: gt, ref: glitchtip, note: Web + ワーカー, group: host }
+      - { id: pg, ref: postgresql, group: host }
+      - { id: redis, ref: redis, note: Valkey, group: host }
+      - { id: chat, label: Discord, icon: si:discord, note: 通知 }
+    groups:
+      - { id: host, label: 自社サーバー（Docker Compose） }
+    edges:
+      - { fe --> gt: エラー }
+      - { be --> gt: エラー }
+      - gt -> pg
+      - { gt -> redis: キュー }
+      - { gt -> chat: Webhook }
+      - { gt --> be: 稼働監視 }
+    points:
+      - SDK は Sentry 公式のものを使うので、将来 Sentry へ移る（戻る）のも DSN の差し替えで済む
+      - セッションリプレイなど Sentry の新しい機能の多くは対応していない。エラー集約が主目的なら十分

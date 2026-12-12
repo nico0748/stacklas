@@ -1,0 +1,27 @@
+# SonarQube の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: self-hosted-gate
+    title: 自前の SonarQube サーバーで PR に品質ゲートをかける
+    summary: CI でテストのカバレッジを出してからスキャナが解析し、結果をサーバーに送る。サーバーは品質ゲートを判定して PR に結果を書き戻し、開発者の IDE も同じルールで接続する。
+    direction: down
+    nodes:
+      - { id: gha, ref: github-actions, note: push / PR, group: ci }
+      - { id: cov, kind: report, label: カバレッジ, note: JaCoCo など, group: ci }
+      - { id: scanner, kind: worker, label: SonarScanner, group: ci }
+      - { id: sq, ref: sonarqube, note: 品質ゲート, group: srv }
+      - { id: db, ref: postgresql, note: 解析履歴, group: srv }
+      - { id: pr, label: Pull Request, icon: si:github, note: 結果を表示 }
+      - { id: ide, ref: vscode, note: Connected Mode }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: srv, label: 社内サーバー }
+    edges:
+      - { cov -> scanner: テスト結果 }
+      - gha -> scanner
+      - { scanner -> sq: 解析結果 }
+      - { sq -> db: 保存 }
+      - { sq -> pr: 判定 }
+      - { ide <-> sq: ルール同期 }
+    points:
+      - 品質ゲートは「新しいコード」に条件をかける設定が基本。既存の負債でマージが止まらない
+      - ブランチや PR ごとの解析はエディションによって使えないことがあるので事前に確認する

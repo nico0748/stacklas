@@ -1,0 +1,23 @@
+examples:
+  - id: sass-theme-build
+    title: Sass で変数を上書きして独自テーマをビルド
+    summary: Bootstrap の SCSS ソースを読み込む前に変数を上書きし、Vite でテーマ済みの CSS と JS バンドルを生成する。サーバー側テンプレートはそのクラスを使って HTML を返す。
+    nodes:
+      - { id: custom, kind: file, label: custom.scss, note: 変数の上書き }
+      - { id: bs, ref: bootstrap, note: scss/ + JS }
+      - { id: sass, ref: sass, note: コンパイル, group: build }
+      - { id: vite, ref: vite, note: バンドル, group: build }
+      - { id: laravel, ref: laravel, note: Blade テンプレート }
+      - { id: browser, kind: browser, label: ブラウザ }
+    groups:
+      - { id: build, label: フロントのビルド }
+    edges:
+      - custom -> sass
+      - { bs -> sass: SCSS }
+      - sass -> vite
+      - { vite -> browser: CSS / JS }
+      - { laravel -> browser: HTML }
+    points:
+      - 変数は Bootstrap 本体を読み込む「前」に定義する（!default を上書きする仕組み）
+      - 使わないコンポーネントの SCSS を個別 import すると CSS を大きく削れる
+      - ドロップダウンやツールチップは Popper 同梱の bootstrap.bundle.js が必要

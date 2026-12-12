@@ -1,0 +1,20 @@
+examples:
+  - id: spa-jsonapi
+    title: Ember Data と JSON:API バックエンドの SPA
+    summary: ember-cli でビルドした静的ファイルを CDN から配り、ブラウザ上の Ember アプリが Ember Data で JSON:API 形式の Rails API と通信する。
+    nodes:
+      - { id: build, kind: build, label: ember-cli }
+      - { id: cdn, kind: cdn, label: CDN, note: 静的配信 }
+      - { id: ember, ref: ember, note: Ember Data, group: browser }
+      - { id: rails, ref: rails, note: JSON:API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { build -> cdn: dist/ }
+      - cdn -> ember
+      - { ember -> rails: JSON:API }
+      - { rails -> db: SQL }
+    points:
+      - Ember Data の既定アダプターは JSON:API を前提とし、他の形式ならアダプター / シリアライザーで変換する
+      - CDN では未知のパスも index.html を返すようにし、URL 直アクセスでルーターを動かす

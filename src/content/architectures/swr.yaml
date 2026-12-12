@@ -1,0 +1,23 @@
+examples:
+  - id: stale-while-revalidate
+    title: キャッシュを即表示して裏で再検証
+    summary: useSWR はキーごとのキャッシュをまず返して画面を描き、同時に API を再取得して差分があれば描き直す。更新後は mutate でキャッシュを書き換える。
+    nodes:
+      - { id: comp, ref: react, note: useSWR(key), group: client }
+      - { id: swr, ref: swr, note: キーごとのキャッシュ, group: client }
+      - { id: ev, kind: event, label: フォーカス / 再接続, group: client }
+      - { id: form, kind: browser, label: 更新フォーム, group: client }
+      - { id: api, ref: nextjs, note: Route Handler }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ }
+    edges:
+      - { comp <-> swr: key / データ }
+      - { swr -> api: fetch }
+      - { api -> db: SQL }
+      - { ev --> swr: 再検証 }
+      - { form -> api: POST }
+      - { form --> swr: mutate }
+    points:
+      - 同じキーを使うコンポーネント同士はリクエストが 1 本にまとめられ、キャッシュも共有される
+      - サーバーで取得した初期データは SWRConfig の fallback で渡すとハイドレーション直後から表示できる

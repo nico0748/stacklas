@@ -1,0 +1,20 @@
+examples:
+  - id: interceptors
+    title: インターセプターで認証を共通化した API 層
+    summary: 画面は TanStack Query 経由でデータを取り、実際の通信は共通設定の axios インスタンスが行う。リクエストインターセプターがトークンを付け、401 を受けたらレスポンスインターセプターが更新して再送する。
+    nodes:
+      - { id: ui, ref: react, note: コンポーネント, group: browser }
+      - { id: query, ref: tanstack-query, note: キャッシュ, group: browser }
+      - { id: axios, ref: axios, note: axios.create(), group: browser }
+      - { id: auth, kind: auth, label: 認証サーバー, note: トークン更新 }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - ui -> query
+      - { query -> axios: queryFn }
+      - { axios -> api: Bearer }
+      - { axios --> auth: 401 で更新 }
+    points:
+      - 同時に複数の 401 が返ったとき、更新リクエストを 1 本にまとめないと多重更新になる
+      - 2026 年の悪意ある版の公開を受け、ロックファイルで版を固定し更新は差分を確認してから

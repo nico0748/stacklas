@@ -1,0 +1,29 @@
+# Qodana の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ci-quality-gate
+    title: IDE と同じインスペクションを CI の品質ゲートにする
+    summary: CI で Qodana CLI が言語別のリンターイメージを起動してプロジェクトを解析し、ベースラインを超える問題があればジョブを落とし、結果は Qodana Cloud から IDE で開く。
+    direction: down
+    nodes:
+      - { id: git, ref: git }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: qodana, ref: qodana, note: CLI, group: ci }
+      - { id: cfg, kind: config, label: qodana.yaml, note: リンターと除外 }
+      - { id: linter, ref: docker, note: qodana-jvm など, group: ci }
+      - { id: base, kind: file, label: ベースライン, note: SARIF }
+      - { id: cloud, kind: cloud, label: Qodana Cloud }
+      - { id: ide, ref: intellij-idea, note: 問題を開く }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { git -> gha: push / PR }
+      - gha -> qodana
+      - { cfg -> qodana: 設定 }
+      - { qodana -> linter: 起動 }
+      - { base -> linter: 既知を除外 }
+      - { linter -> cloud: 結果 }
+      - { cloud -> ide: 同期 }
+    points:
+      - 品質ゲート（問題数のしきい値）を超えると終了コードが非 0 になり、マージを止められる
+      - 既存の問題はベースラインに入れて、新しく増えた分だけを見る
+      - リンターごとに無料・有料が分かれるので、使う言語のリンターのライセンスを確認する

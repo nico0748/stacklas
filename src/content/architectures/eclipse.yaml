@@ -1,0 +1,26 @@
+# Eclipse IDE の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: java-enterprise-dev
+    title: Pleiades で始める業務 Java 開発
+    summary: JDK 同梱の Eclipse で Maven プロジェクトを取り込み、m2e が依存を解決する。ローカルの Tomcat や Spring Boot アプリを起動してデバッグし、EGit で社内 Git に push する。
+    nodes:
+      - { id: eclipse, ref: eclipse, note: JDT / Pleiades }
+      - { id: jdk, label: JDK, icon: si:openjdk, note: 同梱 }
+      - { id: maven, ref: maven, note: m2e 連携 }
+      - { id: central, kind: registry, label: Maven リポジトリ, note: 社内ミラー }
+      - { id: app, ref: spring-boot, note: デバッグ実行 }
+      - { id: tomcat, label: Apache Tomcat, icon: si:apachetomcat, note: WTP から起動 }
+      - { id: git, ref: git, note: EGit }
+      - { id: remote, label: GitLab, icon: si:gitlab, note: 社内リモート }
+    edges:
+      - { eclipse -> jdk: コンパイル }
+      - { eclipse <-> maven: pom.xml }
+      - { central -> maven: jar }
+      - { eclipse -> app: デバッグ }
+      - { eclipse -> tomcat: WAR 配備 }
+      - { eclipse -> git: コミット }
+      - { git -> remote: push }
+    points:
+      - 'Eclipse 独自のビルド（JDT）と Maven ビルドの結果がずれたら Maven > Update Project'
+      - 'Spring 開発なら Spring Tools（STS）プラグインを追加する'
+      - '.project / .classpath はコミットせず pom.xml を正とする'

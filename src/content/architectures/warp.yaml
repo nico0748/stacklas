@@ -1,0 +1,24 @@
+examples:
+  - id: agentic-terminal
+    title: ターミナルを起点にしたエージェント開発
+    summary: Warp の上でシェルを使いながら、組み込みエージェントにコマンド実行や編集を任せたり、Claude Code・Codex などの CLI エージェントを動かしたりする。よく使う手順は Warp Drive でチームに共有する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: warp, ref: warp, note: ブロック単位の端末 }
+      - { id: shell, label: zsh / bash, icon: si:zsh }
+      - { id: llm, kind: llm, label: モデル, note: Claude・GPT など }
+      - { id: cc, ref: claude-code, note: CLI エージェント }
+      - { id: codex, ref: openai-codex, note: CLI エージェント }
+      - { id: drive, kind: cloud, label: Warp Drive, note: ワークフロー共有 }
+      - { id: team, kind: users, label: チーム }
+    edges:
+      - dev -> warp
+      - { warp -> shell: コマンド }
+      - { warp <-> llm: エージェント }
+      - warp -> cc
+      - warp -> codex
+      - warp <-> drive
+      - drive --> team
+    points:
+      - AI 機能はコマンドや出力をクラウドのモデルに送る。秘密情報のマスキング設定を確認しておく
+      - 出力がブロックに分かれるので、失敗したコマンドの出力だけをエージェントに渡しやすい

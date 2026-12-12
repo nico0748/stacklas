@@ -1,0 +1,41 @@
+examples:
+  - id: local-cli
+    title: ローカルの Codex CLI をサンドボックスで動かす
+    summary: 開発者がリポジトリで Codex CLI を起動し、AGENTS.md の指示に沿って OS のサンドボックス内でコマンドとファイル編集を実行させる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: codex, ref: openai-codex, note: CLI / IDE 拡張 }
+      - { id: rules, ref: agents-md, note: 手順・規約 }
+      - { id: sandbox, kind: container, label: OS サンドボックス, note: 書込はワークスペースのみ }
+      - { id: repo, kind: code, label: ワークスペース }
+      - { id: api, kind: llm, label: OpenAI, note: ChatGPT / API キー }
+      - { id: mcp, ref: mcp, note: 追加ツール }
+    edges:
+      - { dev -> codex: 指示・承認 }
+      - rules --> codex
+      - codex <-> api
+      - codex -> sandbox
+      - { sandbox -> repo: 編集・テスト }
+      - codex --> mcp
+    points:
+      - 承認モードとサンドボックスの範囲（読み取りのみ / ワークスペース書込 / ネットワーク）を最初に決める
+      - ビルド・テストの手順を AGENTS.md に書いておくと自己検証の精度が上がる
+  - id: cloud-tasks
+    title: クラウドでタスクを並列実行して PR にする
+    summary: Codex Web にタスクを投げると、リポジトリをクローンしたクラウドのコンテナでエージェントが作業し、差分を確認して PR を作る。PR 上のコードレビューにも使える。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: codex, ref: openai-codex, note: Codex Web }
+      - { id: env, kind: container, label: クラウド環境, note: セットアップ済み, group: cloud }
+      - { id: gh, label: GitHub, icon: si:github, note: リポジトリ・PR }
+    groups:
+      - { id: cloud, label: OpenAI クラウド }
+    edges:
+      - { dev -> codex: タスク }
+      - { codex -> env: 並列実行 }
+      - { gh -> env: クローン }
+      - { codex -> gh: PR 作成 }
+      - { gh --> codex: レビュー依頼 }
+    points:
+      - 依存インストールはセットアップスクリプトで済ませ、実行中のネットワークは必要最小限にする
+      - 複数案を並列で出させ、良い差分だけを PR にする使い方が向いている

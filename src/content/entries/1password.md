@@ -3,7 +3,7 @@ name:
   en: 1Password
 category:
   main: security
-  sub: secrets
+  sub: secret-vault
 tags:
   - paid
   - saas

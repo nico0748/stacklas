@@ -1,0 +1,24 @@
+examples:
+  - id: native-microservice
+    title: ネイティブイメージで動く Micronaut マイクロサービス
+    summary: コンパイル時に DI を解決する Micronaut を GraalVM でネイティブイメージ化し、Kubernetes 上で素早く起動・省メモリで動かす。
+    direction: down
+    nodes:
+      - { id: gradle, ref: gradle, note: nativeCompile, group: ci }
+      - { id: image, kind: container, label: ネイティブイメージ, note: GraalVM, group: ci }
+      - { id: mn, ref: micronaut, note: 注文サービス, group: k8s }
+      - { id: svc, kind: service, label: 在庫サービス, group: k8s }
+      - { id: kafka, label: Kafka, icon: si:apachekafka }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: ci, label: CI }
+      - { id: k8s, label: Kubernetes }
+    edges:
+      - gradle -> image
+      - { image -> mn: デプロイ }
+      - { mn -> svc: '@Client' }
+      - { mn -> kafka: イベント }
+      - { mn -> db: Micronaut Data }
+    points:
+      - DI もリフレクション情報もビルド時に生成されるので、ネイティブ化で設定を足す場面が少ない
+      - ネイティブビルドは重い。普段は JVM で動かし、リリース時だけネイティブにする

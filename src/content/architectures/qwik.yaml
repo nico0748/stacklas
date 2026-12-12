@@ -1,0 +1,23 @@
+examples:
+  - id: resumable-ssr
+    title: エッジ SSR とリジューマビリティ
+    summary: エッジで SSR した HTML に状態とイベントの参照をシリアライズして埋め込み、ブラウザではハイドレーションせず、操作されたときに必要なチャンクだけを読み込んで処理を再開する。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: qwik, ref: qwik, note: Qwik City で SSR, group: edge }
+      - { id: html, kind: document, label: HTML + 状態, note: シリアライズ済み }
+      - { id: loader, kind: function, label: Qwik Loader, note: 約 1KB, group: client }
+      - { id: chunks, kind: cdn, label: JS チャンク, note: 細かく分割 }
+    groups:
+      - { id: edge, label: Cloudflare などのエッジ }
+      - { id: client, label: ブラウザ内 }
+    edges:
+      - { user -> qwik: GET }
+      - { qwik -> html: 描画 }
+      - html -> loader
+      - { loader -> chunks: 操作時に取得 }
+    points:
+      - 初期表示で動く JS はイベントを拾う小さなローダーだけなので、ページが大きくても TTI が伸びにくい
+      - $ の付いた関数がチャンクの境界になる。中で参照する値はシリアライズ可能でなければならない
+      - サーバーのデータは routeLoader$ で取得し、HTML に一緒に載せる

@@ -1,0 +1,25 @@
+examples:
+  - id: local-to-prod
+    title: ローカル実験から本番スケジュールまで同じ Flow で
+    summary: データサイエンティストが手元で FlowSpec を実行し、重いステップだけデコレータで Kubernetes に送る。成果物は S3、実行履歴は Metadata Service に残り、完成したら Argo Workflows へデプロイして定期実行する。
+    nodes:
+      - { id: flow, ref: metaflow, note: FlowSpec, group: local }
+      - { id: nb, ref: jupyterlab, note: Client API で参照, group: local }
+      - { id: k8s, ref: kubernetes, note: 計算資源（GPU） }
+      - { id: s3, kind: bucket, label: S3 データストア, note: 成果物 }
+      - { id: meta, kind: database, label: Metadata Service, note: 実行履歴 }
+      - { id: argo, ref: argo-workflows, note: 本番スケジュール }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { flow -> k8s: リモート実行 }
+      - { flow -> s3: self.x }
+      - { k8s -> s3: 成果物 }
+      - { flow -> meta: 記録 }
+      - { flow -> argo: デプロイ }
+      - { argo -> k8s: 定期実行 }
+      - { nb --> s3: 読み出し }
+    points:
+      - self に代入した値は自動で成果物として保存され、過去の実行からも取り出せる
+      - 失敗したステップから resume で再開でき、前段の計算をやり直さない
+      - 本番のスケジューラは Argo Workflows のほか、Step Functions や Airflow も選べる

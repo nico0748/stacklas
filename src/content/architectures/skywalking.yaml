@@ -1,0 +1,27 @@
+# Apache SkyWalking の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: polyglot-apm-topology
+    title: 多言語マイクロサービスのトポロジー監視
+    summary: Java と Python のサービスにそれぞれ SkyWalking エージェントを入れ、OAP サーバーへ gRPC でトレースとメトリクスを送る。OAP が集計してストレージに保存し、UI でサービス間トポロジーと遅延を見る。
+    direction: down
+    nodes:
+      - { id: gw, kind: gateway, label: API ゲートウェイ, group: k8s }
+      - { id: java, ref: spring-boot, note: Java agent, group: k8s }
+      - { id: py, ref: python, label: Python サービス, note: agent, group: k8s }
+      - { id: oap, ref: skywalking, note: OAP サーバー }
+      - { id: db, kind: database, label: BanyanDB, note: ストレージ }
+      - { id: ui, kind: dashboard, label: SkyWalking UI, note: トポロジー }
+      - { id: hook, kind: alert, label: 通知先, note: Webhook }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - gw -> java
+      - { java -> py: HTTP }
+      - { java --> oap: gRPC }
+      - { py --> oap: gRPC }
+      - oap -> db
+      - { ui -> oap: GraphQL }
+      - { oap --> hook: アラート }
+    points:
+      - OAP はトレースからメトリクスとトポロジーを集計するので、生トレースの保存期間は短めでよい
+      - ストレージは Elasticsearch／OpenSearch も選べるが、新規なら BanyanDB が推奨方向

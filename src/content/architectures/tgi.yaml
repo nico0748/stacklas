@@ -1,0 +1,23 @@
+examples:
+  - id: legacy-serving
+    title: 既存の TGI 配信と後継エンジンへの移行
+    summary: Docker で動く TGI が Hub のモデルを OpenAI 互換 API で配信している構成。前段のゲートウェイでモデル名を固定しておき、メンテナンスモード化に合わせて vLLM などへ段階的に切り替える。
+    nodes:
+      - { id: apps, kind: users, label: 社内アプリ }
+      - { id: gw, ref: litellm, note: モデル名を固定 }
+      - { id: tgi, ref: tgi, note: 現行, group: gpu }
+      - { id: vllm, ref: vllm, note: 移行先, group: gpu }
+      - { id: hub, ref: huggingface-hub, note: 重み }
+      - { id: prom, ref: prometheus, note: /metrics }
+    groups:
+      - { id: gpu, label: GPU ノード（Docker） }
+    edges:
+      - { apps -> gw: OpenAI 互換 }
+      - gw -> tgi
+      - { gw --> vllm: 段階移行 }
+      - hub --> tgi
+      - hub --> vllm
+      - tgi --> prom
+    points:
+      - 新規構築では TGI を選ばない。HF 自身も vLLM・SGLang などを推奨している
+      - クライアントを OpenAI 互換 API に寄せておけば、エンジン交換はゲートウェイ側の設定変更で済む

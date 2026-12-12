@@ -1,0 +1,43 @@
+examples:
+  - id: form-workflow
+    title: フォーム申請の受付と通知の自動化
+    summary: Google フォームの送信をインストール型トリガーで受け、スプレッドシートに記録して申請者へ自動返信し、担当チャンネルに通知する。毎朝の時間主導トリガーで未処理の一覧も送る。
+    nodes:
+      - { id: form, label: Google Forms, icon: si:googleforms, note: 申請 }
+      - { id: timer, kind: scheduler, label: 時間主導トリガー, note: 毎朝 }
+      - { id: gas, ref: google-apps-script, note: onFormSubmit }
+      - { id: sheets, label: Google Sheets, icon: si:googlesheets, note: 申請台帳 }
+      - { id: gmail, label: Gmail, icon: si:gmail, note: 自動返信 }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: Incoming Webhook }
+    edges:
+      - { form -> gas: 送信時 }
+      - { timer --> gas: 定期実行 }
+      - { gas -> sheets: 追記 }
+      - { gas -> gmail: 送信 }
+      - { gas -> slack: UrlFetchApp }
+    points:
+      - 1 回の実行時間やメール送信数には割り当て上限があるので、大量処理は分割して続きから再開する
+      - インストール型トリガーは作成者の権限で動く。担当者の異動に備えて共有アカウントで作る
+  - id: clasp-dev
+    title: clasp でローカル開発する Web アプリ
+    summary: VS Code で書いたコードをバンドルして clasp で Apps Script に push し、デプロイした Web アプリがスプレッドシートを読み書きする。コードは Git で管理する。
+    nodes:
+      - { id: vscode, ref: vscode, note: 開発, group: local }
+      - { id: bundler, ref: esbuild, note: バンドル, group: local }
+      - { id: clasp, kind: terminal, label: clasp, note: push / deploy, group: local }
+      - { id: github, label: GitHub, icon: si:github, note: ソース管理 }
+      - { id: gas, ref: google-apps-script, note: Web アプリ }
+      - { id: user, kind: browser, label: 社内利用者 }
+      - { id: sheets, label: Google Sheets, icon: si:googlesheets, note: データ }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - vscode -> bundler
+      - { bundler -> clasp: dist }
+      - { clasp -> gas: push }
+      - { vscode --> github: git push }
+      - { user -> gas: doGet }
+      - { gas -> sheets: 読み書き }
+    points:
+      - clasp login の認証情報（.clasprc.json）はホームに保存される。リポジトリに含めない
+      - デプロイ ID を固定して新バージョンを当てると、Web アプリの URL を変えずに更新できる

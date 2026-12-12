@@ -1,0 +1,24 @@
+examples:
+  - id: nextjs-onboarding
+    title: Next.js アプリのオンボーディング・ワークフロー
+    summary: サインアップ時にイベントを送ると、Inngest が自社アプリの /api/inngest を呼んで関数をステップごとに実行する。step.sleep で 3 日待ってからフォローメールを送る処理もサーバーレスのまま書ける。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: next, ref: nextjs, note: /api/inngest, group: vercel }
+      - { id: inngest, ref: inngest, note: Inngest Cloud }
+      - { id: db, ref: postgresql, note: ユーザー }
+      - { id: llm, kind: llm, label: LLM API, note: ウェルカム文生成 }
+      - { id: mail, kind: email, label: メール配信 API }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { user -> next: サインアップ }
+      - { next -> inngest: inngest.send }
+      - { inngest -> next: ステップ呼び出し }
+      - { next -> db: SQL }
+      - { next --> llm: step.run }
+      - { next -> mail: step.run }
+    points:
+      - 各ステップが別々の HTTP リクエストになるので、関数全体が長くてもサーバーレスのタイムアウトに収まる
+      - 完了済みステップの結果は保存されて再実行時に使われる。ステップ ID は変えない
+      - 呼び出しは署名キーで検証される。ローカルでは Dev Server を立てて確認する

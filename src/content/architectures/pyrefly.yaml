@@ -1,0 +1,26 @@
+# Pyrefly の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lsp-and-ci
+    title: mypy から移行して、エディタと CI で同じ型検査を使う
+    summary: 既存の mypy 設定から Pyrefly の設定を起こし、エディタでは言語サーバーとして、CI では pyrefly check として同じ設定で動かす。
+    nodes:
+      - { id: mypy, ref: mypy, note: 移行元の設定 }
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.pyrefly]' }
+      - { id: vscode, ref: vscode, note: 拡張, group: local }
+      - { id: lsp, ref: pyrefly, note: 言語サーバー, group: local }
+      - { id: git, ref: git }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: check, ref: pyrefly, note: pyrefly check, group: ci }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { mypy --> cfg: 設定を変換 }
+      - { vscode <-> lsp: LSP }
+      - cfg -> lsp
+      - cfg -> check
+      - { git -> gha: push }
+      - gha -> check
+    points:
+      - 移行直後の既存エラーは抑制コメントで一括して黙らせ、新しいエラーだけを CI で止める
+      - エディタと CI で Pyrefly の版がずれると結果が変わるので、開発依存で版を固定する

@@ -1,0 +1,41 @@
+examples:
+  - id: ide-prebuilt
+    title: IDE のエージェントから開発用 DB を調べる
+    summary: Toolbox を --prebuilt 付きで起動すると、テーブル一覧やクエリ実行などの汎用ツールがそのまま MCP で使える。接続情報は環境変数で渡す。
+    nodes:
+      - { id: agent, ref: claude-code, group: pc }
+      - { id: tb, ref: mcp-toolbox, note: "--prebuilt postgres", group: pc }
+      - { id: db, ref: postgresql, note: 開発用 DB, group: pc }
+      - { id: env, kind: secret, label: 接続情報, note: 環境変数, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { agent -> tb: stdio }
+      - env --> tb
+      - { tb -> db: SQL }
+    points:
+      - 汎用ツールは任意の SQL を実行できるため、読み取り専用ユーザーや開発用 DB に限って使う
+  - id: agent-tools-yaml
+    title: 本番エージェントに決められた SQL だけを公開
+    summary: tools.yaml にパラメータ付きの SQL をツールとして定義し、Toolbox をサーバーとして常駐させる。エージェントは SDK でツールを読み込み、許可されたクエリだけを実行する。
+    nodes:
+      - { id: user, kind: browser, label: 利用者 }
+      - { id: agent, ref: google-adk, note: エージェント, group: gcp }
+      - { id: tb, ref: mcp-toolbox, note: サーバー, group: gcp }
+      - { id: conf, kind: config, label: tools.yaml, group: gcp }
+      - { id: db, label: Cloud SQL, icon: si:googlecloud, note: PostgreSQL, group: gcp }
+      - { id: bq, label: BigQuery, icon: si:googlebigquery, group: gcp }
+      - { id: otel, ref: opentelemetry, note: トレース }
+    groups:
+      - { id: gcp, label: Google Cloud }
+    edges:
+      - user -> agent
+      - { agent -> tb: ツール呼出 }
+      - conf --> tb
+      - { tb -> db: SQL }
+      - tb -> bq
+      - tb --> otel
+    points:
+      - SQL はパラメータ化して定義するため、LLM に任意のクエリを書かせずに済む
+      - 認証付きパラメータでログインユーザーの ID などを埋め込み、行の範囲を絞れる
+      - DB 接続とコネクションプールは Toolbox 側にまとまり、エージェントのコードから外せる

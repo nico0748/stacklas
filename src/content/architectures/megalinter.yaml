@@ -1,0 +1,30 @@
+# MegaLinter の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pr-all-in-one
+    title: PR ごとにリポジトリ全体の言語をまとめて検査
+    summary: GitHub Actions で MegaLinter のフレーバーイメージを動かし、変更ファイルの種類に応じて各 Linter を自動で選んで実行する。結果は PR コメントと SARIF で返し、自動修正はコミットや PR として戻せる。
+    direction: down
+    nodes:
+      - { id: pr, kind: repo, label: プルリクエスト }
+      - { id: gha, ref: github-actions, group: runner }
+      - { id: ml, ref: megalinter, note: フレーバーイメージ, group: runner }
+      - { id: eslint, ref: eslint, group: runner }
+      - { id: ruff, ref: ruff, group: runner }
+      - { id: hadolint, ref: hadolint, group: runner }
+      - { id: gitleaks, ref: gitleaks, group: runner }
+      - { id: report, kind: report, label: PR コメント・SARIF }
+    groups:
+      - { id: runner, label: CI ランナー（Docker） }
+    edges:
+      - { pr -> gha: トリガー }
+      - { gha -> ml: docker run }
+      - ml -> eslint
+      - ml -> ruff
+      - ml -> hadolint
+      - ml -> gitleaks
+      - { ml -> report: 集約 }
+      - { ml --> pr: 自動修正 }
+    points:
+      - 全部入りイメージは数 GB あるので、言語別フレーバーにするとジョブが大幅に速くなる
+      - 'VALIDATE_ALL_CODEBASE: false で PR の変更ファイルだけに絞れる'
+      - 各 Linter の設定ファイルはリポジトリ直下や .github/linters に置けば、ローカルと共有できる

@@ -1,0 +1,22 @@
+examples:
+  - id: local-roleplay
+    title: ローカル PC でキャラクターチャット
+    summary: SillyTavern をローカルで起動し、キャラクターカードと Lorebook からプロンプトを組み立てて、ローカルの推論サーバーか API サービスへ送る。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ, note: PC・スマホ }
+      - { id: st, ref: sillytavern, note: Node.js サーバー, group: pc }
+      - { id: data, kind: files, label: カード・Lorebook, note: data/ に保存, group: pc }
+      - { id: kcpp, ref: koboldcpp, note: ローカル GGUF, group: pc }
+      - { id: or, ref: openrouter, note: API モデル }
+      - { id: img, kind: image, label: 画像生成 API, note: 拡張（任意） }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { user -> st: HTTP }
+      - st <-> data
+      - { st -> kcpp: 生成 API }
+      - st --> or
+      - st --> img
+    points:
+      - 推論側のコンテキスト長と、ST のコンテキスト設定・指示テンプレートを一致させる
+      - LAN やスマホから使うときはホワイトリストかユーザー認証を有効にしてから listen を開ける

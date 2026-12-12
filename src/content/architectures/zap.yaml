@@ -1,0 +1,42 @@
+# ZAP の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: manual-proxy
+    title: プロキシとして使う手動診断
+    summary: ブラウザの通信を ZAP 経由にして画面を操作し、記録したサイトツリーを元にスパイダーとアクティブスキャンを検証環境のアプリへかける。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, group: tester }
+      - { id: zap, ref: zap, note: ローカルプロキシ, group: tester }
+      - { id: app, kind: server, label: 対象 Web アプリ, group: lab }
+      - { id: db, ref: postgresql, note: 検証用 DB, group: lab }
+      - { id: report, kind: report, label: 診断レポート }
+    groups:
+      - { id: tester, label: 診断端末 }
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - { browser -> zap: HTTP(S) }
+      - { zap -> app: 中継・スキャン }
+      - app -> db
+      - zap -> report
+    points:
+      - HTTPS を見るには ZAP のルート CA をブラウザに入れる（診断用プロファイルで）
+      - アクティブスキャンはデータを書き換えることがあるので本番には向けない
+  - id: ci-baseline
+    title: CI でのベースラインスキャン
+    summary: ステージングへのデプロイ後に、ZAP の Docker イメージで zap-baseline.py を実行し、パッシブな検査結果をレポートとして残す。
+    nodes:
+      - { id: gha, ref: github-actions, note: デプロイ後ジョブ, group: ci }
+      - { id: zap, ref: zap, note: zap-baseline.py, group: ci }
+      - { id: staging, kind: server, label: ステージング, group: stg }
+      - { id: rules, kind: config, label: ルール設定, note: WARN / FAIL }
+      - { id: report, kind: report, label: HTML レポート, note: Issue 化 }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: stg, label: 許可された検証環境 }
+    edges:
+      - gha -> zap
+      - rules --> zap
+      - { zap -> staging: スパイダー }
+      - zap -> report
+    points:
+      - ベースラインはパッシブ中心で短時間。攻撃的な検査は zap-full-scan.py を夜間に回す
+      - 誤検知は rules ファイルで IGNORE にして、毎回のノイズを減らす

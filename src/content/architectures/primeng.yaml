@@ -1,0 +1,21 @@
+examples:
+  - id: angular-admin
+    title: Angular の業務管理画面
+    summary: PrimeNG の Table を lazy モードで使い、ページング・ソート・フィルターの変更を Angular のサービス経由でサーバーへ問い合わせて、大量データを一覧表示する。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 業務ユーザー }
+      - { id: primeng, ref: primeng, note: p-table（lazy）, group: browser }
+      - { id: angular, ref: angular, note: サービス・HttpClient, group: browser }
+      - { id: api, ref: spring-boot, note: REST API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { user -> primeng: 操作 }
+      - { primeng -> angular: onLazyLoad }
+      - { angular -> api: JSON }
+      - { api -> db: SQL }
+    points:
+      - lazy モードにすると、ページ・ソート・フィルター条件だけがイベントで渡され、絞り込みはサーバー側で行う
+      - 見た目はデザイントークンのプリセット（Aura など）で調整し、CSS の上書きを減らす

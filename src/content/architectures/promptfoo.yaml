@@ -1,0 +1,46 @@
+# Promptfoo の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ci-prompt-regression
+    title: プロンプト変更を PR ごとに回帰評価
+    summary: promptfooconfig.yaml にプロンプト・モデル・テストケースとアサーションを書いてリポジトリに置き、PR ごとに CI で評価する。複数モデルの結果を並べ、合格率が落ちたらマージを止める。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, label: GitHub, icon: si:github, note: promptfooconfig.yaml }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: pf, ref: promptfoo, note: eval, group: ci }
+      - { id: openai, kind: llm, label: OpenAI API }
+      - { id: claude, kind: llm, label: Anthropic API }
+      - { id: pr, kind: report, label: PR コメント, note: 合否・差分 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> repo: PR }
+      - repo -> gha
+      - gha -> pf
+      - { pf -> openai: 生成 / 採点 }
+      - { pf -> claude: 生成 }
+      - { pf -> pr: 結果 }
+    points:
+      - llm-rubric などの LLM 採点は揺れるので、決定的に判定できるアサーションと併用する
+      - API 応答はキャッシュされるため、同じ入力の再実行ではコストがかからない
+  - id: llm-redteam
+    title: 自社チャットボットのレッドチーミング
+    summary: 許可を得たステージング環境のチャット API を対象に、Promptfoo が攻撃用プロンプトを生成して送り、プロンプトインジェクションや情報漏えいの有無を採点してレポートにまとめる。
+    nodes:
+      - { id: sec, kind: developer, label: 検証担当 }
+      - { id: pf, ref: promptfoo, note: redteam }
+      - { id: gen, kind: llm, label: 攻撃生成・採点 LLM }
+      - { id: bot, kind: api, label: チャット API, note: ステージング, group: lab }
+      - { id: rag, kind: database, label: 社内文書 DB, note: ダミーデータ, group: lab }
+      - { id: rep, kind: report, label: 脆弱性レポート }
+    groups:
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - sec -> pf
+      - { pf <-> gen: 生成 / 採点 }
+      - { pf -> bot: 攻撃 prompt }
+      - bot -> rag
+      - pf -> rep
+    points:
+      - 本番データや本番の外部連携（メール送信など）につながない環境で実行する
+      - 採点 LLM の誤判定があるため、重大な指摘は人が再現して確認する

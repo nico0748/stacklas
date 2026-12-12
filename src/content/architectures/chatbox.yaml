@@ -1,0 +1,24 @@
+examples:
+  - id: personal-multi-llm
+    title: 個人 PC で API キーを持ち込んで複数の LLM を使う
+    summary: Chatbox に各社の API キーを登録してクラウドのモデルを使い分け、機密性の高い内容は同じ PC の Ollama で処理する。会話はローカルに保存される。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: chatbox, ref: chatbox, group: pc }
+      - { id: store, kind: database, label: ローカル保存, note: 会話・設定, group: pc }
+      - { id: ollama, ref: ollama, note: オフライン可, group: pc }
+      - { id: openai, kind: llm, label: OpenAI API }
+      - { id: claude, label: Claude API, icon: si:anthropic }
+      - { id: deepseek, label: DeepSeek API, icon: si:deepseek }
+    groups:
+      - { id: pc, label: 個人 PC }
+    edges:
+      - user -> chatbox
+      - chatbox -> store
+      - { chatbox -> ollama: HTTP }
+      - { chatbox -> openai: API キー }
+      - chatbox -> claude
+      - chatbox -> deepseek
+    points:
+      - API キーは端末の設定に保存される。共用 PC では使わない
+      - 料金は各社に直接払う従量課金。使いすぎ防止は各社の管理画面で上限を設定する

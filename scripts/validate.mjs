@@ -5,6 +5,10 @@
 import { entrySchema } from '../src/lib/schema.mjs';
 import { loadEntries, loadTaxonomy, root } from './lib/load.mjs';
 import { checkIconRef, resolveIcon } from '../src/lib/icons.mjs';
+import { architectureSchema, checkArchitecture } from '../src/lib/architecture.mjs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { load as yamlLoad } from 'js-yaml';
 
 process.chdir(root); // icons.mjs は cwd 基準でパスを解決する
 
@@ -134,6 +138,29 @@ for (const e of parsed) {
     if (parsed.find((x) => x.id === t)?.d.relations.depends.includes(e.id)) err(e.file, `${t} と相互に依存しています`);
   }
 }
+
+// 構成例（アーキテクチャ図）
+const archDir = join(root, 'src/content/architectures');
+const archIds = new Set();
+for (const f of readdirSync(archDir).filter((x) => x.endsWith('.yaml')).sort()) {
+  const file = `architectures/${f}`;
+  const id = f.replace(/\.yaml$/, '');
+  archIds.add(id);
+  if (!ids.has(id)) err(file, `ファイル名 "${id}" に対応するエントリがありません（src/content/entries/${id}.md）`);
+  let raw;
+  try { raw = yamlLoad(readFileSync(join(archDir, f), 'utf8')); } catch (x) { err(file, `YAML の構文エラー: ${x.message}`); continue; }
+  const r = architectureSchema.safeParse(raw);
+  if (!r.success) {
+    for (const issue of r.error.issues) err(file, `スキーマ違反 ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+    continue;
+  }
+  const res = checkArchitecture(r.data, { ids, checkIcon: checkIconRef });
+  res.errors.forEach((m) => err(file, m));
+  res.warnings.forEach((m) => warn(file, m));
+  if (!r.data.examples.some((ex) => ex.nodes.some((n) => n.ref === id))) warn(file, `どの構成例にも ref: ${id} のノードがありません`);
+}
+const noArch = parsed.filter((e) => !archIds.has(e.id)).map((e) => e.id);
+if (noArch.length) warnings.push(`構成例がないエントリ ${noArch.length} 件: ${noArch.join(', ')}`);
 
 // リンク切れ
 if (checkLinks) {

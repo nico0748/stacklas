@@ -1,0 +1,20 @@
+examples:
+  - id: portable-backend
+    title: 同じクライアントコードで推論先を差し替える
+    summary: アプリは Open Responses 準拠の /v1/responses だけを前提に書き、base URL の切り替えで OpenAI とセルフホストの推論サーバーを入れ替える。自前の実装は適合テストで互換性を確かめる。
+    nodes:
+      - { id: app, kind: service, label: 自社アプリ, note: エージェントループ }
+      - { id: sdk, ref: openai-sdk, note: base_url 切替 }
+      - { id: openai, kind: llm, label: OpenAI API }
+      - { id: vllm, ref: vllm, note: 自社 GPU }
+      - { id: ollama, ref: ollama, note: 開発 PC }
+      - { id: spec, ref: open-responses, note: 仕様・適合テスト }
+    edges:
+      - app -> sdk
+      - { sdk -> openai: /v1/responses }
+      - { sdk -> vllm: /v1/responses }
+      - sdk --> ollama
+      - { spec --> vllm: 適合テスト }
+    points:
+      - Item やストリーミングイベントの形が揃うので、ツール呼び出しのループを書き直さずに済む
+      - 対応状況は実装ごとに差があるため、使う機能に絞って適合テストを CI で回す

@@ -1,0 +1,25 @@
+examples:
+  - id: editor-agents
+    title: エディタから好きなエージェントを起動する
+    summary: エディタが ACP 対応エージェントを子プロセスとして起動し、stdio の JSON-RPC でプロンプトを送る。エージェントは差分や実行の許可をエディタに求めて作業する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: zed, ref: zed, note: ACP クライアント, group: pc }
+      - { id: acp, ref: agent-client-protocol, label: ACP, note: JSON-RPC stdio, group: pc }
+      - { id: gemini, ref: gemini-cli, group: pc }
+      - { id: claude, ref: claude-code, note: アダプタ経由, group: pc }
+      - { id: llm, kind: llm, label: 各社の LLM }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev -> zed
+      - zed -> acp
+      - acp -> gemini
+      - acp -> claude
+      - gemini <-> llm
+      - claude <-> llm
+      - { gemini --> zed: 差分・許可要求 }
+    points:
+      - 差分の表示や実行許可の UI はエディタ側が持ち、エージェントは中身の作業に集中する
+      - 未保存のバッファもエディタ経由で読めるので、ディスクと表示のずれが起きにくい
+      - 1 つのエージェント実装が Zed・JetBrains・Neovim などでそのまま使える

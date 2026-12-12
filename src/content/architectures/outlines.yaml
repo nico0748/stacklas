@@ -1,0 +1,20 @@
+examples:
+  - id: structured-extraction
+    title: 社内文書からの構造化データ抽出
+    summary: Pydantic で出力の型を定義し、Outlines が生成中のトークンを制約してローカルモデルに必ずスキーマどおりの JSON を出させ、そのまま DB に格納する。
+    nodes:
+      - { id: docs, kind: document, label: 請求書・申請書, note: テキスト化済み }
+      - { id: schema, kind: code, label: Pydantic モデル, note: 出力の型 }
+      - { id: outlines, ref: outlines, note: 制約付き生成 }
+      - { id: hf, ref: transformers, note: ローカル GPU }
+      - { id: vllm, ref: vllm, note: 推論サーバー }
+      - { id: db, ref: postgresql, note: 型付きで保存 }
+    edges:
+      - { docs -> outlines: プロンプト }
+      - schema --> outlines
+      - { outlines <-> hf: トークン制約 }
+      - { outlines --> vllm: 同じコード }
+      - { outlines -> db: 検証済み JSON }
+    points:
+      - 形式は保証されても値の正しさは保証されない。抜き取り検査や値の妥当性チェックは別に要る
+      - 列挙型や正規表現で取りうる値を狭めるほど、誤抽出も減らしやすい

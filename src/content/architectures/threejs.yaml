@@ -1,0 +1,23 @@
+examples:
+  - id: product-viewer
+    title: 3D モデルビューア（glTF の制作から表示まで）
+    summary: Blender で作ったモデルを圧縮した glTF にして CDN に置き、React Three Fiber から Three.js の GLTFLoader で読み込んで WebGL / WebGPU で描画する。
+    direction: down
+    nodes:
+      - { id: blender, label: Blender, icon: si:blender, note: モデリング }
+      - { id: gltf, label: GLB ファイル, icon: si:gltf, note: Draco / KTX2 圧縮 }
+      - { id: cdn, kind: cdn, label: CDN }
+      - { id: r3f, ref: react, note: React Three Fiber, group: browser }
+      - { id: three, ref: threejs, note: GLTFLoader, group: browser }
+      - { id: gpu, label: WebGL / WebGPU, icon: si:webgl, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { blender -> gltf: エクスポート }
+      - { gltf -> cdn: 配置 }
+      - { cdn -> three: fetch }
+      - { r3f -> three: シーン宣言 }
+      - { three -> gpu: 描画 }
+    points:
+      - Draco や KTX2 で圧縮したモデルは、デコーダー（wasm）も一緒に配信してローダーに設定する
+      - 不要になったジオメトリ・テクスチャは dispose しないと GPU メモリが解放されない

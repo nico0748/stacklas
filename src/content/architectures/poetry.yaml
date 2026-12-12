@@ -1,0 +1,26 @@
+# Poetry の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: library-publish
+    title: ライブラリを開発して PyPI に公開する
+    summary: pyproject.toml の依存を poetry.lock に固定して venv を作り、テストを回したうえで CI から PyPI へビルド・公開する。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[project]' }
+      - { id: poetry, ref: poetry, group: local }
+      - { id: lock, kind: file, label: poetry.lock, note: poetry lock で生成 }
+      - { id: venv, kind: storage, label: venv, note: 依存を隔離, group: local }
+      - { id: pytest, ref: pytest, note: poetry run, group: local }
+      - { id: ci, ref: github-actions, note: poetry build }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> poetry: 依存定義 }
+      - { lock -> poetry: 固定版 }
+      - { poetry -> venv: install }
+      - { venv -> pytest: 実行 }
+      - { lock -> ci: 同じ版 }
+      - { ci -> pypi: publish }
+    points:
+      - Poetry 本体はプロジェクトの venv と分けて pipx などで入れる（`pipx install poetry`）
+      - 'CI では `poetry sync`（2.0 以降）で lock と環境を完全に一致させる'
+      - '`poetry build` の成果物を pypa/gh-action-pypi-publish で Trusted Publishing（OIDC）すれば API トークン不要'

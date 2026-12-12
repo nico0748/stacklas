@@ -1,0 +1,47 @@
+# Nmap の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: recon-chain
+    title: 診断の偵察フェーズでのポート調査
+    summary: masscan で開いているポートを素早く洗い出し、Nmap でその番号だけを詳しく調べて Web サービスを後段の検査に回す流れ。
+    direction: down
+    nodes:
+      - { id: scope, kind: document, label: 許可スコープ, note: IP 範囲 }
+      - { id: masscan, ref: masscan, note: 全ポート高速, group: tester }
+      - { id: nmap, ref: nmap, note: -sV -sC, group: tester }
+      - { id: httpx, ref: httpx-pd, note: Web 生存確認, group: tester }
+      - { id: nuclei, ref: nuclei, note: 脆弱性検査, group: tester }
+      - { id: target, kind: target, label: 診断対象ホスト, group: lab }
+    groups:
+      - { id: tester, label: 診断端末 }
+      - { id: lab, label: 許可された検証環境 }
+    edges:
+      - scope -> masscan
+      - { masscan -> nmap: 開放ポート }
+      - { nmap -> httpx: HTTP 系 }
+      - { httpx -> nuclei: URL }
+      - masscan --> target
+      - { nmap -> target: プローブ }
+    points:
+      - masscan は速いが取りこぼしもあるので、重要ホストは nmap -p- で確認する
+      - -oA で XML も残しておくと後段ツールや報告書に流用しやすい
+  - id: scheduled-diff
+    title: 社内ネットワークの定期スキャンと差分検知
+    summary: cron で Nmap を定期実行して XML を保存し、前回結果との差分（新しく開いたポート・増えたホスト）だけを通知する資産監視の構成。
+    nodes:
+      - { id: cron, kind: scheduler, label: cron / systemd timer, group: scanner }
+      - { id: nmap, ref: nmap, note: -sV -oX, group: scanner }
+      - { id: seg, kind: network, label: 社内セグメント }
+      - { id: xml, kind: files, label: 結果 XML, note: 日付ごと, group: scanner }
+      - { id: ndiff, kind: worker, label: ndiff, note: 前回と比較, group: scanner }
+      - { id: alert, kind: alert, label: チャット通知 }
+    groups:
+      - { id: scanner, label: スキャン用サーバー }
+    edges:
+      - cron -> nmap
+      - { nmap -> seg: スキャン }
+      - nmap -> xml
+      - xml -> ndiff
+      - { ndiff -> alert: 差分 }
+    points:
+      - スキャン元 IP を IDS/FW 側の許可リストに入れておかないとアラートが鳴り続ける
+      - 全量ではなく差分だけ通知するとノイズが減る

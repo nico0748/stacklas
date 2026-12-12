@@ -1,0 +1,19 @@
+examples:
+  - id: nextjs-app
+    title: Next.js アプリに HeroUI を載せる
+    summary: 振る舞いとアクセシビリティは React Aria、スタイルは Tailwind CSS v4 に任せ、HeroUI の部品を Next.js の画面に並べる。
+    nodes:
+      - { id: next, ref: nextjs, note: App Router }
+      - { id: heroui, ref: heroui, note: UI 部品 }
+      - { id: aria, ref: react-aria, note: 振る舞い・a11y }
+      - { id: tw, ref: tailwindcss, note: v4 }
+      - { id: browser, kind: browser, label: ブラウザ }
+    edges:
+      - { next -> heroui: import }
+      - { heroui -> aria: hooks }
+      - { tw -> browser: CSS }
+      - { next -> browser: HTML・JS }
+      - heroui --> tw
+    points:
+      - 対話的な部品はクライアントで動くので、Server Component からは境界を意識して使う
+      - 旧 NextUI からの移行ではパッケージ名とコンポーネント API の両方が変わる

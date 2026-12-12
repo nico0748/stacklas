@@ -1,0 +1,27 @@
+examples:
+  - id: zero-runtime-nextjs
+    title: Next.js でゼロランタイムの CSS-in-JS
+    summary: panda.config.ts のトークンから型付きの styled-system を生成し、コンポーネントに書いた css() 呼び出しをビルド時に静的解析してアトミックな CSS ファイルを出力する。
+    direction: down
+    nodes:
+      - { id: config, kind: config, label: panda.config.ts, note: トークン・レシピ }
+      - { id: panda, ref: panda-css, note: codegen・抽出 }
+      - { id: ss, kind: package, label: styled-system/, note: 生成された css() }
+      - { id: comp, ref: react, note: コンポーネント }
+      - { id: next, ref: nextjs, note: ビルド, group: build }
+      - { id: postcss, ref: postcss, note: Panda プラグイン, group: build }
+      - { id: out, kind: file, label: アトミック CSS, note: 静的ファイル }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - { config -> panda: 設定 }
+      - { panda -> ss: codegen }
+      - { ss -> comp: import }
+      - { comp -> next: ソース }
+      - next -> postcss
+      - { postcss -> panda: 静的解析 }
+      - { panda -> out: 生成 }
+    points:
+      - 実行時に組み立てた値は抽出できないので、条件分岐は variants やレシピで静的に書く
+      - ランタイムが無いので React Server Components でもそのまま使える
+      - styled-system は prepare スクリプトで panda codegen して生成する（コミットしない運用が多い）

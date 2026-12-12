@@ -1,0 +1,20 @@
+examples:
+  - id: embedded-rag
+    title: Web サイト埋め込みの RAG チャット
+    summary: 社内文書を Document Store でベクトル DB に取り込み、Chatflow が類似検索の結果を LLM に渡して回答する。サイトには埋め込みウィジェットで設置する。
+    nodes:
+      - { id: web, kind: browser, label: Web サイト, note: 埋め込みウィジェット }
+      - { id: docs, kind: files, label: PDF・Web ページ }
+      - { id: fw, ref: flowise, note: Chatflow }
+      - { id: vec, ref: qdrant, note: ベクトル DB }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: db, ref: postgresql, note: フロー・履歴 }
+    edges:
+      - { web -> fw: prediction }
+      - { docs --> fw: upsert }
+      - { fw -> vec: 類似検索 }
+      - { fw -> llm: プロンプト }
+      - fw -> db
+    points:
+      - 既定の保存先は SQLite。本番は DATABASE_TYPE=postgres にして永続化する
+      - 公開する Chatflow には API キーや許可ドメイン、レート制限を設定する

@@ -1,0 +1,23 @@
+examples:
+  - id: hybrid-migration
+    title: AngularJS から Angular への段階移行（ハイブリッド）
+    summary: ngUpgrade で Angular と AngularJS を同じページで同時に起動し、画面やサービスを 1 つずつ Angular に書き換える。移行中はダウングレード・アップグレードで互いの部品を呼び合う。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: ng, ref: angular, note: 新しい画面, group: app }
+      - { id: upgrade, kind: proxy, label: ngUpgrade, note: UpgradeModule, group: app }
+      - { id: legacy, ref: angularjs, note: 既存の画面, group: app }
+      - { id: api, kind: api, label: REST API, note: 変更しない }
+    groups:
+      - { id: app, label: ハイブリッドアプリ }
+    edges:
+      - user -> ng
+      - { ng <-> upgrade: downgrade }
+      - { upgrade <-> legacy: upgrade }
+      - { ng -> api: HttpClient }
+      - { legacy -> api: $http }
+    points:
+      - 両方のフレームワークを読み込むためバンドルは一時的に重くなる。移行を長引かせない
+      - 画面数が多いなら、URL ごとに新旧アプリを振り分けるリバースプロキシ方式も選択肢
+      - EOL 後のセキュリティ修正は商用の延長サポート頼みになる

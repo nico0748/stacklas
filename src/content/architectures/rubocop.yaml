@@ -1,0 +1,25 @@
+# RuboCop の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rails-omakase
+    title: Rails の規約を継承し、エディタ・コミット・CI でそろえる
+    summary: .rubocop.yml で rubocop-rails-omakase を継承し、既存違反は .rubocop_todo.yml に逃がす。エディタでは言語サーバーとして、コミット時は変更ファイルだけ、CI では全体を検査する。
+    nodes:
+      - { id: omakase, kind: package, label: rubocop-rails-omakase, note: gem }
+      - { id: cfg, kind: config, label: .rubocop.yml }
+      - { id: todo, kind: file, label: .rubocop_todo.yml, note: 既存違反 }
+      - { id: vscode, ref: vscode, group: local }
+      - { id: lefthook, ref: lefthook, note: pre-commit, group: local }
+      - { id: rubocop, ref: rubocop, note: '--lsp' }
+      - { id: gha, ref: github-actions, note: 全体を検査 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { omakase -> cfg: inherit_gem }
+      - { todo -> cfg: inherit_from }
+      - cfg -> rubocop
+      - { vscode <-> rubocop: LSP }
+      - { lefthook -> rubocop: 変更ファイル }
+      - { gha -> rubocop: bundle exec }
+    points:
+      - --auto-gen-config で既存違反を todo に追い出し、Cop ごとに少しずつ直して行を消す
+      - 自動修正は安全なもの（-a）と危険なもの（-A）が分かれている。CI では修正せず検査だけ

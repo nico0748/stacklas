@@ -1,0 +1,28 @@
+examples:
+  - id: terminal-pair
+    title: ターミナルで aider と git ベースのペアプロ
+    summary: aider がリポジトリマップで関連コードを選んで LLM に送り、返ってきた編集を適用して変更ごとに自動コミットする。lint・テストが失敗すればその出力を使って直させる。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: editor, ref: vscode, note: AI コメント, group: pc }
+      - { id: aider, ref: aider, group: pc }
+      - { id: map, kind: code, label: リポジトリマップ, note: tree-sitter, group: pc }
+      - { id: git, ref: git, note: 自動コミット, group: pc }
+      - { id: test, kind: test, label: lint・テスト, group: pc }
+      - { id: litellm, ref: litellm, note: 内蔵, group: pc }
+      - { id: llm, kind: llm, label: Claude・GPT 等 }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { dev -> aider: 指示 }
+      - { editor --> aider: watch }
+      - aider -> map
+      - aider -> litellm
+      - { litellm -> llm: API }
+      - { aider -> git: コミット }
+      - aider -> test
+      - { test --> aider: エラー }
+    points:
+      - 変更は 1 回ごとにコミットされるので、/undo や git でいつでも戻せる
+      - 編集対象のファイルを明示的に追加すると、送るトークンが減り精度も上がる

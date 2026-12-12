@@ -1,0 +1,26 @@
+examples:
+  - id: docs-for-agents
+    title: ドキュメントサイトから llms.txt を生成してエージェントに読ませる
+    summary: ドキュメントのビルド時に /llms.txt（要約とリンク一覧）と Markdown 版のページ、全文をまとめた llms-full.txt を出力して配信する。コーディングエージェントやドキュメント検索サービスはこれを入口に必要なページだけを読む。
+    direction: down
+    nodes:
+      - { id: src, kind: files, label: Markdown 原稿, group: ci }
+      - { id: ssg, ref: docusaurus, note: プラグインで生成, group: ci }
+      - { id: llms, ref: llms-txt, note: /llms.txt, group: ci }
+      - { id: cdn, kind: cdn, label: ドキュメントサイト }
+      - { id: agent, ref: claude-code, note: URL を読む }
+      - { id: c7, ref: context7, note: 索引化 }
+      - { id: user, kind: browser, label: 人間の読者 }
+    groups:
+      - { id: ci, label: ビルド }
+    edges:
+      - src -> ssg
+      - ssg -> llms
+      - { llms -> cdn: 配信 }
+      - { ssg -> cdn: HTML }
+      - { cdn -> agent: Markdown }
+      - cdn --> c7
+      - cdn -> user
+    points:
+      - llms.txt 自体は短く保ち、詳細は各ページの .md 版へのリンクで辿らせると、エージェントが読むトークン量を抑えられる
+      - 正式な標準ではなく、読むかどうかはクライアント次第。プロンプトや設定で URL を明示して渡すのが確実

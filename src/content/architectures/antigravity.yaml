@@ -1,0 +1,27 @@
+examples:
+  - id: parallel-agents
+    title: 複数のエージェントに並列で作業させてレビューする
+    summary: 開発者がタスクを複数のエージェントに割り振り、各エージェントがコードを編集してブラウザで動作確認し、計画やスクリーンショットを成果物として残す。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: app, ref: antigravity, note: エージェント管理 }
+      - { id: a1, kind: agent, label: エージェント A, note: 機能実装 }
+      - { id: a2, kind: agent, label: エージェント B, note: バグ修正 }
+      - { id: ws, kind: code, label: ワークスペース }
+      - { id: chrome, label: Chrome, icon: si:googlechrome, note: 動作確認 }
+      - { id: gemini, label: Gemini, icon: si:googlegemini }
+      - { id: arts, kind: document, label: 成果物, note: 計画・スクショ }
+    edges:
+      - { dev -> app: タスク }
+      - app -> a1
+      - app -> a2
+      - app <-> gemini
+      - a1 -> ws
+      - a2 -> ws
+      - { a1 -> chrome: 検証 }
+      - a1 --> arts
+      - { arts --> dev: レビュー }
+    points:
+      - 並列のエージェントが同じファイルを触らないよう、タスクの範囲を分けて渡す
+      - 差分だけでなく成果物（計画・画面のキャプチャ）で意図を確認してから取り込む

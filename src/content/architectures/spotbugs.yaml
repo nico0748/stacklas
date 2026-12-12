@@ -1,0 +1,25 @@
+# SpotBugs の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gradle-bytecode
+    title: Gradle の check でバイトコードを解析する
+    summary: コンパイル後の .class を SpotBugs が解析し、Find Security Bugs プラグインでセキュリティ上のパターンも検出する。誤検知は除外フィルタで抑え、HTML と SARIF のレポートを CI に残す。
+    nodes:
+      - { id: src, kind: code, label: src/main/java }
+      - { id: gradle, ref: gradle, note: ./gradlew check, group: ci }
+      - { id: cls, kind: artifact, label: .class, note: build/classes, group: ci }
+      - { id: sb, ref: spotbugs, group: ci }
+      - { id: fsb, kind: package, label: Find Security Bugs, note: プラグイン }
+      - { id: filter, kind: config, label: 除外フィルタ, note: XML }
+      - { id: report, kind: report, label: HTML / SARIF, group: ci }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { src -> gradle: javac }
+      - gradle -> cls
+      - { cls -> sb: 解析 }
+      - { fsb -> sb: 検出器 }
+      - { filter -> sb: 除外 }
+      - { sb -> report: 出力 }
+    points:
+      - バイトコードを見るのでコンパイルが通ってから実行される。ソースを見る PMD とは検出できるものが違う
+      - effort と reportLevel を上げるほど検出は増えるが、誤検知と実行時間も増える

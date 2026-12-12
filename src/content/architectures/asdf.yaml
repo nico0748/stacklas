@@ -1,0 +1,26 @@
+# asdf の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: tool-versions
+    title: .tool-versions でプロジェクトのランタイム版を固定
+    summary: リポジトリに .tool-versions をコミットし、asdf のシムが cd 先に応じて Node.js や Python の版を切り替える。CI も同じファイルから同じ版を入れる。
+    nodes:
+      - { id: cfg, kind: config, label: .tool-versions, note: リポジトリに同梱 }
+      - { id: shell, kind: terminal, label: シェル, note: shims を PATH に, group: local }
+      - { id: asdf, ref: asdf, note: 版の解決, group: local }
+      - { id: plugin, kind: repo, label: プラグイン, note: asdf-nodejs 等, group: local }
+      - { id: node, ref: nodejs, note: '22.x', group: local }
+      - { id: python, ref: python, note: '3.13', group: local }
+      - { id: ci, ref: github-actions, note: asdf-vm/actions }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> asdf: シム経由 }
+      - { cfg -> asdf: 読込 }
+      - { asdf -> plugin: install }
+      - { asdf -> node: 実行 }
+      - { asdf -> python: 実行 }
+      - { cfg --> ci: 同じ版 }
+    points:
+      - 'v0.16 以降は `asdf set` で .tool-versions を書く（`asdf local` / `global` は廃止）'
+      - 'ランタイムの入手方法はプラグイン次第。Python は内部で python-build を使うのでビルド依存が要る'
+      - 'グローバルパッケージ（npm -g など）を入れたら `asdf reshim` でシムを作り直す'

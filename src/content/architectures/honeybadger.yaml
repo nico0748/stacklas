@@ -1,0 +1,21 @@
+examples:
+  - id: rails-errors-checkins
+    title: Rails アプリのエラー・ジョブ・稼働監視
+    summary: Rails と Sidekiq の例外を gem が自動送信し、定期タスクは Check-In で実行を報告する。外形の Uptime チェックとデプロイ通知も同じ Honeybadger にまとめる。
+    nodes:
+      - { id: rails, ref: rails, note: honeybadger gem }
+      - { id: sidekiq, ref: sidekiq, note: ジョブ }
+      - { id: cron, ref: rake, note: cron で定期実行 }
+      - { id: ci, ref: github-actions, note: デプロイ }
+      - { id: hb, ref: honeybadger, note: エラー・Uptime }
+      - { id: alert, kind: alert, label: Slack 通知 }
+    edges:
+      - { rails -> hb: 例外 }
+      - { sidekiq -> hb: 例外 }
+      - { cron -> hb: check-in }
+      - { ci -> hb: デプロイ }
+      - { hb --> rails: Uptime }
+      - { hb -> alert: 通知 }
+    points:
+      - Check-In は期限までに報告が来ないと通知されるので、「動いていない」ジョブに気づける
+      - デプロイを記録しておくと、そのリリースで初めて出たエラーを見分けやすい

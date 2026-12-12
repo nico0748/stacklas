@@ -1,0 +1,23 @@
+examples:
+  - id: graphql-data-layer
+    title: GraphQL データ層で CMS と Markdown をまとめる静的サイト
+    summary: ビルド時にソースプラグインが Contentful と Markdown を取り込み、Gatsby の GraphQL データ層に集める。各ページはクエリで必要なデータだけを取り、静的 HTML として出力する。
+    direction: down
+    nodes:
+      - { id: cf, ref: contentful, note: 記事 }
+      - { id: md, kind: files, label: Markdown, note: 固定ページ }
+      - { id: gatsby, ref: gatsby, note: GraphQL データ層, group: build }
+      - { id: sharp, label: sharp, icon: si:sharp, note: 画像の最適化, group: build }
+      - { id: react, ref: react, note: ページテンプレート, group: build }
+      - { id: netlify, label: Netlify, icon: si:netlify, note: public/ を配信 }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - { cf -> gatsby: source プラグイン }
+      - md -> gatsby
+      - gatsby <-> sharp
+      - { gatsby -> react: ページクエリ }
+      - { react -> netlify: 静的 HTML }
+    points:
+      - 画像が多いとビルドが遅くなるので、CI で .cache/ と public/ を保存しておく
+      - 新機能開発はほぼ止まっているため、新規案件では Astro などへの移行も視野に入れる

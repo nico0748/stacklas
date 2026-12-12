@@ -1,0 +1,22 @@
+examples:
+  - id: rn-dev-loop
+    title: React Native の開発ループとリリースバンドル
+    summary: 開発中は Metro がソースを監視して Babel で変換し、バンドルを端末に HTTP で配って Fast Refresh で差し替える。リリース時は同じ Metro が 1 本のバンドルを出し、Hermes のバイトコードにしてアプリに同梱する。
+    nodes:
+      - { id: src, kind: code, label: JS / TS ソース, group: pc }
+      - { id: metro, ref: metro, note: 開発サーバー, group: pc }
+      - { id: babel, ref: babel, note: 変換, group: pc }
+      - { id: hermesc, kind: build, label: hermesc, note: バイトコード化, group: pc }
+      - { id: app, ref: react-native, note: Hermes で実行, group: dev }
+    groups:
+      - { id: pc, label: 開発 PC }
+      - { id: dev, label: 端末・シミュレータ }
+    edges:
+      - { src -> metro: 監視 }
+      - { metro <-> babel: transform }
+      - { metro -> app: バンドル・HMR }
+      - { metro --> hermesc: リリース }
+      - { hermesc --> app: 同梱 }
+    points:
+      - 実機は開発 PC の 8081 番に届く必要がある。Android の USB 接続では adb reverse を使う
+      - キャッシュ起因のおかしな挙動は、Metro をキャッシュ破棄（--reset-cache）で起動して切り分ける

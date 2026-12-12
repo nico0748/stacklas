@@ -1,0 +1,27 @@
+# Xcode の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: build-sign-distribute
+    title: 手元の開発から TestFlight 配信まで
+    direction: down
+    summary: 手元では Xcode でシミュレータ実行と Instruments による計測を行い、CI では xcodebuild で archive・署名して App Store Connect にアップロードし、TestFlight で配る。
+    nodes:
+      - { id: xcode, ref: xcode, note: IDE, group: mac }
+      - { id: sim, kind: mobile, label: シミュレータ, group: mac }
+      - { id: inst, kind: monitor, label: Instruments, note: 性能計測, group: mac }
+      - { id: ci, ref: github-actions, note: macOS ランナー }
+      - { id: xb, kind: build, label: xcodebuild, note: archive / export }
+      - { id: sign, kind: certificate, label: 証明書・プロファイル }
+      - { id: asc, label: App Store Connect, icon: si:appstore }
+      - { id: tf, kind: users, label: TestFlight テスター }
+    groups:
+      - { id: mac, label: 開発用 Mac }
+    edges:
+      - { xcode -> sim: Run }
+      - { xcode -> inst: Profile }
+      - { ci -> xb: archive }
+      - { sign -> xb: 署名 }
+      - { xb -> asc: アップロード }
+      - { asc -> tf: 配信 }
+    points:
+      - CI では App Store Connect API キーを使うと、自動署名でプロファイルを取得できる
+      - ビルドには macOS が必須で、Xcode の版は CI 側でも明示的に選ぶ

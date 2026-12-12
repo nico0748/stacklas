@@ -1,0 +1,22 @@
+examples:
+  - id: vite-compatible-build
+    title: Vite 互換プラグインを使った大規模 SPA のビルド
+    summary: Farm の Rust コアがモジュールを部分バンドリングし、永続キャッシュで再起動や再ビルドを速くする。Vite 向けプラグインもアダプター経由で同じパイプラインに載せられる。
+    nodes:
+      - { id: src, kind: files, label: src/, note: 数千モジュール }
+      - { id: config, kind: config, label: farm.config.ts }
+      - { id: vplug, ref: vite, note: Vite プラグイン }
+      - { id: farm, ref: farm, note: Rust コア }
+      - { id: cache, kind: cache, label: 永続キャッシュ, note: node_modules/.farm }
+      - { id: dev, kind: browser, label: 開発サーバー, note: HMR }
+      - { id: dist, kind: files, label: dist/, note: 部分バンドル }
+    edges:
+      - src -> farm
+      - config -> farm
+      - { vplug --> farm: 互換プラグイン }
+      - farm <-> cache
+      - { farm -> dev: HMR }
+      - { farm -> dist: build }
+    points:
+      - モジュールを 1 ファイルずつでも全部 1 つでもなく、適度な数のリソースにまとめて配信する
+      - 依存更新後に挙動がおかしいときはキャッシュを消して再ビルドする

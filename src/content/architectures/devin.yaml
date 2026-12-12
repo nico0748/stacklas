@@ -1,0 +1,27 @@
+examples:
+  - id: ticket-to-pr
+    title: チケットから PR までを任せる
+    summary: チケットや Slack の依頼を受けた Devin がクラウドの専用環境でリポジトリを取得し、実装とテストを進めて PR を作る。CI の失敗にも対応し、最後は人がレビューする。
+    direction: down
+    nodes:
+      - { id: pm, kind: user, label: 依頼者 }
+      - { id: ticket, label: Jira, icon: si:jira, note: チケット }
+      - { id: devin, ref: devin, note: セッション, group: cloud }
+      - { id: vm, kind: container, label: 専用環境, note: シェル・ブラウザ, group: cloud }
+      - { id: gh, label: GitHub, icon: si:github, note: PR }
+      - { id: ci, ref: github-actions, note: テスト }
+      - { id: rev, kind: developer, label: レビュアー }
+    groups:
+      - { id: cloud, label: Cognition クラウド }
+    edges:
+      - { pm -> ticket: 依頼 }
+      - { ticket -> devin: タスク }
+      - { devin -> vm: 実装・テスト }
+      - { devin -> gh: PR }
+      - gh -> ci
+      - { ci --> devin: 失敗ログ }
+      - { rev -> gh: レビュー }
+    points:
+      - 依存のインストール手順など環境設定を整えておくと、毎回の立ち上げが速く安定する
+      - リポジトリやシークレットの権限は最小限にし、マージは必ず人が判断する
+      - 1 セッションのタスクは小さく具体的に。曖昧な依頼ほど費用がかさむ

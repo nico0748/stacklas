@@ -1,0 +1,25 @@
+examples:
+  - id: ml-training-k8s
+    title: Kubernetes 上の ML 学習パイプライン
+    summary: Python で書いたタスクをイメージ付きで登録すると、Flyte がタスクごとに Pod を起動して前処理から GPU 学習までを実行する。入出力はオブジェクトストレージに置かれ、参照だけが受け渡される。
+    nodes:
+      - { id: dev, kind: developer, label: ML エンジニア, note: flyte CLI }
+      - { id: registry, kind: registry, label: コンテナレジストリ }
+      - { id: flyte, ref: flyte, note: コントロールプレーン, group: k8s }
+      - { id: meta, ref: postgresql, note: 実行メタデータ, group: k8s }
+      - { id: prep, ref: pandas, note: 前処理タスク, group: k8s }
+      - { id: train, ref: pytorch, note: 学習タスク（GPU）, group: k8s }
+      - { id: blob, kind: bucket, label: オブジェクトストレージ, note: 入出力・キャッシュ }
+    groups:
+      - { id: k8s, label: Kubernetes クラスター }
+    edges:
+      - { dev -> registry: push }
+      - { dev -> flyte: 登録・実行 }
+      - { flyte -> meta: 保存 }
+      - { flyte -> prep: Pod }
+      - { flyte -> train: Pod }
+      - { prep -> blob: 中間データ }
+      - { blob -> train: 読み込み }
+    points:
+      - タスクごとに CPU・GPU・メモリやイメージを指定でき、GPU は学習ステップだけに割り当てられる
+      - キャッシュを有効にすると、同じ入力のタスクは再実行せず前回の出力を使う

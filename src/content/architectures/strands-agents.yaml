@@ -1,0 +1,24 @@
+examples:
+  - id: aws-agent
+    title: AWS 上で動く業務エージェント
+    summary: Strands のエージェントを AWS のマネージド実行環境にデプロイし、Bedrock のモデルで推論しながら Python の @tool と MCP サーバーで社内データを操作する。トレースは OpenTelemetry で CloudWatch に送る。
+    nodes:
+      - { id: client, kind: service, label: 社内アプリ }
+      - { id: agent, ref: strands-agents, note: AgentCore / Lambda, group: aws }
+      - { id: bedrock, label: Amazon Bedrock, icon: devicon:amazonwebservices/amazonwebservices-original.svg, note: 既定のモデル, group: aws }
+      - { id: tool, kind: database, label: 業務 DB, note: "@tool 関数", group: aws }
+      - { id: mcp, ref: mcp, note: 社内ツール }
+      - { id: otel, ref: opentelemetry, note: トレース }
+      - { id: cw, ref: aws-cloudwatch, group: aws }
+    groups:
+      - { id: aws, label: AWS アカウント }
+    edges:
+      - { client -> agent: 呼び出し }
+      - agent <-> bedrock
+      - agent -> tool
+      - agent -> mcp
+      - agent --> otel
+      - otel --> cw
+    points:
+      - 実行ロールの IAM 権限がそのままエージェントにできることの上限になる。最小権限にする
+      - ループの制御はモデル任せなので、ツールの説明文と戻り値の形を丁寧に書くのが品質の鍵

@@ -1,0 +1,27 @@
+# Pipenv の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lock-to-deploy
+    title: Pipfile.lock をそのまま本番イメージに使う
+    summary: 開発者は Pipfile を編集して pipenv lock でハッシュ付きに固定し、Docker ビルドではロックと一致しなければ失敗させてから同じ版を入れる。
+    direction: down
+    nodes:
+      - { id: pipfile, kind: config, label: Pipfile, note: 直接の依存, group: local }
+      - { id: pipenv, ref: pipenv, note: lock, group: local }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: lock, kind: file, label: Pipfile.lock, note: ハッシュ付き, group: local }
+      - { id: venv, kind: package, label: 仮想環境, note: 開発用, group: local }
+      - { id: git, ref: git }
+      - { id: docker, ref: docker, note: install --deploy }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - pipfile -> pipenv
+      - { pypi -> pipenv: 依存解決 }
+      - { pipenv -> lock: 固定 }
+      - { pipenv -> venv: 同期 }
+      - { lock -> git: commit }
+      - { git -> docker: ビルド }
+    points:
+      - '--deploy は Pipfile と lock がずれているとエラーにするので、lock の更新忘れを CI で検出できる'
+      - コンテナでは仮想環境を作らずシステムの Python に入れる設定にすることが多い
+      - '[dev-packages] は本番イメージには入れない'

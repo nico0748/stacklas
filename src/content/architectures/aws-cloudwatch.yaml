@@ -1,0 +1,28 @@
+examples:
+  - id: aws-workload-alarms
+    direction: down
+    title: AWS ワークロードのログ・メトリクス・アラーム
+    summary: Lambda・ECS・EC2 のログとメトリクスを CloudWatch に集め、アラームを SNS 経由でオンコールに通知する。ログは Logs Insights で調べ、長期分は S3 に逃がす。
+    nodes:
+      - { id: lambda, kind: function, label: AWS Lambda, note: 自動で送信, group: aws }
+      - { id: ecs, kind: container, label: ECS タスク, note: awslogs, group: aws }
+      - { id: ec2, kind: server, label: EC2, note: CW Agent, group: aws }
+      - { id: cw, ref: aws-cloudwatch, note: Logs・Metrics・Alarm, group: aws }
+      - { id: sns, kind: event, label: Amazon SNS, note: 通知トピック, group: aws }
+      - { id: s3, kind: bucket, label: Amazon S3, note: ログ長期保管, group: aws }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: aws, label: AWS アカウント }
+    edges:
+      - { lambda -> cw: ログ・指標 }
+      - { ecs -> cw: ログ }
+      - { ec2 -> cw: メモリ・ログ }
+      - { cw -> sns: アラーム }
+      - { sns -> pd: 通知 }
+      - { cw --> s3: Firehose }
+      - { sre -> cw: Logs Insights }
+    points:
+      - ロググループの保持期間は既定で無期限。設定しないと保存料金が積み上がる
+      - EC2 のメモリ・ディスク使用率は標準では取れないので CloudWatch Agent が要る
+      - アプリ指標は Embedded Metric Format でログに埋め込むと PutMetricData を呼ばずに済む

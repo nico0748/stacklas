@@ -1,0 +1,27 @@
+examples:
+  - id: rag-selfhost
+    title: 社内ナレッジ検索チャットボット（セルフホスト）
+    summary: 自社アプリから Dify のアプリ API を呼び、ナレッジベースを検索して LLM に回答させる。文書の分割・埋め込みは非同期の Worker が担う。
+    direction: down
+    nodes:
+      - { id: user, kind: browser, label: 社員のブラウザ }
+      - { id: app, kind: server, label: 自社アプリ }
+      - { id: dify, ref: dify, note: API・ワークフロー, group: compose }
+      - { id: worker, kind: worker, label: Celery Worker, note: 文書の埋め込み, group: compose }
+      - { id: pg, ref: postgresql, note: アプリ・会話, group: compose }
+      - { id: vdb, ref: weaviate, note: ナレッジ, group: compose }
+      - { id: llm, ref: ollama, note: LLM・埋め込み }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { user -> app: チャット }
+      - { app -> dify: REST API }
+      - dify <-> pg
+      - { dify -> vdb: 検索 }
+      - { dify -> llm: 推論 }
+      - { dify --> worker: 取込タスク }
+      - { worker -> vdb: ベクトル }
+    points:
+      - 取込タスクは Redis 経由で Celery Worker に渡る。大量の文書登録は Worker を増やして捌く
+      - API キーはアプリ単位。ブラウザに出さず自社アプリのサーバー側から呼ぶ
+      - ベクトル DB は .env の VECTOR_STORE で pgvector や Qdrant などに切り替えられる

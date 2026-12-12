@@ -1,0 +1,23 @@
+examples:
+  - id: flutter-crash-reporting
+    direction: down
+    title: Flutter アプリのクラッシュレポート
+    summary: アプリに組み込んだ Crashlytics がクラッシュと非致命的エラーを送り、ビルド時にシンボルをアップロードしておく。Analytics のイベントがパンくずとして付き、詳細分析は BigQuery エクスポートで行う。
+    nodes:
+      - { id: build, kind: build, label: Xcode・Gradle ビルド, note: シンボル送信 }
+      - { id: app, ref: flutter, note: firebase_crashlytics }
+      - { id: ga, label: Google Analytics, icon: si:googleanalytics, note: パンくず }
+      - { id: fc, ref: firebase-crashlytics, note: 集計・優先度 }
+      - { id: bq, label: BigQuery, icon: si:googlebigquery, note: エクスポート }
+      - { id: alert, kind: alert, label: Slack・Jira 通知 }
+    edges:
+      - { build -> fc: dSYM・mapping }
+      - { app -> fc: クラッシュ }
+      - { app --> ga: イベント }
+      - { ga --> fc: パンくず }
+      - { fc -> bq: 日次・ストリーム }
+      - { fc -> alert: 急増アラート }
+    points:
+      - クラッシュレポートは多くの場合、次回起動時に送られるので、リリース直後は件数が遅れて増える
+      - Dart のエラーは FlutterError.onError などで Crashlytics に渡さないと記録されない
+      - カスタムキーやユーザー ID に個人情報を入れない

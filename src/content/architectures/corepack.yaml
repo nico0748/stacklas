@@ -1,0 +1,26 @@
+# Corepack の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: packagemanager-pin
+    title: packageManager フィールドで pnpm の版を揃える
+    summary: package.json に書いた版を Corepack のシムが読み取り、その版の pnpm を取得・キャッシュして実行する。ローカルと CI で同じ版が動く。
+    nodes:
+      - { id: pkg, kind: config, label: package.json, note: 'packageManager' }
+      - { id: dev, kind: terminal, label: 開発者のシェル, group: local }
+      - { id: ci, ref: github-actions, note: corepack enable }
+      - { id: corepack, ref: corepack, note: pnpm のシム }
+      - { id: reg, kind: registry, label: npm レジストリ, note: 本体を取得 }
+      - { id: cache, kind: cache, label: Corepack キャッシュ }
+      - { id: pnpm, ref: pnpm, note: 固定された版 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> corepack: pnpm install }
+      - { ci -> corepack: pnpm install }
+      - { pkg -> corepack: 版指定 }
+      - { reg -> cache: 初回のみ }
+      - cache -> corepack
+      - { corepack -> pnpm: 実行 }
+    points:
+      - '版の指定は pnpm@9.x.x+sha512... のようにハッシュ付きで書ける'
+      - 'Node.js 25 以降は同梱されないため、npm install -g corepack で入れる'
+      - 'オフライン CI では事前に corepack pack などで本体を用意しておく'

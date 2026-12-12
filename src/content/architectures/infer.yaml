@@ -1,0 +1,44 @@
+# Infer の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pr-diff-analysis
+    title: PR の差分だけを Infer で解析して指摘する
+    summary: CI でベースブランチと PR ブランチの両方を Infer 付きでビルドし、reportdiff で「新しく入った」問題だけを取り出して PR にコメントする。
+    direction: down
+    nodes:
+      - { id: pr, ref: github-actions, note: PR トリガー }
+      - { id: infer, ref: infer, note: infer run --, group: runner }
+      - { id: gradle, ref: gradle, note: ./gradlew build, group: runner }
+      - { id: javac, kind: build, label: javac, note: 呼び出しを捕捉, group: runner }
+      - { id: diff, kind: report, label: reportdiff, note: 新規の問題のみ, group: runner }
+      - { id: rd, ref: reviewdog, note: PR コメント }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { pr -> infer: 起動 }
+      - { infer -> gradle: ビルドを包む }
+      - { gradle -> javac: コンパイル }
+      - { javac -> infer: 翻訳結果 }
+      - { infer -> diff: report.json }
+      - { diff -> rd: 変換して渡す }
+    points:
+      - ビルドに割り込む方式なので、Gradle のビルドキャッシュが効くと解析対象が漏れる（clean してから実行）
+      - 全体解析は重いので、PR では base と head の結果を比べて新規分だけを出すのが現実的
+      - 出力の report.json は reviewdog の入力形式へ jq などで変換する
+  - id: cpp-compdb
+    title: CMake の compile_commands.json から C/C++ を解析
+    summary: CMake に出力させたコンパイルデータベースを Infer に渡し、ビルドを再実行せずに C/C++ コードの null 参照やリークを関数間解析する。
+    direction: down
+    nodes:
+      - { id: cmake, ref: cmake, note: EXPORT_COMPILE_COMMANDS }
+      - { id: db, kind: file, label: compile_commands.json }
+      - { id: infer, ref: infer, note: --compilation-database }
+      - { id: clang, kind: build, label: clang フロントエンド, note: Infer 同梱 }
+      - { id: out, kind: report, label: infer-out/, note: 検出結果 }
+    edges:
+      - { cmake -> db: 生成 }
+      - { db -> infer: 各 TU のコマンド }
+      - infer -> clang
+      - { infer -> out: 解析結果 }
+    points:
+      - Infer は同梱の clang で C/C++ を読むので、GCC 専用の拡張やフラグは解釈できないことがある
+      - 生成コードが必要なプロジェクトは、先に一度ビルドしてヘッダを揃えておく

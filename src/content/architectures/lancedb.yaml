@@ -1,0 +1,20 @@
+examples:
+  - id: s3-embedded
+    title: S3 上のテーブルをアプリから直接検索
+    summary: 取り込みジョブが画像とテキストの埋め込みを Lance テーブルとして S3 に書き、API は組み込みの LanceDB で同じテーブルを直接開いてベクトル・全文のハイブリッド検索をする。DB サーバーは立てない。
+    nodes:
+      - { id: src, kind: files, label: 画像・テキスト }
+      - { id: job, ref: polars, label: 取り込みジョブ, note: 前処理 }
+      - { id: emb, kind: model, label: 埋め込みモデル, note: CLIP 等 }
+      - { id: s3, kind: bucket, label: S3 バケット, note: Lance 形式 }
+      - { id: api, ref: lancedb, label: 検索 API, note: 組み込み }
+      - { id: user, kind: user, label: 利用者 }
+    edges:
+      - src -> job
+      - job -> emb
+      - { job -> s3: add() }
+      - { api -> s3: 読み取り }
+      - { user -> api: 検索 }
+    points:
+      - 更新が多いと断片化するので、定期的に optimize（compaction）とインデックス再作成を行う
+      - オブジェクトストレージは遅延が大きい。頻繁に検索するならローカルディスクやキャッシュを挟む

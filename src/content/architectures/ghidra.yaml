@@ -1,0 +1,40 @@
+examples:
+  - id: static-re-workflow
+    title: 隔離 VM でのマルウェア静的解析
+    summary: 検体を Ghidra で逆アセンブル・デコンパイルして処理の流れを読み、難読化された箇所は x64dbg で実行して確かめる。得られた特徴は YARA ルールにまとめる。
+    nodes:
+      - { id: sample, kind: malware, label: 検体 (PE), group: vm }
+      - { id: ghidra, ref: ghidra, note: 静的解析, group: vm }
+      - { id: script, ref: python, note: 復号スクリプト, group: vm }
+      - { id: x64dbg, ref: x64dbg, note: 動的解析, group: vm }
+      - { id: yara, ref: yara, note: 検知ルール }
+    groups:
+      - { id: vm, label: 隔離された解析 VM }
+    edges:
+      - { sample -> ghidra: 読み込み }
+      - { script <-> ghidra: API }
+      - { ghidra <-> x64dbg: アドレス対応 }
+      - { ghidra -> yara: 特徴バイト列 }
+    points:
+      - ASLR があるので x64dbg 側とはイメージベースを合わせて（Ghidra で Rebase）アドレスを対応させる
+      - 文字列の復号などはスクリプト化してデコンパイル結果にコメントとして書き戻すと読みやすい
+  - id: headless-batch
+    title: analyzeHeadless による一括解析
+    summary: GUI を使わずに analyzeHeadless で大量の検体を自動解析し、ポストスクリプトで関数一覧や文字列を書き出して検索・比較用の DB に入れる。
+    direction: down
+    nodes:
+      - { id: samples, kind: files, label: 検体群 }
+      - { id: ghidra, ref: ghidra, note: analyzeHeadless, group: worker }
+      - { id: post, ref: python, note: ポストスクリプト, group: worker }
+      - { id: json, kind: file, label: 解析結果 JSON }
+      - { id: db, ref: postgresql, note: 特徴 DB }
+    groups:
+      - { id: worker, label: 解析ワーカー }
+    edges:
+      - { samples -> ghidra: -import }
+      - { post -> ghidra: -postScript }
+      - { ghidra -> json: エクスポート }
+      - json -> db
+    points:
+      - 1 検体ごとにプロジェクトを作ると重いので、-deleteProject で使い捨てにする
+      - 解析時間が長い検体は -analysisTimeoutPerFile で打ち切る

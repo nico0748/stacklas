@@ -1,0 +1,21 @@
+examples:
+  - id: local-rag-single-file
+    title: 1 ファイルの SQLite で完結するローカル RAG
+    summary: ローカル文書を Ollama で埋め込み、本文・メタデータと同じ SQLite ファイルの vec0 仮想テーブルにベクトルを入れる。検索は SQL の KNN クエリで行い、結果を LLM に渡す。
+    nodes:
+      - { id: docs, kind: files, label: ローカル文書, group: pc }
+      - { id: app, ref: python, note: 取り込み・検索, group: pc }
+      - { id: ollama, ref: ollama, note: 埋め込み・生成, group: pc }
+      - { id: sqlite, ref: sqlite, note: app.db, group: pc }
+      - { id: vec, ref: sqlite-vec, note: vec0 テーブル, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { docs -> app: テキスト }
+      - { app <-> ollama: 埋め込み }
+      - { app -> sqlite: SQL }
+      - { sqlite -> vec: KNN 検索 }
+    points:
+      - ベクトルは rowid で通常テーブルと JOIN し、本文やフィルタ条件は普通の SQL で扱う
+      - 基本は総当たり検索なので、数十万件程度までのローカル・組み込み用途向き
+      - v1 前で破壊的変更がありうる。拡張のバージョンを固定して DB と一緒に管理する

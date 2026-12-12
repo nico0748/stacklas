@@ -1,0 +1,24 @@
+examples:
+  - id: canvas-beat
+    title: RabbitMQ をブローカーにした定期集計と Canvas
+    summary: celery beat が毎晩の集計を投入し、chord で店舗ごとの集計を並列に流してから最後にレポートをまとめる。API からの単発タスクも同じワーカー群が処理し、結果は Redis に置く。
+    nodes:
+      - { id: api, ref: fastapi, note: .delay() }
+      - { id: beat, kind: scheduler, label: celery beat, note: 定期実行・1 台だけ }
+      - { id: broker, label: RabbitMQ, icon: si:rabbitmq, note: ブローカー }
+      - { id: worker, ref: celery, note: worker ×N }
+      - { id: result, ref: redis, note: 結果バックエンド }
+      - { id: db, ref: postgresql, note: 売上データ }
+      - { id: flower, kind: dashboard, label: Flower, note: 監視 }
+    edges:
+      - { api -> broker: AMQP }
+      - { beat -> broker: 定期タスク }
+      - { broker -> worker: 配信 }
+      - { worker -> db: 集計 }
+      - { worker -> result: chord 結果 }
+      - { api --> result: AsyncResult }
+      - { flower --> broker: イベント }
+    points:
+      - 引数には ORM オブジェクトではなく ID を渡し、ワーカー側で読み直す
+      - DB 更新直後の投入は transaction.on_commit 等でコミット後にする（未コミットを読む事故を防ぐ）
+      - acks_late にするなら、タスクを冪等にしておく

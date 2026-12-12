@@ -1,0 +1,23 @@
+examples:
+  - id: local-server
+    title: llama-server で OpenAI 互換 API をローカル提供
+    summary: Hugging Face から GGUF 形式の量子化モデルを取得し、llama-server で OpenAI 互換エンドポイントとして公開してアプリから使う。
+    nodes:
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: GGUF モデル }
+      - { id: gguf, kind: file, label: model.gguf, note: Q4_K_M など, group: pc }
+      - { id: llama, ref: llama-cpp, note: llama-server, group: pc }
+      - { id: hw, kind: device, label: CPU / Metal / CUDA, group: pc }
+      - { id: app, kind: service, label: アプリ, note: OpenAI SDK, group: pc }
+      - { id: editor, ref: vscode, note: AI 拡張, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { hf -> gguf: ダウンロード }
+      - gguf -> llama
+      - llama -> hw
+      - { app -> llama: /v1/chat }
+      - { editor -> llama: /v1/chat }
+    points:
+      - 量子化ビット数でメモリ使用量と品質のバランスを選ぶ
+      - -ngl で GPU に載せる層数を指定し、載らない分は CPU で動かせる
+      - Ollama や LM Studio も内部でこのエンジンを使っている

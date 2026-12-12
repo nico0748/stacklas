@@ -1,0 +1,43 @@
+examples:
+  - id: rag-flow-firebase
+    title: Firebase 上の RAG フロー
+    summary: Genkit のフローとして「検索 → プロンプト → 生成」を定義し、Cloud Functions for Firebase に呼び出し可能な関数としてデプロイする。アプリは認証付きで呼び出し、構造化出力を受け取る。
+    direction: down
+    nodes:
+      - { id: app, kind: mobile, label: Web / モバイルアプリ }
+      - { id: fn, kind: function, label: Cloud Functions, group: firebase }
+      - { id: genkit, ref: genkit, note: フロー, group: firebase }
+      - { id: prompt, kind: file, label: Dotprompt, note: .prompt ファイル, group: firebase }
+      - { id: store, ref: firebase, note: Firestore ベクトル検索, group: firebase }
+      - { id: model, label: Gemini API, icon: si:googlegemini }
+    groups:
+      - { id: firebase, label: Firebase / Google Cloud }
+    edges:
+      - { app -> fn: 認証付き呼出 }
+      - fn -> genkit
+      - prompt --> genkit
+      - { genkit -> store: retrieve }
+      - genkit <-> model
+    points:
+      - 入出力のスキーマを Zod で定義しておくと、フローの型と構造化出力の検証が揃う
+      - モデルはプラグインの差し替えで OpenAI・Anthropic・Ollama にも切り替えられる
+  - id: dev-ui
+    title: 開発者 UI でフローを試してトレースを見る
+    summary: genkit start でアプリと開発者 UI を起動し、フローやプロンプトを UI から実行して、各ステップの入出力・トークン・所要時間をトレースで確認する。
+    nodes:
+      - { id: browser, kind: browser, label: 開発者 UI, note: ブラウザ, group: pc }
+      - { id: cli, kind: terminal, label: genkit CLI, note: genkit start, group: pc }
+      - { id: app, ref: genkit, note: アプリのフロー, group: pc }
+      - { id: trace, kind: log, label: トレース, note: ローカル保存, group: pc }
+      - { id: model, ref: ollama, note: ローカルモデル, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - cli -> app
+      - { browser -> app: フロー実行 }
+      - app -> model
+      - app --> trace
+      - trace --> browser
+    points:
+      - 評価（evaluator）もこの UI から実行でき、データセットに対するプロンプト変更の影響を比べられる
+      - 本番では同じトレースを OpenTelemetry 経由で Google Cloud などに送れる

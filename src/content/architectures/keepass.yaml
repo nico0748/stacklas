@@ -1,0 +1,26 @@
+examples:
+  - id: windows-autotype
+    title: Windows 業務 PC での Auto-Type と共有 KDBX
+    summary: ファイルサーバー上の KDBX をキーファイル併用で開き、Auto-Type でブラウザ以外のデスクトップアプリやリモートデスクトップにも資格情報を入力する。トリガーで保存時に別の場所へバックアップする。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 利用者, group: pc }
+      - { id: kp, ref: keepass, note: Auto-Type, group: pc }
+      - { id: keyfile, kind: device, label: USB メモリ, note: キーファイル, group: pc }
+      - { id: rdp, kind: desktop, label: RDP / 業務アプリ, group: pc }
+      - { id: share, kind: storage, label: ファイルサーバー, note: vault.kdbx }
+      - { id: backup, kind: bucket, label: バックアップ先, note: トリガーで複製 }
+      - { id: kpx, ref: keepassxc, note: Mac / Linux で互換 }
+    groups:
+      - { id: pc, label: Windows PC }
+    edges:
+      - { user -> kp: ホットキー }
+      - { keyfile -> kp: 鍵 }
+      - { kp -> rdp: キー入力 }
+      - { kp <-> share: SMB }
+      - { kp --> backup: 保存時 }
+      - { kpx <-> share: 同じ KDBX }
+    points:
+      - Auto-Type はキー入力を送るだけなので、ブラウザ拡張が使えない古いアプリでも効く
+      - キーファイルは KDBX と別の場所に置き、紛失に備えて控えを保管する
+      - 共有 KDBX を複数人で同時編集すると上書きされやすい。KeePass の同期機能で取り込む

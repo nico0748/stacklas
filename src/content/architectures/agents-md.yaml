@@ -1,0 +1,22 @@
+examples:
+  - id: monorepo-instructions
+    title: モノレポで複数のエージェントに同じ指示を渡す
+    summary: ルートの AGENTS.md に共通のセットアップ・テスト・規約を書き、パッケージごとの AGENTS.md で上書きする。各エージェントは編集するファイルに近いものを優先して読む。
+    nodes:
+      - { id: root, ref: agents-md, label: AGENTS.md, note: ルート・共通, group: repo }
+      - { id: pkg, ref: agents-md, label: web/AGENTS.md, note: パッケージ固有, group: repo }
+      - { id: codex, ref: openai-codex }
+      - { id: copilot, ref: github-copilot, note: coding agent }
+      - { id: cursor, ref: cursor }
+      - { id: ci, ref: github-actions, note: 同じコマンド }
+    groups:
+      - { id: repo, label: リポジトリ }
+    edges:
+      - root -> codex
+      - root -> copilot
+      - root -> cursor
+      - { pkg -> codex: 近い方優先 }
+      - { root --> ci: テスト手順 }
+    points:
+      - テスト・lint のコマンドは CI と同じものを書き、エージェントに自己確認させる
+      - AGENTS.md を読まないツール向けには、シンボリックリンクや参照で 1 か所に集約する

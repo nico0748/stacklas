@@ -1,0 +1,26 @@
+# OpenObserve の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: k8s-o2-s3
+    title: Kubernetes のログ・トレースを OpenObserve に集約
+    summary: Fluent Bit がコンテナログを、OpenTelemetry Collector がトレースとメトリクスを OpenObserve に送り、OpenObserve は Parquet にしてオブジェクトストレージへ保存する。検索は Web UI から SQL／PromQL で行う。
+    nodes:
+      - { id: pods, kind: container, label: アプリ Pod, note: OTel SDK, group: k8s }
+      - { id: fb, ref: fluent-bit, note: DaemonSet, group: k8s }
+      - { id: otel, ref: opentelemetry, note: Collector, group: k8s }
+      - { id: o2, ref: openobserve, note: ingester / querier }
+      - { id: s3, kind: bucket, label: S3 互換ストレージ, note: Parquet }
+      - { id: ui, kind: user, label: SRE, note: SQL / PromQL }
+      - { id: alert, kind: alert, label: 通知先, note: Webhook }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { pods -> fb: stdout ログ }
+      - { pods -> otel: OTLP }
+      - { fb -> o2: HTTP }
+      - { otel -> o2: OTLP }
+      - { o2 -> s3: Parquet }
+      - { ui -> o2: 検索 }
+      - o2 --> alert
+    points:
+      - 直近のデータはローカルディスクに置き、一定時間ごとにまとめてオブジェクトストレージへ書き出す
+      - ストレージ費は安いが、取り込み・検索ノードのメモリと CPU は別途見積もる

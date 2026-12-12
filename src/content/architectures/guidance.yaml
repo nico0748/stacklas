@@ -1,0 +1,38 @@
+examples:
+  - id: constrained-extraction
+    title: ローカルモデルで形式どおりに情報抽出
+    summary: Guidance のプログラムで gen()・select()・正規表現を組み合わせ、生成中に許可されないトークンを除外する。ローカルの Transformers モデルから、後段のコードがそのまま読める値を取り出す。
+    nodes:
+      - { id: docs, kind: document, label: 入力文書, group: py }
+      - { id: prog, ref: guidance, note: gen / select, group: py }
+      - { id: hf, ref: transformers, note: ローカルモデル, group: py }
+      - { id: gpu, kind: device, label: GPU, group: py }
+      - { id: db, ref: postgresql, note: 抽出結果 }
+    groups:
+      - { id: py, label: Python プロセス }
+    edges:
+      - docs -> prog
+      - { prog <-> hf: トークン制約 }
+      - hf -> gpu
+      - { prog -> db: 構造化データ }
+    points:
+      - 選択肢は select() で列挙すると、表記ゆれのない値だけが返る
+      - トークン単位で制約するため、ローカルモデル（Transformers・llama.cpp）で最も効果が大きい。API モデルではできる制御が限られる
+  - id: llguidance-in-server
+    title: 推論サーバーの構造化出力エンジンとして
+    summary: アプリは OpenAI 互換 API に JSON Schema を付けて送るだけで、推論サーバー内部の llguidance がスキーマを文法に変換し、デコードの各ステップで出せるトークンを絞る。
+    nodes:
+      - { id: app, kind: service, label: アプリ, note: JSON Schema 指定 }
+      - { id: vllm, ref: vllm, note: 推論サーバー, group: srv }
+      - { id: llg, ref: guidance, label: llguidance, note: 制約エンジン, group: srv }
+      - { id: model, kind: model, label: オープンモデル, group: srv }
+    groups:
+      - { id: srv, label: GPU サーバー }
+    edges:
+      - { app -> vllm: /v1/chat }
+      - vllm <-> llg
+      - { vllm <-> model: マスク付き }
+      - { vllm -> app: JSON }
+    points:
+      - スキーマに合わない出力がそもそも生成されないため、再試行やパース失敗の処理が減る
+      - 構造化出力のバックエンドは推論エンジンの設定で選ぶ。対応状況はエンジンの版で確認する

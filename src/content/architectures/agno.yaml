@@ -1,0 +1,24 @@
+examples:
+  - id: agentos-self-hosted
+    title: AgentOS で自社クラウドにエージェントを常駐させる
+    summary: AgentOS が FastAPI アプリとしてエージェントを API 公開し、セッションとメモリを PostgreSQL、ナレッジを pgvector に置く。管理 UI はブラウザから自社の AgentOS に直接つなぐ。
+    nodes:
+      - { id: app, kind: browser, label: 自社フロント }
+      - { id: ui, kind: dashboard, label: AgentOS UI, note: os.agno.com }
+      - { id: agno, ref: agno, label: AgentOS, note: FastAPI, group: vpc }
+      - { id: db, ref: postgresql, note: セッション・メモリ, group: vpc }
+      - { id: vec, ref: pgvector, note: ナレッジ, group: vpc }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+    groups:
+      - { id: vpc, label: 自社クラウド }
+    edges:
+      - { app -> agno: REST }
+      - { ui --> agno: 管理・監視 }
+      - agno -> db
+      - { agno -> vec: RAG }
+      - agno <-> llm
+      - agno -> mcp
+    points:
+      - 会話データは自社の DB に残り、管理 UI はブラウザから AgentOS へ直接接続する
+      - 既定で匿名テレメトリを送るので、本番では AGNO_TELEMETRY=false を設定する

@@ -1,0 +1,22 @@
+examples:
+  - id: classic-active-checks
+    title: プラグインによる古典的な死活・リソース監視
+    summary: Nagios Core が設定ファイルに従ってチェックプラグインを定期実行する。Web は直接 HTTP、Linux ホストの内部は NRPE 経由、スイッチは SNMP で調べ、状態が変わればメールで通知する。
+    nodes:
+      - { id: cfg, kind: file, label: 設定ファイル, note: hosts・services }
+      - { id: nagios, ref: nagios, note: スケジューラ }
+      - { id: web, kind: server, label: Web サーバー, note: check_http }
+      - { id: lin, kind: server, label: Linux ホスト, note: NRPE・check_disk }
+      - { id: sw, label: スイッチ, icon: si:cisco, note: check_snmp }
+      - { id: mail, kind: email, label: メール通知 }
+      - { id: ops, kind: user, label: 運用担当, note: Web UI }
+    edges:
+      - { cfg -> nagios: 読み込み }
+      - { nagios -> web: HTTP }
+      - { nagios -> lin: NRPE }
+      - { nagios -> sw: SNMP }
+      - { nagios -> mail: 状態変化 }
+      - { ops -> nagios: 確認 }
+    points:
+      - プラグインの終了コード 0/1/2/3 が OK / WARNING / CRITICAL / UNKNOWN を表す。自作チェックもこの約束を守るだけ
+      - 一時的な揺れで通知しないよう、max_check_attempts で数回連続して失敗してから通知させる
