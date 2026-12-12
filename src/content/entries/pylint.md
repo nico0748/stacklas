@@ -1,0 +1,56 @@
+---
+name:
+  en: Pylint
+category:
+  main: devtools
+  sub: lint-format
+tags:
+  - oss
+  - cli
+summary:
+  ja: Python向けの多機能な静的解析ツール。型推論を使った深いチェックやコードスメル検出、スコア表示が特徴。速度ではRuffに劣る。GPL-2.0ライセンス。
+  en: Static code analyser for Python.
+links:
+  website: https://pylint.readthedocs.io/
+  repo: https://github.com/pylint-dev/pylint
+sources:
+  github: pylint-dev/pylint
+  pypi: pylint
+platforms:
+  - linux
+  - macos
+  - windows
+languages:
+  - python
+relations:
+  alternatives:
+    - ruff
+    - flake8
+---
+
+### 解析
+
+パッケージを解析
+
+```sh
+pylint mypkg/
+```
+
+特定のメッセージを無効化
+
+```sh
+pylint --disable=missing-module-docstring,too-few-public-methods mypkg/
+```
+
+### 設定
+
+pyproject.toml 用の設定を生成
+
+```sh
+pylint --generate-toml-config > pylint.toml
+```
+
+```toml
+[tool.pylint.format]
+max-line-length = 100
+```
