@@ -15,7 +15,7 @@ tags:
   - cli
 icon: si:docker
 summary:
-  ja: Docker DesktopのMCP Toolkitと、その中核の docker mcp CLIプラグイン（MCP Gateway）。Docker MCP CatalogのMCPサーバーを分離されたコンテナで動かし、1つのゲートウェイに束ねてClaude・Cursor・VS Codeなどから使える。シークレット・OAuth管理、ツール単位の有効化、ログ・トレースに対応し、Docker Desktop 4.59以降に同梱（Docker CEでも単体で動く）。プラグインはMITライセンス。
+  ja: Docker DesktopのMCP Toolkitと、その中核の docker mcp CLIプラグイン（MCP Gateway）。Docker MCP Catalogのサーバーを分離されたコンテナで動かし、1つのゲートウェイに束ねてClaude・Cursor・VS Codeから使える。シークレット・OAuth管理、ツール単位の有効化に対応。プラグインはMIT。
   en: Docker MCP CLI plugin and MCP Gateway.
 links:
   website: https://docs.docker.com/ai/mcp-catalog-and-toolkit/toolkit/

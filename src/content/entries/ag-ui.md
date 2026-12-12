@@ -13,7 +13,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: AIエージェントとユーザー向けフロントエンドをつなぐ、イベントベースのオープンプロトコル。トークンのストリーミング、ツール呼び出し、共有ステート、人の承認待ちなどを標準イベントとしてHTTP（SSE等）で流す。CopilotKit主導で、LangGraph・CrewAI・Mastra・Pydantic AI・Google ADKなどが対応し、2026年9月に1.0が公開された。MCP（ツール）・A2A（エージェント間）と役割を分担する。MITライセンス。
+  ja: AIエージェントとユーザー向けフロントエンドをつなぐイベントベースのオープンプロトコル。トークンのストリーミング、ツール呼び出し、共有ステート、人の承認待ちなどを標準イベントとしてHTTP（SSE等）で流す。CopilotKit主導で、LangGraph・CrewAI・Mastra・Google ADKなどが対応し、2026年9月に1.0公開。MIT。
   en: The open protocol that connects any agent to any app.
 links:
   website: https://docs.ag-ui.com/

@@ -24,6 +24,7 @@ links:
 sources:
   github: supabase/supabase
   npm: supabase
+  versionFrom: github
 platforms:
   - web
   - linux

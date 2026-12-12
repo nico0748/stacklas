@@ -23,6 +23,7 @@ links:
 sources:
   github: convex/convex-backend
   npm: convex
+  versionFrom: none
 platforms:
   - web
 languages:

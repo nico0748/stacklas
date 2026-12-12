@@ -11,7 +11,7 @@ tags:
   - oss
   - cli
 summary:
-  ja: VoidZero製のWeb開発向け統合ツールチェーン。Vite・Vitest・Rolldown・tsdown・Oxlint・Oxfmtを1つのCLI（vp）にまとめ、Node.jsとパッケージマネージャの管理、開発サーバー、Lint・整形・型チェック、テスト、ビルド、モノレポのタスクキャッシュまで扱う。2026年9月に1.0となった。当初は商用ライセンスの予定だったが、MITライセンスのOSSとして公開された。
+  ja: VoidZero製のWeb開発向け統合ツールチェーン。Vite・Vitest・Rolldown・tsdown・Oxlintなどを1つのCLI（vp）にまとめ、Node.js管理・開発・Lint・テスト・ビルド・モノレポのタスクキャッシュを扱う。2026年に1.0となり、MITライセンスのOSS。
   en: The unified toolchain for the web.
 links:
   website: https://viteplus.dev/

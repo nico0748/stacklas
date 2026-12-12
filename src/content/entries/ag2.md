@@ -14,7 +14,7 @@ tags:
   - framework
   - library
 summary:
-  ja: AutoGen 0.2系の開発者らが立ち上げたコミュニティ主導のマルチエージェントフレームワーク（旧AutoGenフォーク）。v1.0でプロトコル指向の新API（import ag2、Agent・Network）に刷新され、ConversableAgentやGroupChatを使う旧API（import autogen）は別パッケージ ag2-classic に分離された。v1.0は旧APIと互換がないため、既存コードは ag2-classic に固定する。Apache-2.0。
+  ja: AutoGen 0.2系の開発者らが立ち上げたコミュニティ主導のマルチエージェントフレームワーク（旧AutoGenフォーク）。v1.0で新API（import ag2、Agent）に刷新され、旧API（import autogen、ConversableAgent等）は ag2-classic に分離。v1.0は旧APIと非互換のため、既存コードは ag2-classic に固定する。Apache-2.0。
   en: "AG2 (formerly AutoGen): The Open-Source AgentOS."
 links:
   website: https://ag2.ai/

@@ -13,7 +13,7 @@ tags:
   - paid
   - gui
 summary:
-  ja: AWS のサーバーレスなワークフローオーケストレーションサービス。Amazon States Language（JSON）で状態遷移を定義し、Lambda・ECS・DynamoDB・SQS・Bedrock など多数の AWS サービスを直接呼び出して、分岐・並列・リトライ・待機・Map（大量並列処理）を組める。長時間実行向けの Standard（最長1年）と高スループット向けの Express があり、Workflow Studio で GUI 編集もできる。状態遷移数などに応じた従量課金。
+  ja: AWSのサーバーレスなワークフローオーケストレーションサービス。Amazon States Language（JSON）で状態遷移を定義し、Lambda・ECS・DynamoDB・SQS・Bedrockなど多数のAWSサービスを直接呼び出して、分岐・並列・リトライ・Mapを組める。Standard（最長1年）とExpressがあり、Workflow Studioで編集可。従量課金。
   en: Visual workflows for distributed applications.
 links:
   website: https://aws.amazon.com/step-functions/

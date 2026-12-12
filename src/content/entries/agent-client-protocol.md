@@ -13,7 +13,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: コードエディタとAIコーディングエージェントの通信を標準化するプロトコル（エージェント版のLSP）。Zedが2025年に始め、現在は独立したagentclientprotocol組織が管理。エディタがエージェントをサブプロセスとして起動しJSON-RPC over stdioで通信して、差分表示・ツール呼び出し・権限確認を扱う。Zed・JetBrains・Neovim・Emacsなどと、Gemini CLI、アダプタ経由のCodex CLI・Claude Agent SDKなどが対応。IBM発の旧Agent Communication Protocolとは別物。Apache-2.0。
+  ja: コードエディタとAIコーディングエージェントの通信を標準化するプロトコル（エージェント版のLSP）。Zedが始め、現在は独立組織が管理。エディタがエージェントを起動しJSON-RPC over stdioで通信する。Zed・JetBrains・Neovim等が対応。IBM発の旧Agent Communication Protocolとは別物。Apache-2.0。
   en: The Agent Client Protocol standardizes communication between code editors and coding agents.
 links:
   website: https://agentclientprotocol.com/

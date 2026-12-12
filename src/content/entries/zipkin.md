@@ -11,7 +11,7 @@ tags:
   - self-hosted
   - server
 summary:
-  ja: Twitter 発の分散トレーシングシステムで、トレースの収集・保存・検索 UI を備える。Java（Spring Cloud Sleuth／Micrometer Tracing）界隈で長く使われ、B3 ヘッダーの伝播形式は今も広く対応している。保存先はメモリ・Cassandra・Elasticsearch・MySQL。OpenTelemetry の Zipkin エクスポーター仕様は 2025 年 12 月に非推奨となり、新規は OTLP での送信が推奨。Apache-2.0。
+  ja: Twitter 発の分散トレーシングシステム。収集・保存・検索 UI を備え、Java 界隈で長く使われ、B3 ヘッダーも広く対応している。保存先はメモリ・Cassandra・Elasticsearch・MySQL。OpenTelemetry の Zipkin エクスポーターは 2025 年 12 月に非推奨となり、新規は OTLP 推奨。Apache-2.0。
   en: A distributed tracing system.
 links:
   website: https://zipkin.io/

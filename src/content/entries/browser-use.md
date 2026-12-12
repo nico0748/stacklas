@@ -14,7 +14,7 @@ tags:
   - cli
   - freemium
 summary:
-  ja: LLMに実ブラウザを操作させるオープンソースのブラウザエージェント。1.0でモデルがPythonを書いてChrome DevTools Protocolを直接操作する方式に刷新された（0.x系とは非互換）。Pythonライブラリ・CLI・ホスト型のBrowser Use Cloudがあり、既定はクラウドのモデル・ブラウザ（APIキー要）だが自前のLLMとローカルChromeも使える。破壊的変更が多いため版固定が推奨。MITライセンス。
+  ja: LLMに実ブラウザを操作させるオープンソースのブラウザエージェント。1.0でモデルがPythonを書いてChrome DevTools Protocolを直接操作する方式に刷新された（0.x系と非互換）。Pythonライブラリ・CLI・ホスト型Browser Use Cloudがあり、自前のLLMとローカルChromeも使える。破壊的変更が多く版固定を推奨。MIT。
   en: "Stealth browser infrastructure for AI agents: the open-source browser agent."
 links:
   website: https://browser-use.com/

@@ -14,7 +14,7 @@ tags:
   - library
 icon: si:modelcontextprotocol
 summary:
-  ja: Model Context Protocol公式のTypeScript実装（Node.js・Bun・Deno対応）。MCPサーバー（ツール・リソース・プロンプト、stdio・Streamable HTTP）とクライアント（OAuthヘルパー含む）を提供し、Express・Hono等向けミドルウェアもある。v2でパッケージが @modelcontextprotocol/server と /client に分割され、スキーマはZod v4などStandard Schema対応ライブラリで書く。v1（@modelcontextprotocol/sdk、MIT）は当面保守継続、v2はApache-2.0。
+  ja: Model Context Protocol公式のTypeScript実装。MCPサーバー（stdio・Streamable HTTP）とクライアントを提供。v2でパッケージが @modelcontextprotocol/server と /client に分割され、スキーマはZod v4等で書く。v1（@modelcontextprotocol/sdk、MIT）は当面保守継続、v2はApache-2.0。
   en: Model Context Protocol implementation for TypeScript.
 links:
   website: https://modelcontextprotocol.io/

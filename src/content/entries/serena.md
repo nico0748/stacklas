@@ -13,7 +13,7 @@ tags:
   - cli
   - server
 summary:
-  ja: コーディングエージェントにIDE並みの意味的なコード検索・編集機能を与えるMCPツールキット。言語サーバー（40以上の言語）またはJetBrainsプラグインを使い、シンボル単位の参照・定義ジャンプ・編集を提供して、大きなコードベースでもファイル全体を読ませずに済む。Claude Code・Codex・VS Codeなど任意のMCPクライアントで使え、uvでの導入が推奨。GPL-3.0-or-later（同梱のSolidLSPはMIT）。
+  ja: コーディングエージェントにIDE並みの意味的なコード検索・編集機能を与えるMCPツールキット。言語サーバー（40以上の言語）またはJetBrainsプラグインで、シンボル単位の参照・定義ジャンプ・編集を提供し、大きなコードベースでもファイル全体を読ませずに済む。uvで導入。GPL-3.0-or-later（SolidLSPはMIT）。
   en: A powerful MCP toolkit for coding, providing semantic retrieval and editing capabilities - the IDE for your agent.
 links:
   website: https://oraios.github.io/serena/

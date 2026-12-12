@@ -18,7 +18,7 @@ tags:
   - freemium
 icon: si:elasticstack
 summary:
-  ja: Elasticsearch（検索・分析エンジン）・Logstash（取り込み）・Kibana（可視化）からなるログ分析基盤（ELK）。Elasticsearch・Kibana のライセンスは 2021 年に Apache-2.0 から SSPL / Elastic License 2.0 へ変更され、2024 年に AGPLv3 が選択肢に加わった（現在は AGPLv3 / SSPL / ELv2 から選択）。フォークに OpenSearch がある。
+  ja: Elasticsearch（検索・分析）・Logstash（取り込み）・Kibana（可視化）からなるログ分析基盤（ELK）。2021 年に Apache-2.0 から SSPL / Elastic License 2.0 へ変更され、2024 年に AGPLv3 も選択肢に加わった。フォークに OpenSearch がある。
   en: Elasticsearch, Logstash, and Kibana — search, ingest, and visualize your data.
 links:
   website: https://www.elastic.co/elastic-stack

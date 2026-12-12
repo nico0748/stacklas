@@ -8,7 +8,7 @@ tags:
   - oss
   - library
 summary:
-  ja: Redis を使う Node.js（TypeScript）のジョブキュー。Queue にジョブを追加して Worker が並列に処理し、遅延ジョブ、リトライとバックオフ、優先度、cron による繰り返し実行、レート制限、親子ジョブ（Flow）を備える。前身 Bull の作者（Taskforce.sh）が開発し、Python・Elixir・PHP 版もある。MIT。アイコンは前身 Bull のロゴ。
+  ja: Redis を使う Node.js（TypeScript）のジョブキュー。Queue に追加したジョブを Worker が並列処理し、遅延、リトライとバックオフ、優先度、cron による繰り返し、レート制限、親子ジョブ（Flow）を備える。前身 Bull の作者（Taskforce.sh）が開発し、Python・Elixir・PHP版もある。MIT。アイコンは前身 Bull のロゴ。
   en: Message queue and batch processing for NodeJS, Python, Elixir and PHP based on Redis.
 links:
   website: https://bullmq.io/

@@ -12,7 +12,7 @@ tags:
   - oss
   - gui
 summary:
-  ja: オフラインで動くオープンソースのChatGPT代替デスクトップアプリ。Hugging Faceからモデルを取得して内蔵のllama.cppで実行し、OpenAI・Anthropicなどのクラウドモデルにも切り替えられる。カスタムアシスタント、MCP連携、localhost:1337 のOpenAI互換APIを備える。Tauri製、開発はMenlo Research。Apache-2.0。
+  ja: オフラインで動くオープンソースのChatGPT代替デスクトップアプリ。Hugging Faceからモデルを取得して内蔵のllama.cppで実行し、クラウドモデルにも切り替えられる。カスタムアシスタント、MCP連携、localhost:1337 のOpenAI互換APIを備える。Tauri製、開発はMenlo Research。Apache-2.0。
   en: Jan is an open source alternative to ChatGPT that runs 100% offline on your computer.
 links:
   website: https://jan.ai/

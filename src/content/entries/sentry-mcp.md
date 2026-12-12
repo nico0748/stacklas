@@ -15,7 +15,7 @@ tags:
   - cli
 icon: si:sentry
 summary:
-  ja: Sentry公式のMCPサーバー。コーディングエージェントからSentryのエラー・Issue・トレース・ログを調べてデバッグに使える。ホスト型（https://mcp.sentry.dev/mcp、OAuth）が基本で、セルフホストのSentryにはSentry CLIの sentry mcp で接続する。自然言語検索系ツールはLLMのAPIキーが必要。ソースは getsentry/toolkit（旧 getsentry/sentry-mcp）で、FSL-1.1-ALv2（2年後にApache-2.0へ移行するソース公開ライセンス）。
+  ja: Sentry公式のMCPサーバー。エージェントからSentryのエラー・Issue・トレース・ログを調べてデバッグできる。ホスト型（mcp.sentry.dev、OAuth）が基本で、セルフホストにはSentry CLIの sentry mcp を使う。ソースは getsentry/toolkit（旧 sentry-mcp）で FSL-1.1-ALv2（2年後Apache-2.0）。
   en: Sentry's MCP service, designed for human-in-the-loop coding agents.
 links:
   website: https://mcp.sentry.dev/

@@ -15,7 +15,7 @@ tags:
   - library
 icon: si:anthropic
 summary:
-  ja: Anthropic公式のClaude API用クライアントライブラリ。Messages APIの呼び出し、ストリーミング、ツール使用、Message Batches、トークン計数などを型付きで扱え、リトライやタイムアウトも内蔵する。Python・TypeScriptのほかJava・Go・C#・Ruby・PHP版があり、Amazon Bedrock・Google Cloud経由で呼ぶクライアントも用意されている。Apache-2.0（以前のリリースはMIT）。
+  ja: Anthropic公式のClaude API用クライアントライブラリ。Messages API、ストリーミング、ツール使用、Message Batches、トークン計数などを型付きで扱え、リトライやタイムアウトも内蔵。Python・TypeScriptのほかJava・Go・C#・Ruby・PHP版があり、Bedrock・Google Cloud経由のクライアントもある。Apache-2.0（以前のリリースはMIT）。
   en: The official Python library for the Anthropic API.
 links:
   repo: https://github.com/anthropics/anthropic-sdk-python

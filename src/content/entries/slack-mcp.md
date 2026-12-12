@@ -13,7 +13,7 @@ tags:
   - server
 icon: devicon:slack/slack-original.svg
 summary:
-  ja: Slack公式のホスト型MCPサーバー（2026年2月GA）。メッセージ・ファイル・チャンネル検索、メッセージ送信・下書き、スレッドの読み取り、Canvasの作成・更新などをエージェントから行える。クライアントは登録済みのSlackアプリである必要があり、ユーザーがOAuthで同意した権限で動く（Streamable HTTPのみ）。Claude・Cursor・ChatGPTなどが連携済み。旧リファレンス実装のSlackサーバーとは別物。
+  ja: Slack公式のホスト型MCPサーバー（2026年2月GA）。メッセージ・ファイル・チャンネル検索、メッセージ送信・下書き、スレッド読み取り、Canvas作成・更新などをエージェントから行える。登録済みSlackアプリからOAuthで接続する（Streamable HTTPのみ）。旧リファレンス実装のSlackサーバーとは別物。
   en: Slack's hosted MCP server for search, messaging, canvases, lists and more.
 links:
   docs: https://docs.slack.dev/ai/mcp-server/

@@ -14,7 +14,7 @@ tags:
   - cli
   - library
 summary:
-  ja: Apple Silicon向け機械学習フレームワークMLX上でLLMを動かすPythonパッケージとCLI。Hugging Faceのモデル（mlx-communityに変換済みモデル多数）での生成・チャット、量子化変換、LoRA/QLoRAファインチューニング、OpenAI互換サーバーを備え、Macでのローカル推論の定番。LM StudioのMLXエンジンの土台でもある。Apple製、MITライセンス。
+  ja: Apple Silicon向けMLX上でLLMを動かすPythonパッケージとCLI。Hugging Faceのモデル（mlx-communityに変換済み多数）での生成・チャット、量子化変換、LoRA/QLoRAファインチューニング、OpenAI互換サーバーを備え、Macでのローカル推論の定番。LM StudioのMLXエンジンの土台でもある。Apple製、MIT。
   en: Run LLMs with MLX and the Hugging Face Hub.
 links:
   repo: https://github.com/ml-explore/mlx-lm

@@ -12,7 +12,7 @@ tags:
   - oss
   - cli
 summary:
-  ja: LLMを重みごと単一の実行ファイルにして配布・実行するツール。llama.cppとCosmopolitan Libcにより同じファイルがLinux・macOS・Windows・BSDでインストールなしに動き、TUIチャット・Web UI・OpenAI/Anthropic互換APIを提供する。Mozilla.aiが開発（旧 Mozilla-Ocho/llamafile）、0.10系で新ビルド方式に移行。Windowsは4GB超の実行ファイル不可。Apache-2.0。
+  ja: LLMを重みごと単一の実行ファイルにして配布・実行するツール。llama.cppとCosmopolitan Libcにより同じファイルがLinux・macOS・Windows・BSDで動き、TUIチャット・Web UI・OpenAI互換APIを提供する。Mozilla.aiが開発（旧 Mozilla-Ocho/llamafile）。Windowsは4GB超の実行ファイル不可。Apache-2.0。
   en: Distribute and run LLMs with a single file.
 links:
   website: https://docs.mozilla.ai/llamafile

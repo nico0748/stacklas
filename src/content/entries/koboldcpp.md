@@ -13,7 +13,7 @@ tags:
   - gui
   - server
 summary:
-  ja: llama.cppベースで、GGUFモデルの実行とWeb UIを単一の実行ファイルにまとめたローカルAIツール（KoboldAI由来）。インストール不要でCPU/GPUで動き、小説執筆・ロールプレイ向けのKoboldAI Lite UI、画像生成・音声認識・音声合成、OpenAI・Ollama互換APIを備える。偽の配布サイトがあるため公式GitHub Releasesから入手すること。AGPL-3.0。
+  ja: llama.cppベースで、GGUFモデルの実行とWeb UIを単一の実行ファイルにまとめたローカルAIツール（KoboldAI由来）。インストール不要でCPU/GPUで動き、小説・ロールプレイ向けUI、画像生成・音声認識・音声合成、OpenAI・Ollama互換APIを備える。偽の配布サイトがあるため公式GitHub Releasesから入手すること。AGPL-3.0。
   en: Run GGUF models easily with a KoboldAI UI. One file. Zero install.
 links:
   website: https://koboldcpp.net/

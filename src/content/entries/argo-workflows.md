@@ -11,7 +11,7 @@ tags:
   - cli
   - server
 summary:
-  ja: Kubernetes ネイティブのワークフローエンジン。各ステップをコンテナ（Pod）として実行し、ステップ列や DAG を CRD（YAML）で定義する。CI/CD、データ処理、機械学習パイプライン（Kubeflow Pipelines のバックエンドなど）に使われ、Web UI と argo CLI で操作する。CNCF の Graduated プロジェクトで Apache-2.0。
+  ja: Kubernetes ネイティブのワークフローエンジン。各ステップをコンテナ（Pod）として実行し、ステップ列や DAG を CRD（YAML）で定義する。CI/CD、データ処理、機械学習パイプラインに使われ、Web UI と argo CLI で操作する。CNCF の Graduated プロジェクトで Apache-2.0。
   en: Workflow engine for Kubernetes.
 links:
   website: https://argoproj.github.io/workflows/

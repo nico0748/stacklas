@@ -14,7 +14,7 @@ tags:
   - framework
   - library
 summary:
-  ja: Microsoft製のAIエージェント・マルチエージェントワークフロー用フレームワーク（.NET・Python）。Semantic KernelとAutoGenの後継として両チームが統合したもので、1.0は2026年4月にGA。グラフ型ワークフロー、チェックポイント、MCP、OpenTelemetry、YAMLの宣言的エージェント、開発用DevUIを備え、Microsoft Foundryへデプロイできる。MITライセンス。
+  ja: Microsoft製のAIエージェント・マルチエージェントワークフロー用フレームワーク（.NET・Python・Go）。Semantic KernelとAutoGenの後継で、1.0は2026年4月GA。グラフ型ワークフロー、チェックポイント、MCP、OpenTelemetry、YAML宣言的エージェントを備え、Microsoft Foundryへデプロイできる。MIT。
   en: An open, multi-language framework for building production-grade AI agents and multi-agent workflows in .NET and Python.
 links:
   website: https://learn.microsoft.com/agent-framework/overview/agent-framework-overview

@@ -13,7 +13,7 @@ tags:
   - self-hosted
   - server
 summary:
-  ja: 継続的プロファイリング（Continuous Profiling）基盤。本番環境で CPU・メモリ割り当て・ロック待ちなどのプロファイルを常時収集し、フレームグラフを時系列で比較してボトルネックやリグレッションを探せる。Go・Java・Python・Ruby・.NET・Rust などの SDK、eBPF、Grafana Alloy から送れ、トレースのスパンとの紐付けにも対応。2023 年に Grafana Labs が買収し Phlare と統合。AGPLv3。
+  ja: 継続的プロファイリング基盤。本番で CPU・メモリ・ロック待ちなどのプロファイルを常時収集し、フレームグラフを時系列で比較してボトルネックを探せる。各言語の SDK・eBPF・Grafana Alloy から送れ、トレースとも紐付く。2023 年に Grafana Labs が買収し Phlare と統合。AGPLv3。
   en: Continuous profiling platform. Debug performance issues down to a single line of code.
 links:
   website: https://grafana.com/oss/pyroscope/

@@ -14,7 +14,7 @@ tags:
   - library
 icon: si:spring
 summary:
-  ja: Spring公式のAIアプリケーション開発フレームワーク（Java）。ChatClientの流れるようなAPIで主要プロバイダ（OpenAI・Anthropic・Amazon Bedrock・Google・Ollama・Mistralなど）を共通に扱い、Advisors、構造化出力（POJOへのマッピング）、ツール呼び出し、メモリ、MCP、ベクトルストア抽象化とRAG用ETL、評価・可観測性を備える。Spring Bootの自動設定で使え、2.0系はSpring Boot 4系に対応（1.1系はBoot 3.5）。Apache-2.0。
+  ja: Spring公式のAIアプリ開発フレームワーク（Java）。ChatClient APIで主要プロバイダ（OpenAI・Anthropic・Bedrock・Google・Ollamaなど）を共通に扱い、構造化出力、ツール呼び出し、メモリ、MCP、ベクトルストア抽象化とRAGを備える。Spring Bootの自動設定で使える。Apache-2.0。
   en: An Application Framework for AI Engineering.
 links:
   website: https://spring.io/projects/spring-ai

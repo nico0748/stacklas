@@ -14,7 +14,7 @@ tags:
   - server
 icon: si:supabase
 summary:
-  ja: Supabase公式のMCPサーバー。テーブル設計・マイグレーション、SQL実行、ログ確認、Edge Functions、型生成、ドキュメント検索などをAIツールから行える。ホスト型（https://mcp.supabase.com/mcp）にOAuthで接続し、URLで対象プロジェクト・読み取り専用・機能を絞れる。本番データにLLMをつなぐリスクがあるため公式のセキュリティ指針を読むこと。リポジトリは supabase-community から supabase/mcp へ移管。Apache-2.0。
+  ja: Supabase公式のMCPサーバー。テーブル設計・マイグレーション、SQL実行、ログ確認、Edge Functions、型生成、ドキュメント検索をAIツールから行える。ホスト型（mcp.supabase.com、OAuth）に接続し、URLで対象プロジェクト・読み取り専用・機能を絞れる。本番データに接続するリスクに注意。Apache-2.0。
   en: Connect your Supabase projects to Cursor, Claude, Windsurf, and other AI assistants.
 links:
   website: https://supabase.com/mcp

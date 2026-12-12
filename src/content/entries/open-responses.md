@@ -12,7 +12,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: OpenAIのResponses APIを基にした、複数プロバイダで相互運用できるLLM API仕様。2026年1月にOpenAIが発表し、LF Projects配下で管理される。エージェントループ、Item、意味単位のストリーミングイベント、独自ツールの拡張方法を定め、OpenAPI仕様と適合性テストを提供する。Vercel・OpenRouter・Hugging Face・Ollama・vLLM・LM Studioなどが支持。Apache-2.0。
+  ja: OpenAIのResponses APIを基にした、複数プロバイダで相互運用できるLLM API仕様。2026年1月にOpenAIが発表し、LF Projects配下で管理される。エージェントループ、Item、ストリーミングイベント、拡張方法を定め、OpenAPI仕様と適合性テストを提供する。Vercel・OpenRouter・Hugging Face・Ollama・vLLMなどが支持。Apache-2.0。
   en: An open-source specification for multi-provider, interoperable LLM interfaces inspired by the OpenAI Responses API.
 links:
   website: https://www.openresponses.org/

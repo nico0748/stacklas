@@ -12,7 +12,7 @@ tags:
   - oss
   - library
 summary:
-  ja: Microsoft発の、LLMの出力を制御するPythonライブラリ。プロンプトと gen()／select()／正規表現・文法による制約を組み合わせ、生成中にトークンを制約して形式どおりの出力を得る（Transformers・llama.cpp・APIモデル対応）。制約エンジンはRust製の llguidance として分離され、各推論エンジンの構造化出力にも使われる。本体の更新は少なめ（最新は2026年2月の0.3.1）。MITライセンス。
+  ja: Microsoft発の、LLMの出力を制御するPythonライブラリ。gen()／select()／正規表現・文法による制約で、生成中にトークンを絞って形式どおりの出力を得る（Transformers・llama.cpp・APIモデル対応）。制約エンジンはRust製の llguidance として分離され、各推論エンジンの構造化出力にも使われる。MIT。
   en: A guidance language for controlling large language models.
 links:
   repo: https://github.com/guidance-ai/guidance

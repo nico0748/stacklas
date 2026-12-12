@@ -11,7 +11,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: AIコーディングエージェント向けの指示を書く「エージェント用README」のオープン形式。リポジトリ直下（モノレポでは各パッケージ）の AGENTS.md に、セットアップ・テスト方法・規約・PRルールを普通のMarkdownで書く。OpenAI・Google・Cursor・Sourcegraph（Amp）・Factoryなどの共同の取り組みで、Codex・GitHub Copilot・Cursor・Jules・Ampなどが読む。2025年12月からAgentic AI Foundation（AAIF）のプロジェクト。MITライセンス。
+  ja: AIコーディングエージェント向けの指示を書く「エージェント用README」のオープン形式。リポジトリ直下（モノレポでは各パッケージ）の AGENTS.md にセットアップ・テスト・規約・PRルールをMarkdownで書く。Codex・Copilot・Cursor・Jules・Ampなどが読む。2025年12月からAAIFのプロジェクト。MIT。
   en: A simple, open format for guiding coding agents.
 links:
   website: https://agents.md/

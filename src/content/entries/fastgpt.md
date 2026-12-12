@@ -9,7 +9,7 @@ tags:
   - saas
   - gui
 summary:
-  ja: labring（Sealos の開発元）製の AI エージェント・ナレッジベース構築プラットフォーム。文書の取り込み・分割・ベクトル化による RAG と、Flow による可視化ワークフローのオーケストレーションを備え、作ったアプリは OpenAI 互換 API で呼び出せる。中国で広く使われ、Docker や Sealos でセルフホストできる。ライセンスは Apache-2.0 に追加条件を付けた FastGPT Open Source License（マルチテナント SaaS としての提供やロゴの削除などに制限）。
+  ja: labring（Sealosの開発元）製のAIエージェント・ナレッジベース構築プラットフォーム。文書の取り込み・ベクトル化によるRAGと可視化ワークフローを備え、アプリはOpenAI互換APIで呼べる。DockerやSealosでセルフホスト可。Apache-2.0に追加条件を付けた独自ライセンス（SaaS提供・ロゴ削除に制限）。
   en: AI agent building platform with data processing, model invocation and visual Flow workflow orchestration.
 links:
   website: https://fastgpt.io/

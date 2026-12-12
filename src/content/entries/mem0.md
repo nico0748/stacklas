@@ -14,7 +14,7 @@ tags:
   - library
   - freemium
 summary:
-  ja: AIエージェント・アシスタントに長期記憶を持たせるメモリレイヤー。会話から事実を抽出・保存し、ユーザー・セッション・エージェント単位で意味検索・BM25・エンティティ照合を組み合わせて取り出せる。Python・TypeScriptのライブラリ、Docker Composeで動くセルフホストサーバー、マネージドのMem0 Platform、CLI（mem0）がある。既定ではOpenAIのLLMと埋め込みを使う。Apache-2.0。
+  ja: AIエージェント・アシスタントに長期記憶を持たせるメモリレイヤー。会話から事実を抽出・保存し、ユーザー・セッション・エージェント単位で意味検索などで取り出せる。Python・TypeScriptライブラリ、セルフホストサーバー、マネージドのMem0 Platform、CLIがある。既定ではOpenAIのLLMと埋め込みを使う。Apache-2.0。
   en: The Memory Layer for your AI Apps.
 links:
   website: https://mem0.ai/

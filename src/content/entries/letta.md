@@ -14,7 +14,7 @@ tags:
   - cli
   - freemium
 summary:
-  ja: MemGPT論文から生まれた、記憶を持ち学習し続けるステートフルエージェントの基盤。現在の本体は Letta Code（letta-ai/letta-code）で、git管理のメモリ（MemFS）・スキル・サブエージェント・チャネル連携を備えたCLI・App Server・TypeScript用Agent SDKを提供する。旧Letta V1 APIサーバー（letta-ai/letta）は退役しarchiveブランチに残る。Apache-2.0。
+  ja: MemGPT論文から生まれた、記憶を持ち学習し続けるステートフルエージェントの基盤。現在の本体は Letta Code（letta-ai/letta-code）で、git管理のメモリ・スキル・サブエージェントを備えたCLI・App Server・TypeScript用Agent SDKを提供する。旧Letta APIサーバー（letta-ai/letta）は退役。Apache-2.0。
   en: "Letta Code: stateful agents in your terminal."
 links:
   website: https://www.letta.com/

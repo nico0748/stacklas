@@ -12,7 +12,7 @@ tags:
   - cli
   - server
 summary:
-  ja: Grafana Labs 製の OpenTelemetry Collector ディストリビューション。メトリクス・ログ・トレース・プロファイルを 1 つのエージェントで収集・加工し、Prometheus／Loki／Tempo／Pyroscope や任意の OTLP 送信先へ送る。独自の構成言語（.alloy ファイル）でコンポーネントをパイプラインとしてつなぐ。Grafana Agent と Promtail の後継（どちらも EOL）。Apache-2.0。
+  ja: Grafana Labs 製の OpenTelemetry Collector ディストリビューション。メトリクス・ログ・トレース・プロファイルを 1 つのエージェントで収集・加工し、Prometheus／Loki／Tempo／Pyroscope や OTLP 送信先へ送る。.alloy ファイルで構成し、Grafana Agent と Promtail の後継（どちらも EOL）。Apache-2.0。
   en: OpenTelemetry Collector distribution with programmable pipelines.
 links:
   website: https://grafana.com/oss/alloy-opentelemetry-collector/

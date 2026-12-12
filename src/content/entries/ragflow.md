@@ -10,7 +10,7 @@ tags:
   - server
   - gui
 summary:
-  ja: InfiniFlow 製のオープンソース RAG エンジン。PDF・Office・画像・表などを DeepDoc でレイアウト解析して分割し、引用付きで答えるナレッジベースと、エージェント・ワークフローのビルダーを備える。Docker Compose でセルフホストし、REST API・Python SDK・MCP サーバーとして使える。Apache-2.0。
+  ja: InfiniFlow製のオープンソースRAGエンジン。PDF・Office・画像・表などをDeepDocでレイアウト解析して分割し、引用付きで答えるナレッジベースと、エージェント・ワークフローのビルダーを備える。Docker Composeでセルフホストし、REST API・Python SDK・MCPサーバーで使える。Apache-2.0。
   en: Open-source RAG engine that fuses RAG with agent capabilities.
 links:
   website: https://ragflow.io/
@@ -18,7 +18,7 @@ links:
   docs: https://ragflow.io/docs/dev/
 sources:
   github: infiniflow/ragflow
-  pypi: ragflow-sdk
+  versionFrom: github
 platforms:
   - linux
   - web

@@ -12,7 +12,7 @@ tags:
   - oss
   - library
 summary:
-  ja: .txt（dottxt）製の構造化生成ライブラリ。生成後にパースするのではなく、生成中にトークンを制約して出力が必ずPydanticモデル・JSONスキーマ・正規表現・Literal等の型に合うようにする。transformers・llama.cpp・vLLM・Ollama・OpenAIなど多くのバックエンドで同じコードが動き、vLLM等の構造化出力機能の土台としても使われている。Apache-2.0。
+  ja: .txt（dottxt）製の構造化生成ライブラリ。生成中にトークンを制約し、出力が必ずPydanticモデル・JSONスキーマ・正規表現・Literal等の型に合うようにする。transformers・llama.cpp・vLLM・Ollama・OpenAIなど多くのバックエンドで同じコードが動き、vLLM等の構造化出力の土台にもなっている。Apache-2.0。
   en: Structured outputs for LLMs.
 links:
   website: https://dottxt-ai.github.io/outlines/

@@ -14,7 +14,7 @@ tags:
   - library
 icon: si:openrouter
 summary:
-  ja: 400以上のLLM（OpenAI・Anthropic・Google・オープンウェイト各社など）を1つのAPIキーとOpenAI互換エンドポイントで呼べる統合APIサービス。プロバイダ間の自動フォールバック・ルーティング、利用量の一元課金、無料モデル枠がある。本体はプロプライエタリなSaaSで、公式SDK（Python・TypeScript）とVercel AI SDK用プロバイダはApache-2.0。
+  ja: 400以上のLLM（OpenAI・Anthropic・Google・オープンウェイト各社など）を1つのAPIキーとOpenAI互換エンドポイントで呼べる統合APIサービス。プロバイダ間の自動フォールバック・ルーティング、利用量の一元課金、無料モデル枠がある。本体はプロプライエタリなSaaSで、公式SDKはApache-2.0。
   en: A unified API to access hundreds of AI models through a single endpoint.
 links:
   website: https://openrouter.ai/
@@ -22,7 +22,7 @@ links:
   docs: https://openrouter.ai/docs
 sources:
   github: OpenRouterTeam/typescript-sdk
-  npm: "@openrouter/sdk"
+  versionFrom: none
 license: Proprietary (SDK は Apache-2.0)
 platforms:
   - web

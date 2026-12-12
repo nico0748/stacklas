@@ -13,7 +13,7 @@ tags:
   - gui
   - self-hosted
 summary:
-  ja: ローカルLLMをチャット・ノートブック形式で使うデスクトップアプリ／Web UI（旧称 text-generation-webui、通称 oobabooga。リポジトリも oobabooga/textgen に改名）。llama.cpp・ik_llama.cpp・ExLlamaV3・Transformers・TensorRT-LLM をバックエンドに切り替えられ、OpenAI/Anthropic互換API、ツール呼び出し・MCP、LoRA学習、画像生成タブ、拡張機能を備える。依存同梱のポータブル版あり。AGPL-3.0。
+  ja: ローカルLLMをチャット・ノートブック形式で使うデスクトップアプリ／Web UI（旧称 text-generation-webui、通称 oobabooga。リポジトリは oobabooga/textgen に改名）。llama.cpp・ExLlamaV3・Transformers等を切り替え、OpenAI互換API、MCP、LoRA学習、拡張機能を備える。AGPL-3.0。
   en: A desktop app for local LLMs. Open source, no telemetry.
 links:
   repo: https://github.com/oobabooga/textgen

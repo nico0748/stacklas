@@ -13,7 +13,7 @@ tags:
   - framework
   - library
 summary:
-  ja: GoogleのFirebaseチームが開発するAIアプリ開発フレームワーク。Gemini・OpenAI・Anthropic・Ollamaなどを統一APIで呼び、構造化出力、ツール呼び出し、Dotprompt、フロー、RAG、評価を扱え、ローカルの開発者UIで実行・トレースを確認できる。JavaScript/TypeScript・Goが本番対応、Pythonはベータ、Dartはプレビュー。Apache-2.0。
+  ja: GoogleのFirebaseチームが開発するAIアプリ開発フレームワーク。Gemini・OpenAI・Anthropic・Ollamaなどを統一APIで呼び、構造化出力、ツール呼び出し、Dotprompt、フロー、RAG、評価を扱え、ローカル開発者UIでトレースを確認できる。JS/TS・Goが本番対応、Pythonはベータ。Apache-2.0。
   en: Open-source framework for building agentic apps in JavaScript, Go, Dart, and Python, built and used in production by Google.
 links:
   website: https://genkit.dev/

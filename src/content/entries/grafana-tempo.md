@@ -12,7 +12,7 @@ tags:
   - self-hosted
   - server
 summary:
-  ja: Grafana Labs 製の分散トレーシングバックエンド。トレースを S3／GCS などのオブジェクトストレージに Parquet で保存するだけなので大量のトレースを安価に保持でき、TraceQL で検索・集計し、トレースからメトリクスやサービスグラフも生成できる。OTLP・Jaeger・Zipkin 形式を受信。3.0（2026年6月）で ingester を廃止し、分散構成は Kafka 互換キューを使う新アーキテクチャになった。AGPLv3。
+  ja: Grafana Labs 製の分散トレーシングバックエンド。トレースを S3／GCS などのオブジェクトストレージに Parquet で保存するだけなので大量のトレースを安価に保持でき、TraceQL で検索・集計し、トレースからメトリクスやサービスグラフも生成できる。OTLP・Jaeger・Zipkin 形式を受信。3.0（2026年）で ingester を廃止し、分散構成は Kafka 互換キューを使う新アーキテクチャになった。AGPLv3。
   en: High volume, minimal dependency distributed tracing backend.
 links:
   website: https://grafana.com/oss/tempo/

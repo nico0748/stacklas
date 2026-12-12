@@ -30,7 +30,7 @@ security:
   caution: false
 ---
 
-### インストールとスキャン（v2）
+### インストールとスキャン（v2。安定版の前は brew が v1 のことがある）
 
 ```sh
 brew install betterleaks

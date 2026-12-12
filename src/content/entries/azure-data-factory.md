@@ -13,7 +13,7 @@ tags:
   - gui
 icon: devicon:azuredatafactory/azuredatafactory-original.svg
 summary:
-  ja: Azure のマネージドなデータ統合（ETL/ELT）・オーケストレーションサービス。多数の組み込みコネクタでクラウド／オンプレミスのデータをコピーし、パイプライン上でデータフロー・Databricks・ストアドプロシージャなどのアクティビティをスケジュールやイベントのトリガーで実行する。セルフホステッド統合ランタイムでオンプレミスにも接続できる。Microsoft Fabric にも Data Factory 機能がある。従量課金。
+  ja: Azureのマネージドなデータ統合（ETL/ELT）・オーケストレーションサービス。多数のコネクタでクラウド／オンプレミスのデータをコピーし、パイプライン上でデータフロー・Databricks等のアクティビティをスケジュールやイベントで実行する。セルフホステッド統合ランタイムでオンプレミスにも接続可。従量課金。
   en: Hybrid data integration service that simplifies ETL at scale.
 links:
   website: https://azure.microsoft.com/products/data-factory

@@ -14,7 +14,7 @@ tags:
   - framework
   - library
 summary:
-  ja: 「エージェントのスケーリング則の探索」を掲げるCAMEL-AIコミュニティのマルチエージェントフレームワーク（NeurIPS 2023のロールプレイ型エージェント論文が起点）。ChatAgent、役割分担型のRolePlaying・Workforce、豊富なツールキット・MCP連携、合成データ生成・環境・ベンチマーク機能を持ち、研究用途やOWL（汎用タスク自動化）などの派生プロジェクトの基盤として使われる。Apache-2.0。
+  ja: CAMEL-AIコミュニティのマルチエージェントフレームワーク（NeurIPS 2023のロールプレイ型エージェント論文が起点）。ChatAgent、役割分担型のRolePlaying・Workforce、豊富なツールキット・MCP連携、合成データ生成機能を持ち、研究用途やOWLなどの派生プロジェクトの基盤になっている。Apache-2.0。
   en: "CAMEL: The first and the best multi-agent framework. Finding the Scaling Law of Agents."
 links:
   website: https://www.camel-ai.org/

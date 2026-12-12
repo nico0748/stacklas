@@ -18,6 +18,7 @@ links:
   docs: https://docs.codacy.com/
 sources:
   github: codacy/codacy-cli-v2
+  versionFrom: none
 platforms:
   - web
   - linux

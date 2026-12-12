@@ -13,7 +13,7 @@ tags:
   - oss
   - library
 summary:
-  ja: 見た目を持たない「ヘッドレス」なテーブル／データグリッドのロジックライブラリ（旧React Table）。ソート・フィルター・ページング・選択・グループ化などの状態と計算だけを提供し、マークアップとスタイルは自分で書く。React・Vue・Solid・Svelte・Angularなどに対応。v9から使う機能をtableFeaturesで宣言する方式になった。
+  ja: 見た目を持たない「ヘッドレス」なテーブル／データグリッドのロジックライブラリ（旧React Table）。ソート・フィルター・ページング等の状態だけを提供し、マークアップは自分で書く。React・Vue・Solid等に対応。v9からtableFeaturesで機能を宣言する方式。
   en: Headless UI for building powerful tables and datagrids.
 links:
   website: https://tanstack.com/table

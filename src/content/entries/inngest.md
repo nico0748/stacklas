@@ -19,6 +19,7 @@ links:
 sources:
   github: inngest/inngest
   npm: inngest
+  versionFrom: github
 platforms:
   - linux
   - macos

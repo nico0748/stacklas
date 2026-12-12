@@ -12,7 +12,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: WebサイトがLLM向けに要点とMarkdown版ドキュメントへのリンクをまとめるファイル形式の提案。サイトのルートに /llms.txt を置き、H1のサイト名、引用ブロックの概要、H2ごとのリンク一覧を書く。Answer.AIのJeremy Howardが2024年に提案したもので正式な標準ではないが、開発者向けドキュメントで広く採用されている（全文版 llms-full.txt を併置する例も多い）。Apache-2.0。
+  ja: WebサイトがLLM向けに要点とMarkdown版ドキュメントへのリンクをまとめるファイル形式の提案。ルートに /llms.txt を置き、H1のサイト名、引用ブロックの概要、H2ごとのリンク一覧を書く。Answer.AIのJeremy Howardが2024年に提案。正式な標準ではないが開発者向けドキュメントで広く採用されている。Apache-2.0。
   en: The /llms.txt file, helping language models use your website.
 links:
   website: https://llmstxt.org/

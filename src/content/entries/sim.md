@@ -14,7 +14,7 @@ tags:
   - freemium
   - gui
 summary:
-  ja: AI エージェントとワークフローを作って運用するワークスペース（旧 Sim Studio）。キャンバスでブロックをつなぐビジュアルビルダーやチャットで、主要な LLM と 280 以上の連携（Slack・Notion・HubSpot・各種 DB など）を組み合わせ、API・スケジュール・Webhook で実行できる。ナレッジベースやテーブルも内蔵。クラウド版のほかセルフホストでき、Apache-2.0。
+  ja: AIエージェントとワークフローを作って運用するワークスペース（旧 Sim Studio）。キャンバスでブロックをつなぐビジュアルビルダーで、主要LLMと280以上の連携（Slack・Notion・HubSpot・各種DB等）を組み合わせ、API・スケジュール・Webhookで実行できる。クラウド版のほかセルフホスト可。Apache-2.0。
   en: A workspace to build, deploy and manage AI agents and workflows.
 links:
   website: https://sim.ai/

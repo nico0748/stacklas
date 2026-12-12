@@ -13,7 +13,7 @@ tags:
   - self-hosted
   - server
 summary:
-  ja: 自分のマシンでオープンモデルを動かす、OpenAI・Anthropic互換APIのセルフホスト型AIサーバー。テキスト・画像・音声の生成、音声認識、埋め込みを1つのAPIで提供し、llama.cpp・vLLM・transformers・whisperなど多数のバックエンドを入れ替えられる。Web UI、エージェント・MCP、分散・P2Pモードも備え、GPUなしでも動く。Go製、MITライセンス。
+  ja: 自分のマシンでオープンモデルを動かす、OpenAI・Anthropic互換APIのセルフホスト型AIサーバー。テキスト・画像・音声の生成、音声認識、埋め込みを1つのAPIで提供し、llama.cpp・vLLM・transformers・whisperなど多数のバックエンドを入れ替えられる。GPUなしでも動く。Go製、MIT。
   en: Run open models for chat, images, speech and video on your own machines, with OpenAI- and Anthropic-compatible APIs.
 links:
   website: https://localai.io/

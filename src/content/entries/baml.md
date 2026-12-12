@@ -15,7 +15,7 @@ tags:
   - cli
   - library
 summary:
-  ja: Boundary製の、LLM関数を型付きで定義するDSLとツールチェーン。.bamlファイルにクラスとプロンプト付き関数を書き、baml-cli generate でPython・TypeScript・Go・Rubyなどの型付きクライアントを生成する。崩れたJSONも型に合わせて直すパーサ、テスト、エディタ拡張のプレイグラウンドを備える。v1系で単体実行できる言語へ拡張中（従来版は「BAML v0」として継続）。Apache-2.0。
+  ja: Boundary製の、LLM関数を型付きで定義するDSLとツールチェーン。.bamlファイルにクラスとプロンプト付き関数を書き、baml-cli generate でPython・TypeScript・Go・Rubyなどの型付きクライアントを生成する。崩れたJSONを型に合わせて直すパーサ、テスト、エディタ拡張を備える。Apache-2.0。
   en: The programming language for agents.
 links:
   website: https://www.boundaryml.com/

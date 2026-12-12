@@ -13,7 +13,7 @@ tags:
   - oss
   - spec
 summary:
-  ja: 異なるフレームワーク・ベンダーのAIエージェント同士が、内部を公開せずに連携するためのオープンプロトコル。Googleが2025年に発表してLinux Foundationに寄贈し、v1.0は2026年3月、同年8月からAgentic AI Foundation（AAIF）のプロジェクト。Agent Cardによる能力の発見、JSON-RPC over HTTP、ストリーミング・プッシュ通知、長時間タスクを扱い、ツール接続のMCPとは補完関係。Apache-2.0。
+  ja: 異なるフレームワーク・ベンダーのAIエージェント同士が、内部を公開せずに連携するためのオープンプロトコル。Googleが2025年に発表しLinux Foundationへ寄贈、v1.0は2026年3月、同年8月からAAIFのプロジェクト。Agent Cardで能力を発見し、JSON-RPC over HTTPでやり取りする。MCPとは補完関係。Apache-2.0。
   en: An open protocol enabling communication and interoperability between opaque agentic applications.
 links:
   website: https://a2a-protocol.org/

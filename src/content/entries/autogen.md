@@ -13,7 +13,7 @@ tags:
   - oss
   - framework
 summary:
-  ja: Microsoft Research発のマルチエージェントフレームワーク。現在は保守終了（READMEでアーカイブを宣言し、バグ・セキュリティ修正も行わない。最終版は autogen-agentchat 0.7.5）。新規は後継のMicrosoft Agent Framework（Semantic Kernelと統合）を推奨。旧0.2系を引き継いだコミュニティフォークはAG2（pip install ag2、旧APIは ag2-classic）。
+  ja: Microsoft Research発のマルチエージェントフレームワーク。現在は保守終了（READMEでアーカイブを宣言し、バグ・セキュリティ修正も行わない。最終版は autogen-agentchat 0.7.5）。新規は後継のMicrosoft Agent Frameworkを推奨。旧0.2系を引き継いだコミュニティフォークは AG2。
   en: A framework for building multi-agent AI applications (archived; successor is Microsoft Agent Framework).
 links:
   website: https://microsoft.github.io/autogen/

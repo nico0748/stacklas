@@ -11,7 +11,7 @@ tags:
   - oss
   - library
 summary:
-  ja: Radix UI・Material UI・Floating UIの作者陣が作る、スタイルを持たないReactコンポーネントライブラリ。アクセシビリティと操作性を担い、見た目はTailwind・CSS Modules・素のCSSなど自由に付けられる。2025年12月にv1.0となり、shadcn/uiの土台としても選べる（2026年7月から新規の既定）。
+  ja: Radix UI・Material UI・Floating UIの作者陣が作る、スタイルなしのReactコンポーネントライブラリ。アクセシビリティと操作性を担い、見た目はTailwindや素のCSSで自由に付けられる。2025年12月にv1.0。shadcn/uiの新規既定の土台（2026年7月〜）。
   en: Unstyled UI components for building accessible web apps and design systems.
 links:
   website: https://base-ui.com/

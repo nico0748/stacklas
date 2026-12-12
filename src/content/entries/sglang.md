@@ -13,7 +13,7 @@ tags:
   - server
   - library
 summary:
-  ja: LLM・VLM・拡散モデル向けの高速な推論・サービングフレームワーク。RadixAttentionによるプレフィックスキャッシュ、連続バッチ、投機的デコード、構造化出力、各種並列化、Prefill-Decode分離を備え、OpenAI互換APIを提供する。NVIDIA・AMD・TPUなど幅広いハードウェアに対応し、vLLMと並ぶ定番。LMSYS発、Apache-2.0。
+  ja: LLM・VLM・拡散モデル向けの高速な推論・サービングフレームワーク。RadixAttentionによるプレフィックスキャッシュ、連続バッチ、投機的デコード、構造化出力、Prefill-Decode分離を備え、OpenAI互換APIを提供する。NVIDIA・AMD・TPUなど幅広いハードに対応し、vLLMと並ぶ定番。LMSYS発、Apache-2.0。
   en: SGLang is a fast serving framework for large language models and vision language models.
 links:
   website: https://www.sglang.io/

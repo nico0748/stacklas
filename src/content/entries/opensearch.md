@@ -13,7 +13,7 @@ tags:
   - server
 icon: si:opensearch
 summary:
-  ja: Elasticsearch 7.10 からフォークした Apache-2.0 の検索・分析エンジンと、Kibana 由来の可視化ツール OpenSearch Dashboards。ログ分析・全文検索・ベクトル検索に使われ、Query DSL のほか PPL／SQL でも問い合わせられる。AWS 主導で始まり、2024 年に Linux Foundation 傘下の OpenSearch Software Foundation へ移管。マネージド版に Amazon OpenSearch Service がある。
+  ja: Elasticsearch 7.10 からフォークした Apache-2.0 の検索・分析エンジンと可視化ツール OpenSearch Dashboards。ログ分析・全文検索・ベクトル検索に使え、PPL／SQL でも問い合わせられる。2024 年に Linux Foundation 傘下の財団へ移管。マネージド版は Amazon OpenSearch Service。
   en: Open source distributed and RESTful search and analytics engine.
 links:
   website: https://opensearch.org/

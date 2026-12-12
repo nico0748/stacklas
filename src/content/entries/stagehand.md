@@ -12,7 +12,7 @@ tags:
   - oss
   - library
 summary:
-  ja: Browserbase製のブラウザエージェント用SDK（TypeScript・Python）。通常のブラウザ自動化コードの中で act()（自然言語で操作）・extract()（Zod/Pydanticスキーマで構造化抽出）・observe()（実際のセレクタを返す）をLLMに任せられ、サイトの変更に強いスクリプトを書ける。ローカルのChromeでもBrowserbaseのクラウドブラウザでも動く。MITライセンス。
+  ja: Browserbase製のブラウザエージェント用SDK（TypeScript・Python）。通常のブラウザ自動化コードの中で act()（自然言語で操作）・extract()（スキーマで構造化抽出）・observe()（セレクタを返す）をLLMに任せられ、サイト変更に強い。ローカルChromeでもBrowserbaseのクラウドブラウザでも動く。MIT。
   en: The SDK for browser agents.
 links:
   website: https://stagehand.dev/

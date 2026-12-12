@@ -19,6 +19,7 @@ links:
 sources:
   github: hatchet-dev/hatchet
   pypi: hatchet-sdk
+  versionFrom: github
 platforms:
   - linux
   - macos

@@ -13,7 +13,7 @@ tags:
   - server
 icon: si:huggingface
 summary:
-  ja: Hugging Face製のLLM推論サーバー。テンソル並列、連続バッチ、量子化、ストリーミング、OpenAI互換APIを備え、Inference EndpointsやHuggingChatの基盤として広く使われてきた。現在はメンテナンスモードで、Hugging Face自身が新規利用にはvLLM・SGLang、ローカルではllama.cpp・MLXを推奨している。Apache-2.0。
+  ja: Hugging Face製のLLM推論サーバー。テンソル並列、連続バッチ、量子化、ストリーミング、OpenAI互換APIを備え、Inference EndpointsやHuggingChatの基盤だった。現在はメンテナンスモードで、HF自身が新規利用にはvLLM・SGLang、ローカルにはllama.cpp・MLXを推奨している。Apache-2.0。
   en: Large Language Model Text Generation Inference.
 links:
   website: https://huggingface.co/docs/text-generation-inference

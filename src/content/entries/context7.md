@@ -15,7 +15,7 @@ tags:
   - cli
 icon: si:upstash
 summary:
-  ja: Upstash製の、ライブラリの最新・バージョン別ドキュメントとコード例をコーディングエージェントに渡すサービス。MCPサーバー（resolve-library-id・query-docs）か、スキル＋ctx7 CLIで使い、プロンプトに「use context7」と書くかライブラリIDを指定する。APIキーなしでも使え、無料キーでレート制限が緩和される。MCPサーバー・CLIはMITだが、バックエンドは非公開。
+  ja: Upstash製の、ライブラリの最新・バージョン別ドキュメントとコード例をコーディングエージェントに渡すサービス。MCPサーバー（resolve-library-id・query-docs）か、スキル＋ctx7 CLIで使い、プロンプトに「use context7」と書く。APIキーなしでも使え、無料キーで制限が緩和される。MCPサーバー・CLIはMIT、バックエンドは非公開。
   en: Up-to-date docs for AI agents.
 links:
   website: https://context7.com/

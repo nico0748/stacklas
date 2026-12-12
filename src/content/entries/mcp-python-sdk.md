@@ -14,7 +14,7 @@ tags:
   - cli
 icon: si:modelcontextprotocol
 summary:
-  ja: Model Context Protocol公式のPython実装。型ヒントとdocstringからスキーマを生成してツール・リソース・プロンプトを公開するMCPサーバーと、MCPクライアントの両方を作れ、stdio・Streamable HTTP・SSEに対応する。v2で高水準APIが MCPServer に改名（v1のFastMCPクラスの後継で、別プロジェクトのFastMCP 2.x以降とは別物）。MITライセンス。
+  ja: Model Context Protocol公式のPython実装。型ヒントとdocstringからスキーマを生成してツール・リソース・プロンプトを公開するMCPサーバーと、クライアントの両方を作れ、stdio・Streamable HTTP・SSEに対応。v2で高水準APIが MCPServer に改名（別プロジェクトのFastMCP 2.x以降とは別物）。MIT。
   en: Python implementation of the Model Context Protocol (MCP).
 links:
   website: https://py.sdk.modelcontextprotocol.io/

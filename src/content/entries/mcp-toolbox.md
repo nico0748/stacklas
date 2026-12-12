@@ -15,7 +15,7 @@ tags:
   - server
 icon: si:googlecloud
 summary:
-  ja: Google製の、AIエージェント・IDEをデータベースにつなぐオープンソースMCPサーバー。--prebuilt=postgres のように指定すると汎用ツールが使え、tools.yaml に定義したSQLだけを公開する安全なカスタムツールも作れる。AlloyDB・BigQuery・Cloud SQL・Spanner、PostgreSQL・MySQL・MongoDB・Snowflakeなど多数に対応。旧名 Gen AI Toolbox for Databases（リポジトリ genai-toolbox から改名）。Go製、Apache-2.0。
+  ja: Google製の、AIエージェント・IDEをデータベースにつなぐMCPサーバー。--prebuilt で汎用ツールを使え、tools.yaml に定義したSQLだけを公開するカスタムツールも作れる。AlloyDB・BigQuery・Cloud SQL・PostgreSQL・MySQLなど多数対応。旧名 Gen AI Toolbox for Databases。Go製、Apache-2.0。
   en: MCP Toolbox for Databases is an open source MCP server for databases.
 links:
   website: https://mcp-toolbox.dev/

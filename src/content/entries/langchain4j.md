@@ -12,7 +12,7 @@ tags:
   - oss
   - library
 summary:
-  ja: Java向けのLLMアプリ・エージェント開発ライブラリ。インターフェース宣言だけで実装される AI Services、@Tool によるツール呼び出し、RAG、MCP、エージェント、構造化出力、チャットメモリを備え、20以上のLLMと40以上の埋め込みストアを共通APIで扱う。Quarkus・Spring Boot・Helidon・Micronautなどと統合できる。名前はLangChain由来だが独立したプロジェクト。Apache-2.0。
+  ja: Java向けのLLMアプリ・エージェント開発ライブラリ。インターフェース宣言だけで実装される AI Services、@Tool によるツール呼び出し、RAG、MCP、構造化出力、チャットメモリを備え、多数のLLM・埋め込みストアを共通APIで扱う。Quarkus・Spring Boot等と統合できる。LangChainとは独立したプロジェクト。Apache-2.0。
   en: An open-source Java library for building applications and agents powered by large language models.
 links:
   website: https://docs.langchain4j.dev/

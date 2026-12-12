@@ -13,7 +13,7 @@ tags:
   - oss
   - library
 summary:
-  ja: AWSが公開しているモデル駆動型のAIエージェントSDK（Python・TypeScript、Rustはプレビュー）。ツール・MCP・マルチエージェント・メモリ・ガードレール・トレーシング・評価を備え、Amazon Bedrock（既定）のほかAnthropic・OpenAI・Gemini・Ollamaなども使える。リポジトリは sdk-python から harness-sdk（モノレポ）へ改名。Apache-2.0。
+  ja: AWSが公開しているモデル駆動型のAIエージェントSDK（Python・TypeScript、Rustはプレビュー）。ツール・MCP・マルチエージェント・メモリ・ガードレール・トレーシングを備え、Amazon Bedrock（既定）のほかAnthropic・OpenAI・Gemini・Ollamaも使える。リポジトリは sdk-python から harness-sdk に改名。Apache-2.0。
   en: A model-driven approach to building AI agents in just a few lines of code.
 links:
   website: https://strandsagents.com/

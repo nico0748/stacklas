@@ -15,7 +15,7 @@ tags:
   - gui
 icon: si:coze
 summary:
-  ja: ByteDance の AI エージェント開発プラットフォーム。プロンプト・ナレッジベース・プラグイン・ワークフローを GUI で組み合わせてエージェントやアプリを作り、API・SDK・各種チャネルに公開できる。クラウド版（coze.com、中国向けは扣子）に加え、2025年にコア部分が Coze Studio として Apache-2.0 でオープンソース化され、Docker でセルフホストできる。
+  ja: ByteDanceのAIエージェント開発プラットフォーム。プロンプト・ナレッジベース・プラグイン・ワークフローをGUIで組み合わせてエージェントを作り、API・SDK・各種チャネルに公開できる。クラウド版（coze.com、中国向けは扣子）に加え、2025年にコアが Coze Studio としてApache-2.0で公開され、Dockerでセルフホストできる。
   en: AI agent development platform with all-in-one visual tools.
 links:
   website: https://www.coze.com/
