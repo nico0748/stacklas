@@ -1,0 +1,22 @@
+examples:
+  - id: rag-hayhooks
+    title: インデックス作成と RAG 検索を Hayhooks で公開
+    summary: インデックス用パイプラインで文書を分割・埋め込みして Qdrant に書き込み、検索用パイプライン（埋め込み→検索→プロンプト→LLM）を Hayhooks で REST API として公開する。
+    nodes:
+      - { id: docs, kind: files, label: PDF / HTML }
+      - { id: index, ref: haystack, label: インデックス Pipeline, note: 分割・埋め込み }
+      - { id: qdrant, ref: qdrant }
+      - { id: client, kind: browser, label: クライアント }
+      - { id: hayhooks, kind: api, label: Hayhooks, note: REST / MCP }
+      - { id: query, ref: haystack, label: 検索 Pipeline, note: Retriever → LLM }
+      - { id: llm, kind: llm, label: LLM API }
+    edges:
+      - docs -> index
+      - { index -> qdrant: 書き込み }
+      - { client -> hayhooks: HTTP }
+      - hayhooks -> query
+      - { query -> qdrant: 検索 }
+      - query <-> llm
+    points:
+      - インデックス時と検索時で同じ埋め込みモデルを使う
+      - パイプラインは YAML にシリアライズでき、Hayhooks はそれを読み込んでエンドポイントにする

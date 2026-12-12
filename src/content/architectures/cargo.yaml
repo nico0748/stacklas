@@ -1,0 +1,45 @@
+# Cargo の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rust-build-ci
+    title: Cargo による Rust プロジェクトのビルドと CI
+    summary: Cargo.toml の依存を crates.io から解決して Cargo.lock に固定し、rustc でビルドする。CI でも fmt・clippy・test を同じ cargo コマンドで回す。
+    nodes:
+      - { id: toml, kind: config, label: Cargo.toml, note: 依存と features }
+      - { id: rustup, ref: rustup, note: ツールチェイン }
+      - { id: cargo, ref: cargo, note: build / test }
+      - { id: registry, kind: registry, label: crates.io, note: クレート配布 }
+      - { id: lock, kind: file, label: Cargo.lock, note: 版を固定 }
+      - { id: rustc, ref: rust, note: rustc }
+      - { id: target, kind: artifact, label: target/release, note: バイナリ }
+      - { id: ci, ref: github-actions, note: fmt / clippy }
+    edges:
+      - { toml -> cargo: 読込 }
+      - { rustup -> cargo: 版を選択 }
+      - { cargo <-> registry: ダウンロード }
+      - { cargo -> lock: 解決結果 }
+      - { cargo -> rustc: コンパイル }
+      - rustc -> target
+      - { ci --> cargo: 'cargo test' }
+    points:
+      - 'アプリは Cargo.lock をコミットする（ライブラリでも現在は推奨）'
+      - 'CI は ~/.cargo/registry と target/ をキャッシュするとビルド時間が大きく縮む'
+      - 'rust-toolchain.toml を置くと rustup が版を自動で合わせる'
+  - id: crate-publish
+    title: CLI ツールを crates.io で公開して cargo install で配る
+    summary: 作者が cargo publish でクレートを crates.io に上げ、利用者は cargo install でソースから自分の環境向けにビルドして ~/.cargo/bin に入れる。
+    nodes:
+      - { id: dev, kind: developer, label: 作者 }
+      - { id: cargo-pub, ref: cargo, note: cargo publish }
+      - { id: registry, kind: registry, label: crates.io, note: API トークン }
+      - { id: cargo-ins, ref: cargo, note: cargo install, group: user }
+      - { id: bin, kind: terminal, label: ~/.cargo/bin, note: PATH に追加, group: user }
+    groups:
+      - { id: user, label: 利用者の PC }
+    edges:
+      - dev -> cargo-pub
+      - { cargo-pub -> registry: .crate }
+      - { registry -> cargo-ins: ソース }
+      - { cargo-ins -> bin: ビルド }
+    points:
+      - '公開した版は削除できず yank（新規解決から外す）しかできない'
+      - 'cargo install は手元でコンパイルするため時間がかかる。cargo-binstall なら配布済みバイナリを使える'

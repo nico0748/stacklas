@@ -1,0 +1,40 @@
+examples:
+  - id: local-stdio
+    title: 社内データを読む MCP サーバーをローカルで動かす
+    summary: デコレータで定義したツールを stdio で公開し、Claude Code などのクライアントから呼ばせる。開発中は MCP Inspector でツールを個別に試す。
+    nodes:
+      - { id: client, kind: agent, label: Claude Code 等, group: pc }
+      - { id: server, ref: fastmcp, note: "@mcp.tool", group: pc }
+      - { id: inspector, ref: mcp-inspector, note: 開発時の検証, group: pc }
+      - { id: db, ref: postgresql, note: 社内 DB }
+      - { id: api, kind: api, label: 社内 API }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { client -> server: stdio }
+      - inspector --> server
+      - { server -> db: SQL }
+      - { server -> api: HTTP }
+    points:
+      - "`fastmcp install claude-code server.py` のように CLI からクライアントへ登録できる"
+      - 型ヒントと docstring がそのままツールのスキーマ・説明になるので丁寧に書く
+  - id: remote-http
+    title: 既存 API を認証付きリモート MCP サーバーにする
+    summary: 既存の FastAPI アプリや OpenAPI 定義から FastMCP サーバーを生成し、Streamable HTTP と OAuth で社外のクライアントにも公開する。
+    nodes:
+      - { id: clients, kind: agent, label: MCP クライアント, note: Claude / Cursor }
+      - { id: idp, kind: auth, label: IdP, note: OAuth 2.1 }
+      - { id: server, ref: fastmcp, note: from_fastapi, group: cloud }
+      - { id: app, ref: fastapi, note: 既存 API, group: cloud }
+      - { id: db, ref: postgresql, group: cloud }
+    groups:
+      - { id: cloud, label: クラウド }
+    edges:
+      - { clients -> server: HTTP }
+      - clients --> idp
+      - server --> idp
+      - { server -> app: ASGI }
+      - app -> db
+    points:
+      - API を丸ごと変換するとツールが多すぎて LLM が迷う。公開するルートを絞る
+      - 書き込み系のツールは認可スコープで分け、読み取り専用から始める

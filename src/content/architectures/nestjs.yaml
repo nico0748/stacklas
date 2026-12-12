@@ -1,0 +1,46 @@
+examples:
+  - id: modular-api
+    title: NestJS のモジュラー API サーバー
+    summary: Guard で認証、Pipe で DTO を検証してから Controller・Service に渡し、Prisma で PostgreSQL を操作する。時間のかかる処理は BullMQ でワーカーに回す。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: SPA / モバイル }
+      - { id: nest, ref: nestjs, note: Guard / Pipe, group: app }
+      - { id: fastify, ref: fastify, note: HTTP アダプタ, group: app }
+      - { id: prisma, ref: prisma, note: ORM, group: app }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: BullMQ }
+      - { id: worker, kind: worker, label: ワーカー, note: Nest Processor }
+    groups:
+      - { id: app, label: API コンテナ }
+    edges:
+      - { client -> fastify: HTTPS }
+      - fastify -> nest
+      - nest -> prisma
+      - { prisma -> db: SQL }
+      - { nest -> redis: ジョブ }
+      - redis -> worker
+    points:
+      - 既定の HTTP 層は Express。性能が要るなら Fastify アダプタに切り替える
+      - ValidationPipe を whitelist 付きでグローバル登録し、DTO に無い項目を落とす
+  - id: microservices
+    title: NestJS のマイクロサービス構成
+    summary: HTTP を受ける API Gateway 役の Nest アプリが、トランスポート層（Kafka など）経由でメッセージパターンを各サービスに送る。各サービスも同じ Nest の作法で書ける。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: gw, ref: nestjs, label: API Gateway, note: ClientProxy }
+      - { id: kafka, label: Apache Kafka, icon: si:apachekafka, note: トランスポート }
+      - { id: order, ref: nestjs, label: 注文サービス, group: svc }
+      - { id: stock, ref: nestjs, label: 在庫サービス, group: svc }
+      - { id: db, ref: postgresql, group: svc }
+    groups:
+      - { id: svc, label: バックエンドサービス }
+    edges:
+      - { client -> gw: HTTPS }
+      - { gw -> kafka: send / emit }
+      - kafka -> order
+      - kafka -> stock
+      - order -> db
+    points:
+      - send は応答を待つ要求、emit は投げっぱなしのイベント。用途で使い分ける
+      - トランスポートは Redis・NATS・RabbitMQ・gRPC などに差し替えられる

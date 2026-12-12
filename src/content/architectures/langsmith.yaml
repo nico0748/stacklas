@@ -1,0 +1,41 @@
+examples:
+  - id: agent-tracing
+    title: LangGraph エージェントのトレースとオンライン評価
+    summary: 環境変数 LANGSMITH_TRACING=true を設定するだけで、LangGraph の各ノード・LLM 呼び出し・ツール実行がトレースとして LangSmith に送られる。本番トレースにオンライン評価やアノテーションを付ける。
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: api, ref: fastapi, note: API サーバー }
+      - { id: graph, ref: langgraph, note: エージェント }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: vdb, ref: qdrant, note: 検索ツール }
+      - { id: ls, ref: langsmith, note: トレース・評価 }
+      - { id: dev, kind: developer, label: 開発者 }
+    edges:
+      - { user -> api: 質問 }
+      - api -> graph
+      - { graph -> llm: プロンプト }
+      - { graph -> vdb: ツール }
+      - { graph --> ls: トレース }
+      - { dev -> ls: 注釈・評価 }
+    points:
+      - トレースはバックグラウンド送信。サーバーレスでは終了前に送信完了を待つ設定が要る
+      - 個人情報を含む入出力はマスキング（hide_inputs など）を設定してから送る
+  - id: ci-eval
+    title: pytest 連携による CI 評価
+    summary: LangSmith の pytest プラグインでテストケースを実行し、結果をデータセットに紐づいた実験として記録する。PR ごとにスコアを前回と比較する。
+    nodes:
+      - { id: gha, ref: github-actions, note: PR ごと, group: ci }
+      - { id: pytest, ref: pytest, note: LangSmith 連携, group: ci }
+      - { id: chain, ref: langchain, note: 評価対象, group: ci }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: ls, ref: langsmith, note: データセット・実験 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - gha -> pytest
+      - pytest -> chain
+      - chain -> llm
+      - { pytest --> ls: 実験結果 }
+    points:
+      - 文字列一致で測れない出力は LLM-as-a-judge の評価器でスコアにする
+      - LLM 呼び出しのコストがかかるので、CI ではケースを絞るかキャッシュを使う

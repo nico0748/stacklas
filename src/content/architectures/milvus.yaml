@@ -1,0 +1,26 @@
+examples:
+  - id: k8s-distributed
+    title: Kubernetes 上の分散構成
+    summary: Proxy が SDK のリクエストを受け、書き込みはログ（WAL）経由でデータノードがセグメント化してオブジェクトストレージへ、検索はクエリノードがセグメントをロードして実行する。メタデータは etcd に置く。
+    direction: down
+    nodes:
+      - { id: app, kind: service, label: アプリ, note: pymilvus }
+      - { id: proxy, ref: milvus, label: Proxy, note: ":19530", group: k8s }
+      - { id: query, ref: milvus, label: Query Node, note: 検索, group: k8s }
+      - { id: data, ref: milvus, label: Data Node, note: セグメント化, group: k8s }
+      - { id: etcd, label: etcd, icon: si:etcd, note: メタデータ, group: k8s }
+      - { id: wal, kind: queue, label: WAL, note: Pulsar / Kafka 等, group: k8s }
+      - { id: minio, label: MinIO / S3, icon: si:minio, note: セグメント・索引 }
+    groups:
+      - { id: k8s, label: Kubernetes }
+    edges:
+      - { app -> proxy: gRPC }
+      - { proxy -> wal: 書き込み }
+      - wal -> data
+      - data -> minio
+      - { proxy -> query: 検索 }
+      - minio --> query
+      - proxy --> etcd
+    points:
+      - Helm チャートや Milvus Operator で入れる。依存（etcd・オブジェクトストレージ・WAL）の運用も必要
+      - 小規模なら Milvus Lite や Standalone で十分。同じ pymilvus コードのまま移行できる

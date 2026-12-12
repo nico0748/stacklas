@@ -1,0 +1,25 @@
+examples:
+  - id: nextjs-saas
+    title: Next.js 上の Chakra UI v3
+    summary: テーマを createSystem で定義し、CLI で生成した Provider スニペットでアプリを包む。コンポーネントは Emotion で動くため Client Components として描画される。
+    direction: down
+    nodes:
+      - { id: theme, kind: config, label: theme.ts, note: createSystem }
+      - { id: cli, kind: terminal, label: Chakra CLI, note: typegen / snippet }
+      - { id: provider, kind: code, label: components/ui, note: Provider 等, group: app }
+      - { id: chakra, ref: chakra-ui, group: app }
+      - { id: next, ref: nextjs, note: App Router, group: app }
+      - { id: user, kind: browser, label: ブラウザ }
+    groups:
+      - { id: app, label: Next.js アプリ }
+    edges:
+      - { theme -> chakra: system }
+      - { theme --> cli: 型生成 }
+      - { cli -> provider: 生成 }
+      - provider -> chakra
+      - next -> provider
+      - { next -> user: HTML / CSS }
+    points:
+      - Chakra のコンポーネントは 'use client' の内側で使う（Server Components 直下では不可）
+      - カスタムトークンを足したら chakra typegen を再実行して型補完を効かせる
+      - v2 からの移行は API が大きく変わるので、段階的な置き換えを計画する

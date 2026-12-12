@@ -1,0 +1,26 @@
+examples:
+  - id: k8s-rest-api
+    title: Kubernetes 上の REST API サービス
+    summary: Spring Boot の実行可能 JAR をコンテナにして Kubernetes で動かす。Spring Security で IdP 発行の JWT を検証し、Spring Data JPA で PostgreSQL を読み書きする。メトリクスは Actuator から Prometheus が収集する。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: idp, label: Keycloak, icon: si:keycloak, note: IdP }
+      - { id: lb, kind: loadbalancer, label: Ingress, group: k8s }
+      - { id: app, ref: spring-boot, note: Web + JPA, group: k8s }
+      - { id: db, ref: postgresql }
+      - { id: prom, ref: prometheus, note: Actuator 収集, group: k8s }
+      - { id: grafana, ref: grafana, note: 可視化 }
+    groups:
+      - { id: k8s, label: Kubernetes }
+    edges:
+      - { client -> idp: OIDC }
+      - { client -> lb: JWT }
+      - lb -> app
+      - { app -> db: JDBC }
+      - { idp --> app: 公開鍵 }
+      - { prom -> app: scrape }
+      - prom -> grafana
+    points:
+      - Actuator の liveness / readiness を Kubernetes のプローブに使える
+      - スキーマ変更は Flyway などのマイグレーションで管理し、ddl-auto は本番で使わない

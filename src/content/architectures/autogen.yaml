@@ -1,0 +1,27 @@
+examples:
+  - id: selector-group-chat
+    title: AgentChat のチームでコード生成と実行
+    summary: SelectorGroupChat が LLM に次の発言者を選ばせ、計画役・コード作成役・実行役のエージェントが会話を回す。生成コードは Docker 内の実行環境で動かす。
+    nodes:
+      - { id: user, kind: user, label: 依頼者 }
+      - { id: team, ref: autogen, note: SelectorGroupChat }
+      - { id: planner, kind: agent, label: 計画エージェント, group: members }
+      - { id: coder, kind: agent, label: コード作成, group: members }
+      - { id: exec, kind: agent, label: 実行エージェント, group: members }
+      - { id: llm, kind: llm, label: LLM API, note: OpenAI 互換 }
+      - { id: sandbox, ref: docker, note: コード実行 }
+    groups:
+      - { id: members, label: チーム }
+    edges:
+      - { user -> team: タスク }
+      - team -> planner
+      - team -> coder
+      - team -> exec
+      - { team <-> llm: 話者選択 }
+      - planner --> llm
+      - coder --> llm
+      - { exec -> sandbox: コード }
+    points:
+      - AutoGen は保守終了。新規は Microsoft Agent Framework か、0.2 系の流れを汲む AG2 を選ぶ
+      - 終了条件（最大ターン数・終了ワード）を必ず設定しないと会話が延々と続く
+      - 生成コードはローカルで直接実行せず Docker の実行環境に閉じ込める

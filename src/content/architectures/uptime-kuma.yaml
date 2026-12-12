@@ -1,0 +1,27 @@
+examples:
+  - id: external-uptime
+    title: 小規模サービスの外形監視とステータスページ
+    summary: 監視対象とは別の VPS で Uptime Kuma を動かし、Web・API・DB ポート・DNS を定期チェックする。障害時は Discord に通知し、利用者向けのステータスページも公開する。
+    nodes:
+      - { id: kuma, ref: uptime-kuma, note: Docker, group: vps }
+      - { id: web, kind: server, label: Web サイト, group: prod }
+      - { id: api, kind: api, label: API, group: prod }
+      - { id: db, ref: postgresql, note: TCP ポート, group: prod }
+      - { id: cron, kind: scheduler, label: バッチ, group: prod }
+      - { id: dns, kind: dns, label: DNS }
+      - { id: discord, label: Discord, icon: si:discord, note: 通知 }
+      - { id: users, kind: users, label: 利用者 }
+    groups:
+      - { id: vps, label: 監視用 VPS }
+      - { id: prod, label: 本番環境 }
+    edges:
+      - { kuma -> web: HTTP(S) }
+      - { kuma -> api: キーワード }
+      - { kuma -> db: TCP }
+      - { kuma -> dns: DNS }
+      - { cron --> kuma: Push }
+      - { kuma -> discord: 障害通知 }
+      - { users -> kuma: ステータス }
+    points:
+      - 監視サーバーを本番と同じ場所に置くと、まとめて落ちたときに通知が来ない
+      - バッチのように外から叩けないものは Push 監視（一定時間ハートビートが無ければ障害）を使う

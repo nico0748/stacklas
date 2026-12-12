@@ -1,0 +1,28 @@
+# Nox の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: multi-python-sessions
+    title: noxfile.py で複数 Python 版のテストと Lint を回す
+    summary: noxfile.py にセッションを関数で定義し、uv をバックエンドに Python 版ごとの隔離環境を作って pytest を実行する。CI もローカルも nox -s を呼ぶだけ。
+    direction: down
+    nodes:
+      - { id: cfg, kind: code, label: noxfile.py, note: セッション定義 }
+      - { id: ci, ref: github-actions, note: 'nox -s tests' }
+      - { id: nox, ref: nox, note: セッション実行 }
+      - { id: uv, ref: uv, note: venv バックエンド }
+      - { id: py312, kind: container, label: tests-3.12, note: 隔離環境 }
+      - { id: py313, kind: container, label: tests-3.13, note: 隔離環境 }
+      - { id: lint, ref: ruff, note: lint セッション }
+      - { id: pytest, ref: pytest, note: テスト }
+    edges:
+      - { cfg -> nox: 読込 }
+      - ci -> nox
+      - { nox -> uv: 環境作成 }
+      - uv -> py312
+      - uv -> py313
+      - nox -> lint
+      - py312 -> pytest
+      - py313 -> pytest
+    points:
+      - 'セッションはデフォルトで毎回作り直す。`nox -R` で環境を再利用して速く回せる'
+      - '`--` 以降は session.posargs に入り、pytest の引数をそのまま渡せる'
+      - 'tox と違い設定が Python コードなので、条件分岐やパラメータ化が素直に書ける'

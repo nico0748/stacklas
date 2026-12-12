@@ -1,0 +1,25 @@
+# fnox の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: mixed-providers
+    title: 暗号化した値とクラウドのストアをまとめて注入
+    summary: fnox.toml に各シークレットの取得元を書き、age で暗号化した値はローカル鍵で復号、共有の値は 1Password や AWS Secrets Manager から取って、まとめて環境変数としてアプリに渡す。
+    nodes:
+      - { id: mise, ref: mise, note: fnox を導入, group: pc }
+      - { id: toml, kind: file, label: fnox.toml, note: 暗号文と参照, group: pc }
+      - { id: age, kind: secret, label: age 秘密鍵, note: 非コミット, group: pc }
+      - { id: fnox, ref: fnox, note: fnox exec, group: pc }
+      - { id: app, kind: code, label: アプリ, group: pc }
+      - { id: op, ref: 1password-cli, note: 共有の値 }
+      - { id: asm, ref: aws-secrets-manager, note: 本番プロファイル }
+    groups:
+      - { id: pc, label: 開発者 PC / CI }
+    edges:
+      - mise --> fnox
+      - { toml -> fnox: 定義 }
+      - { age -> fnox: 復号 }
+      - { fnox <-> op: 取得 }
+      - { fnox --> asm: 取得 }
+      - { fnox -> app: 環境変数 }
+    points:
+      - fnox.toml には暗号文か参照しか入らないのでそのままコミットできる
+      - プロファイルで「開発は age、本番はクラウドのストア」のように取得元を切り替えられる

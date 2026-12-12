@@ -1,0 +1,28 @@
+examples:
+  - id: rag-tracing-eval
+    direction: down
+    title: RAG アプリのトレースと評価
+    summary: LlamaIndex 製の RAG API を OpenInference で自動計装し、OTLP でセルフホストの Phoenix に送る。溜まったトレースをノートブックから取り出して LLM-as-a-judge で評価する。
+    nodes:
+      - { id: user, kind: browser, label: ユーザー }
+      - { id: api, ref: fastapi, note: RAG API }
+      - { id: li, ref: llamaindex, note: OpenInference 計装 }
+      - { id: vdb, ref: qdrant, note: ベクトル検索 }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: phoenix, ref: arize-phoenix, note: トレース・評価, group: obs }
+      - { id: pg, ref: postgresql, note: 永続化, group: obs }
+      - { id: nb, ref: jupyterlab, note: 評価・実験 }
+    groups:
+      - { id: obs, label: 社内 Docker ホスト }
+    edges:
+      - { user -> api: 質問 }
+      - api -> li
+      - { li -> vdb: 検索 }
+      - { li -> llm: プロンプト }
+      - { li --> phoenix: OTLP }
+      - { phoenix -> pg: SQL }
+      - { phoenix <-> nb: スパン・評価 }
+    points:
+      - 開発中は `phoenix serve` やノートブック内起動で十分。本番では PostgreSQL を付けてデータを残す
+      - 評価結果はスパンに注釈として書き戻されるので、どの検索結果が悪かったかを UI で辿れる
+      - ELv2 なので社内利用は自由だが、Phoenix 自体をマネージドサービスとして提供はできない

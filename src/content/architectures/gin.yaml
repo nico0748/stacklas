@@ -1,0 +1,23 @@
+examples:
+  - id: k8s-rest-api
+    title: Kubernetes 上の Gin REST API
+    summary: Ingress から受けたリクエストをミドルウェア（ログ・復帰・認証）に通し、ハンドラで JSON をバインド・検証して PostgreSQL に読み書きする。
+    nodes:
+      - { id: client, kind: mobile, label: アプリ / SPA }
+      - { id: ingress, kind: gateway, label: Ingress, group: k8s }
+      - { id: gin, ref: gin, note: ミドルウェア, group: k8s }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: キャッシュ }
+      - { id: prom, ref: prometheus, note: メトリクス, group: k8s }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { client -> ingress: HTTPS }
+      - ingress -> gin
+      - { gin -> db: SQL }
+      - gin <-> redis
+      - { prom --> gin: /metrics }
+    points:
+      - gin.Default() は Logger と Recovery 付き。本番は構造化ログのミドルウェアに差し替えることが多い
+      - binding タグの検証は go-playground/validator。エラーは ShouldBind で受けて 400 を返す
+      - SIGTERM で http.Server.Shutdown を呼び、ローリング更新中のリクエストを落とさない

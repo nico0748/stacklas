@@ -1,0 +1,29 @@
+# pre-commit の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: commit-hooks
+    title: コミット時に多言語のチェックを走らせる
+    summary: git commit をきっかけに pre-commit が .pre-commit-config.yaml のフックを、ステージされたファイルに対して実行する。CI でも同じ設定を全ファイルに流す。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: git, ref: git, note: .git/hooks, group: local }
+      - { id: pc, ref: pre-commit, note: フック実行, group: local }
+      - { id: cfg, kind: config, label: 設定 YAML, note: rev を固定 }
+      - { id: ruff, ref: ruff, note: Python, group: local }
+      - { id: sc, ref: shellcheck, note: シェル, group: local }
+      - { id: leaks, ref: gitleaks, note: 秘密情報, group: local }
+      - { id: ci, ref: github-actions, note: --all-files }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> git: commit }
+      - { git -> pc: フック }
+      - { cfg -> pc: 読込 }
+      - { pc -> ruff: 変更分 }
+      - { pc -> sc: 変更分 }
+      - { pc -> leaks: 変更分 }
+      - { cfg --> ci: 同じ設定 }
+    points:
+      - 'フックの環境は初回に自動構築され ~/.cache/pre-commit に保存される'
+      - '`--no-verify` で回避できるので、CI でも `pre-commit run --all-files` を必ず回す'
+      - '`pre-commit autoupdate` で rev をまとめて更新できる'

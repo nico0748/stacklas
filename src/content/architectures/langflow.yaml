@@ -1,0 +1,22 @@
+examples:
+  - id: agent-api-mcp
+    title: エージェントフローを API と MCP で公開
+    summary: Langflow で組んだ RAG 付きエージェントを、自社アプリからは REST API、AI クライアントからは MCP ツールとして呼び出す。
+    nodes:
+      - { id: app, kind: server, label: 自社アプリ }
+      - { id: client, kind: agent, label: MCP クライアント, note: Claude・Cursor }
+      - { id: lf, ref: langflow, note: エージェントフロー }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: vec, ref: chroma, note: RAG }
+      - { id: api, kind: api, label: 社内 API, note: ツール }
+      - { id: trace, ref: langfuse, note: トレース }
+    edges:
+      - { app -> lf: /api/v1/run }
+      - { client -> lf: MCP }
+      - { lf -> llm: 推論 }
+      - { lf -> vec: 検索 }
+      - { lf -> api: HTTP }
+      - lf --> trace
+    points:
+      - プロジェクト単位で MCP サーバーになり、各フローがツールとして並ぶ
+      - API キー（x-api-key）必須にして公開し、フローの tweaks で実行時に一部パラメータを差し替えられる

@@ -1,0 +1,36 @@
+examples:
+  - id: dev-loop
+    title: 開発中の MCP サーバーを検査する
+    summary: Inspector がローカルの stdio サーバーを子プロセスとして起動し、ブラウザの UI からツール・リソース・プロンプトを一覧・実行して JSON-RPC のやり取りを確認する。リモートの HTTP サーバーにも接続できる。
+    nodes:
+      - { id: dev, kind: browser, label: ブラウザ, note: ":6274", group: pc }
+      - { id: inspector, ref: mcp-inspector, group: pc }
+      - { id: local, ref: fastmcp, label: 開発中のサーバー, note: stdio, group: pc }
+      - { id: remote, ref: mcp, label: リモート MCP サーバー, note: Streamable HTTP }
+      - { id: auth, kind: auth, label: 認可サーバー, note: OAuth }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> inspector
+      - { inspector -> local: stdio }
+      - { inspector -> remote: HTTP }
+      - inspector --> auth
+    points:
+      - クライアントに組み込む前に、ツールのスキーマと戻り値をここで確かめると切り分けが早い
+      - v2 はポート 6274 のみ。v1 のプロキシ（6277）前提の設定は使えない
+  - id: ci-smoke
+    title: CI でツール一覧と呼び出しを確認
+    summary: CLI モードでサーバーを起動し、tools/list や tools/call の結果を JSON で受け取ってスモークテストに使う。
+    nodes:
+      - { id: gha, ref: github-actions, group: runner }
+      - { id: cli, ref: mcp-inspector, note: "--cli", group: runner }
+      - { id: server, kind: service, label: MCP サーバー, note: ビルド成果物, group: runner }
+      - { id: check, kind: test, label: 期待値チェック, note: jq 等, group: runner }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - gha -> cli
+      - { cli -> server: tools/list }
+      - { cli -> check: JSON }
+    points:
+      - ツール名やスキーマの意図しない変更（破壊的変更）を早めに検出できる

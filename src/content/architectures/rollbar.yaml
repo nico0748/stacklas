@@ -1,0 +1,20 @@
+examples:
+  - id: web-error-tracking
+    title: Web アプリのエラー監視とデプロイ追跡
+    summary: フロントとバックエンドの SDK が例外を Rollbar に送り、CI はデプロイ通知とソースマップを登録する。どのデプロイで新しいエラーが出たかを追い、Jira に起票する。
+    nodes:
+      - { id: fe, ref: react, note: rollbar.js }
+      - { id: be, ref: django, note: pyrollbar }
+      - { id: ci, ref: github-actions, note: デプロイ }
+      - { id: rb, ref: rollbar, note: 集約・グルーピング }
+      - { id: jira, label: Jira, icon: si:jira, note: 起票 }
+      - { id: dev, kind: developer, label: 開発者 }
+    edges:
+      - { fe --> rb: エラー }
+      - { be --> rb: エラー }
+      - { ci -> rb: デプロイ・map }
+      - { rb -> jira: Issue }
+      - { rb -> dev: 通知 }
+    points:
+      - SDK の code_version にコミット SHA を入れると、エラーとデプロイが結び付く
+      - ソースマップを登録しないと、minify 後の JS のスタックトレースが読めない

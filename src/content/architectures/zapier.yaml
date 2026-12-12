@@ -1,0 +1,36 @@
+examples:
+  - id: lead-zap
+    title: リード獲得からの営業フロー自動化
+    summary: フォームの回答をトリガーに Zap が起動し、Filter と Formatter で整えてから CRM 登録・台帳への追記・担当者へのメールを行う。
+    nodes:
+      - { id: form, icon: si:typeform, label: Typeform, note: 問い合わせ }
+      - { id: zap, ref: zapier, note: Zap }
+      - { id: hubspot, icon: si:hubspot, label: HubSpot, note: リード登録 }
+      - { id: sheets, icon: si:googlesheets, label: Google Sheets, note: 台帳 }
+      - { id: gmail, icon: si:gmail, label: Gmail, note: 担当者へ通知 }
+    edges:
+      - { form -> zap: トリガー }
+      - { zap -> hubspot: 作成 }
+      - { zap -> sheets: 行追加 }
+      - { zap --> gmail: 条件付き }
+    points:
+      - 課金単位はアクションの成功数（タスク）。Filter で早めに落とせば消費を抑えられる
+      - ポーリング型トリガーはプランに応じた間隔で確認するため即時ではない
+  - id: platform-integration
+    title: 自社 SaaS の Zapier 連携を公開
+    summary: Platform CLI で自社 API の連携アプリを作って push し、利用者が自分の Zap で自社サービスとほかの SaaS をつなげるようにする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: zapier-platform-cli }
+      - { id: zap, ref: zapier, note: 連携アプリ }
+      - { id: saas, kind: server, label: 自社 SaaS API }
+      - { id: sheets, icon: si:googlesheets, label: Google Sheets }
+      - { id: hubspot, icon: si:hubspot, label: HubSpot }
+    edges:
+      - { dev -> zap: zapier push }
+      - { saas --> zap: REST Hook }
+      - { zap -> saas: OAuth・API }
+      - zap -> sheets
+      - zap -> hubspot
+    points:
+      - トリガーは既定でポーリング。REST Hook（購読 API）を実装すると即時になる
+      - ポーリング結果は id で重複排除されるので、各レコードに一意な id を返す

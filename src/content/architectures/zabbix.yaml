@@ -1,0 +1,29 @@
+examples:
+  - id: enterprise-monitoring
+    title: オンプレミスのサーバー・ネットワーク統合監視
+    summary: Zabbix server がエージェントと SNMP でサーバーやネットワーク機器の状態を集め、トリガーで障害を検知して通知する。遠隔拠点は Zabbix proxy がまとめて中継する。
+    direction: down
+    nodes:
+      - { id: srv, kind: server, label: Linux サーバー, note: Agent 2, group: dc }
+      - { id: sw, kind: network, label: スイッチ・ルーター, note: SNMP, group: dc }
+      - { id: rsrv, kind: server, label: 拠点サーバー, group: branch }
+      - { id: proxy, kind: server, label: Zabbix proxy, group: branch }
+      - { id: zbx, ref: zabbix, note: Zabbix server }
+      - { id: db, ref: postgresql, note: 履歴・設定 }
+      - { id: ui, kind: dashboard, label: Web UI, note: PHP }
+      - { id: mail, kind: email, label: メール・チャット }
+    groups:
+      - { id: dc, label: 本社データセンター }
+      - { id: branch, label: 遠隔拠点 }
+    edges:
+      - { srv -> zbx: active }
+      - { zbx -> sw: SNMP }
+      - { rsrv -> proxy: active }
+      - { proxy -> zbx: 中継 }
+      - { zbx -> db: 書き込み }
+      - { ui -> db: 参照 }
+      - { zbx -> mail: アラート }
+    points:
+      - 台数が増えたらアクティブチェックにして、server 側のポーリング負荷を減らす
+      - Linux / SNMP 機器は公式テンプレートを当てるだけで主要な項目とトリガーが揃う
+      - 履歴データが巨大になるので、PostgreSQL なら TimescaleDB 拡張でパーティション管理すると楽

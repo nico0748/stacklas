@@ -1,0 +1,24 @@
+examples:
+  - id: k8s-daemonset
+    title: Kubernetes のログ収集（DaemonSet）
+    summary: 各ノードの Fluent Bit がコンテナのログファイルを tail し、Kubernetes メタデータを付与して Loki と S3 に振り分けて送る。
+    nodes:
+      - { id: pod, kind: container, label: アプリ Pod, note: stdout, group: node }
+      - { id: file, kind: file, label: コンテナログ, note: /var/log/containers, group: node }
+      - { id: fb, ref: fluent-bit, note: DaemonSet, group: node }
+      - { id: k8s, ref: kubernetes, note: API Server }
+      - { id: loki, ref: loki, note: 検索用 }
+      - { id: s3, kind: bucket, label: Amazon S3, note: 長期保管 }
+      - { id: grafana, ref: grafana }
+    groups:
+      - { id: node, label: ワーカーノード }
+    edges:
+      - pod -> file
+      - { file -> fb: tail }
+      - { k8s --> fb: メタデータ }
+      - { fb -> loki: HTTP }
+      - { fb -> s3: gzip }
+      - { grafana -> loki: LogQL }
+    points:
+      - kubernetes フィルタで namespace・Pod 名・ラベルを付与し、出力先の振り分けにも使う
+      - 出力先が落ちたときに備えて filesystem バッファを有効にし、メモリ上限を決めておく

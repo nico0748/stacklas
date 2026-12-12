@@ -1,0 +1,25 @@
+# PDM の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pep621-project
+    title: PDM で PEP 621 プロジェクトの依存をロックして実行
+    summary: 依存を pyproject.toml の標準の [project] に書き、pdm lock で pdm.lock に固定、pdm install で .venv に入れる。インストーラに uv を使う設定もできる。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[project]' }
+      - { id: pdm, ref: pdm, note: lock / install }
+      - { id: lock, kind: file, label: pdm.lock, note: クロスプラットフォーム }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: uv, ref: uv, note: 'use_uv = true' }
+      - { id: venv, kind: container, label: .venv, note: 仮想環境 }
+      - { id: pytest, ref: pytest, note: pdm run test }
+    edges:
+      - { cfg -> pdm: 依存 }
+      - { pypi -> pdm: メタデータ }
+      - { pdm -> lock: 解決結果 }
+      - { pdm --> uv: インストール }
+      - { uv -> venv: 展開 }
+      - { venv -> pytest: 実行 }
+    points:
+      - '開発用の依存は [dependency-groups] / -dG で分け、本番は `pdm install --prod` で入れる'
+      - 'pdm.lock をコミットし、CI では `pdm install --frozen-lockfile` で更新を禁止する'
+      - '[tool.pdm.scripts] にコマンドを書くと pdm run で呼べる'

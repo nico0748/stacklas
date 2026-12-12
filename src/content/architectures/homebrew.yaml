@@ -1,0 +1,26 @@
+# Homebrew の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: brewfile-bootstrap
+    title: Brewfile で新しい Mac の開発環境を一括構築
+    summary: dotfiles リポジトリの Brewfile を brew bundle で流し、CLI ツール（Formula）・GUI アプリ（Cask）・常駐サービスをまとめて入れる。
+    nodes:
+      - { id: dotfiles, label: dotfiles リポジトリ, icon: si:github }
+      - { id: brewfile, kind: config, label: Brewfile, note: brew / cask }
+      - { id: brew, ref: homebrew, note: brew bundle, group: mac }
+      - { id: bottles, kind: registry, label: Bottle 配布, note: ghcr.io }
+      - { id: cli, ref: git, note: Formula, group: mac }
+      - { id: app, ref: vscode, note: Cask, group: mac }
+      - { id: pg, ref: postgresql, note: brew services, group: mac }
+    groups:
+      - { id: mac, label: Mac }
+    edges:
+      - dotfiles -> brewfile
+      - { brewfile -> brew: 読込 }
+      - { bottles -> brew: ビルド済み }
+      - { brew -> cli: インストール }
+      - { brew -> app: インストール }
+      - { brew -> pg: 起動 }
+    points:
+      - '今の環境は `brew bundle dump` で Brewfile に書き出せる'
+      - 'Apple Silicon は /opt/homebrew、Intel は /usr/local に入る。PATH は brew shellenv で通す'
+      - 'postgresql@17 のような版付き Formula を使うとメジャー更新で勝手に上がらない'

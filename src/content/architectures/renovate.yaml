@@ -1,0 +1,49 @@
+# Renovate の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: github-app
+    title: GitHub App で依存更新 PR を自動化する
+    summary: Mend の Renovate GitHub App がリポジトリのマニフェストを走査し、レジストリの新しい版を見つけて更新 PR を作る。CI が通れば設定に応じて自動マージする。
+    nodes:
+      - { id: repo, label: GitHub リポジトリ, icon: si:github, note: package.json など }
+      - { id: cfg, kind: config, label: renovate.json, note: グルーピング等 }
+      - { id: renovate, ref: renovate, note: GitHub App }
+      - { id: npm, label: npm registry, icon: si:npm }
+      - { id: hub, label: Docker Hub, icon: si:docker }
+      - { id: pr, kind: repo, label: 更新 PR }
+      - { id: ci, ref: github-actions, note: テスト }
+    edges:
+      - { repo -> renovate: マニフェスト }
+      - { cfg -> renovate: 設定 }
+      - { npm -> renovate: 新しい版 }
+      - { hub -> renovate: 新しいタグ }
+      - { renovate -> pr: PR 作成 }
+      - { pr -> ci: 実行 }
+      - { ci --> pr: 自動マージ }
+    points:
+      - 'まず config:recommended を extends し、packageRules でまとめ方や自動マージ対象を絞る'
+      - Dependency Dashboard の Issue で保留中・失敗中の更新を一覧できる
+      - minimumReleaseAge で公開直後の版を数日待つと、壊れたリリースやサプライチェーン攻撃を避けやすい
+  - id: self-hosted-gitlab
+    title: GitLab でセルフホスト運用する
+    summary: GitLab CI のスケジュールで Renovate の Docker イメージを動かし、社内リポジトリ群を自動検出して Merge Request を作る。依存は社内レジストリ経由で調べる。
+    direction: down
+    nodes:
+      - { id: sched, kind: scheduler, label: パイプラインスケジュール, group: gitlab }
+      - { id: renovate, ref: renovate, note: Docker イメージ, group: gitlab }
+      - { id: token, kind: secret, label: RENOVATE_TOKEN, group: gitlab }
+      - { id: repos, kind: repo, label: 社内リポジトリ群, note: autodiscover, group: gitlab }
+      - { id: mr, kind: repo, label: Merge Request, group: gitlab }
+      - { id: reg, label: JFrog Artifactory, icon: si:jfrog, note: 社内レジストリ }
+      - { id: ghcom, label: github.com, icon: si:github, note: リリースノート }
+    groups:
+      - { id: gitlab, label: 社内 GitLab }
+    edges:
+      - { sched -> renovate: cron }
+      - token --> renovate
+      - { repos -> renovate: マニフェスト }
+      - { reg -> renovate: 版情報 }
+      - { ghcom --> renovate: changelog }
+      - { renovate -> mr: MR 作成 }
+    points:
+      - github.com のレート制限を避けるため GITHUB_COM_TOKEN を渡すとリリースノートを取得できる
+      - hostRules で社内レジストリの認証情報を渡す

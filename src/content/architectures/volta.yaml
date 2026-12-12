@@ -1,0 +1,25 @@
+# Volta の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: package-json-pin
+    title: package.json で Node.js と Yarn の版を固定する
+    summary: volta pin で package.json の volta フィールドに版を書き、シム経由で node や yarn を呼ぶとその版が自動で使われる。メンテナンス終了のため移行も視野に入れる。
+    nodes:
+      - { id: pkg, kind: config, label: package.json, note: '"volta" フィールド' }
+      - { id: shell, label: zsh, icon: si:zsh, group: local }
+      - { id: volta, ref: volta, note: shim, group: local }
+      - { id: dist, kind: cdn, label: 配布元, note: nodejs.org など }
+      - { id: node, ref: nodejs, note: '22.x', group: local }
+      - { id: yarn, ref: yarn, note: '4.x', group: local }
+      - { id: mise, ref: mise, note: 移行先 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> volta: node 実行 }
+      - { pkg -> volta: 版を読む }
+      - { dist -> volta: DL }
+      - { volta -> node: 切替 }
+      - { volta -> yarn: 切替 }
+      - { volta --> mise: 移行 }
+    points:
+      - volta install で入れたグローバル CLI は、入れたときの Node.js 版に固定されて動く
+      - 公式に unmaintained と告知済み。新規導入なら mise などを選ぶ

@@ -1,0 +1,36 @@
+examples:
+  - id: webhook-workflow
+    title: 決済イベントをコードステップで処理
+    summary: Stripe の Webhook を HTTP トリガーで受け、Node.js のコードステップで整形して DB に記録し、CRM 更新とチャット通知を行う。
+    nodes:
+      - { id: stripe, icon: si:stripe, label: Stripe, note: 決済 Webhook }
+      - { id: pd, ref: pipedream, note: ワークフロー }
+      - { id: pg, ref: postgresql, note: 売上テーブル }
+      - { id: hubspot, icon: si:hubspot, label: HubSpot }
+      - { id: discord, icon: si:discord, label: Discord, note: 通知 }
+    edges:
+      - { stripe -> pd: HTTP }
+      - { pd -> pg: INSERT }
+      - { pd -> hubspot: API }
+      - pd --> discord
+    points:
+      - 連携先の OAuth は Connected Accounts が管理し、コードからはトークンを参照するだけ
+      - Stripe の署名検証はコードステップで行い、イベント ID で重複処理を防ぐ
+  - id: connect
+    title: Pipedream Connect で自社アプリに連携を組み込む
+    summary: 自社アプリの利用者が自分の Gmail や Notion を連携し、アプリのバックエンドや AI エージェントがその権限で API を実行する。
+    nodes:
+      - { id: user, kind: browser, label: アプリ利用者 }
+      - { id: app, kind: server, label: 自社バックエンド }
+      - { id: agent, kind: agent, label: AI エージェント }
+      - { id: pd, ref: pipedream, note: Connect }
+      - { id: gmail, icon: si:gmail, label: Gmail }
+      - { id: notion, icon: si:notion, label: Notion }
+    edges:
+      - { user --> pd: アカウント連携 }
+      - { app -> pd: Connect API }
+      - { agent -> pd: MCP }
+      - { pd -> gmail: 利用者権限 }
+      - { pd -> notion: 利用者権限 }
+    points:
+      - 利用者の OAuth トークンは Pipedream 側で保管され、自社 DB には外部ユーザー ID だけ持てばよい

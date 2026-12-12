@@ -1,0 +1,23 @@
+examples:
+  - id: library-build
+    title: TypeScript ライブラリのビルドと公開
+    summary: tsup が esbuild で ESM / CJS をバンドルし、TypeScript で型定義を生成して npm に公開する。新規なら後継の tsdown を選ぶ。
+    nodes:
+      - { id: src, kind: code, label: src/index.ts }
+      - { id: tsup, ref: tsup, note: --dts }
+      - { id: esbuild, ref: esbuild, note: バンドル }
+      - { id: ts, ref: typescript, note: .d.ts 生成 }
+      - { id: dist, kind: files, label: dist/, note: .mjs .cjs .d.ts }
+      - { id: npm, ref: npm, note: 公開 }
+      - { id: tsdown, kind: build, label: tsdown, note: 後継 }
+    edges:
+      - src -> tsup
+      - tsup -> esbuild
+      - tsup -> ts
+      - esbuild -> dist
+      - ts -> dist
+      - { dist -> npm: publish }
+      - { tsup --> tsdown: 移行 }
+    points:
+      - --dts は型チェックも兼ねるので遅く、型エラーでビルドが失敗する
+      - tsdown には tsup の設定を変換する移行コマンドがある

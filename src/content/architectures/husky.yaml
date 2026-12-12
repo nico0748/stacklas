@@ -1,0 +1,24 @@
+# Husky の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lint-staged-precommit
+    title: Husky + lint-staged でコミット前に変更ファイルだけ整える
+    summary: npm install 時の prepare で Husky が Git のフック先を .husky/ に向け、コミット時に lint-staged がステージ済みファイルだけを ESLint と Prettier に渡す。
+    nodes:
+      - { id: npm, ref: npm, note: prepare }
+      - { id: git, ref: git, note: git commit, group: local }
+      - { id: husky, ref: husky, note: .husky/pre-commit, group: local }
+      - { id: ls, kind: package, label: lint-staged, note: ステージ済みのみ, group: local }
+      - { id: eslint, ref: eslint, note: '--fix', group: local }
+      - { id: prettier, ref: prettier, note: '--write', group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { npm --> husky: core.hooksPath }
+      - { git -> husky: フック }
+      - husky -> ls
+      - { ls -> eslint: '*.ts' }
+      - { ls -> prettier: '*.json, *.md' }
+    points:
+      - 'lint-staged は修正結果を自動で再ステージする'
+      - '`git commit --no-verify` で回避できるので、CI でも同じ検査を必ず回す'
+      - 'CI や本番ビルドで prepare が失敗しないよう、HUSKY=0 で無効化できる'

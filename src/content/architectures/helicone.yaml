@@ -1,0 +1,23 @@
+examples:
+  - id: gateway-proxy
+    title: LLM API の前段に置くゲートウェイ
+    summary: アプリの SDK の baseURL を Helicone に向け、全リクエストをプロキシ経由で各社の LLM API に流す。リクエスト・レスポンス・トークン数・コストが記録される。
+    nodes:
+      - { id: app, ref: nextjs, note: OpenAI 互換 SDK }
+      - { id: hc, ref: helicone, note: AI Gateway, group: hcg }
+      - { id: ch, label: ClickHouse, icon: si:clickhouse, note: リクエストログ, group: hcg }
+      - { id: openai, kind: llm, label: OpenAI API }
+      - { id: claude, label: Anthropic API, icon: si:anthropic }
+      - { id: dev, kind: developer, label: 開発者 }
+    groups:
+      - { id: hcg, label: Helicone（Cloud / セルフホスト） }
+    edges:
+      - { app -> hc: HTTPS }
+      - hc -> openai
+      - hc -> claude
+      - { hc --> ch: ログ }
+      - { dev -> hc: コスト・遅延 }
+    points:
+      - ヘッダ（Helicone-User-Id / Session-Id など）でユーザー別・会話別に集計できる
+      - プロキシが単一障害点になるので、落ちたら直接 API に切り替える逃げ道を用意する
+      - 2026 年からメンテナンスモード。新規なら LiteLLM や Langfuse などの代替も比較する

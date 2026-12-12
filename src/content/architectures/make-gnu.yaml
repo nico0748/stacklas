@@ -1,0 +1,40 @@
+# GNU Make の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: c-incremental-build
+    title: Makefile による C プログラムの差分ビルド
+    summary: ターゲットと依存のタイムスタンプを比べ、変更された .c だけを .o にコンパイルし直してリンクする。make -j で独立したルールは並列に走る。
+    nodes:
+      - { id: mk, kind: config, label: Makefile, note: ルール }
+      - { id: make, ref: make-gnu, note: 'make -j8' }
+      - { id: src, kind: code, label: '*.c / *.h', note: ソース }
+      - { id: cc, label: GCC / Clang, icon: si:gnu, note: '$(CC)' }
+      - { id: obj, kind: files, label: '*.o', note: 中間生成物 }
+      - { id: app, kind: artifact, label: app, note: 実行ファイル }
+    edges:
+      - { mk -> make: 読込 }
+      - { src -> make: 更新日時 }
+      - { make -> cc: '-c' }
+      - cc -> obj
+      - { obj -> app: リンク }
+    points:
+      - 'ヘッダの依存は gcc -MMD -MP で .d を生成して include すると漏れない'
+      - 'レシピ行はタブ必須。clean や test などファイルでないターゲットは .PHONY に入れる'
+  - id: task-runner-front
+    title: Makefile をタスクの入口にして CI と揃える
+    summary: make test / make lint / make image のような .PHONY ターゲットにコマンドを集め、開発者と CI が同じ入口から実行する。どの環境にもほぼ入っているのが利点。
+    nodes:
+      - { id: dev, kind: terminal, label: 開発者, note: make test }
+      - { id: ci, ref: github-actions, note: make ci }
+      - { id: make, ref: make-gnu, note: .PHONY }
+      - { id: lint, ref: golangci-lint, note: make lint }
+      - { id: go, ref: go, note: make test }
+      - { id: docker, ref: docker, note: make image }
+    edges:
+      - dev -> make
+      - ci -> make
+      - make -> lint
+      - make -> go
+      - make -> docker
+    points:
+      - '`make help` を自前で用意する慣習がある（## コメントを grep する方式が定番）'
+      - 'macOS 標準の make は古い 3.81 なので、新しい機能を使うなら gmake を入れる'

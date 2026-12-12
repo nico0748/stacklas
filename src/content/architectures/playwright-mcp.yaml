@@ -1,0 +1,24 @@
+examples:
+  - id: agent-browser
+    title: コーディングエージェントに開発中の画面を操作させる
+    summary: エージェントが Playwright MCP 経由でブラウザを起動し、ローカルの開発サーバーを開いてアクセシビリティツリーのスナップショットを読みながらクリック・入力して動作を確かめる。
+    nodes:
+      - { id: agent, kind: agent, label: Claude Code 等, group: pc }
+      - { id: mcp, ref: playwright-mcp, note: stdio, group: pc }
+      - { id: pw, ref: playwright, note: ブラウザ制御, group: pc }
+      - { id: browser, label: Chromium, icon: si:googlechrome, group: pc }
+      - { id: app, ref: vite, label: 開発サーバー, note: localhost, group: pc }
+      - { id: llm, kind: llm, label: LLM }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - agent <-> llm
+      - { agent -> mcp: ツール呼び出し }
+      - mcp -> pw
+      - pw -> browser
+      - { browser -> app: HTTP }
+      - { mcp --> agent: スナップショット }
+    points:
+      - 画像ではなく構造化テキストを返すので、ビジョン非対応のモデルでも操作できる
+      - 既定の永続プロファイルはログイン状態が残る。検証では --isolated や専用アカウントを使う
+      - 確認できた手順は Playwright のテストコードに落とすと再現性が出る

@@ -1,0 +1,25 @@
+# SDKMAN! の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: jvm-project
+    title: JVM プロジェクトの JDK とビルドツールを揃える
+    summary: .sdkmanrc に JDK や Gradle の版を書いておき、ディレクトリに入ると SDKMAN! が切り替える。未導入の版は SDKMAN! の配布 API から取得する。
+    nodes:
+      - { id: cfg, kind: config, label: .sdkmanrc, note: java=21.0.5-tem }
+      - { id: shell, label: zsh, icon: si:zsh, group: local }
+      - { id: sdk, ref: sdkman, note: sdk env, group: local }
+      - { id: api, kind: api, label: SDKMAN! API, note: 各ベンダーの配布物 }
+      - { id: jdk, label: Temurin JDK, icon: si:openjdk, note: JAVA_HOME, group: local }
+      - { id: gradle, label: Gradle, icon: si:gradle, note: PATH, group: local }
+      - { id: kotlin, ref: kotlin, note: kotlinc, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { shell -> sdk: cd }
+      - { cfg -> sdk: 読込 }
+      - { api -> sdk: DL }
+      - { sdk -> jdk: 切替 }
+      - { sdk -> gradle: 切替 }
+      - { sdk -> kotlin: 切替 }
+    points:
+      - '~/.sdkman/etc/config で sdkman_auto_env=true にすると cd で自動切り替え'
+      - Gradle や Maven はプロジェクトの Wrapper（gradlew / mvnw）に任せ、SDKMAN! では主に JDK を管理する構成も多い

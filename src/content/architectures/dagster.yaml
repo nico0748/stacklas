@@ -1,0 +1,22 @@
+examples:
+  - id: asset-pipeline
+    title: アセット単位で管理する小さなデータ基盤
+    summary: 業務 DB の抽出、S3 上の raw データ、DuckDB の集計テーブルをそれぞれアセットとして定義し、Dagster が依存関係に沿って更新する。
+    direction: down
+    nodes:
+      - { id: pg, ref: postgresql, note: 業務 DB }
+      - { id: dg, ref: dagster, note: アセット定義 }
+      - { id: dbt, kind: code, label: dbt models, note: SQL 変換 }
+      - { id: raw, kind: bucket, label: S3, note: raw Parquet }
+      - { id: duck, ref: duckdb, note: 集計テーブル }
+      - { id: bi, kind: dashboard, label: BI ダッシュボード }
+    edges:
+      - { pg -> raw: 抽出 }
+      - { raw -> duck: 読込 }
+      - { duck -> bi: SQL }
+      - { dbt -> dg: manifest }
+      - { dg --> raw: materialize }
+      - { dg --> duck: materialize }
+    points:
+      - dagster-dbt で dbt のモデルもアセットとして取り込み、上流から一続きのリネージで見られる
+      - スケジュールより「上流が更新されたら下流を更新」の自動化条件で組むとムダな実行が減る

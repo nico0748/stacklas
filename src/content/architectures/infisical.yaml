@@ -1,0 +1,45 @@
+# Infisical の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: self-hosted
+    title: セルフホストの Infisical と各クライアント
+    summary: Docker で動かす Infisical サーバーが PostgreSQL と Redis を使い、開発者の CLI・CI・Kubernetes Operator がそれぞれの認証方式で同じシークレットを読む。
+    nodes:
+      - { id: web, kind: browser, label: Web UI, note: 管理者 }
+      - { id: cli, kind: terminal, label: infisical CLI, note: infisical run }
+      - { id: gha, ref: github-actions, note: OIDC 認証 }
+      - { id: op, kind: service, label: K8s Operator, note: Machine Identity }
+      - { id: inf, ref: infisical, group: host }
+      - { id: pg, ref: postgresql, note: 暗号化データ, group: host }
+      - { id: redis, ref: redis, note: キュー・キャッシュ, group: host }
+    groups:
+      - { id: host, label: セルフホスト環境 }
+    edges:
+      - { web -> inf: HTTPS }
+      - { cli -> inf: HTTPS }
+      - { gha -> inf: HTTPS }
+      - { op -> inf: HTTPS }
+      - { inf -> pg: SQL }
+      - inf -> redis
+    points:
+      - ENCRYPTION_KEY と AUTH_SECRET を失うとデータを復号できない。DB と一緒に保管・バックアップする
+      - 人はユーザーログイン、機械は Machine Identity と使い分け、権限は環境単位で絞る
+  - id: k8s-operator
+    title: Kubernetes Operator で Secret を同期し自動再起動
+    summary: InfisicalSecret リソースの定義に従って Operator が値を取得して Kubernetes の Secret を作り、変更を検知すると関連する Deployment を再起動させる。
+    nodes:
+      - { id: crd, kind: config, label: InfisicalSecret, note: CRD, group: k8s }
+      - { id: op, kind: service, label: Infisical Operator, group: k8s }
+      - { id: ksecret, ref: kubernetes, label: K8s Secret, note: 同期先, group: k8s }
+      - { id: deploy, kind: container, label: Deployment, note: auto-reload, group: k8s }
+      - { id: inf, ref: infisical, note: prod 環境 }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - crd --> op
+      - { op -> inf: 定期取得 }
+      - { op -> ksecret: 作成・更新 }
+      - { ksecret -> deploy: env }
+      - op --> deploy
+    points:
+      - Deployment に auto-reload の注釈を付けると、値の変更時にロールアウトが走る
+      - Operator の認証は Kubernetes 認証や Universal Auth の Machine Identity を使う
