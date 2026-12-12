@@ -1,0 +1,24 @@
+examples:
+  - id: team-rag
+    title: 社内サーバーで文書チャットを共有する
+    summary: Docker 版を社内サーバーに置き、取り込んだ文書を内蔵の埋め込みモデルと LanceDB で索引化して、Ollama のローカル LLM で回答する。社外サイトにはチャットウィジェットを埋め込む。
+    nodes:
+      - { id: users, kind: users, label: 社員 }
+      - { id: widget, kind: browser, label: 社外サイト, note: 埋め込みチャット }
+      - { id: docs, kind: files, label: 社内文書, note: PDF・Docx }
+      - { id: allm, ref: anythingllm, note: Docker 版, group: srv }
+      - { id: emb, kind: model, label: 埋め込みモデル, note: 内蔵, group: srv }
+      - { id: lance, ref: lancedb, note: 内蔵ベクトル DB, group: srv }
+      - { id: llm, ref: ollama, note: ローカル LLM, group: srv }
+    groups:
+      - { id: srv, label: 社内サーバー }
+    edges:
+      - { users -> allm: ワークスペース }
+      - { widget -> allm: チャット }
+      - { docs -> allm: 取り込み }
+      - allm -> emb
+      - { allm -> lance: 検索 }
+      - { allm -> llm: 生成 }
+    points:
+      - ワークスペースごとに文書と権限を分けられる。マルチユーザーは Docker 版のみ
+      - 埋め込みモデルを変えたら既存文書の再埋め込みが必要

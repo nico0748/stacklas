@@ -1,0 +1,24 @@
+# SwiftLint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: build-plugin-ci
+    title: ビルドに組み込む SwiftLint と CI 注釈
+    summary: SPM のビルドツールプラグインとして SwiftLint を入れ、Xcode でビルドするたびに警告を出す。CI では厳格モードで実行し、違反を PR の注釈として表示する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: xcode, ref: xcode, note: ビルド }
+      - { id: spm, ref: swift-package-manager, note: プラグイン取得 }
+      - { id: lint, ref: swiftlint, note: ビルドプラグイン }
+      - { id: cfg, kind: config, label: .swiftlint.yml, note: ルール選択 }
+      - { id: ci, ref: github-actions, note: macOS ランナー }
+      - { id: pr, label: PR 注釈, icon: si:github }
+    edges:
+      - { dev -> xcode: ⌘B }
+      - { xcode -> lint: ビルド時 }
+      - { spm -> lint: 依存 }
+      - cfg -> lint
+      - { ci -> lint: --strict }
+      - { ci -> pr: 違反を表示 }
+    points:
+      - CI の xcodebuild ではプラグインの信頼確認を飛ばすオプションが要る
+      - 既存コードの違反は baseline 機能で凍結し、新規コードだけ厳しくする
+      - 自動修正（--fix）はビルドに入れず、手元か pre-commit で行う

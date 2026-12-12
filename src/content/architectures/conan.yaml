@@ -1,0 +1,27 @@
+# Conan の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: cmake-conan-remote
+    title: Conan + CMake で C++ の依存を解決する
+    summary: conan install がプロファイルに合うビルド済みバイナリをリモートから取り、CMake 用のツールチェーンと依存定義ファイルを生成する。無いバイナリは社内リモートに上げて共有する。
+    direction: down
+    nodes:
+      - { id: recipe, kind: config, label: conanfile.py, note: 依存の宣言 }
+      - { id: profile, kind: config, label: プロファイル, note: コンパイラ・設定 }
+      - { id: conan, ref: conan, note: conan install }
+      - { id: center, kind: registry, label: ConanCenter, note: 公開レシピ }
+      - { id: art, ref: artifactory, note: 社内リモート }
+      - { id: gen, kind: file, label: conan_toolchain.cmake, note: CMakeDeps 生成物 }
+      - { id: cmake, ref: cmake, note: find_package }
+      - { id: ci, ref: github-actions, note: バイナリ作成 }
+    edges:
+      - { recipe -> conan: requires }
+      - { profile -> conan: 設定 }
+      - { center -> conan: レシピ }
+      - { art <-> conan: バイナリ }
+      - { conan -> gen: 生成 }
+      - { gen -> cmake: ツールチェーン }
+      - { ci --> art: conan upload }
+    points:
+      - 'プロファイルの設定が変わるとバイナリの ID が変わるので、CI とローカルで揃える'
+      - '該当バイナリが無ければ --build=missing でソースからビルドする'
+      - 'lockfile で依存グラフを固定できる'

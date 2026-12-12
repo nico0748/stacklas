@@ -1,0 +1,27 @@
+examples:
+  - id: nextjs-trpc
+    title: Next.js での型安全なフルスタック API
+    summary: サーバーで定義したルーターの型だけをクライアントが import し、TanStack Query 経由で手続きを関数のように呼ぶ。入力は Zod で検証し、Prisma で DB を扱う。
+    direction: down
+    nodes:
+      - { id: comp, kind: browser, label: React コンポーネント, group: client }
+      - { id: query, ref: tanstack-query, note: キャッシュ, group: client }
+      - { id: types, kind: code, label: AppRouter 型 }
+      - { id: router, ref: trpc, note: appRouter, group: server }
+      - { id: zod, label: Zod, icon: si:zod, note: 入力検証, group: server }
+      - { id: prisma, ref: prisma, group: server }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ }
+      - { id: server, label: Next.js Route Handler }
+    edges:
+      - { comp -> query: useQuery }
+      - { query -> router: HTTP バッチ }
+      - { router -> zod: input }
+      - router -> prisma
+      - { prisma -> db: SQL }
+      - { router --> types: typeof }
+      - { types --> comp: import type }
+    points:
+      - クライアントに届くのは型だけでサーバーコードは含まれない。ただし同じリポジトリ（モノレポ）で TypeScript を共有する前提
+      - 外部公開や他言語クライアントがある API には向かないので、REST / OpenAPI と使い分ける

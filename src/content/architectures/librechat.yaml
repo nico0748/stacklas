@@ -1,0 +1,28 @@
+examples:
+  - id: self-hosted-compose
+    title: 社内向けマルチプロバイダ チャットを Docker Compose で運用
+    summary: LibreChat の API サーバーが SSO でユーザーを認証し、librechat.yaml で定義した各社 LLM とローカルモデルに振り分ける。会話は MongoDB、全文検索は Meilisearch、ファイル検索は RAG API と pgvector が担う。
+    nodes:
+      - { id: user, kind: browser, label: 社員のブラウザ }
+      - { id: lc, ref: librechat, note: API + UI, group: compose }
+      - { id: mongo, ref: mongodb, note: 会話・ユーザー, group: compose }
+      - { id: meili, label: Meilisearch, icon: si:meilisearch, note: 会話検索, group: compose }
+      - { id: rag, kind: service, label: RAG API, group: compose }
+      - { id: vec, ref: pgvector, group: compose }
+      - { id: idp, kind: auth, label: SSO, note: OIDC / LDAP }
+      - { id: llm, kind: llm, label: 各社 LLM API }
+      - { id: local, ref: ollama, note: ローカルモデル }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { user -> lc: HTTPS }
+      - lc --> idp
+      - lc -> mongo
+      - lc -> meili
+      - { lc -> rag: ファイル }
+      - rag -> vec
+      - lc -> llm
+      - lc --> local
+    points:
+      - 利用できるモデルやエンドポイントは librechat.yaml で集中管理し、API キーは .env に分ける
+      - 利用量を抑えたい場合はユーザーごとのトークン残高や回数制限を設定できる

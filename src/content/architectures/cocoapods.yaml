@@ -1,0 +1,23 @@
+examples:
+  - id: ios-pods-migration
+    title: CocoaPods の既存 iOS プロジェクトと SPM への移行
+    summary: Podfile.lock で版を固定して pod install し、生成された .xcworkspace を Xcode で開く。公開リポジトリが読み取り専用になったため、ライブラリを順に Swift Package Manager へ移す。
+    nodes:
+      - { id: bundler, ref: bundler, note: CocoaPods の版固定 }
+      - { id: podfile, kind: file, label: Podfile / Podfile.lock }
+      - { id: pods, ref: cocoapods, note: pod install }
+      - { id: cdn, kind: cdn, label: CocoaPods trunk, note: 読み取り専用 }
+      - { id: ws, kind: file, label: .xcworkspace, note: Pods プロジェクト }
+      - { id: xcode, ref: xcode }
+      - { id: spm, ref: swift-package-manager, note: 移行先 }
+    edges:
+      - { bundler -> pods: bundle exec }
+      - { podfile -> pods: 依存定義 }
+      - { pods -> cdn: Podspec 取得 }
+      - { pods -> ws: 生成 }
+      - { ws -> xcode: 開く }
+      - { spm --> xcode: 段階移行 }
+    points:
+      - 2026 年 12 月以降 trunk には新しい Pod・版が公開されない。既存の版は引き続き入れられる
+      - CocoaPods 本体の版は Gemfile で固定し、全員・CI で同じ版を使う
+      - 移行中は同じライブラリを Pods と SPM の両方から入れないよう注意する

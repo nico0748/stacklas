@@ -1,0 +1,28 @@
+# GNU Emacs の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: eglot-magit-org
+    title: Eglot・Magit・Org mode で組む作業環境
+    summary: init.el で ELPA / MELPA からパッケージを入れ、組み込みの Eglot で言語サーバーにつなぐ。Git 操作は Magit、メモやタスクは Org mode で同じ Emacs の中に置く。
+    nodes:
+      - { id: init, kind: config, label: init.el, note: use-package }
+      - { id: elpa, kind: registry, label: GNU ELPA / MELPA }
+      - { id: emacs, ref: emacs, note: Eglot 内蔵 }
+      - { id: ts, kind: code, label: Tree-sitter, note: '*-ts-mode' }
+      - { id: py, ref: basedpyright, note: Python LSP }
+      - { id: go, ref: go, note: gopls }
+      - { id: magit, kind: repo, label: Magit, note: Git UI }
+      - { id: git, ref: git }
+      - { id: org, kind: document, label: Org mode, note: メモ・タスク }
+    edges:
+      - { init -> emacs: 読込 }
+      - { elpa -> emacs: package }
+      - { emacs -> ts: パース }
+      - { emacs <-> py: LSP }
+      - { emacs <-> go: LSP }
+      - emacs -> magit
+      - { magit -> git: CLI }
+      - emacs -> org
+    points:
+      - 'Emacs 29 以降は Eglot と use-package が標準で入っている'
+      - 'Tree-sitter の文法は treesit-install-language-grammar で別途入れる'
+      - 'GUI 起動が遅い場合は emacs --daemon と emacsclient を使う'

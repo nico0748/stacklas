@@ -1,0 +1,38 @@
+examples:
+  - id: server-api
+    title: Ktor サーバーの REST API
+    summary: Netty エンジン上の Ktor にプラグインとして JWT 認証と JSON シリアライズを入れ、ルートのハンドラーはコルーチンで DB を読む。
+    nodes:
+      - { id: client, kind: mobile, label: クライアント }
+      - { id: ktor, ref: ktor, note: Netty・コルーチン, group: svc }
+      - { id: auth, kind: auth, label: Authentication, note: JWT, group: svc }
+      - { id: exposed, kind: code, label: Exposed, note: Kotlin 製 ORM, group: svc }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: svc, label: コンテナ（JVM） }
+    edges:
+      - { client -> ktor: HTTPS }
+      - { ktor -> auth: install }
+      - { ktor -> exposed: クエリ }
+      - { exposed -> db: JDBC }
+    points:
+      - JDBC はブロッキングなので、DB 呼び出しは Dispatchers.IO 側で実行する
+      - 機能はすべてプラグインを install して足す。入れていないものは動かない
+  - id: kmp-client
+    title: Kotlin Multiplatform の共通 API クライアント
+    summary: Ktor Client を共通モジュールに置き、Android（Compose）と iOS（SwiftUI）の両アプリから同じ API 呼び出しコードを使う。
+    nodes:
+      - { id: android, ref: jetpack-compose, note: Android アプリ }
+      - { id: ios, ref: swiftui, note: iOS アプリ }
+      - { id: shared, ref: kotlin, note: 共通モジュール, group: kmp }
+      - { id: ktor, ref: ktor, label: Ktor Client, note: エンジンは端末別, group: kmp }
+      - { id: api, kind: api, label: バックエンド API }
+    groups:
+      - { id: kmp, label: shared モジュール }
+    edges:
+      - android -> shared
+      - { ios -> shared: framework }
+      - shared -> ktor
+      - { ktor -> api: HTTPS JSON }
+    points:
+      - エンジンだけを Android は OkHttp、iOS は Darwin に差し替え、通信コードは共通のまま

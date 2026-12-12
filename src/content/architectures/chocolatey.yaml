@@ -1,0 +1,22 @@
+examples:
+  - id: windows-provisioning
+    title: Windows 端末へのツール一括導入を社内フィードから行う
+    summary: 管理者 PowerShell から packages.config のツール群を choco で一括インストールする。組織ではパッケージを社内の NuGet フィードに置き、インストーラーも内製化して外部に依存しない。
+    nodes:
+      - { id: ps, kind: terminal, label: 管理者 PowerShell, group: pc }
+      - { id: list, kind: file, label: packages.config, note: 入れるツール一覧, group: pc }
+      - { id: choco, ref: chocolatey, note: choco install, group: pc }
+      - { id: feed, ref: nexus-repository, note: 社内 NuGet フィード }
+      - { id: community, kind: registry, label: community リポジトリ }
+      - { id: vendor, kind: package, label: ベンダー配布物, note: MSI / EXE }
+    groups:
+      - { id: pc, label: Windows 端末 }
+    edges:
+      - { ps -> choco: 実行 }
+      - { list -> choco: 一括 }
+      - { choco -> feed: nupkg }
+      - { feed --> community: 取り込み }
+      - { choco --> vendor: DL }
+    points:
+      - community パッケージの多くは実行時にベンダーのサイトから本体を落とす。組織ではインストーラーごと内製化する
+      - choco upgrade all をタスクスケジューラで回すと更新を自動化できる

@@ -1,0 +1,22 @@
+examples:
+  - id: service-role-monitoring
+    title: サービス／ロール単位のサーバー監視
+    summary: 各ホストの mackerel-agent がメトリクスとプラグインの値を送り、ホストをサービス・ロールに割り当てて監視ルールを共有する。デプロイ時刻は mkr でグラフにアノテーションする。
+    nodes:
+      - { id: web, kind: server, label: Web ホスト, note: agent・nginx プラグイン, group: svc }
+      - { id: db, ref: mysql, note: agent・MySQL プラグイン, group: svc }
+      - { id: mk, ref: mackerel, note: サービス／ロール }
+      - { id: ci, ref: github-actions, note: mkr }
+      - { id: alert, kind: alert, label: Slack 通知 }
+      - { id: ops, kind: user, label: 運用担当 }
+    groups:
+      - { id: svc, label: 監視対象ホスト }
+    edges:
+      - { web -> mk: メトリクス }
+      - { db -> mk: メトリクス }
+      - { ci -> mk: アノテーション }
+      - { mk -> alert: アラート }
+      - { ops -> mk: グラフ }
+    points:
+      - エージェントが外向きに送るだけなので、監視のためのインバウンド開放が要らない
+      - 監視ルールをロールに付けておくと、オートスケールで増えたホストにも自動で適用される

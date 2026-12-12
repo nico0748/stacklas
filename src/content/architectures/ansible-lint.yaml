@@ -1,0 +1,23 @@
+examples:
+  - id: playbook-quality-gate
+    title: Playbook の品質ゲートを通してから本番に適用する
+    summary: Playbook・ロールの変更をコミット時と PR の CI で ansible-lint にかけ、通ったものだけを main にマージして Ansible で本番サーバーへ適用する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: pc, ref: pre-commit, note: コミット時 }
+      - { id: gha, ref: github-actions, note: PR / main }
+      - { id: lint, ref: ansible-lint, note: profile 指定 }
+      - { id: yl, ref: yamllint, note: YAML 規則 }
+      - { id: ansible, ref: ansible, note: マージ後に適用 }
+      - { id: hosts, kind: server, label: 管理対象サーバー }
+    edges:
+      - { dev -> pc: git commit }
+      - { pc -> lint: 変更ファイル }
+      - { dev --> gha: PR }
+      - { gha -> lint: 全体検査 }
+      - lint --> yl
+      - { gha -> ansible: playbook 実行 }
+      - { ansible -> hosts: SSH }
+    points:
+      - 既存リポジトリは緩い profile から始め、指摘を潰しながら production へ上げていく
+      - すぐ直せない指摘は ignore ファイルに記録し、新しい違反だけを CI で落とす

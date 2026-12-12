@@ -1,0 +1,43 @@
+examples:
+  - id: traditional-cms
+    title: キャッシュを重ねた大規模 Drupal サイト
+    summary: CDN がページキャッシュを返し、ミスしたときだけ PHP-FPM 上の Drupal が描画する。内部キャッシュは Redis に置き、サイト内検索は Search API 経由で Solr に任せる。
+    direction: down
+    nodes:
+      - { id: visitor, kind: browser, label: 訪問者 }
+      - { id: cdn, label: Fastly, icon: si:fastly, note: ページキャッシュ }
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: drupal, ref: drupal, note: PHP-FPM, group: app }
+      - { id: redis, ref: redis, note: キャッシュ bin, group: app }
+      - { id: db, ref: mysql, note: コンテンツ }
+      - { id: solr, label: Apache Solr, icon: si:apachesolr, note: Search API }
+    groups:
+      - { id: app, label: アプリ層 }
+    edges:
+      - { visitor -> cdn: HTTPS }
+      - cdn -> drupal
+      - { editor -> drupal: 管理画面 }
+      - { drupal -> db: SQL }
+      - drupal <-> redis
+      - { drupal --> solr: 索引 }
+    points:
+      - キャッシュタグで CDN をパージすると、更新したコンテンツのページだけ無効化できる
+      - 設定は drush config:export で YAML にして Git 管理し、本番では config:import で反映する
+  - id: decoupled-jsonapi
+    title: Drupal をヘッドレス CMS として使う
+    summary: 編集は Drupal の管理画面で行い、コアの JSON:API モジュールで公開したコンテンツを Next.js が取得して描画する。
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: drupal, ref: drupal, note: JSON:API }
+      - { id: db, ref: mysql }
+      - { id: next, ref: nextjs, note: SSG / ISR }
+      - { id: browser, kind: browser, label: 訪問者 }
+    edges:
+      - { editor -> drupal: 編集 }
+      - { drupal -> db: SQL }
+      - { next -> drupal: JSON:API }
+      - { drupal --> next: 再検証 }
+      - browser -> next
+    points:
+      - プレビューや下書きの表示には OAuth などで認証したリクエストが要る
+      - include パラメータで関連エンティティをまとめて取得し、往復回数を減らす

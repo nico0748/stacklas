@@ -1,0 +1,27 @@
+# shfmt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: editorconfig-format
+    title: .editorconfig を正として、整形はコミット前、確認は CI で
+    summary: インデントなどの流儀は .editorconfig に書き、shfmt がそれに従って整形する。コミット前に変更したスクリプトを書き換え、CI では差分表示モードで整形漏れを落とし、ShellCheck と並べて走らせる。
+    nodes:
+      - { id: ec, ref: editorconfig, note: indent_size など }
+      - { id: script, kind: file, label: scripts/*.sh, group: local }
+      - { id: lefthook, ref: lefthook, note: pre-commit, group: local }
+      - { id: fmt, ref: shfmt, note: '-w で書き換え', group: local }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: check, ref: shfmt, note: '-d で差分', group: ci }
+      - { id: sc, ref: shellcheck, note: 並列で検査, group: ci }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { script -> lefthook: commit }
+      - lefthook -> fmt
+      - { fmt -> script: 整形 }
+      - { ec -> fmt: 設定 }
+      - { ec -> check: 設定 }
+      - gha -> check
+      - gha -> sc
+    points:
+      - コマンドラインで整形オプションを渡すと .editorconfig は読まれないので、どちらかに統一する
+      - shfmt は見た目だけ、ShellCheck は不具合の検出と役割が違うので両方入れる

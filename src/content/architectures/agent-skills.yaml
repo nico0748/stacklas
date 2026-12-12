@@ -1,0 +1,23 @@
+examples:
+  - id: repo-skills
+    title: リポジトリにスキルを置いてエージェントに手順を教える
+    summary: 起動時は各スキルの name と description だけを読み込み、タスクに合うと判断したときに SKILL.md の本文や同梱スクリプトを使う。
+    nodes:
+      - { id: skill, ref: agent-skills, label: SKILL.md, note: name・description, group: repo }
+      - { id: scripts, kind: files, label: scripts/・資料, group: repo }
+      - { id: cc, ref: claude-code }
+      - { id: codex, ref: openai-codex }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: shell, kind: terminal, label: シェル, note: スクリプト実行 }
+    groups:
+      - { id: repo, label: リポジトリ（skills/） }
+    edges:
+      - { skill -> cc: 説明文 → 本文 }
+      - { skill -> codex: 同じ形式 }
+      - cc <-> llm
+      - { cc -> shell: 実行 }
+      - scripts --> shell
+    points:
+      - 使われるかどうかは description 次第。「いつ使うか」を具体的に書く
+      - 本文は必要時だけ読まれるので、長い資料は別ファイルに分けて参照させる
+      - 同梱スクリプトはエージェントの権限で動く。他人のスキルは中身を確認してから入れる

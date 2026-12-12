@@ -1,0 +1,42 @@
+# Mamba の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ci-micromamba
+    title: CI で micromamba を使って conda 環境を高速に用意する
+    summary: GitHub Actions で単一バイナリの micromamba を入れ、ロックファイルから conda-forge の環境を作ってキャッシュし、テストを走らせる。conda 本体を入れる手間がない。
+    nodes:
+      - { id: lock, kind: file, label: conda-lock.yml, note: environment.yml から }
+      - { id: gha, ref: github-actions, note: setup-micromamba, group: ci }
+      - { id: mm, ref: mamba, note: micromamba, group: ci }
+      - { id: cache, kind: cache, label: パッケージキャッシュ, group: ci }
+      - { id: forge, label: conda-forge, icon: si:condaforge, note: チャネル }
+      - { id: pytest, ref: pytest, group: ci }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { lock -> gha: 指定 }
+      - gha -> mm
+      - { forge -> mm: パッケージ }
+      - { cache <-> mm: 再利用 }
+      - { mm -> pytest: 環境内で実行 }
+    points:
+      - ロックファイルを使えば依存解決そのものを飛ばせて、CI の時間と揺れが減る
+      - 'micromamba はシェルを初期化しないので、ステップのシェルを bash -el {0} にするか micromamba run を使う'
+  - id: docker-micromamba
+    title: micromamba ベースの軽量 Docker イメージ
+    summary: micromamba 公式イメージの上で environment.yml から base 環境を作り、アプリをそのまま実行する。Anaconda の巨大なベースイメージを避けられる。
+    nodes:
+      - { id: env, kind: file, label: environment.yml }
+      - { id: mm, ref: mamba, note: micromamba install, group: img }
+      - { id: forge, label: conda-forge, icon: si:condaforge }
+      - { id: app, ref: python, note: アプリ, group: img }
+      - { id: docker, ref: docker, note: イメージ }
+    groups:
+      - { id: img, label: Docker ビルド }
+    edges:
+      - { env -> mm: COPY }
+      - { forge -> mm: パッケージ }
+      - { mm -> app: base 環境 }
+      - { app -> docker: 最終イメージ }
+    points:
+      - 'インストール後に micromamba clean --all でキャッシュを消し、レイヤーを小さく保つ'
+      - 既定の実行ユーザーは root ではないので、COPY に --chown を付ける

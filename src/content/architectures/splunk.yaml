@@ -1,0 +1,28 @@
+# Splunk の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: enterprise-siem
+    title: 社内ログを集める Splunk の SIEM 構成
+    summary: サーバーの Universal Forwarder、ネットワーク機器の syslog を受ける Heavy Forwarder、アプリからの HEC で取り込み、インデクサクラスタに保存する。分析者はサーチヘッドで SPL を書き、相関ルールでアラートを出す。
+    direction: down
+    nodes:
+      - { id: srv, kind: server, label: Linux / Windows, note: Universal Forwarder }
+      - { id: fw, kind: firewall, label: FW / プロキシ, note: syslog }
+      - { id: app, kind: service, label: 業務アプリ, note: HEC }
+      - { id: hf, kind: server, label: Heavy Forwarder, note: syslog 受信, group: sp }
+      - { id: idx, ref: splunk, note: インデクサクラスタ, group: sp }
+      - { id: sh, kind: search, label: サーチヘッド, note: SPL / ES, group: sp }
+      - { id: soc, kind: user, label: SOC 分析者 }
+      - { id: alert, kind: alert, label: チケット / 通知 }
+    groups:
+      - { id: sp, label: Splunk Enterprise }
+    edges:
+      - { srv -> idx: S2S }
+      - { fw -> hf: syslog }
+      - { hf -> idx: S2S }
+      - { app -> idx: HEC }
+      - { sh -> idx: 分散検索 }
+      - soc -> sh
+      - { sh --> alert: 相関ルール }
+    points:
+      - 課金は取り込み量が基本なので、Forwarder 側で不要なイベントを落としてから送る
+      - sourcetype とインデックスの設計を最初に決めないと、後から検索も権限分離も難しい

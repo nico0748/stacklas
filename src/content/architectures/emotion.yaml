@@ -1,0 +1,22 @@
+examples:
+  - id: mui-ssr-engine
+    title: MUI のスタイルエンジンとして SSR で使う
+    summary: MUI の sx や styled は内部で Emotion がスタイルを生成し、キャッシュに溜めたクラスを SSR 時に style タグとして HTML へ挿入する。ブラウザでは同じキャッシュ設定でハイドレーションする。
+    nodes:
+      - { id: comp, ref: react, note: css / styled }
+      - { id: mui, ref: mui, note: sx prop }
+      - { id: emotion, ref: emotion, note: スタイル生成, group: server }
+      - { id: cache, kind: cache, label: Emotion cache, note: 生成済みクラス, group: server }
+      - { id: next, ref: nextjs, note: App Router, group: server }
+      - { id: browser, kind: browser, label: ブラウザ }
+    groups:
+      - { id: server, label: SSR }
+    edges:
+      - { comp -> emotion: スタイル定義 }
+      - mui -> emotion
+      - emotion -> cache
+      - { cache -> next: style タグ }
+      - { next -> browser: HTML }
+    points:
+      - 実行時に動く CSS-in-JS なので、Server Components ではなく Client Components で使う
+      - App Router では MUI の AppRouterCacheProvider などで SSR 時のスタイル挿入をつなぐ

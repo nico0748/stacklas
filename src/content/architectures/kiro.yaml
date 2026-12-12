@@ -1,0 +1,30 @@
+# Kiro の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: spec-driven
+    title: 仕様駆動でエージェントに機能を実装させる
+    summary: 要望を Kiro が要件・設計・タスクの 3 つの Markdown に起こし、人がレビューしてからタスク単位で実装させる。規約はステアリング、保存時のテストなどはフックで自動化する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: 要望とレビュー }
+      - { id: kiro, ref: kiro, note: IDE / CLI }
+      - { id: specs, kind: document, label: Specs, note: 要件・設計・タスク, group: repo }
+      - { id: steer, kind: config, label: ステアリング, note: 規約・技術方針, group: repo }
+      - { id: code, kind: code, label: ソースコード, group: repo }
+      - { id: hook, kind: event, label: フック, note: 保存時にテスト等 }
+      - { id: llm, kind: llm, label: LLM, note: Claude 等 }
+      - { id: mcp, ref: mcp, note: 外部ツール・ドキュメント }
+    groups:
+      - { id: repo, label: リポジトリ（.kiro/ ほか） }
+    edges:
+      - { dev -> kiro: プロンプト }
+      - { kiro -> specs: 生成 }
+      - { dev --> specs: 承認・修正 }
+      - { steer -> kiro: 常に参照 }
+      - { kiro -> code: タスクごとに実装 }
+      - { code --> hook: ファイル変更 }
+      - hook --> kiro
+      - kiro <-> llm
+      - kiro <-> mcp
+    points:
+      - Specs とステアリングはリポジトリに入るので、チームで仕様と規約をレビュー・共有できる
+      - 要件の段階で人が直すのが一番安い。タスクに進む前に必ず読む

@@ -1,0 +1,25 @@
+# RubyGems の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: trusted-publishing
+    title: タグを打つと gem を rubygems.org に公開する
+    summary: タグの push で CI が gem をビルドし、長期の API キーを持たずに OIDC（Trusted Publishing）で発行された短命の資格情報で rubygems.org に push する。利用側は Bundler で取り込む。
+    direction: down
+    nodes:
+      - { id: git, ref: git, note: v1.2.0 タグ }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: spec, kind: config, label: .gemspec, group: ci }
+      - { id: gem, kind: package, label: .gem, note: gem build, group: ci }
+      - { id: rg, ref: rubygems, label: rubygems.org, note: レジストリ }
+      - { id: bundler, ref: bundler, note: 利用側 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { git -> gha: tag push }
+      - { gha --> rg: OIDC 認証 }
+      - { spec -> gem: ビルド }
+      - gha -> gem
+      - { gem -> rg: gem push }
+      - { rg -> bundler: install }
+    points:
+      - rubygems.org 側で「このリポジトリのこのワークフロー」を信頼する設定をすると、API キーを Secrets に置かずに済む
+      - 公開した版は上書きできない。問題があれば yank して新しい版を出す

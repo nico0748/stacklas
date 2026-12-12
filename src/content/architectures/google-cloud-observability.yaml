@@ -1,0 +1,25 @@
+examples:
+  - id: gcp-workloads
+    direction: down
+    title: Cloud Run・GKE・VM の監視
+    summary: Cloud Run の標準出力と GKE のログは自動で Cloud Logging に入り、GKE のメトリクスは Managed Service for Prometheus、VM は Ops Agent で集める。ログはシンクで BigQuery にも流す。
+    nodes:
+      - { id: run, kind: container, label: Cloud Run, note: stdout を自動収集, group: gcp }
+      - { id: gke, ref: kubernetes, note: GKE, group: gcp }
+      - { id: vm, kind: server, label: Compute Engine, note: Ops Agent, group: gcp }
+      - { id: gco, ref: google-cloud-observability, note: Logging・Monitoring, group: gcp }
+      - { id: bq, label: BigQuery, icon: si:googlebigquery, note: ログシンク, group: gcp }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: gcp, label: Google Cloud プロジェクト }
+    edges:
+      - { run -> gco: ログ・トレース }
+      - { gke -> gco: ログ・PromQL }
+      - { vm -> gco: ログ・指標 }
+      - { gco -> bq: シンク }
+      - { gco -> pd: アラート }
+      - { sre -> gco: クエリ }
+    points:
+      - JSON で stdout に出すと severity や trace フィールドが解釈され、ログとトレースが紐づく
+      - 取り込み量で課金されるので、ログルーターの除外フィルタで不要なログを落とす

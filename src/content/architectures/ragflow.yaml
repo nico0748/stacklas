@@ -1,0 +1,27 @@
+examples:
+  - id: doc-rag
+    title: 表や図を含む社内文書の RAG
+    summary: 文書を RAGFlow にアップロードすると DeepDoc がレイアウトを解析してチャンクに分け、Elasticsearch に全文とベクトルで索引する。社内チャットは REST API でアシスタントを呼び、引用付きの回答を受け取る。
+    nodes:
+      - { id: docs, kind: files, label: 社内文書, note: PDF・Excel・スキャン }
+      - { id: ragflow, ref: ragflow, note: DeepDoc・検索, group: compose }
+      - { id: es, label: Elasticsearch, icon: si:elasticsearch, note: 全文・ベクトル, group: compose }
+      - { id: mysql, ref: mysql, note: メタデータ, group: compose }
+      - { id: minio, label: MinIO, icon: si:minio, note: 原本, group: compose }
+      - { id: redis, ref: redis, note: 解析タスク, group: compose }
+      - { id: llm, ref: ollama, note: 生成・埋め込み }
+      - { id: chat, kind: server, label: 社内チャット, note: REST API }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { docs -> ragflow: アップロード }
+      - { ragflow -> minio: 保存 }
+      - { ragflow -> redis: キュー }
+      - { ragflow -> es: 索引・検索 }
+      - { ragflow -> mysql: 保存 }
+      - { ragflow -> llm: 推論 }
+      - { chat -> ragflow: 質問 }
+    points:
+      - 文書の種類（論文・表・Q&A・法令など）に合わせてチャンク化のテンプレートを選ぶと精度が上がる
+      - Elasticsearch のため、ホストの vm.max_map_count を引き上げておく
+      - 解析は重いので、大量投入時はタスク実行プロセスを増やす

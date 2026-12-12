@@ -1,0 +1,46 @@
+examples:
+  - id: classic-lemp
+    title: 1 台の VPS で動かす WordPress
+    summary: CDN の後ろに Nginx と PHP-FPM を置き、WordPress がページを生成して MySQL から記事を読む。Redis をオブジェクトキャッシュにして DB への問い合わせを減らす。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: 読者 }
+      - { id: cf, label: Cloudflare, icon: si:cloudflare, note: CDN / WAF }
+      - { id: nginx, label: Nginx, icon: si:nginx, group: vps }
+      - { id: wp, ref: wordpress, note: PHP-FPM, group: vps }
+      - { id: db, ref: mysql, group: vps }
+      - { id: redis, ref: redis, note: オブジェクトキャッシュ, group: vps }
+      - { id: uploads, kind: storage, label: wp-content/uploads, group: vps }
+    groups:
+      - { id: vps, label: VPS }
+    edges:
+      - { browser -> cf: HTTPS }
+      - cf -> nginx
+      - { nginx -> wp: FastCGI }
+      - { wp -> db: SQL }
+      - wp <-> redis
+      - nginx --> uploads
+    points:
+      - wp-cron はアクセス時に実行されるので、無効化して OS の cron から wp cron event run を呼ぶ
+      - 被害の多くは古いプラグイン・テーマ経由。自動更新と不要プラグインの削除を徹底する
+  - id: headless-ssg
+    title: WordPress をヘッドレス CMS にした静的サイト
+    summary: 編集者は使い慣れた管理画面で書き、Astro がビルド時に REST API から記事を取得して静的サイトを生成する。公開時の Webhook で再ビルドする。
+    direction: down
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: wp, ref: wordpress, note: REST API }
+      - { id: db, ref: mysql }
+      - { id: astro, ref: astro, note: SSG }
+      - { id: hosting, label: Cloudflare Pages, icon: si:cloudflarepages }
+      - { id: browser, kind: browser, label: 読者 }
+    edges:
+      - { editor -> wp: Gutenberg }
+      - { wp -> db: SQL }
+      - { wp -> astro: JSON }
+      - { wp --> hosting: Webhook }
+      - { astro -> hosting: 静的 HTML }
+      - { hosting -> browser: HTTPS }
+    points:
+      - 公開側に PHP が露出しないので攻撃面が小さいが、プレビューやフォームは別途作り込みが要る
+      - 管理画面は IP 制限や VPN の内側に置ける

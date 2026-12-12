@@ -1,0 +1,25 @@
+examples:
+  - id: offline-distribution
+    title: オフライン環境へ 1 ファイルで LLM を配布
+    summary: GGUF の重みと llama.cpp ベースの実行バイナリを 1 つの llamafile にまとめ、社内ストレージで配る。受け取った人は実行権限を付けて起動するだけで、Web UI と OpenAI 互換 API が手元で立ち上がる。
+    direction: down
+    nodes:
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: GGUF / llamafile }
+      - { id: pack, ref: llamafile, note: 重みを同梱, group: build }
+      - { id: share, kind: storage, label: 社内ファイル共有 }
+      - { id: run, ref: llamafile, note: 実行, group: pc }
+      - { id: ui, kind: browser, label: Web UI, group: pc }
+      - { id: app, kind: code, label: スクリプト, note: OpenAI SDK, group: pc }
+    groups:
+      - { id: build, label: 作成環境 }
+      - { id: pc, label: 利用者 PC（Linux / macOS / Windows） }
+    edges:
+      - hf -> pack
+      - { pack -> share: 1 ファイル }
+      - share -> run
+      - ui <-> run
+      - { app -> run: /v1 }
+    points:
+      - 同じファイルが複数 OS で動くため、OS ごとのビルドや依存関係のインストールが要らない
+      - Windows は 4GB を超える実行ファイルを実行できないため、大きなモデルは重みを外部ファイルにして読み込ませる
+      - macOS ではダウンロードしたファイルの隔離属性で起動がブロックされることがある

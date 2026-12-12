@@ -1,0 +1,41 @@
+examples:
+  - id: desktop-basics
+    title: 公式サーバーでファイル・Git・Web 取得を試す
+    summary: Claude Desktop の設定に Filesystem・Git・Fetch・Memory を登録し、npx / uvx でその場で起動する。Filesystem は許可したディレクトリだけを読み書きでき、Memory はローカルの JSON ファイルに知識グラフを保存する。
+    nodes:
+      - { id: host, ref: claude-desktop, group: pc }
+      - { id: fs, ref: mcp-reference-servers, label: Filesystem, note: npx, group: pc }
+      - { id: git, ref: mcp-reference-servers, label: Git, note: uvx, group: pc }
+      - { id: fetch, ref: mcp-reference-servers, label: Fetch, note: uvx, group: pc }
+      - { id: memory, ref: mcp-reference-servers, label: Memory, note: npx, group: pc }
+      - { id: dir, kind: files, label: 許可ディレクトリ, group: pc }
+      - { id: web, kind: internet, label: Web ページ }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { host -> fs: stdio }
+      - { host -> git: stdio }
+      - { host -> fetch: stdio }
+      - { host -> memory: stdio }
+      - fs -> dir
+      - git -> dir
+      - { fetch -> web: Markdown 化 }
+    points:
+      - これらは SDK の使い方を示す教材で、本番運用やセキュリティの保証は想定されていない
+      - Filesystem に渡すディレクトリは最小限にし、ホーム全体などは許可しない
+  - id: client-testing
+    title: Everything サーバーでクライアント実装をテスト
+    summary: プロトコルの機能（ツール・リソース・プロンプト・サンプリング・通知など）を一通り備えた Everything サーバーを相手に、開発中の MCP クライアントの対応状況を確認する。
+    nodes:
+      - { id: client, kind: code, label: 開発中のクライアント, group: pc }
+      - { id: sdk, ref: mcp-typescript-sdk, group: pc }
+      - { id: every, ref: mcp-reference-servers, label: Everything, group: pc }
+      - { id: insp, ref: mcp-inspector, note: 期待動作の確認, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - client -> sdk
+      - { sdk -> every: stdio / HTTP }
+      - insp --> every
+    points:
+      - Inspector で同じサーバーを動かしておくと、自作クライアントとの挙動の差を比べやすい

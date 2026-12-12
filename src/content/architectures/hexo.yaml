@@ -1,0 +1,25 @@
+examples:
+  - id: blog-cloudflare-pages
+    title: Hexo ブログを Cloudflare Pages で公開
+    summary: hexo new で書いた Markdown を GitHub に push すると、Cloudflare Pages が hexo generate を実行して静的ファイルを CDN から配信する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 書き手, note: hexo server で確認 }
+      - { id: md, kind: files, label: source/_posts, note: Markdown }
+      - { id: gh, label: GitHub, icon: si:github, note: リポジトリ }
+      - { id: theme, ref: npm, note: テーマ・プラグイン }
+      - { id: hexo, ref: hexo, note: hexo generate, group: cf }
+      - { id: cdn, label: Cloudflare Pages, icon: si:cloudflarepages, note: public/ を配信, group: cf }
+      - { id: reader, kind: browser, label: 読者 }
+    groups:
+      - { id: cf, label: Cloudflare Pages ビルド }
+    edges:
+      - dev -> md
+      - { md -> gh: git push }
+      - { gh -> hexo: ビルド起動 }
+      - { theme --> hexo: npm install }
+      - { hexo -> cdn: public/ }
+      - { cdn -> reader: HTTPS }
+    points:
+      - テーマもプラグインも npm パッケージ。package-lock.json をコミットしてビルドを再現できるようにする
+      - _config.yml の url を本番 URL にしないとパーマリンクや sitemap がずれる

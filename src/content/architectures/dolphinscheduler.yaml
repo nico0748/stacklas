@@ -1,0 +1,29 @@
+examples:
+  - id: data-warehouse-dag
+    title: 業務 DB から Hive への日次バッチ DAG
+    summary: Web UI で組んだ DAG を Master が定時に起動し、Worker が DataX で業務 DB を抽出して Hive に取り込み、Spark で集計する。Master と Worker はレジストリで互いを見つける。
+    direction: down
+    nodes:
+      - { id: eng, kind: developer, label: データエンジニア, note: Web UI で DAG }
+      - { id: ds, ref: dolphinscheduler, note: API・Master, group: cluster }
+      - { id: meta, ref: mysql, note: メタデータ DB, group: cluster }
+      - { id: zk, kind: network, label: ZooKeeper, note: レジストリ, group: cluster }
+      - { id: worker, kind: worker, label: Worker Server, note: ×N, group: cluster }
+      - { id: src, ref: postgresql, note: 業務 DB }
+      - { id: hive, label: Apache Hive, icon: si:apachehive, note: DWH }
+      - { id: spark, label: Apache Spark, icon: si:apachespark, note: 集計 }
+    groups:
+      - { id: cluster, label: DolphinScheduler クラスター }
+    edges:
+      - { eng -> ds: DAG 定義 }
+      - { ds -> meta: 定義・実行履歴 }
+      - { ds <-> zk: 登録・HA }
+      - { worker <-> zk: 登録 }
+      - { ds -> worker: タスク配布 }
+      - { src -> worker: DataX 抽出 }
+      - { worker -> hive: ロード }
+      - { worker -> spark: spark-submit }
+    points:
+      - Worker グループを分けると、Spark 用・軽量タスク用など実行先を振り分けられる
+      - 過去日付の補数（バックフィル）を UI から日付範囲指定で流せる
+      - レジストリは ZooKeeper のほか、版によっては JDBC や etcd も選べる

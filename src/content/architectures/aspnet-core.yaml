@@ -1,0 +1,24 @@
+examples:
+  - id: azure-webapi
+    title: Azure 上の ASP.NET Core Web API
+    summary: Minimal API のエンドポイントが Entra ID の JWT を検証し、EF Core で Azure SQL を読み書きする。接続文字列などの秘密は Key Vault から構成に取り込み、マネージド ID で認証する。
+    nodes:
+      - { id: spa, kind: browser, label: SPA / モバイル }
+      - { id: idp, kind: auth, label: Entra ID, note: OAuth / OIDC }
+      - { id: api, ref: aspnet-core, note: Minimal API, group: azure }
+      - { id: ef, kind: database, label: EF Core, note: DbContext, group: azure }
+      - { id: sql, kind: database, label: Azure SQL, group: azure }
+      - { id: kv, ref: azure-key-vault, note: マネージド ID, group: azure }
+      - { id: redis, ref: redis, note: 分散キャッシュ, group: azure }
+    groups:
+      - { id: azure, label: Azure }
+    edges:
+      - { spa -> idp: サインイン }
+      - { spa -> api: Bearer JWT }
+      - api -> ef
+      - { ef -> sql: SQL }
+      - { kv -> api: 構成 }
+      - api --> redis
+    points:
+      - DbContext は DI でリクエスト単位（Scoped）に生成される。シングルトンに注入しない
+      - 秘密は appsettings.json に書かず、ローカルは User Secrets、本番は Key Vault

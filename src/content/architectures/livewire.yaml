@@ -1,0 +1,24 @@
+examples:
+  - id: laravel-components
+    title: Livewire コンポーネントによる画面更新
+    summary: wire:click などの操作でコンポーネントの状態をサーバーに送り、Livewire の PHP クラスが Blade を描き直して返した HTML を DOM に差分適用する。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: alpine, ref: alpinejs, note: Livewire に同梱, group: browser }
+      - { id: laravel, ref: laravel, note: ルーティング・認証, group: server }
+      - { id: lw, ref: livewire, note: コンポーネント, group: server }
+      - { id: blade, kind: document, label: Blade, note: テンプレート, group: server }
+      - { id: db, ref: mysql }
+    groups:
+      - { id: browser, label: ブラウザ }
+      - { id: server, label: Laravel アプリ }
+    edges:
+      - { user -> alpine: wire:click }
+      - { alpine -> laravel: 状態+操作 }
+      - laravel -> lw
+      - lw -> blade
+      - { blade -> alpine: HTML }
+      - { lw -> db: Eloquent }
+    points:
+      - public プロパティはブラウザに往復するので、秘密や ID の改ざんを前提に検証する（#[Locked] など）
+      - 入力ごとに通信が起きる。wire:model は既定で遅延同期、即時が要る所だけ .live を付ける

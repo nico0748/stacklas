@@ -1,0 +1,35 @@
+examples:
+  - id: jupyter-server
+    title: Jupyter Server の土台としての Tornado
+    summary: JupyterLab の画面は Tornado で書かれた Jupyter Server と HTTP / WebSocket でつながり、サーバーが ZeroMQ でカーネルにコードを送って結果を中継する。
+    nodes:
+      - { id: lab, ref: jupyterlab, note: フロントエンド }
+      - { id: tornado, ref: tornado, note: Jupyter Server, group: host }
+      - { id: kernel, kind: worker, label: IPython カーネル, group: host }
+      - { id: nb, kind: files, label: .ipynb, group: host }
+    groups:
+      - { id: host, label: 計算サーバー }
+    edges:
+      - { lab <-> tornado: HTTP / WS }
+      - { tornado <-> kernel: ZeroMQ }
+      - { tornado -> nb: 保存 }
+    points:
+      - 1 プロセスのイベントループで多数の WebSocket を捌けるため、カーネル出力の中継に向いている
+  - id: websocket-push
+    title: 長時間接続を捌くプッシュ配信サーバー
+    summary: ノンブロッキング I/O の Tornado が多数の WebSocket 接続を保持し、Redis の Pub/Sub で届いたイベントを接続中のクライアントへ配る。
+    nodes:
+      - { id: clients, kind: browser, label: ブラウザ群 }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: WS プロキシ }
+      - { id: tornado, ref: tornado, note: 複数プロセス, group: app }
+      - { id: redis, ref: redis, note: Pub/Sub, group: app }
+      - { id: backend, kind: service, label: 業務システム }
+    groups:
+      - { id: app, label: 配信基盤 }
+    edges:
+      - { clients <-> nginx: WebSocket }
+      - nginx <-> tornado
+      - { redis -> tornado: subscribe }
+      - { backend -> redis: publish }
+    points:
+      - ハンドラー内で同期 I/O（requests や同期 DB ドライバ）を呼ぶとループ全体が止まる

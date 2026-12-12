@@ -1,0 +1,25 @@
+# Knip の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: monorepo-dead-code
+    title: モノレポの未使用コード・依存を CI で検出
+    summary: Knip が各ワークスペースの package.json と、Next.js・Vitest などの設定ファイルからエントリを割り出し、import をたどって未使用のファイル・export・依存を報告する。
+    nodes:
+      - { id: ws, ref: pnpm, note: workspaces }
+      - { id: next, ref: nextjs, note: 設定からエントリ }
+      - { id: vitest, ref: vitest, note: テストもエントリ }
+      - { id: ts, ref: typescript, note: paths 解決 }
+      - { id: knip, ref: knip, note: knip.json, group: ci }
+      - { id: gha, ref: github-actions, note: 失敗で PR を止める, group: ci }
+      - { id: fix, kind: code, label: knip --fix, note: ローカルで掃除 }
+    groups:
+      - { id: ci, label: CI }
+    edges:
+      - { ws -> knip: package.json }
+      - { next -> knip: プラグイン }
+      - { vitest -> knip: プラグイン }
+      - { ts -> knip: tsconfig }
+      - { knip -> gha: 検出結果 }
+      - knip --> fix
+    points:
+      - 誤検知の多くはエントリ不足が原因。ignore より先に entry / project を正しく書く
+      - 既存プロジェクトは最初に大量に出るので、ルール種別ごとに段階的に有効化する

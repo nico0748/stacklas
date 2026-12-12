@@ -1,0 +1,22 @@
+examples:
+  - id: react-d3-split
+    title: React と D3 で役割を分けたカスタム可視化
+    summary: D3 はスケール・レイアウト・地図投影などの計算だけを担い、SVG 要素の描画は React が行う。ズームやブラッシングのように DOM 操作が要る部分だけ D3 に ref を渡す。
+    nodes:
+      - { id: data, kind: dataset, label: CSV / GeoJSON }
+      - { id: d3, ref: d3, note: scale・geo・shape, group: browser }
+      - { id: react, ref: react, note: SVG を描画, group: browser }
+      - { id: svg, kind: chart, label: SVG, group: browser }
+      - { id: user, kind: user, label: 閲覧者 }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { data -> d3: d3.csv / json }
+      - { d3 -> react: 座標・パス }
+      - react -> svg
+      - { user -> svg: ズーム操作 }
+      - { svg --> d3: d3-zoom }
+    points:
+      - d3 全体ではなく d3-scale や d3-shape など必要なモジュールだけ import する
+      - React と D3 が同じ DOM を書き換えると競合するので、担当範囲をはっきり分ける
+      - 数千点を超えるなら SVG ではなく Canvas 描画を検討する

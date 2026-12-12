@@ -1,0 +1,21 @@
+examples:
+  - id: headless-nextjs
+    title: Contentful + Next.js のヘッドレス CMS 構成
+    summary: 編集者が Contentful で記事を公開すると Webhook で Next.js のキャッシュを再検証し、Delivery API から取り直したページを配信する。画像は Contentful の画像 CDN から直接返す。
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: cf, ref: contentful, note: コンテンツモデル }
+      - { id: next, ref: nextjs, note: ISR, group: vercel }
+      - { id: img, kind: cdn, label: Images API, note: リサイズ配信 }
+      - { id: browser, kind: browser, label: 読者 }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { editor -> cf: 公開 }
+      - { cf --> next: Webhook }
+      - { next -> cf: Delivery API }
+      - { browser -> next: HTTPS }
+      - browser -> img
+    points:
+      - 下書き表示は Preview API 用の別トークンで行い、本番トークンと分ける
+      - コンテンツモデルの変更は CLI / マイグレーションスクリプトで環境ごとに適用する

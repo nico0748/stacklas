@@ -1,0 +1,21 @@
+# VictoriaMetrics の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: vmagent-cluster
+    title: vmagent + VictoriaMetrics による Prometheus 互換の監視
+    summary: vmagent が Prometheus 互換の設定でターゲットをスクレイプし、remote_write で VictoriaMetrics に書き込む。vmalert がルールを評価して Alertmanager へ通知し、Grafana は Prometheus データソースとして読む。
+    nodes:
+      - { id: tgt, ref: kubernetes, note: exporter / Pod }
+      - { id: agent, label: vmagent, icon: si:victoriametrics, note: スクレイプ }
+      - { id: vm, ref: victoriametrics, note: 単体 or クラスタ }
+      - { id: alert, label: vmalert, icon: si:victoriametrics, note: ルール評価 }
+      - { id: am, label: Alertmanager, icon: si:prometheus, note: 通知 }
+      - { id: graf, ref: grafana }
+    edges:
+      - { agent -> tgt: scrape }
+      - { agent -> vm: remote_write }
+      - { alert -> vm: MetricsQL }
+      - { alert -> am: アラート }
+      - { graf -> vm: PromQL }
+    points:
+      - 既存の Prometheus を残す場合も remote_write の先に置くだけで長期保存先にできる
+      - vmagent は送れない間ディスクに溜めるので、ストレージ側の再起動でも取りこぼしにくい

@@ -1,0 +1,25 @@
+# Spotless の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: multi-formatter
+    title: 言語ごとのフォーマッタを Gradle の 1 タスクにまとめる
+    summary: Spotless が Java は google-java-format、Kotlin は ktlint、JSON・YAML は Prettier に振り分ける。手元では spotlessApply で直し、CI では spotlessCheck で整形漏れを落とす。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: spotlessApply }
+      - { id: gha, ref: github-actions, note: spotlessCheck }
+      - { id: gradle, ref: gradle }
+      - { id: spotless, ref: spotless }
+      - { id: gjf, ref: google-java-format, note: '*.java' }
+      - { id: ktlint, ref: ktlint, note: '*.kt' }
+      - { id: prettier, ref: prettier, note: JSON / YAML }
+      - { id: git, ref: git, note: ratchetFrom }
+    edges:
+      - dev -> gradle
+      - gha -> gradle
+      - gradle -> spotless
+      - spotless -> gjf
+      - spotless -> ktlint
+      - { spotless --> prettier: Node.js }
+      - { git --> spotless: 変更分のみ }
+    points:
+      - ratchetFrom を使うと基準ブランチから変わったファイルだけを対象にでき、既存コードを一斉に書き換えずに済む
+      - Prettier などの Node.js 製ツールを使う設定では、CI にも Node.js が必要になる

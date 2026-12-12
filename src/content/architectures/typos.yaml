@@ -1,0 +1,21 @@
+# typos の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: monorepo-spellcheck
+    title: 大規模リポジトリのスペルミス検出
+    summary: コミット前フックと CI の両方で typos を回し、誤検知は _typos.toml の除外語で吸収する。誤記リスト方式なので辞書の整備なしで導入できる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: precommit, ref: pre-commit, note: 公式フック }
+      - { id: typos, ref: typos, note: 検出 / -w で修正 }
+      - { id: cfg, kind: config, label: _typos.toml, note: 除外語・対象外 }
+      - { id: ci, ref: github-actions, note: 公式 Action }
+      - { id: pr, label: Pull Request, icon: si:github }
+    edges:
+      - { dev -> precommit: git commit }
+      - precommit -> typos
+      - cfg -> typos
+      - { pr -> ci: push }
+      - { ci -> typos: 全体を検査 }
+    points:
+      - 版を上げると誤記リストが増えて CI が急に落ちることがあるので、版は固定して更新は PR で
+      - 生成物・ロックファイル・テストデータは extend-exclude で対象外にする

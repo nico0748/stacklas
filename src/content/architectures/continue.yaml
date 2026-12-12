@@ -1,0 +1,23 @@
+examples:
+  - id: role-based-models
+    title: 補完はローカル、チャットはクラウドで使い分ける
+    summary: Continue の設定ファイルで役割ごとにモデルを割り当て、低遅延が要るタブ補完は Ollama のローカルモデル、チャットやエージェントはクラウドの大型モデルに送る。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: vscode, ref: vscode, group: pc }
+      - { id: idea, ref: intellij-idea, group: pc }
+      - { id: cont, ref: continue, note: config.yaml, group: pc }
+      - { id: ollama, ref: ollama, note: 補完用 FIM, group: pc }
+      - { id: claude, label: Claude API, icon: si:anthropic, note: チャット }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev -> vscode
+      - dev -> idea
+      - vscode -> cont
+      - idea -> cont
+      - { cont -> ollama: 補完 }
+      - { cont -> claude: チャット }
+    points:
+      - 2026 年に開発終了しリポジトリは読み取り専用。新規導入は他のツールを検討する
+      - 補完には FIM 対応の小さなモデルを選ぶと遅延が少ない

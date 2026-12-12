@@ -1,0 +1,44 @@
+examples:
+  - id: model-artifacts
+    title: 学習済みモデルを Hub 経由で推論サーバーへ配る
+    summary: 学習ジョブが hf upload で重みを Hub のプライベートリポジトリに上げ、推論サーバーは起動時に同じリポジトリのリビジョンを指定してダウンロードする。ダウンロードしたファイルはローカルキャッシュに置かれ再利用される。
+    direction: down
+    nodes:
+      - { id: train, ref: pytorch, note: 学習ジョブ, group: trainenv }
+      - { id: up, ref: huggingface-hub, note: hf upload, group: trainenv }
+      - { id: hub, label: Hugging Face Hub, icon: si:huggingface, note: private repo }
+      - { id: down, ref: huggingface-hub, note: hf download, group: infer }
+      - { id: cache, kind: storage, label: HF キャッシュ, group: infer }
+      - { id: vllm, ref: vllm, note: 推論サーバー, group: infer }
+    groups:
+      - { id: trainenv, label: 学習環境 }
+      - { id: infer, label: 推論環境 }
+    edges:
+      - train -> up
+      - { up -> hub: push }
+      - { hub -> down: リビジョン指定 }
+      - down -> cache
+      - cache -> vllm
+    points:
+      - ブランチ名ではなくコミットハッシュやタグでリビジョンを固定すると、再現性のあるデプロイになる
+      - トークンは HF_TOKEN 環境変数で渡し、読み取り専用トークンを推論側に使う
+      - キャッシュディレクトリを永続ボリュームにすると、再起動のたびに数十 GB を落とさずに済む
+  - id: inference-providers
+    title: InferenceClient で推論プロバイダを使い分ける
+    summary: アプリは InferenceClient から Hugging Face のルーター経由で各社の推論プロバイダを呼ぶ。課金と認証は Hugging Face のトークンにまとまり、プロバイダはモデルごとに選ぶか自動に任せる。
+    nodes:
+      - { id: app, kind: service, label: アプリ, group: appsrv }
+      - { id: client, ref: huggingface-hub, note: InferenceClient, group: appsrv }
+      - { id: router, label: Inference Providers, icon: si:huggingface, note: ルーター }
+      - { id: p1, kind: cloud, label: 推論プロバイダ A }
+      - { id: p2, kind: cloud, label: 推論プロバイダ B }
+    groups:
+      - { id: appsrv, label: アプリサーバー }
+    edges:
+      - app -> client
+      - { client -> router: HF トークン }
+      - router -> p1
+      - router --> p2
+    points:
+      - ルーターは OpenAI 互換のエンドポイントも持つため、OpenAI SDK から base URL を変えて使うこともできる
+      - プロバイダごとに対応モデル・価格・速度が違う。本番は明示的に固定しておくと挙動が安定する

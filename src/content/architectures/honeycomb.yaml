@@ -1,0 +1,23 @@
+examples:
+  - id: refinery-tail-sampling
+    direction: down
+    title: Refinery でテールサンプリングして送る
+    summary: OpenTelemetry で計装したサービスのトレースを Collector から Refinery に集め、エラーや遅いトレースは残しつつ正常系を間引いて Honeycomb に送る。SLO の消費が速ければ通知する。
+    nodes:
+      - { id: svcs, kind: container, label: マイクロサービス, note: OTel SDK, group: vpc }
+      - { id: col, ref: opentelemetry, note: Collector, group: vpc }
+      - { id: refinery, kind: proxy, label: Refinery, note: テールサンプリング, group: vpc }
+      - { id: hc, ref: honeycomb, note: BubbleUp・SLO }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: eng, kind: developer, label: 開発者 }
+    groups:
+      - { id: vpc, label: 自社環境 }
+    edges:
+      - { svcs -> col: OTLP }
+      - { col -> refinery: OTLP }
+      - { refinery -> hc: サンプル後 }
+      - { hc -> pd: SLO 消費 }
+      - { eng -> hc: クエリ }
+    points:
+      - Refinery はトレース全体が揃ってから残すか決めるため、全スパンが同じ Refinery ノードに集まるよう分散される
+      - 課金はイベント数ベースなので、user_id やビルド ID のような高カーディナリティ属性は遠慮なく付ける

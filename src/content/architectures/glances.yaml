@@ -1,0 +1,24 @@
+examples:
+  - id: homelab-export
+    title: 自宅ラボのホスト監視
+    summary: Docker ホストで Glances を Web サーバーモードで常駐させ、スマホから状態を確認する。メトリクスは InfluxDB にエクスポートして Grafana で長期グラフにし、Home Assistant からも REST API で読む。
+    nodes:
+      - { id: host, kind: server, label: Docker ホスト, note: CPU・温度・ディスク, group: lab }
+      - { id: docker, ref: docker, note: コンテナ, group: lab }
+      - { id: gl, ref: glances, note: Web・REST, group: lab }
+      - { id: influx, ref: influxdb, note: 時系列保存 }
+      - { id: grafana, ref: grafana, note: 長期グラフ }
+      - { id: ha, label: Home Assistant, icon: si:homeassistant }
+      - { id: phone, kind: mobile, label: スマホ, note: Web UI }
+    groups:
+      - { id: lab, label: 自宅ラボ }
+    edges:
+      - { host -> gl: psutil }
+      - { docker -> gl: Docker API }
+      - { gl -> influx: エクスポート }
+      - { grafana -> influx: クエリ }
+      - { ha -> gl: REST API }
+      - phone -> gl
+    points:
+      - Web UI と REST API は認証なしで公開されるので、LAN 内に限定するかパスワードを設定する
+      - エクスポート先は設定ファイルで指定でき、Prometheus 形式で公開して scrape させることもできる

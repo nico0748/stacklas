@@ -1,0 +1,19 @@
+examples:
+  - id: domain-stores
+    title: MobX のドメインストアで組む React アプリ
+    summary: クラスのストアを makeAutoObservable で観測可能にし、observer で包んだコンポーネントは読んだ値が変わったときだけ再描画される。
+    nodes:
+      - { id: react, ref: react, note: observer() }
+      - { id: store, ref: mobx, note: RootStore・action }
+      - { id: computed, kind: code, label: computed, note: 派生値 }
+      - { id: api, kind: api, label: REST API }
+      - { id: storage, kind: storage, label: localStorage, note: reaction で保存 }
+    edges:
+      - { react -> store: action }
+      - { store -> computed: 派生 }
+      - { computed -> react: 再描画 }
+      - { store <-> api: fetch / runInAction }
+      - store --> storage
+    points:
+      - await の後で状態を書き換えるときは runInAction か flow で包む
+      - observer を付け忘れたコンポーネントは変更に反応しない

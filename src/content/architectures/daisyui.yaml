@@ -1,0 +1,20 @@
+examples:
+  - id: tailwind-plugin-themes
+    title: Tailwind のプラグインとしてコンポーネントクラスとテーマを追加
+    summary: daisyUI は Tailwind CSS のプラグインとして btn や card などのクラスを生成し、data-theme 属性で切り替えるテーマを CSS 変数として出力する。JS を持たないのでどのフレームワークでも使える。
+    nodes:
+      - { id: css, kind: file, label: app.css, note: "@plugin \"daisyui\"" }
+      - { id: daisy, ref: daisyui, note: 部品クラス・テーマ }
+      - { id: markup, ref: svelte, note: class="btn" }
+      - { id: tw, ref: tailwindcss, note: 使用クラスを生成 }
+      - { id: vite, ref: vite }
+      - { id: browser, kind: browser, label: ブラウザ, note: data-theme }
+    edges:
+      - css -> tw
+      - { daisy -> tw: プラグイン }
+      - { markup -> tw: クラス名 }
+      - tw -> vite
+      - { vite -> browser: CSS }
+    points:
+      - テーマ切り替えは html 要素の data-theme を変えるだけで、色は CSS 変数で入れ替わる
+      - モーダルやドロップダウンは dialog / details など HTML の仕組みで開閉する

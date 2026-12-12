@@ -1,0 +1,30 @@
+# Thanos の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: multi-cluster-global-view
+    title: 複数クラスタの Prometheus を横断・長期保存
+    summary: 各クラスタの Prometheus に Thanos Sidecar を付けて 2 時間ごとの TSDB ブロックをオブジェクトストレージへ送る。Querier は直近を Sidecar、過去を Store Gateway から読み、重複を除いて 1 つの PromQL 結果にする。
+    direction: down
+    nodes:
+      - { id: pa, ref: prometheus, label: Prometheus A, note: + Sidecar, group: ca }
+      - { id: pb, ref: prometheus, label: Prometheus B, note: + Sidecar, group: cb }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: TSDB ブロック }
+      - { id: store, label: Store Gateway, icon: si:thanos, group: obs }
+      - { id: comp, label: Compactor, icon: si:thanos, note: ダウンサンプル, group: obs }
+      - { id: q, ref: thanos, note: Querier, group: obs }
+      - { id: graf, ref: grafana }
+    groups:
+      - { id: ca, label: クラスタ A }
+      - { id: cb, label: クラスタ B }
+      - { id: obs, label: 監視クラスタ }
+    edges:
+      - { pa -> s3: upload }
+      - { pb -> s3: upload }
+      - { store -> s3: 読み出し }
+      - comp <-> s3
+      - { q -> pa: StoreAPI }
+      - { q -> pb: StoreAPI }
+      - { q -> store: StoreAPI }
+      - { graf -> q: PromQL }
+    points:
+      - HA ペアの Prometheus には異なる replica ラベルを付け、Querier 側で重複排除させる
+      - Compactor はバケットごとに 1 つだけ動かす。複数動くとブロックが壊れる

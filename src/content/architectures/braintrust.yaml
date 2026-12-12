@@ -1,0 +1,26 @@
+examples:
+  - id: eval-loop
+    title: 本番ログからデータセットを作る評価ループ
+    summary: 本番のトレースを Braintrust に記録し、問題のあったケースをデータセットに追加する。プロンプト変更時は CI で Eval を回し、前回の実験との差分を確認してからマージする。
+    direction: down
+    nodes:
+      - { id: app, kind: service, label: LLM アプリ, note: SDK でラップ }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: bt, ref: braintrust, note: ログ・実験, group: btg }
+      - { id: ds, kind: dataset, label: データセット, note: 本番から抽出, group: btg }
+      - { id: ci, ref: github-actions, note: Eval 実行 }
+      - { id: scorer, kind: model, label: autoevals, note: スコアラー }
+      - { id: dev, kind: developer, label: 開発者 }
+    groups:
+      - { id: btg, label: Braintrust }
+    edges:
+      - { app -> llm: プロンプト }
+      - { app -> bt: トレース }
+      - { bt -> ds: 追加 }
+      - { ds -> ci: 入力 }
+      - { ci -> scorer: 採点 }
+      - { ci -> bt: 実験結果 }
+      - { dev -> bt: 差分確認 }
+    points:
+      - 実験はベースラインとの差分で表示され、スコアが下がったケースだけを拾い読みできる
+      - LLM-as-a-judge のスコアラーにも API 料金がかかるので、データセットは代表的なケースに絞る

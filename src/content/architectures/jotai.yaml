@@ -1,0 +1,22 @@
+examples:
+  - id: atom-graph
+    title: atom の依存グラフで状態を組む React アプリ
+    summary: 小さな primitive atom を組み合わせて派生 atom を作り、使っているコンポーネントだけを再レンダーさせる。非同期 atom は Suspense と組み合わせる。
+    direction: down
+    nodes:
+      - { id: react, ref: react, note: コンポーネント }
+      - { id: jotai, ref: jotai, note: primitive atom }
+      - { id: derived, kind: code, label: 派生 atom, note: get() で依存 }
+      - { id: async, kind: code, label: 非同期 atom, note: Suspense }
+      - { id: api, kind: api, label: REST API }
+      - { id: storage, kind: storage, label: localStorage, note: atomWithStorage }
+    edges:
+      - { react <-> jotai: useAtom }
+      - { jotai -> derived: 依存 }
+      - { derived -> react: 再レンダー }
+      - { api -> async: fetch }
+      - { async -> react: use }
+      - jotai --> storage
+    points:
+      - 派生 atom は依存先が変わったときだけ再計算され、読んでいる部品だけが描き直される
+      - Provider を置かなければ全体で 1 つのストア。テストや SSR ではリクエストごとに Provider で分ける

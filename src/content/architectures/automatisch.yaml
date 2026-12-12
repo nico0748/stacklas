@@ -1,0 +1,25 @@
+examples:
+  - id: self-hosted-flow
+    title: 自社サーバーで動かす SaaS 連携フロー
+    summary: GitHub の Issue 作成を Webhook で受けて Slack に通知し、Google Sheets の台帳に追記する。フロー定義も実行データも自社の Docker 環境に残る。
+    direction: down
+    nodes:
+      - { id: github, label: GitHub, icon: si:github, note: Issue 作成 }
+      - { id: auto, ref: automatisch, note: Web・API, group: host }
+      - { id: worker, kind: worker, label: Automatisch Worker, note: ステップ実行, group: host }
+      - { id: redis, ref: redis, note: ジョブキュー, group: host }
+      - { id: pg, ref: postgresql, note: フロー・実行履歴, group: host }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: 通知 }
+      - { id: sheets, label: Google Sheets, icon: si:googlesheets, note: 台帳 }
+    groups:
+      - { id: host, label: 自社サーバー（Docker Compose） }
+    edges:
+      - { github -> auto: Webhook }
+      - { auto -> redis: ジョブ投入 }
+      - { redis -> worker: 取り出し }
+      - { auto -> pg: 保存 }
+      - { worker -> slack: 投稿 }
+      - { worker -> sheets: 行追加 }
+    points:
+      - Webhook トリガーは外部から届く公開 URL が必要。ポーリング型のトリガーは間隔ごとの確認になる
+      - 接続先の認証情報は DB に暗号化して保存されるので、暗号化キーを環境変数でしっかり管理する

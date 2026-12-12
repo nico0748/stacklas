@@ -1,0 +1,25 @@
+# PhpStorm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: docker-xdebug
+    title: Docker Compose の PHP を Xdebug でステップ実行する
+    summary: PHP はコンテナで動かし、PhpStorm はそのコンテナをインタープリタとして Composer・テスト・静的解析を実行。ブラウザからのリクエストで Xdebug が IDE に接続してくる。
+    nodes:
+      - { id: ide, ref: phpstorm, note: 9003 で待受, group: local }
+      - { id: browser, kind: browser, label: ブラウザ, note: XDEBUG_TRIGGER, group: local }
+      - { id: php, label: PHP-FPM, icon: si:php, note: Xdebug 拡張, group: compose }
+      - { id: composer, ref: composer, group: compose }
+      - { id: phpstan, ref: phpstan, note: 検査を IDE 表示, group: compose }
+      - { id: db, ref: mysql, group: compose }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { browser -> php: HTTP }
+      - { php -> ide: DBGp }
+      - { ide -> composer: install }
+      - { ide --> phpstan: 品質ツール }
+      - { php -> db: SQL }
+      - { ide -> db: DB ツール }
+    points:
+      - Xdebug 3 はコンテナ側から IDE へ接続しに来る。client_host にホスト側のアドレスを指定する
+      - コンテナ内のパスとプロジェクトのパスの対応（パスマッピング）が無いとブレークポイントで止まらない

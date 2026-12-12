@@ -1,0 +1,22 @@
+examples:
+  - id: optimized-serving
+    title: 量子化したモデルを NVIDIA GPU で高効率に配信
+    summary: Hub のチェックポイントを FP8 などに量子化し、TensorRT-LLM の OpenAI 互換サーバー（trtllm-serve）で配信する。アプリはゲートウェイ経由で呼ぶ。
+    nodes:
+      - { id: hub, ref: huggingface-hub, note: 元の重み }
+      - { id: quant, kind: build, label: 量子化, note: FP8 / FP4 }
+      - { id: trt, ref: tensorrt-llm, note: trtllm-serve, group: node }
+      - { id: gpu, label: NVIDIA GPU, icon: si:nvidia, note: H100 / B200 など, group: node }
+      - { id: gw, ref: litellm, note: ゲートウェイ }
+      - { id: apps, kind: users, label: 社内アプリ }
+    groups:
+      - { id: node, label: GPU ノード（NGC コンテナ） }
+    edges:
+      - { hub -> quant: チェックポイント }
+      - { quant -> trt: 量子化済み重み }
+      - trt <-> gpu
+      - { apps -> gw: OpenAI 互換 }
+      - gw -> trt
+    points:
+      - CUDA・ドライバ・GPU 世代との組み合わせに敏感なので、NVIDIA 提供のコンテナに揃えるのが無難
+      - FP8・FP4 は対応世代の GPU でしか効かない。量子化後は精度を評価セットで確かめる

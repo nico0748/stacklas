@@ -1,0 +1,22 @@
+examples:
+  - id: vue-admin-on-demand
+    title: Element Plus を必要な分だけ読み込む Vue 3 管理画面
+    summary: unplugin-vue-components がテンプレート中の el- タグを見つけて、使ったコンポーネントとスタイルだけを自動で import する。データは Pinia のストアから axios で API に取りに行く。
+    nodes:
+      - { id: vue, ref: vue, note: SFC }
+      - { id: ep, ref: element-plus, note: el-table・el-form }
+      - { id: unplugin, kind: package, label: unplugin, note: 自動 import }
+      - { id: vite, ref: vite, note: バンドル }
+      - { id: pinia, ref: pinia, note: ストア }
+      - { id: axios, ref: axios, note: HTTP }
+      - { id: api, kind: api, label: 業務 API }
+    edges:
+      - { vue -> unplugin: タグ走査 }
+      - { ep -> unplugin: 使う分だけ }
+      - unplugin -> vite
+      - vue -> pinia
+      - pinia -> axios
+      - { axios -> api: JSON }
+    points:
+      - unplugin-vue-components と unplugin-auto-import に ElementPlusResolver を渡すと自動 import になる
+      - 日本語表示は ElConfigProvider に ja ロケールを渡して切り替える

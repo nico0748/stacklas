@@ -1,0 +1,27 @@
+# Rake の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rails-ops-tasks
+    title: Rails の運用タスクをデプロイ時と定期実行で回す
+    summary: lib/tasks に書いたタスクと Rails 標準の db:migrate を Rake が実行する。デプロイ時はパイプラインから、定期処理はスケジューラから同じタスクを呼ぶ。
+    direction: down
+    nodes:
+      - { id: tasks, kind: code, label: lib/tasks/*.rake, group: app }
+      - { id: deploy, ref: github-actions, note: デプロイ }
+      - { id: cron, kind: scheduler, label: cron, note: 毎晩の集計 }
+      - { id: bundler, ref: bundler, note: bundle exec, group: app }
+      - { id: rake, ref: rake, group: app }
+      - { id: rails, ref: rails, note: ':environment', group: app }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { deploy -> bundler: db:migrate }
+      - { cron -> bundler: 集計タスク }
+      - bundler -> rake
+      - { tasks -> rake: 定義 }
+      - { rake -> rails: アプリ読込 }
+      - { rails -> db: SQL }
+    points:
+      - モデルを使うタスクは :environment に依存させて Rails を読み込ませる
+      - bin/rails 経由でも Rake のタスクを実行できる。Gemfile.lock の版で動かすため bundle exec を付ける
+      - 冪等に書いておくと、デプロイの再実行や定期処理の重複でも壊れない

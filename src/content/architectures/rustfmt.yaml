@@ -1,0 +1,28 @@
+# rustfmt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: format-on-save-and-ci
+    title: 保存時整形と CI の cargo fmt --check を同じ版で揃える
+    summary: rust-toolchain.toml で rustfmt を含むツールチェーンを固定し、エディタは rust-analyzer 経由で保存時に、CI は cargo fmt --check で同じ rustfmt を使う。
+    nodes:
+      - { id: tc, kind: config, label: rust-toolchain.toml, note: components }
+      - { id: rustup, ref: rustup }
+      - { id: cfg, kind: config, label: rustfmt.toml, note: max_width など }
+      - { id: rustfmt, ref: rustfmt }
+      - { id: vscode, ref: vscode, group: local }
+      - { id: ra, kind: service, label: rust-analyzer, note: 保存時整形, group: local }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: cargo, ref: cargo, note: fmt --check, group: ci }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { tc -> rustup: 版を固定 }
+      - { rustup -> rustfmt: component }
+      - { cfg -> rustfmt: 設定 }
+      - { vscode <-> ra: LSP }
+      - ra -> rustfmt
+      - gha -> cargo
+      - cargo -> rustfmt
+    points:
+      - rustfmt の版が違うと整形結果がわずかに変わることがあるので、ツールチェーンごと固定する
+      - rustfmt.toml の一部の項目は nightly でしか効かず、stable では警告だけ出て無視される

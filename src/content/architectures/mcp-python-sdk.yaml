@@ -1,0 +1,39 @@
+examples:
+  - id: stdio-server
+    title: 社内 API を包む stdio サーバーを Claude Desktop から使う
+    summary: MCPServer のデコレータで関数をツールとして公開し、Claude Desktop の設定から uv 経由でサブプロセスとして起動する。型ヒントと docstring がそのままツールのスキーマと説明になる。
+    nodes:
+      - { id: host, ref: claude-desktop, group: pc }
+      - { id: uv, ref: uv, note: uv run, group: pc }
+      - { id: srv, ref: mcp-python-sdk, note: MCPServer, group: pc }
+      - { id: api, kind: api, label: 社内 API, note: HTTPS }
+      - { id: insp, ref: mcp-inspector, note: 開発時の確認, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - host -> uv
+      - { uv -> srv: stdio }
+      - { srv -> api: httpx }
+      - insp --> srv
+    points:
+      - stdio サーバーでは標準出力が通信路になるため、ログは標準エラーかファイルに出す
+      - 同じサーバーを Streamable HTTP で起動すれば、リモートのクライアントからも使える
+  - id: python-client
+    title: 自作エージェントから複数の MCP サーバーを使う
+    summary: Python のエージェントが SDK のクライアントで各 MCP サーバーとセッションを張り、tools/list の結果を LLM のツール定義に変換して渡す。LLM が選んだツールを tools/call で実行して結果を返す。
+    nodes:
+      - { id: agent, kind: agent, label: 自作エージェント, group: app }
+      - { id: client, ref: mcp-python-sdk, note: ClientSession, group: app }
+      - { id: llm, ref: anthropic-sdk, note: tool use, group: app }
+      - { id: s1, ref: mcp-reference-servers, note: stdio, group: app }
+      - { id: s2, ref: github-mcp-server, note: HTTP }
+    groups:
+      - { id: app, label: アプリのホスト }
+    edges:
+      - agent -> client
+      - agent <-> llm
+      - { client -> s1: stdio }
+      - { client -> s2: HTTP }
+    points:
+      - セッションは非同期のコンテキストマネージャで管理し、終了時に子プロセスを確実に閉じる
+      - ツールの結果は信頼できない入力として扱い、そのまま次の指示にしない

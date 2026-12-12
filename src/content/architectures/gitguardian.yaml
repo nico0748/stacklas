@@ -1,0 +1,45 @@
+examples:
+  - id: ggshield-precommit-ci
+    title: ggshield でコミット前と CI の両方を検査
+    summary: 開発者の pre-commit フックと CI ジョブの両方で ggshield を動かし、差分を GitGuardian の検出 API に送って判定する。検出結果はダッシュボードのインシデントにまとまる。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: hook, ref: pre-commit, note: ggshield フック, group: pc }
+      - { id: repo, label: GitHub, icon: si:github }
+      - { id: ci, ref: github-actions, note: ggshield scan ci }
+      - { id: gg, ref: gitguardian, note: 検出 API }
+      - { id: dash, kind: dashboard, label: インシデント, note: 有効性チェック }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { dev -> hook: git commit }
+      - { hook -> gg: 差分 }
+      - { hook -> repo: push }
+      - { repo -> ci: PR }
+      - { ci -> gg: 差分 }
+      - gg --> dash
+    points:
+      - 判定はクラウドの API 側で行うため、ローカルにも CI にも API キーが必要
+      - pre-commit は --no-verify で飛ばせるので、CI 側の検査を必ず残す
+  - id: vcs-monitoring
+    title: 組織のリポジトリを常時監視して対応を回す
+    summary: GitHub 組織を GitGuardian に連携し、全履歴と新しいプッシュを監視する。検出はインシデントとして Slack・Jira に流し、担当者が鍵を失効・ローテーションして閉じる。
+    direction: down
+    nodes:
+      - { id: org, label: GitHub 組織, icon: si:github, note: 全リポジトリ }
+      - { id: gg, ref: gitguardian, note: VCS 連携 }
+      - { id: slack, kind: alert, label: Slack 通知 }
+      - { id: jira, label: Jira, icon: si:jira, note: 対応チケット }
+      - { id: owner, kind: developer, label: 担当開発者 }
+      - { id: cloud, kind: cloud, label: クラウド / SaaS, note: 鍵の発行元 }
+    edges:
+      - { org -> gg: Webhook }
+      - { gg -> slack: 新規検出 }
+      - { gg -> jira: チケット }
+      - jira -> owner
+      - { owner -> cloud: 失効・再発行 }
+      - { owner --> gg: 解決 }
+    points:
+      - 履歴から消しても漏れた事実は消えない。まず鍵の失効が先
+      - 有効性チェックで「まだ生きている鍵」から優先して対応する

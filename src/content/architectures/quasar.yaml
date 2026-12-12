@@ -1,0 +1,20 @@
+examples:
+  - id: multi-target
+    title: 1 つの Vue コードから複数プラットフォームへ
+    summary: Quasar CLI のビルドモードを切り替えるだけで、同じ Vue のコードベースから SPA・SSR・PWA・Capacitor のモバイルアプリ・Electron のデスクトップアプリを出力する。
+    nodes:
+      - { id: vue, ref: vue, note: 共通コード }
+      - { id: quasar, ref: quasar, note: Quasar CLI }
+      - { id: vite, ref: vite, note: バンドル }
+      - { id: web, kind: browser, label: SPA / SSR / PWA }
+      - { id: cap, label: Capacitor, icon: si:capacitor, note: iOS / Android }
+      - { id: electron, ref: electron, note: デスクトップ }
+    edges:
+      - vue -> quasar
+      - quasar -> vite
+      - { vite -> web: "-m spa / ssr / pwa" }
+      - { vite -> cap: "-m capacitor" }
+      - { vite -> electron: "-m electron" }
+    points:
+      - プラットフォーム差は $q.platform で分岐し、ネイティブ機能は Capacitor のプラグイン経由で呼ぶ
+      - モバイルのビルドには Xcode / Android Studio が別途必要

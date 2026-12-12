@@ -1,0 +1,23 @@
+examples:
+  - id: nextjs-ssr
+    title: Next.js での SSR とスタイル注入
+    summary: サーバー描画中に使われたスタイルを集めて HTML の style タグに入れ、ブラウザではハイドレーション後に props に応じたスタイルを実行時に追加する。
+    direction: down
+    nodes:
+      - { id: src, kind: code, label: styled.button など }
+      - { id: swc, ref: swc, note: displayName 付与 }
+      - { id: next, ref: nextjs, note: App Router }
+      - { id: sc, ref: styled-components, note: スタイル収集 }
+      - { id: html, kind: document, label: HTML + style }
+      - { id: browser, kind: browser, label: ブラウザ, note: ハイドレーション }
+    edges:
+      - { src -> swc: 変換 }
+      - swc -> next
+      - { next -> sc: SSR 描画 }
+      - { sc -> html: CSS 注入 }
+      - { html -> browser: HTTPS }
+      - { sc --> browser: 実行時に追加 }
+    points:
+      - App Router では useServerInsertedHTML を使ったレジストリ（Client Component）で収集したスタイルを流し込む
+      - サーバーとクライアントでクラス名がずれないよう、コンパイラの styledComponents オプションを有効にする
+      - 実行時に CSS を生成するので、描画の多い画面ではゼロランタイム系より重くなりやすい

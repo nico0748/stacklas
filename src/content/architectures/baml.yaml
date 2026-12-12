@@ -1,0 +1,22 @@
+examples:
+  - id: typed-llm-functions
+    title: .baml から型付きクライアントを生成して呼ぶ
+    summary: スキーマとプロンプトを .baml に書き、エディタのプレイグラウンドで試してから baml-cli generate でクライアントを生成し、アプリからは普通の関数として呼ぶ。
+    nodes:
+      - { id: ide, ref: vscode, note: プレイグラウンド }
+      - { id: src, ref: baml, label: .baml ファイル, note: 型・プロンプト, group: repo }
+      - { id: cli, ref: baml, label: baml-cli generate, group: repo }
+      - { id: client, kind: code, label: baml_client, note: 生成コード, group: repo }
+      - { id: app, ref: python, label: アプリ }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: repo, label: リポジトリ }
+    edges:
+      - { ide -> src: 編集・テスト }
+      - src -> cli
+      - { cli -> client: 生成 }
+      - { app -> client: 関数呼出 }
+      - client <-> llm
+    points:
+      - 崩れた JSON も型に合わせて直してから返すので、出力の検証コードが減る
+      - 生成コードと baml の実行時パッケージはバージョンをそろえる。CI で生成差分を確認すると安全

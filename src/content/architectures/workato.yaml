@@ -1,0 +1,24 @@
+examples:
+  - id: deal-to-order
+    title: 商談成立から受注登録・通知までをレシピでつなぐ
+    summary: CRM の商談成立イベントをトリガーにレシピが起動し、ERP に受注を作成、社内 DB の在庫を確認して担当チャネルへ通知する。オンプレミスの DB にはエージェント経由で届く。
+    nodes:
+      - { id: crm, label: HubSpot, icon: si:hubspot, note: 商談成立 }
+      - { id: workato, ref: workato, note: レシピ, group: cloud }
+      - { id: erp, kind: server, label: NetSuite, note: ERP }
+      - { id: chat, kind: event, label: Slack, note: 担当へ通知 }
+      - { id: opa, kind: gateway, label: オンプレミスエージェント, group: dc }
+      - { id: db, ref: postgresql, note: 在庫 DB, group: dc }
+    groups:
+      - { id: cloud, label: Workato（クラウド） }
+      - { id: dc, label: 社内ネットワーク }
+    edges:
+      - { crm -> workato: トリガー }
+      - { workato -> erp: 受注作成 }
+      - { workato <-> opa: TLS }
+      - { opa -> db: SQL }
+      - { workato --> chat: 通知 }
+    points:
+      - エージェントは社内から外向きに接続するので、受信側のファイアウォールを開けずに済む
+      - レシピごとにエラー時のリトライ・通知を決めておく。ジョブ履歴が監査ログになる
+      - 標準コネクタがない SaaS は HTTP コネクタか Connector SDK（Ruby）で足す

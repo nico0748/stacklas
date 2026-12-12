@@ -1,0 +1,23 @@
+# Spyder の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: separate-kernel-env
+    title: Spyder 本体と解析用の conda 環境を分ける
+    summary: Spyder は自分の環境で動かし、IPython コンソールのカーネルだけを解析用の conda 環境で起動する。セル単位で実行した結果は変数エクスプローラとプロットペインで確認する。
+    nodes:
+      - { id: conda, ref: conda, note: 環境を作成 }
+      - { id: script, kind: file, label: analysis.py, note: '# %% セル' }
+      - { id: spyder, ref: spyder, note: 変数・プロット }
+      - { id: kernel, kind: worker, label: spyder-kernels, note: IPython, group: env }
+      - { id: pandas, ref: pandas, group: env }
+      - { id: numpy, ref: numpy, group: env }
+    groups:
+      - { id: env, label: 解析用の conda 環境 }
+    edges:
+      - { conda -> kernel: 作成 }
+      - { script -> spyder: セル実行 }
+      - { spyder <-> kernel: Jupyter }
+      - kernel -> pandas
+      - kernel -> numpy
+    points:
+      - 解析用の環境にも spyder-kernels を入れ、設定でその環境の Python を指定する。版の組み合わせが合わないと起動しない
+      - 本体と解析環境を分けると、Spyder の更新で解析ライブラリの依存が壊れない

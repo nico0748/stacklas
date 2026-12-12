@@ -1,0 +1,27 @@
+examples:
+  - id: cli-thread
+    title: CLI で走らせ、スレッドを Web から見守る
+    summary: ローカルの Amp CLI が AGENTS.md を読んでコードを編集・実行し、スレッドは ampcode.com に同期される。外出先のブラウザから進捗を見て指示を追加できる。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: cli, ref: amp, label: Amp CLI, group: pc }
+      - { id: md, ref: agents-md, group: pc }
+      - { id: ws, kind: code, label: 作業ツリー, group: pc }
+      - { id: mcp, ref: mcp, note: ツール, group: pc }
+      - { id: server, ref: amp, label: ampcode.com, note: スレッド・課金 }
+      - { id: llm, kind: llm, label: 最先端モデル }
+      - { id: web, kind: mobile, label: ブラウザ・スマホ, note: 遠隔操作 }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev -> cli
+      - { md -> cli: 指示 }
+      - { cli -> ws: 編集・実行 }
+      - cli -> mcp
+      - { cli <-> server: スレッド }
+      - server <-> llm
+      - { web -> server: 遠隔操作 }
+    points:
+      - スレッドは共有・振り返りに使えるが、コードの断片が Amp のサーバーに残る点は社内規程と照らす
+      - トークンは従量課金。長いスレッドは自動コンパクションされるが、タスクを小さく切る方が安い

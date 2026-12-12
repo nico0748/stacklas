@@ -1,0 +1,24 @@
+# google-java-format の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: spotless-ide-ci
+    title: IDE プラグインと Spotless で同じ版を使う
+    summary: 開発者は IntelliJ のプラグインで整形し、ビルドでは Spotless が google-java-format を呼んで適用・検査する。CI は spotlessCheck で未整形を落とす。
+    nodes:
+      - { id: idea, ref: intellij-idea, note: 公式プラグイン, group: local }
+      - { id: gradle, ref: gradle, note: spotlessApply, group: local }
+      - { id: spotless, ref: spotless, note: googleJavaFormat() }
+      - { id: gjf, ref: google-java-format, note: Google Style }
+      - { id: jdk, label: JDK, icon: si:openjdk, note: 実行環境 }
+      - { id: ci, ref: github-actions, note: spotlessCheck }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { idea -> gjf: 整形 }
+      - { gradle -> spotless: タスク }
+      - { ci -> spotless: 検査 }
+      - { spotless -> gjf: 呼出 }
+      - { jdk --> gjf: 実行 }
+    points:
+      - 'プラグインと Spotless で版を揃えないと、整形結果が行ったり来たりする'
+      - 'AOSP スタイル（4 スペース）が必要なら --aosp 相当の設定を両方に入れる'
+      - '既存リポジトリでは Spotless の ratchetFrom で変更ファイルだけに適用できる'

@@ -1,0 +1,23 @@
+examples:
+  - id: rust-lint-loop
+    title: エディタと CI で同じ Clippy を走らせる
+    summary: rust-analyzer の保存時チェックを cargo clippy にしてエディタで指摘を見る。CI では rust-toolchain.toml で固定した版の Clippy を警告エラー扱いで実行する。
+    nodes:
+      - { id: vscode, ref: vscode }
+      - { id: ra, label: rust-analyzer, icon: si:rust, note: 保存時チェック }
+      - { id: cargo, ref: cargo, note: cargo clippy }
+      - { id: clippy, ref: clippy, note: "Cargo.toml [lints]" }
+      - { id: rustup, ref: rustup, note: toolchain 固定 }
+      - { id: gha, ref: github-actions, note: "-D warnings" }
+      - { id: fmt, ref: rustfmt, note: "--check" }
+    edges:
+      - { vscode <-> ra: LSP }
+      - { ra -> cargo: check }
+      - { gha -> cargo: 実行 }
+      - cargo -> clippy
+      - { rustup --> clippy: コンポーネント }
+      - { gha -> fmt: 整形確認 }
+    points:
+      - toolchain を固定しないと、Rust の更新で増えた新しい lint により突然 CI が落ちる
+      - ルールの許可・禁止は Cargo.toml の [lints] でワークスペース全体に共有する
+      - --fix は自動で書き換えるので、差分を確認してからコミットする

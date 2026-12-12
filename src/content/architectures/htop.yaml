@@ -1,0 +1,24 @@
+examples:
+  - id: incident-triage
+    direction: down
+    title: 高負荷アラートの一次切り分け
+    summary: 負荷アラートを受けた当番がサーバーに SSH して htop で原因のプロセスを特定する。htop から strace・lsof を呼んで中身を覗き、必要ならシグナルを送る。
+    nodes:
+      - { id: alert, kind: alert, label: 負荷アラート }
+      - { id: eng, kind: laptop, label: 当番の PC }
+      - { id: htop, ref: htop, note: CPU・MEM で並べ替え, group: srv }
+      - { id: proc, kind: worker, label: 暴走プロセス, group: srv }
+      - { id: tools, kind: terminal, label: strace・lsof, note: s / l キー, group: srv }
+      - { id: journal, kind: log, label: journalctl, note: ログ確認, group: srv }
+    groups:
+      - { id: srv, label: 対象サーバー }
+    edges:
+      - { alert -> eng: 通知 }
+      - { eng -> htop: SSH }
+      - { htop -> proc: 特定・kill }
+      - { htop --> tools: 起動 }
+      - { tools -> proc: 調査 }
+      - eng --> journal
+    points:
+      - ロードアベレージが高いのに CPU が空いていれば、状態 D（I/O 待ち）のプロセスを疑う
+      - kill の前に PID・コマンドライン・開いているファイルを控えておくと、後の原因調査が楽になる

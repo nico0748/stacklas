@@ -1,0 +1,29 @@
+# Sonatype Nexus Repository の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: multi-format-proxy
+    title: 社内の依存取得と成果物公開を 1 か所に集める
+    summary: Maven・npm・Docker ごとに外部のプロキシと社内の hosted リポジトリを作り、group リポジトリで 1 つの URL にまとめる。開発者と CI は Nexus だけを向き、外部への通信は Nexus が代表して行う。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: ci, ref: github-actions, note: 取得・公開 }
+      - { id: nexus, ref: nexus-repository, note: group / proxy / hosted, group: dc }
+      - { id: db, ref: postgresql, note: メタデータ, group: dc }
+      - { id: blob, kind: bucket, label: Blob ストア, note: S3 など, group: dc }
+      - { id: central, kind: registry, label: Maven Central }
+      - { id: npm, ref: npm, note: registry.npmjs.org }
+      - { id: hub, label: Docker Hub, icon: si:docker }
+    groups:
+      - { id: dc, label: 社内ネットワーク }
+    edges:
+      - { dev -> nexus: 取得 }
+      - { ci <-> nexus: 取得・公開 }
+      - nexus -> db
+      - { nexus -> blob: 実体 }
+      - { nexus -> central: プロキシ }
+      - { nexus -> npm: プロキシ }
+      - { nexus -> hub: プロキシ }
+    points:
+      - 外部レジストリの障害や削除の影響を、キャッシュ済みのものについては受けにくくなる
+      - プロキシのキャッシュは膨らみ続けるので、クリーンアップポリシーと Blob ストアの容量監視は必須
+      - Docker の hosted / group はリポジトリごとに専用ポートかパスでの公開設定が要る

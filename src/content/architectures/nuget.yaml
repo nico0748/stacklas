@@ -1,0 +1,42 @@
+# NuGet の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: cpm-restore
+    title: Central Package Management で依存の版を一元管理
+    summary: 各 .csproj には PackageReference の名前だけを書き、版は Directory.Packages.props に集約する。nuget.config のパッケージソースマッピングで、社内パッケージは社内フィード、それ以外は nuget.org から取る。
+    nodes:
+      - { id: csproj, kind: file, label: '*.csproj', note: 版なしで参照 }
+      - { id: props, kind: config, label: 中央の版定義, note: Directory.Packages.props }
+      - { id: cfg, kind: config, label: nuget.config, note: ソースマッピング }
+      - { id: nuget, ref: nuget, note: dotnet restore }
+      - { id: org, label: nuget.org, icon: si:nuget }
+      - { id: feed, kind: registry, label: 社内フィード, note: Company.* のみ }
+      - { id: gp, kind: storage, label: グローバルパッケージ, note: ~/.nuget/packages }
+    edges:
+      - csproj -> nuget
+      - props -> nuget
+      - cfg -> nuget
+      - { org -> nuget: .nupkg }
+      - { feed -> nuget: .nupkg }
+      - { nuget -> gp: 展開 }
+    points:
+      - ソースマッピングがないと、同名パッケージを公開側に置かれる依存関係かく乱攻撃を受けうる
+      - packages.lock.json を有効にし CI で locked-mode にすると、推移的依存の揺れも止められる
+  - id: publish-library
+    title: GitHub Actions からライブラリを nuget.org に公開
+    summary: タグの push で dotnet pack が .nupkg とシンボルパッケージを作り、dotnet nuget push で nuget.org に公開する。
+    nodes:
+      - { id: tag, kind: repo, label: タグ push, note: v1.2.0 }
+      - { id: gha, ref: github-actions, note: dotnet pack, group: ci }
+      - { id: nuget, ref: nuget, note: dotnet nuget push, group: ci }
+      - { id: pkg, kind: artifact, label: .nupkg / .snupkg, group: ci }
+      - { id: org, label: nuget.org, icon: si:nuget, note: 公開 }
+    groups:
+      - { id: ci, label: CI }
+    edges:
+      - tag -> gha
+      - { gha -> pkg: 生成 }
+      - pkg -> nuget
+      - { nuget -> org: API キー等 }
+    points:
+      - 公開した版は削除できず「リスト解除」しかできないので、版番号は CI でタグから決める
+      - .snupkg を一緒に上げると、利用者がデバッガでライブラリのソースまで追える

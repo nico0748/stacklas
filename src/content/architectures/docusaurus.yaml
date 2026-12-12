@@ -1,0 +1,26 @@
+examples:
+  - id: docs-as-code
+    title: リポジトリの Markdown からドキュメントサイトを公開
+    summary: docs/ の MDX をプルリクエストでレビューし、マージで GitHub Actions が静的サイトをビルドして GitHub Pages に公開する。検索は Algolia DocSearch がクロールした索引を使う。
+    direction: down
+    nodes:
+      - { id: writer, kind: developer, label: 執筆者 }
+      - { id: repo, ref: git, note: docs/*.mdx }
+      - { id: gha, ref: github-actions, note: ビルド }
+      - { id: docu, ref: docusaurus, note: 静的 HTML 生成, group: ci }
+      - { id: pages, label: GitHub Pages, icon: si:githubpages }
+      - { id: algolia, label: Algolia DocSearch, icon: si:algolia, note: 検索索引 }
+      - { id: reader, kind: browser, label: 読者 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { writer -> repo: PR }
+      - repo -> gha
+      - gha -> docu
+      - { docu -> pages: build/ }
+      - { reader -> pages: HTTPS }
+      - { algolia --> pages: クロール }
+      - { reader --> algolia: 検索 }
+    points:
+      - リリースごとに docs:version でスナップショットを切ると、旧バージョンの文書も並べて残せる
+      - onBrokenLinks で壊れたリンクをビルドエラーにして、PR の段階で気づけるようにする

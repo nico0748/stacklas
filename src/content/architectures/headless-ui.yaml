@@ -1,0 +1,18 @@
+examples:
+  - id: tailwind-components
+    title: Tailwind CSS で見た目を付けるアクセシブルなメニュー
+    summary: Headless UI が Menu や Dialog の開閉・フォーカス管理・ARIA 属性を受け持ち、見た目は Tailwind のクラスだけで付ける。
+    nodes:
+      - { id: user, kind: user, label: ユーザー, note: キーボード・読み上げ }
+      - { id: react, ref: react, note: アプリの部品 }
+      - { id: hui, ref: headless-ui, note: Menu / Dialog }
+      - { id: tw, ref: tailwindcss, note: data-* バリアント }
+      - { id: dom, kind: browser, label: DOM, note: ARIA・フォーカス }
+    edges:
+      - { react -> hui: 組み込み }
+      - { hui -> dom: 状態・ARIA }
+      - { tw -> dom: クラス }
+      - { user <-> dom: キー操作 }
+    points:
+      - 開閉などの状態は data-open などの属性で出るので、Tailwind の data-[open] バリアントで装飾する
+      - 見た目のコンポーネントは持たないので、デザインシステムの土台として包んで使う

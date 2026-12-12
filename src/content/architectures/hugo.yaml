@@ -1,0 +1,28 @@
+examples:
+  - id: s3-cloudfront
+    title: Hugo サイトを S3 + CloudFront に配備
+    summary: GitHub Actions で Hugo を実行し、Hugo Modules のテーマと Hugo Pipes の Sass 処理を含めてビルド。hugo deploy で S3 に同期し CloudFront から配信する。
+    direction: down
+    nodes:
+      - { id: md, kind: files, label: content/*.md }
+      - { id: mod, kind: package, label: Hugo Modules, note: テーマ（Go モジュール） }
+      - { id: sass, ref: sass, note: Dart Sass }
+      - { id: actions, ref: github-actions, note: ビルド, group: ci }
+      - { id: hugo, ref: hugo, note: hugo --minify, group: ci }
+      - { id: s3, kind: bucket, label: Amazon S3, group: aws }
+      - { id: cf, kind: cdn, label: CloudFront, group: aws }
+      - { id: reader, kind: browser, label: 読者 }
+    groups:
+      - { id: ci, label: CI ランナー }
+      - { id: aws, label: AWS }
+    edges:
+      - actions -> hugo
+      - md -> hugo
+      - { mod -> hugo: hugo mod }
+      - { sass --> hugo: Hugo Pipes }
+      - { hugo -> s3: hugo deploy }
+      - s3 -> cf
+      - { cf -> reader: HTTPS }
+    points:
+      - Hugo Modules を使うならランナーに Go、Sass を使うなら Dart Sass も入れておく
+      - hugo deploy は差分だけ上げ、設定すれば CloudFront の無効化まで行う

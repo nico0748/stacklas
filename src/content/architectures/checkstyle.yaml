@@ -1,0 +1,25 @@
+examples:
+  - id: java-build-gate
+    title: Java のビルドに規約チェックを組み込む
+    summary: 同じ checkstyle.xml を IDE プラグインと Gradle の check タスクで使い、CI で違反があればビルドを落とす。結果の XML は SonarQube に取り込んで推移を見る。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: idea, ref: intellij-idea, note: CheckStyle-IDEA }
+      - { id: cfg, kind: config, label: checkstyle.xml, note: google_checks ベース }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: gradle, ref: gradle, note: ./gradlew check }
+      - { id: cs, ref: checkstyle }
+      - { id: report, kind: report, label: XML レポート }
+      - { id: sonar, ref: sonarqube, note: 推移・集約 }
+    edges:
+      - dev -> idea
+      - { idea -> cs: 編集中 }
+      - { cfg -> cs: ルール }
+      - gha -> gradle
+      - { gradle -> cs: check タスク }
+      - cs -> report
+      - { report --> sonar: 取り込み }
+    points:
+      - 整形ルールはフォーマッタ（google-java-format など）と食い違わないように設定をそろえる
+      - 違反 0 を CI 条件にし、生成コードは suppressions で除外する

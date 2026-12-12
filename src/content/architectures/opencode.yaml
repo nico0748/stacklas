@@ -1,0 +1,24 @@
+examples:
+  - id: client-server
+    title: ローカルサーバー + 複数クライアントで使う
+    summary: OpenCode はローカルで動くサーバーにエージェント本体を持ち、TUI・IDE 拡張・SDK はそのクライアントになる。サーバーは LSP の診断を見ながら、設定したプロバイダのモデルで編集を進める。
+    nodes:
+      - { id: tui, kind: terminal, label: TUI, group: pc }
+      - { id: ide, ref: vscode, note: 拡張から接続, group: pc }
+      - { id: oc, ref: opencode, note: ローカルサーバー, group: pc }
+      - { id: lsp, ref: pyright, note: LSP 診断, group: pc }
+      - { id: rules, ref: agents-md, note: プロジェクト規約, group: pc }
+      - { id: claude, label: Claude API, icon: si:anthropic }
+      - { id: local, ref: ollama, note: ローカルモデル, group: pc }
+    groups:
+      - { id: pc, label: 開発 PC }
+    edges:
+      - { tui -> oc: HTTP }
+      - ide -> oc
+      - { oc <-> lsp: 型・エラー }
+      - rules --> oc
+      - oc -> claude
+      - oc --> local
+    points:
+      - エージェントは TUI と別プロセスなので、SDK から同じセッションを操作する自動化も組める
+      - 編集後に LSP の診断が返るため、型エラーをその場で直させやすい

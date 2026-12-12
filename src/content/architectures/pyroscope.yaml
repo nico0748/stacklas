@@ -1,0 +1,25 @@
+# Grafana Pyroscope の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: k8s-continuous-profiling
+    title: Kubernetes での継続的プロファイリング
+    summary: Grafana Alloy が eBPF でノード上の全プロセスの CPU プロファイルを集め、言語 SDK を入れたサービスはメモリ等も含めて Pyroscope に送る。Grafana でフレームグラフを時系列比較し、トレースのスパンから該当プロファイルへ飛ぶ。
+    nodes:
+      - { id: svc, ref: go, label: Go サービス, note: SDK（push）, group: k8s }
+      - { id: other, kind: container, label: その他の Pod, group: k8s }
+      - { id: alloy, ref: grafana-alloy, note: eBPF, group: k8s }
+      - { id: pyro, ref: pyroscope }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ }
+      - { id: tempo, ref: grafana-tempo, note: トレース }
+      - { id: graf, ref: grafana, note: Profiles }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - { svc -> pyro: pprof }
+      - { other -> alloy: eBPF }
+      - { alloy -> pyro: プロファイル }
+      - pyro -> s3
+      - { graf -> pyro: 検索 }
+      - graf -> tempo
+    points:
+      - eBPF は再コンパイル不要だが、インタプリタ言語ではシンボル解決が弱いことがある
+      - デプロイ前後のフレームグラフを差分表示すると、性能劣化の関数を特定しやすい

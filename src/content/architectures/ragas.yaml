@@ -1,0 +1,24 @@
+# Ragas の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rag-offline-eval
+    title: RAG パイプラインのオフライン評価
+    summary: 社内文書から Ragas で質問と参照回答のテストセットを作り、RAG パイプラインに流して得た回答と取得コンテキストを、判定用 LLM で faithfulness や context recall などの指標に採点する。
+    nodes:
+      - { id: docs, kind: files, label: 社内文書 }
+      - { id: ragas, ref: ragas, note: 生成・評価 }
+      - { id: ts, kind: dataset, label: テストセット, note: 質問 + 参照回答 }
+      - { id: rag, ref: llamaindex, note: 評価対象 RAG }
+      - { id: vdb, ref: qdrant }
+      - { id: judge, kind: llm, label: 判定用 LLM }
+      - { id: nb, ref: jupyterlab, note: スコア比較 }
+    edges:
+      - { docs -> ragas: 生成元 }
+      - ragas -> ts
+      - { ts -> rag: 質問 }
+      - rag <-> vdb
+      - { rag -> ragas: 回答 + 文脈 }
+      - { ragas -> judge: 採点 }
+      - { ragas -> nb: スコア }
+    points:
+      - 自動生成した質問は偏りやすい。人がレビューした少数の質問を必ず混ぜる
+      - 判定 LLM のモデルを変えるとスコアの水準も変わるので、比較は同じ判定モデルで行う

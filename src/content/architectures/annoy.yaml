@@ -1,0 +1,25 @@
+examples:
+  - id: recsys-mmap-index
+    title: 推薦 API でインデックスファイルを共有する
+    summary: バッチで学習した埋め込みから Annoy のインデックスを作ってファイルで配布し、推薦 API の各ワーカープロセスが mmap で同じファイルを共有して近傍アイテムを返す。
+    direction: down
+    nodes:
+      - { id: emb, kind: dataset, label: アイテム埋め込み, note: 学習ジョブ出力 }
+      - { id: build, kind: worker, label: 構築ジョブ, note: build(n_trees), group: batch }
+      - { id: store, kind: bucket, label: オブジェクトストレージ, note: .ann ファイル }
+      - { id: annoy, ref: annoy, note: mmap 共有, group: serve }
+      - { id: api, kind: server, label: 推薦 API ワーカー, note: 複数プロセス, group: serve }
+      - { id: app, kind: mobile, label: アプリ }
+    groups:
+      - { id: batch, label: 日次バッチ }
+      - { id: serve, label: 推薦サーバー }
+    edges:
+      - { emb -> build: ベクトル }
+      - { build -> store: save }
+      - { store -> annoy: 配布・load }
+      - { app -> api: リクエスト }
+      - { api -> annoy: get_nns }
+    points:
+      - 構築後のインデックスには追加できない。更新は全件再構築してファイルを差し替える
+      - mmap なのでワーカーを増やしてもメモリは 1 つ分で済む
+      - 新規採用なら後継の Voyager や Faiss など、メンテナンスが続くものも比較する

@@ -1,0 +1,27 @@
+# Gradle の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: wrapper-cache-publish
+    title: Wrapper・バージョンカタログ・ビルドキャッシュ
+    summary: gradlew が固定版の Gradle を取得し、バージョンカタログで依存を一元管理する。CI はリモートビルドキャッシュを共有して再ビルドを省き、成果物を社内リポジトリへ公開する。
+    direction: down
+    nodes:
+      - { id: ci, ref: github-actions, note: setup-gradle }
+      - { id: wrapper, kind: file, label: gradlew, note: 版を固定 }
+      - { id: dist, kind: cloud, label: Gradle 配布物, note: 初回のみ取得 }
+      - { id: gradle, ref: gradle, note: デーモン }
+      - { id: catalog, kind: config, label: libs.versions.toml, note: 依存の版 }
+      - { id: central, kind: registry, label: Maven Central }
+      - { id: cache, kind: cache, label: リモートビルドキャッシュ }
+      - { id: nexus, ref: nexus-repository, note: 成果物の公開 }
+    edges:
+      - { ci -> wrapper: ./gradlew build }
+      - { dist -> wrapper: zip }
+      - { wrapper -> gradle: 起動 }
+      - { catalog -> gradle: 依存定義 }
+      - { central -> gradle: jar }
+      - { gradle <-> cache: タスク出力 }
+      - { gradle -> nexus: publish }
+    points:
+      - 'キャッシュへの書き込みは CI だけに許可し、ローカルは読み取り専用にする'
+      - 'Configuration Cache を有効にすると設定フェーズも省ける'
+      - 'gradle-wrapper.properties の distributionSha256Sum で配布物を検証できる'

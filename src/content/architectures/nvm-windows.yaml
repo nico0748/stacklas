@@ -1,0 +1,28 @@
+# NVM for Windows の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: symlink-switch
+    title: シンボリックリンクで Node.js の版を切り替える
+    summary: nvm install で版ごとのフォルダに Node.js を展開し、nvm use は PATH 上の固定パスにあるシンボリックリンクの向き先を変える。PATH 自体は書き換えないので、どの端末にもすぐ反映される。
+    direction: down
+    nodes:
+      - { id: ps, kind: terminal, label: PowerShell, group: pc }
+      - { id: nvm, ref: nvm-windows, note: install / use, group: pc }
+      - { id: dist, label: nodejs.org, icon: si:nodedotjs, note: 配布物 }
+      - { id: vers, kind: storage, label: 版ごとのフォルダ, note: v20.x・v22.x, group: pc }
+      - { id: link, kind: config, label: シンボリックリンク, note: PATH に登録済み, group: pc }
+      - { id: node, ref: nodejs, group: pc }
+      - { id: vscode, ref: vscode, note: 統合ターミナル, group: pc }
+    groups:
+      - { id: pc, label: Windows PC }
+    edges:
+      - { ps -> nvm: コマンド }
+      - { dist -> nvm: zip }
+      - { nvm -> vers: 展開 }
+      - { nvm -> link: 向き先を変更 }
+      - { link -> vers: 参照 }
+      - link -> node
+      - { vscode --> node: 同じリンク }
+    points:
+      - 切り替えはマシン全体に効く。シェルごとに版が分かれる nvm（Mac/Linux）とは挙動が違う
+      - シンボリックリンク作成に管理者権限か開発者モードが要る場面がある
+      - 既存の Node.js を先にアンインストールしないと、PATH 上で古い node が優先されることがある

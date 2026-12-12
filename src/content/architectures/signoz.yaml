@@ -1,0 +1,26 @@
+# SigNoz の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: otel-native-apm
+    title: OpenTelemetry だけで組む APM（Datadog 代替）
+    summary: 各サービスを OpenTelemetry SDK で計装し、SigNoz 同梱の OTel Collector が受けて ClickHouse に保存する。サービス一覧・トレース・ログ・アラートを SigNoz の 1 つの UI で扱う。
+    nodes:
+      - { id: web, ref: nodejs, label: Web API, note: OTel SDK, group: app }
+      - { id: worker, ref: python, label: ワーカー, note: OTel SDK, group: app }
+      - { id: col, ref: opentelemetry, note: SigNoz Collector, group: szg }
+      - { id: ch, label: ClickHouse, icon: si:clickhouse, group: szg }
+      - { id: sz, ref: signoz, note: クエリ / UI, group: szg }
+      - { id: sre, kind: user, label: SRE }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+    groups:
+      - { id: app, label: アプリ }
+      - { id: szg, label: SigNoz（セルフホスト） }
+    edges:
+      - { web -> col: OTLP }
+      - { worker -> col: OTLP }
+      - col -> ch
+      - { sz -> ch: SQL }
+      - sre -> sz
+      - { sz --> pd: アラート }
+    points:
+      - 計装は OTel 標準なので、後から別のバックエンドへ乗り換えてもアプリ側は変えずに済む
+      - 運用の重さは ClickHouse 次第。保存期間とディスク容量を先に決める

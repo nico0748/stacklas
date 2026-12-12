@@ -1,0 +1,28 @@
+# lint-staged の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: stash-and-restore
+    title: コミット前チェックの中で lint-staged がしていること
+    summary: lint-staged はまず作業ツリーを退避し、ステージ済みファイルを glob ごとのコマンドに渡して自動修正し、結果を再ステージする。どれかが失敗したら退避から元の状態に戻してコミットを止める。
+    direction: down
+    nodes:
+      - { id: git, ref: git, note: git commit }
+      - { id: hook, ref: husky, note: pre-commit }
+      - { id: ls, ref: lint-staged, note: package.json の設定 }
+      - { id: stash, kind: storage, label: バックアップ, note: git stash }
+      - { id: eslint, ref: eslint, note: '*.{ts,tsx}' }
+      - { id: prettier, ref: prettier, note: '*.{json,md,css}' }
+      - { id: tsc, ref: typescript, note: 関数形式で全体 }
+      - { id: index, kind: files, label: ステージ領域 }
+    edges:
+      - { git -> hook: フック }
+      - hook -> ls
+      - { ls -> stash: 退避 }
+      - { ls -> eslint: ファイル一覧 }
+      - { ls -> prettier: ファイル一覧 }
+      - { ls -> tsc: 引数なし }
+      - { eslint -> index: 修正を再ステージ }
+      - { prettier -> index: 修正を再ステージ }
+      - { stash --> index: 失敗時に復元 }
+    points:
+      - 同じファイルを触る複数コマンドは 1 つの glob の配列にまとめて順番に実行させる（並列だと競合する）
+      - tsc にファイルを渡すと tsconfig が無視されるので、() => 'tsc --noEmit' の関数形式で全体を検査する

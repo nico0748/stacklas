@@ -1,0 +1,24 @@
+# SQLFluff の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dbt-sql-review
+    title: dbt プロジェクトの SQL レビュー自動化
+    direction: down
+    summary: Jinja を含む dbt モデルを SQLFluff の dbt テンプレーターで展開してから検査する。コミット前に自動修正し、PR では CI が差分のみを検査する。
+    nodes:
+      - { id: dev, kind: developer, label: データエンジニア }
+      - { id: precommit, ref: pre-commit, note: sqlfluff-fix }
+      - { id: sqlfluff, ref: sqlfluff, note: dbt templater }
+      - { id: ci, ref: github-actions, note: 変更分を lint }
+      - { id: dbt, kind: build, label: dbt, note: compile / run }
+      - { id: wh, label: Snowflake, icon: si:snowflake, note: DWH }
+    edges:
+      - { dev -> precommit: git commit }
+      - { precommit -> sqlfluff: fix }
+      - { ci -> sqlfluff: lint }
+      - { sqlfluff --> dbt: Jinja 展開 }
+      - { ci -> dbt: マージ後 }
+      - { dbt -> wh: SQL }
+    points:
+      - dbt テンプレーターは正確だが profiles と接続設定が要る。速さ優先なら jinja テンプレーター
+      - .sqlfluff で dialect を固定しないと方言ごとの構文でパースエラーになる
+      - 既存の大量違反は全件修正せず、変更ファイルだけを検査して段階的に直す

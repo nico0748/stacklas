@@ -1,0 +1,24 @@
+examples:
+  - id: gpu-training-box
+    title: GPU 学習サーバーの様子見
+    summary: 学習ジョブを流しているサーバーに SSH し、tmux の中で btop を開いて CPU・GPU・ディスク I/O・ネットワークを一画面で眺める。データ読み込みがボトルネックかどうかの切り分けに使う。
+    nodes:
+      - { id: pc, kind: laptop, label: ローカル PC }
+      - { id: tmux, label: tmux, icon: si:tmux, note: セッション維持, group: srv }
+      - { id: btop, ref: btop, group: srv }
+      - { id: proc, kind: config, label: /proc・/sys, note: カーネル統計, group: srv }
+      - { id: train, ref: pytorch, note: 学習ジョブ, group: srv }
+      - { id: gpu, label: GPU, icon: si:nvidia, group: srv }
+      - { id: disk, kind: storage, label: NVMe, note: データセット, group: srv }
+    groups:
+      - { id: srv, label: 学習サーバー }
+    edges:
+      - { pc -> tmux: SSH }
+      - tmux -> btop
+      - { proc -> btop: CPU・I/O }
+      - { gpu --> btop: 使用率 }
+      - { disk -> train: 読込 }
+      - { train -> gpu: CUDA }
+    points:
+      - GPU 使用率が低く CPU とディスク読込が張り付いていれば DataLoader 側が詰まっている
+      - btop は表示するだけで履歴は残らない。継続的な記録は Netdata や Prometheus と併用する

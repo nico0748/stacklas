@@ -1,0 +1,29 @@
+examples:
+  - id: graph-workflow
+    title: 問い合わせ対応のマルチエージェント ワークフロー
+    summary: 受け付けた問い合わせを分類エージェントが振り分け、専門エージェントが MCP ツールで社内データを調べて回答案を作る。返金など重要な操作の前は人の承認で一時停止し、状態はチェックポイントに保存して再開する。
+    direction: down
+    nodes:
+      - { id: api, ref: aspnet-core, note: 受付 API, group: app }
+      - { id: triage, ref: microsoft-agent-framework, label: 分類エージェント, group: app }
+      - { id: expert, ref: microsoft-agent-framework, label: 専門エージェント, group: app }
+      - { id: human, kind: user, label: 担当者の承認 }
+      - { id: ckpt, kind: database, label: チェックポイント, group: app }
+      - { id: mcp, kind: service, label: MCP サーバー, note: 社内データ }
+      - { id: model, kind: llm, label: Foundry のモデル }
+      - { id: otel, ref: opentelemetry, note: トレース }
+    groups:
+      - { id: app, label: ワークフロー }
+    edges:
+      - api -> triage
+      - { triage -> expert: 振り分け }
+      - { expert -> mcp: ツール }
+      - triage <-> model
+      - expert <-> model
+      - { expert -> human: 承認待ち }
+      - expert --> ckpt
+      - expert --> otel
+    points:
+      - エージェント同士の受け渡しをグラフで明示するため、LLM 任せの会話型より実行経路を追いやすい
+      - チェックポイントがあると、人の承認待ちや障害の後に途中から再開できる
+      - Semantic Kernel・AutoGen からの移行ガイドがあり、新規開発はこちらが推奨されている

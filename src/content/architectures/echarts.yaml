@@ -1,0 +1,37 @@
+examples:
+  - id: realtime-monitoring
+    title: 大量の時系列を流す監視ダッシュボード
+    summary: Go のバックエンドが InfluxDB の時系列を間引いて WebSocket で送り、vue-echarts で包んだ ECharts が dataZoom 付きのグラフに追記していく。
+    nodes:
+      - { id: influx, ref: influxdb, note: 時系列 }
+      - { id: api, ref: go, note: 集計・配信 }
+      - { id: vue, ref: vue, note: vue-echarts, group: browser }
+      - { id: echarts, ref: echarts, note: Canvas 描画, group: browser }
+      - { id: user, kind: user, label: 運用担当 }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { api -> influx: クエリ }
+      - { api -> vue: WebSocket }
+      - { vue -> echarts: setOption }
+      - { user -> echarts: 範囲ズーム }
+    points:
+      - 点数が多いときは sampling や large オプションを使い、描画を間引く
+      - 更新は setOption の差分マージで行い、インスタンスを作り直さない
+  - id: server-side-report
+    title: サーバーで SVG を描いて定期レポートに埋め込む
+    summary: Node.js 上で ECharts をサーバーサイドレンダリングし、生成した SVG 文字列を HTML メールやレポートにそのまま埋め込む。ブラウザを起動せずにグラフ画像を作れる。
+    nodes:
+      - { id: cron, kind: scheduler, label: 定期実行 }
+      - { id: node, ref: nodejs, note: レポート生成 }
+      - { id: echarts, ref: echarts, note: SSR（SVG） }
+      - { id: db, ref: postgresql, note: 集計元 }
+      - { id: mail, kind: email, label: レポートメール }
+    edges:
+      - cron -> node
+      - { node -> db: SQL }
+      - { node -> echarts: option }
+      - { echarts -> mail: SVG }
+    points:
+      - SVG レンダラーを指定して renderToSVGString で文字列を得る
+      - SSR では animation を切っておき、最終状態のグラフを 1 枚で得る

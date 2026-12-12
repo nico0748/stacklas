@@ -1,0 +1,24 @@
+examples:
+  - id: queues-retries
+    title: 優先度別キューと再試行のある Rails ジョブ基盤
+    summary: Rails が Active Job 経由でジョブを Redis の各キューに積み、Sidekiq プロセスが重み付きで取り出す。重いバッチは別プロセスに分け、失敗は指数バックオフで自動再試行される。
+    direction: down
+    nodes:
+      - { id: rails, ref: rails, note: perform_later }
+      - { id: redis, ref: redis, note: キュー・retry・scheduled }
+      - { id: main, ref: sidekiq, note: critical・default }
+      - { id: batch, kind: worker, label: Sidekiq（low 専用）, note: 重いバッチ }
+      - { id: db, ref: postgresql }
+      - { id: ext, kind: api, label: 外部 API, note: Webhook 送信 }
+      - { id: ops, kind: user, label: 運用者, note: Web UI }
+    edges:
+      - { rails -> redis: enqueue }
+      - { redis -> main: 取り出し }
+      - { redis -> batch: 取り出し }
+      - { main -> db: SQL }
+      - { main -> ext: HTTP }
+      - { ops --> rails: /sidekiq }
+    points:
+      - スレッド数（concurrency）に合わせて DB コネクションプールを広げる
+      - 失敗ジョブは既定で約 3 週間かけて再試行されるので、外部への送信は冪等にしておく
+      - Redis はキュー専用にし、maxmemory-policy を noeviction にする

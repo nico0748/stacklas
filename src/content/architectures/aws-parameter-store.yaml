@@ -1,0 +1,25 @@
+# AWS Systems Manager Parameter Store の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ecs-lambda-config
+    title: 階層パスで設定を管理し ECS と Lambda から読む
+    summary: Terraform が /myapp/prod/ 以下に設定値と SecureString を登録する。ECS はタスク起動時に環境変数として注入し、Lambda は Parameters and Secrets 拡張でキャッシュしながら読む。
+    direction: down
+    nodes:
+      - { id: tf, ref: terraform, note: パラメータ登録 }
+      - { id: ps, ref: aws-parameter-store, note: /myapp/prod/*, group: aws }
+      - { id: kms, kind: secret, label: AWS KMS, note: SecureString, group: aws }
+      - { id: ecs, kind: container, label: Amazon ECS, note: タスク定義 secrets, group: aws }
+      - { id: fn, kind: function, label: AWS Lambda, note: 拡張でキャッシュ, group: aws }
+      - { id: iam, kind: auth, label: IAM ロール, note: パス単位で許可, group: aws }
+    groups:
+      - { id: aws, label: AWS アカウント }
+    edges:
+      - { tf -> ps: PutParameter }
+      - { ps -> kms: 暗号化 / 復号 }
+      - { ecs -> ps: 起動時に取得 }
+      - { fn -> ps: GetParameter }
+      - iam --> ecs
+      - iam --> fn
+    points:
+      - ECS の環境変数注入は起動時の 1 回だけ。値を変えたらタスクを入れ替える
+      - API のスループット上限があるので、Lambda では毎回呼ばずキャッシュする

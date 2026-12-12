@@ -1,0 +1,26 @@
+# Betterleaks の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: release-gate-image
+    title: リリース前にリポジトリとコンテナイメージを検査
+    summary: CI でビルドしたイメージとリポジトリの差分を Betterleaks で走査し、検出した認証情報が実際に有効かを確かめる。有効なものが見つかればレジストリへの push を止めて担当者に通知する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, label: GitHub, icon: si:github, note: main への PR }
+      - { id: gha, ref: github-actions, group: ci }
+      - { id: build, ref: docker, note: build, group: ci }
+      - { id: bl, ref: betterleaks, note: 差分 + イメージ, group: ci }
+      - { id: reg, kind: registry, label: コンテナレジストリ }
+      - { id: sec, kind: alert, label: セキュリティ担当, note: 失効・ローテート }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> repo: push }
+      - repo -> gha
+      - gha -> build
+      - { build -> bl: イメージ }
+      - { bl -> reg: 問題なし }
+      - { bl --> sec: 有効な鍵を検出 }
+    points:
+      - 有効性の検証は対象サービスへ実際に問い合わせるので、自社の資産に対してだけ使う
+      - イメージのレイヤーには削除済みファイルも残る。Dockerfile の COPY 範囲を絞るのが先

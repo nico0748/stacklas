@@ -1,0 +1,26 @@
+examples:
+  - id: video-flow
+    title: 親子ジョブ（Flow）による動画変換パイプライン
+    summary: アップロードされた動画を FlowProducer で「解像度ごとの変換（子）→ 公開処理（親）」のジョブツリーとして投入する。子がすべて終わると親が動き、進捗は QueueEvents でブラウザに流す。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: api, ref: express, note: FlowProducer }
+      - { id: redis, ref: redis, note: キュー・ジョブ状態 }
+      - { id: transcode, ref: bullmq, note: 変換 Worker ×N }
+      - { id: publish, kind: worker, label: 公開 Worker, note: 親ジョブ }
+      - { id: bucket, kind: bucket, label: オブジェクトストレージ, note: 720p / 1080p }
+      - { id: db, ref: postgresql, note: 動画メタデータ }
+    edges:
+      - { browser -> api: アップロード }
+      - { api -> redis: Flow 追加 }
+      - { redis -> transcode: 子ジョブ }
+      - { transcode -> bucket: ffmpeg 出力 }
+      - { redis -> publish: 子の完了後 }
+      - { publish -> db: 公開 }
+      - { redis --> api: QueueEvents }
+      - { api --> browser: 進捗 }
+    points:
+      - ジョブは少なくとも 1 回実行される前提。jobId を指定して重複投入を防ぎ、処理は冪等にする
+      - 重い変換は concurrency を小さくし、Worker プロセスを増やして横に広げる
+      - removeOnComplete / removeOnFail を設定しないと完了ジョブが Redis に溜まり続ける

@@ -1,0 +1,23 @@
+# PHP_CodeSniffer の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: wordpress-plugin-ci
+    title: WordPress プラグインを WPCS で検査する
+    summary: Composer で WordPress Coding Standards を入れると、インストーラープラグインが規約を phpcs に登録する。ルールは phpcs.xml.dist に書き、ローカルでは phpcbf で直し、CI では違反を PR に注釈として出す。
+    nodes:
+      - { id: composer, ref: composer, note: require-dev }
+      - { id: wpcs, kind: package, label: WPCS, note: WordPress の規約 }
+      - { id: ruleset, kind: config, label: phpcs.xml.dist, note: 対象・除外・規約 }
+      - { id: phpcs, ref: php-codesniffer, note: phpcs / phpcbf }
+      - { id: phpstan, ref: phpstan, note: 型・バグ検出 }
+      - { id: ci, ref: github-actions, note: checkstyle 形式 }
+      - { id: pr, kind: report, label: PR の注釈, note: cs2pr }
+    edges:
+      - { composer -> wpcs: 導入 }
+      - { wpcs -> phpcs: 規約を登録 }
+      - { ruleset -> phpcs: 設定 }
+      - { ci -> phpcs: 実行 }
+      - { ci -> phpstan: 並行 }
+      - { phpcs -> pr: 違反 }
+    points:
+      - text_domain や prefixes など WordPress 固有の設定を ruleset に書かないと、i18n や命名の検査が効かない
+      - phpcbf で直せない違反も残るので、CI は phpcs の終了コードでゲートする

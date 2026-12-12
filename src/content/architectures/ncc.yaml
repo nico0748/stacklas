@@ -1,0 +1,26 @@
+examples:
+  - id: javascript-action
+    title: GitHub Actions の JavaScript アクションを配布する
+    summary: TypeScript で書いたアクションを依存パッケージごと ncc で dist/index.js 1 ファイルにまとめてコミットし、ランナーはそれを Node.js で直接実行する。
+    direction: down
+    nodes:
+      - { id: src, ref: typescript, note: src/main.ts, group: local }
+      - { id: deps, ref: npm, note: "@actions/core 等", group: local }
+      - { id: ncc, ref: ncc, note: ncc build, group: local }
+      - { id: dist, kind: file, label: dist/index.js, note: 単一ファイル, group: local }
+      - { id: repo, label: GitHub リポジトリ, icon: si:github, note: タグ v1 }
+      - { id: gha, ref: github-actions, note: "uses: で参照" }
+      - { id: node, ref: nodejs, note: ランナー上で実行 }
+    groups:
+      - { id: local, label: ローカル PC / CI }
+    edges:
+      - src -> ncc
+      - { deps -> ncc: 同梱 }
+      - ncc -> dist
+      - { dist -> repo: コミット }
+      - repo -> gha
+      - gha -> node
+    points:
+      - ランナーは action.yml の main を実行するだけで npm install しないため、dist の同梱が必須
+      - CI で再ビルドして dist に差分が出ないか確認すると、ビルド忘れを防げる
+      - .node ファイルなどのネイティブ依存はアセットとして別ファイルで出力される

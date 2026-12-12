@@ -1,0 +1,20 @@
+examples:
+  - id: design-system
+    title: Lit で作るフレームワーク非依存のデザインシステム
+    summary: Lit で Web Components を作って npm に公開し、React・Angular のアプリや CMS の HTML から同じ部品を使う。
+    nodes:
+      - { id: lit, ref: lit, note: Web Components }
+      - { id: sb, label: Storybook, icon: si:storybook, note: カタログ }
+      - { id: reg, label: npm registry, icon: si:npm }
+      - { id: react, ref: react, note: 製品 A }
+      - { id: angular, ref: angular, note: 製品 B }
+      - { id: cms, ref: wordpress, note: script タグで読込 }
+    edges:
+      - lit --> sb
+      - { lit -> reg: publish }
+      - reg -> react
+      - reg -> angular
+      - reg -> cms
+    points:
+      - Shadow DOM でスタイルが閉じるので、テーマは CSS カスタムプロパティと ::part で外に開く
+      - 古い React ではプロパティやイベントの受け渡しに @lit/react のラッパーを使う

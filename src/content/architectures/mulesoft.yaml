@@ -1,0 +1,27 @@
+examples:
+  - id: api-led
+    title: API 主導の連携（3 層 API）
+    summary: モバイル向けの Experience API が Process API を呼び、Process API が DataWeave でデータを組み合わせる。Salesforce や SAP への接続は System API に閉じ込め、API Manager がポリシーを掛ける。
+    direction: down
+    nodes:
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+      - { id: gw, kind: gateway, label: API Manager, note: 認証・流量制限 }
+      - { id: exp, kind: api, label: Experience API, note: モバイル向け, group: runtime }
+      - { id: proc, ref: mulesoft, note: Process API・DataWeave, group: runtime }
+      - { id: sysa, kind: api, label: System API, note: 顧客, group: runtime }
+      - { id: sysb, kind: api, label: System API, note: 受注, group: runtime }
+      - { id: sf, label: Salesforce, icon: devicon:salesforce/salesforce-original.svg, note: CRM }
+      - { id: sap, label: SAP, icon: si:sap, note: ERP }
+    groups:
+      - { id: runtime, label: Mule ランタイム（CloudHub 等） }
+    edges:
+      - { mobile -> exp: HTTPS }
+      - { gw --> exp: ポリシー }
+      - exp -> proc
+      - proc -> sysa
+      - proc -> sysb
+      - { sysa -> sf: コネクタ }
+      - { sysb -> sap: コネクタ }
+    points:
+      - System API がバックエンドの差を吸収するので、基幹側の入れ替えがほかの層に波及しにくい
+      - 層を分けるほど再利用しやすい反面、ホップと実行環境（vCore 等）のコストが増える

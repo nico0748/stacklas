@@ -1,0 +1,28 @@
+# Visual Studio の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dotnet-web-dev
+    title: ASP.NET Core アプリの開発とデプロイ
+    direction: down
+    summary: Visual Studio でソリューションを開き、MSBuild と NuGet でビルドしてローカルの Kestrel でデバッグする。CI は同じプロジェクトを dotnet CLI でビルドして Azure に配置する。
+    nodes:
+      - { id: vs, ref: visual-studio, note: IDE / デバッガ, group: local }
+      - { id: copilot, ref: github-copilot, note: 補完・チャット }
+      - { id: msbuild, ref: msbuild, note: ビルド, group: local }
+      - { id: nuget, ref: nuget, note: restore }
+      - { id: app, ref: aspnet-core, note: Kestrel, group: local }
+      - { id: db, kind: database, label: SQL Server LocalDB, group: local }
+      - { id: ci, ref: github-actions, note: dotnet build }
+      - { id: azure, kind: cloud, label: Azure App Service }
+    groups:
+      - { id: local, label: Windows 開発機 }
+    edges:
+      - { vs <-> copilot: 提案 }
+      - { vs -> msbuild: ビルド }
+      - { msbuild -> nuget: パッケージ }
+      - { vs -> app: F5 デバッグ }
+      - { app -> db: EF Core }
+      - { ci -> msbuild: 同じ .csproj }
+      - { ci -> azure: デプロイ }
+    points:
+      - Visual Studio 固有の設定に頼らず .csproj と dotnet CLI でビルドできる状態を保つと CI と揃う
+      - LocalDB は Windows 専用。チームに Mac/Linux がいるなら Docker の SQL Server に寄せる

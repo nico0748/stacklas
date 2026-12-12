@@ -1,0 +1,24 @@
+# EditorConfig の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: shared-whitespace-rules
+    title: 1 つの .editorconfig を IDE とフォーマッタが読む
+    summary: リポジトリ直下の .editorconfig にインデントや改行コードを書くと、各自のエディタとフォーマッタが同じ規則で動く。CI でチェッカーを回して崩れを検出する。
+    nodes:
+      - { id: ec, ref: editorconfig, note: root = true }
+      - { id: idea, ref: intellij-idea, note: 標準対応 }
+      - { id: vscode, ref: vscode, note: 拡張機能 }
+      - { id: nvim, ref: neovim, note: 標準対応 }
+      - { id: prettier, ref: prettier, note: 'indent / eol' }
+      - { id: shfmt, ref: shfmt, note: シェル整形 }
+      - { id: ci, kind: test, label: editorconfig-checker, note: CI で検査 }
+    edges:
+      - ec -> idea
+      - ec -> vscode
+      - ec -> nvim
+      - ec -> prettier
+      - ec -> shfmt
+      - { ec -> ci: 規則 }
+    points:
+      - '近いディレクトリの設定が優先され、root = true で探索が止まる'
+      - '[*.md] で trim_trailing_whitespace = false にするなど拡張子別に書ける'
+      - 'Prettier に専用設定があればそちらが優先される'

@@ -1,0 +1,22 @@
+# micro の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: server-editor
+    title: SSH 先のサーバーで「普通のキー操作」のまま編集する
+    summary: リモートの Linux サーバーに micro を単一バイナリで置き、設定ファイルの編集や git commit のメッセージ入力など $EDITOR を呼ぶ場面をすべて micro にする。
+    nodes:
+      - { id: term, kind: laptop, label: 手元の端末 }
+      - { id: micro, ref: micro, note: EDITOR=micro, group: srv }
+      - { id: conf, kind: config, label: /etc の設定ファイル, group: srv }
+      - { id: git, ref: git, note: コミットメッセージ, group: srv }
+      - { id: plug, kind: package, label: Lua プラグイン, note: ~/.config/micro, group: srv }
+    groups:
+      - { id: srv, label: リモートサーバー }
+    edges:
+      - { term -> micro: SSH }
+      - { micro -> conf: 編集 }
+      - { git -> micro: $EDITOR }
+      - { plug -> micro: 拡張 }
+      - { micro --> term: OSC 52 }
+    points:
+      - 依存なしの単一バイナリなので、パッケージを入れられない環境でもホームに置くだけで使える
+      - リモートのコピーを手元のクリップボードに渡すには、端末経由（OSC 52）のクリップボード設定を使う

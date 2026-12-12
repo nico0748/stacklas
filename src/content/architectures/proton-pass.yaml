@@ -1,0 +1,38 @@
+examples:
+  - id: cli-run
+    title: pass-cli run で pass:// 参照を解決して起動
+    summary: .env には pass://保管庫/アイテム/フィールド の参照だけを書き、pass-cli run が実行時に値を取り出して子プロセスの環境変数に渡す。チームの共有保管庫を参照すれば全員が同じ .env を使える。
+    nodes:
+      - { id: env, kind: file, label: .env, note: pass:// 参照のみ, group: pc }
+      - { id: cli, ref: proton-pass, note: pass-cli run, group: pc }
+      - { id: app, ref: nodejs, note: npm start, group: pc }
+      - { id: vault, kind: vault, label: 共有保管庫, note: E2E 暗号 }
+      - { id: mate, kind: users, label: チームメンバー }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { env -> cli: 参照 }
+      - { cli <-> vault: HTTPS }
+      - { cli -> app: 環境変数 }
+      - { mate --> vault: 共有 }
+    points:
+      - 参照しか書かないので .env を共有・コミットしても値は漏れない
+      - CI など無人環境で使うなら、ログイン方法と保管庫の権限を人のアカウントと分けておく
+  - id: email-alias
+    title: サービスごとのメールエイリアスで本アドレスを隠す
+    summary: 登録時に Proton Pass がサービス専用のエイリアスを発行し、ログイン情報と一緒に保存する。届いたメールは本来のメールボックスに転送され、漏えい・スパムが来たらエイリアスだけ止める。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: pp, ref: proton-pass, note: エイリアス発行 }
+      - { id: svc, kind: cloud, label: 登録先サービス }
+      - { id: relay, kind: email, label: エイリアス, note: 転送 }
+      - { id: inbox, label: メールボックス, icon: si:protonmail, note: 本アドレス }
+    edges:
+      - { user -> pp: 新規登録 }
+      - { pp -> svc: エイリアス + PW }
+      - { svc -> relay: メール }
+      - { relay -> inbox: 転送 }
+    points:
+      - どのサービスから漏れたかがエイリアス単位で分かる
+      - 転送先は Proton Mail 以外のアドレスも指定できる

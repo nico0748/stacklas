@@ -1,0 +1,20 @@
+examples:
+  - id: debug-loop
+    title: 本番エラーをエージェントに調べさせて直す
+    summary: 本番アプリのエラーが Sentry に集まり、開発者は Issue の URL をエージェントに渡す。エージェントは Sentry MCP でスタックトレースやトレースを読み、原因を特定して修正 PR を出す。
+    nodes:
+      - { id: app, kind: service, label: 本番アプリ, note: Sentry SDK }
+      - { id: sentry, ref: sentry, note: Issue・トレース }
+      - { id: smcp, ref: sentry-mcp, note: mcp.sentry.dev }
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: agent, ref: claude-code }
+      - { id: gh, label: GitHub, icon: si:github, note: 修正 PR }
+    edges:
+      - { app -> sentry: エラー }
+      - { dev -> agent: Issue URL }
+      - { agent <-> smcp: MCP }
+      - { smcp -> sentry: API }
+      - { agent -> gh: PR }
+    points:
+      - OAuth で組織・プロジェクトを選んで接続する。セルフホストの Sentry ならトークンでローカル実行する
+      - スタックトレースとリリース・コミットの対応があると、原因箇所の特定が速い

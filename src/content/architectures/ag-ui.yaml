@@ -1,0 +1,27 @@
+examples:
+  - id: agent-frontend
+    title: エージェントの途中経過をそのまま UI に流す
+    summary: フロントエンドが実行リクエストを送り、バックエンドのエージェントがテキスト・ツール呼び出し・状態の差分を AG-UI イベントとして SSE で返す。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: ui, ref: react, label: React UI, note: CopilotKit 等, group: fe }
+      - { id: client, ref: ag-ui, label: AG-UI クライアント, group: fe }
+      - { id: ep, ref: ag-ui, label: AG-UI エンドポイント, note: SSE, group: be }
+      - { id: agent, ref: langgraph, note: エージェント, group: be }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: tools, kind: api, label: 社内 API }
+    groups:
+      - { id: fe, label: ブラウザ }
+      - { id: be, label: バックエンド }
+    edges:
+      - user -> ui
+      - ui -> client
+      - { client -> ep: POST 実行 }
+      - ep -> agent
+      - agent <-> llm
+      - agent -> tools
+      - { ep --> client: イベント }
+    points:
+      - 共有ステートはスナップショットと JSON Patch の差分で同期され、UI が途中経過を描ける
+      - 承認や確認はフロント側ツールとして定義し、ユーザーの応答を次の実行に渡す
+      - エージェント⇔ツールは MCP、エージェント⇔エージェントは A2A、エージェント⇔UI が AG-UI

@@ -1,0 +1,25 @@
+examples:
+  - id: design-system
+    title: Base UI を土台にした社内デザインシステム
+    summary: 振る舞いとアクセシビリティは Base UI に任せ、Figma で決めたデザイントークンを Tailwind のテーマに流し込んで見た目を付ける。完成した部品は社内パッケージとして配布し、各プロダクトが取り込む。
+    direction: down
+    nodes:
+      - { id: figma, label: Figma, icon: si:figma, note: トークン定義 }
+      - { id: tw, ref: tailwindcss, note: テーマ, group: ds }
+      - { id: base, ref: base-ui, note: 振る舞い・a11y, group: ds }
+      - { id: pkg, kind: package, label: "@acme/ui", note: 社内部品, group: ds }
+      - { id: sb, label: Storybook, icon: si:storybook, note: カタログ, group: ds }
+      - { id: reg, kind: registry, label: 社内レジストリ }
+      - { id: app, ref: nextjs, note: 各プロダクト }
+    groups:
+      - { id: ds, label: デザインシステムのリポジトリ }
+    edges:
+      - { figma -> tw: トークン }
+      - { tw -> pkg: クラス }
+      - { base -> pkg: 部品 }
+      - pkg --> sb
+      - { pkg -> reg: publish }
+      - { reg -> app: install }
+    points:
+      - Base UI はスタイルを持たないので、状態は data 属性（data-open など）にスタイルを当てる
+      - ポップアップ類は Portal で body 直下に出る。z-index やテーマ用のクラスの届き方に注意

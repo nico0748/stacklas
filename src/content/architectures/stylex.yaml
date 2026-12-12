@@ -1,0 +1,24 @@
+examples:
+  - id: build-time-atomic
+    title: ビルド時にアトミック CSS へコンパイル
+    summary: stylex.create で書いたスタイルをバンドラのプラグインが解析し、JS 側はクラス名の文字列だけに、CSS は重複のないアトミックな 1 ファイルにまとめる。
+    nodes:
+      - { id: src, kind: code, label: stylex.create() }
+      - { id: tokens, kind: code, label: tokens.stylex.ts, note: defineVars }
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: stylex, ref: stylex, note: コンパイラ }
+      - { id: js, kind: file, label: JS, note: クラス名のみ }
+      - { id: css, kind: file, label: stylex.css, note: アトミック }
+      - { id: browser, kind: browser, label: ブラウザ }
+    edges:
+      - src -> vite
+      - { tokens -> vite: 変数 }
+      - { vite <-> stylex: 変換 }
+      - vite -> js
+      - vite -> css
+      - js -> browser
+      - css -> browser
+    points:
+      - 同じプロパティと値は 1 クラスに集約されるので、画面が増えても CSS サイズが頭打ちになる
+      - defineVars は .stylex.ts ファイルから名前付き export する決まりがある
+      - 後から適用したスタイルが必ず勝つので、props で受けたスタイルの上書き順に悩まない

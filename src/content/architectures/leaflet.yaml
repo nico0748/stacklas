@@ -1,0 +1,24 @@
+examples:
+  - id: geojson-map
+    title: 地図タイル + GeoJSON API の Web 地図
+    summary: 背景は地図タイルを画像で重ね、表示範囲に入るデータだけを API から GeoJSON で取ってマーカーやポリゴンとして描く。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: leaflet, ref: leaflet, note: 地図・レイヤー, group: browser }
+      - { id: cluster, kind: package, label: markercluster, note: プラグイン, group: browser }
+      - { id: tiles, label: タイル配信, icon: si:openstreetmap, note: ラスタタイル }
+      - { id: api, ref: fastapi, note: GeoJSON API }
+      - { id: db, ref: postgresql, note: PostGIS }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { user -> leaflet: パン・ズーム }
+      - { tiles -> leaflet: PNG }
+      - { leaflet -> api: 表示範囲 }
+      - { api -> leaflet: GeoJSON }
+      - { api -> db: 空間検索 }
+      - cluster --> leaflet
+    points:
+      - OSM 公式のタイルサーバーは大量アクセス向けではない。商用はタイル事業者か自前配信に
+      - 出典表記（attribution）は必須。地図の右下に必ず残す
+      - 点が数千を超えるならクラスタリングかベクタタイルを検討する

@@ -1,0 +1,26 @@
+examples:
+  - id: api-schema-pipeline
+    title: DRF の API から OpenAPI と TS クライアントを生成
+    direction: down
+    summary: ViewSet と Serializer で REST API を組み、認証・権限・スロットリングをリクエストごとに通す。drf-spectacular で OpenAPI スキーマを出力し、フロント用の型付きクライアントを生成する。
+    nodes:
+      - { id: client, ref: nextjs, note: フロント }
+      - { id: gunicorn, label: Gunicorn, icon: si:gunicorn, note: WSGI }
+      - { id: drf, ref: django-rest-framework, note: ViewSet・権限 }
+      - { id: django, ref: django, note: ORM }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: スロットリング }
+      - { id: schema, kind: document, label: OpenAPI スキーマ, note: drf-spectacular }
+      - { id: gen, kind: code, label: TS クライアント, note: コード生成 }
+    edges:
+      - { client -> gunicorn: JSON }
+      - gunicorn -> drf
+      - drf -> django
+      - { django -> db: SQL }
+      - drf <-> redis
+      - { drf --> schema: 生成 }
+      - schema --> gen
+      - gen --> client
+    points:
+      - 一覧 API はページネーションを既定で有効にし、select_related / prefetch_related で N+1 を防ぐ
+      - スロットリングの回数はキャッシュに保存されるため、複数プロセスなら Redis などの共有キャッシュにする

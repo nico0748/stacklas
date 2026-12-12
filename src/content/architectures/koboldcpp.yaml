@@ -1,0 +1,25 @@
+examples:
+  - id: single-binary
+    title: 1 ファイルで動くローカル LLM と外部フロントエンド
+    summary: KoboldCpp の実行ファイルに GGUF モデルを指定して起動すると、内蔵の KoboldAI Lite UI と API が同じポートで立ち上がる。SillyTavern などのフロントエンドは API に接続して使う。
+    nodes:
+      - { id: rel, label: GitHub Releases, icon: si:github, note: 公式配布 }
+      - { id: kcpp, ref: koboldcpp, note: 単一実行ファイル, group: pc }
+      - { id: gguf, kind: file, label: model.gguf, group: pc }
+      - { id: gpu, kind: device, label: CPU / GPU, group: pc }
+      - { id: lite, kind: browser, label: KoboldAI Lite, note: 内蔵 Web UI, group: pc }
+      - { id: st, ref: sillytavern, group: pc }
+      - { id: app, kind: code, label: スクリプト, note: OpenAI 互換, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { rel --> kcpp: ダウンロード }
+      - gguf -> kcpp
+      - kcpp -> gpu
+      - lite <-> kcpp
+      - { st -> kcpp: API }
+      - { app -> kcpp: /v1 }
+    points:
+      - 偽の配布サイトがあるため、実行ファイルは公式の GitHub Releases からだけ入手する
+      - コンテキスト長と GPU に載せる層数はメモリ量に合わせて起動時に調整する
+      - 他の端末から使うときは、待ち受けアドレスとパスワード設定を確認してから公開する

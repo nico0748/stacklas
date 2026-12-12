@@ -1,0 +1,18 @@
+examples:
+  - id: css-only-ssr
+    title: サーバー描画ページに CSS だけを載せる
+    summary: Flask の Jinja テンプレートが Bulma のクラスで HTML を組み立て、CSS は CDN から読む。ナビの開閉などの動きは Alpine.js で少しだけ足す。
+    nodes:
+      - { id: flask, ref: flask, note: Jinja テンプレート }
+      - { id: bulma, ref: bulma, note: CSS のみ }
+      - { id: cdn, label: jsDelivr, icon: si:jsdelivr, note: CDN }
+      - { id: alpine, ref: alpinejs, note: 開閉の JS }
+      - { id: browser, kind: browser, label: ブラウザ }
+    edges:
+      - { flask -> browser: HTML }
+      - bulma -> cdn
+      - { cdn -> browser: bulma.min.css }
+      - { alpine --> browser: x-data }
+    points:
+      - JS を含まないので navbar-burger や modal の is-active 切り替えは自分で書く
+      - v1 は CSS 変数（--bulma-*）でテーマやダークモードを調整でき、Sass なしでも済む

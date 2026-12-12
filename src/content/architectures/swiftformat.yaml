@@ -1,0 +1,22 @@
+# SwiftFormat の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: format-and-lint-split
+    title: 整形は SwiftFormat、規約チェックは SwiftLint
+    summary: ルールを .swiftformat にまとめ、Xcode の拡張とコミット前フックで自動整形する。CI では --lint で未整形を検出し、規約チェックは SwiftLint に任せる。
+    nodes:
+      - { id: cfg, kind: config, label: .swiftformat, note: ルール・Swift 版 }
+      - { id: xcode, ref: xcode, note: ソース拡張 }
+      - { id: hook, ref: lefthook, note: pre-commit }
+      - { id: sf, ref: swiftformat, note: 整形 }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: swiftlint, ref: swiftlint, note: 規約チェック }
+    edges:
+      - cfg -> sf
+      - { xcode -> sf: 手動整形 }
+      - { hook -> sf: staged ファイル }
+      - { ci -> sf: --lint }
+      - { ci -> swiftlint: lint }
+    points:
+      - --swiftversion を設定に書かないと言語版依存のルールが一部無効になる
+      - SwiftLint 側の重複する空白・括弧系ルールは無効化して指摘の衝突を避ける
+      - ツール本体の版を SPM などで固定しないと人によって整形結果が変わる

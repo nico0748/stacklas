@@ -1,0 +1,23 @@
+# isort の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: isort-black-gate
+    title: isort と Black を同じ設定で並べて回す
+    summary: pyproject.toml に isort の profile = "black" と自プロジェクトのパッケージ名を書き、pre-commit で isort → Black の順に整形、CI では --check-only で差分だけを確認する。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: profile = black }
+      - { id: pc, ref: pre-commit, note: コミット時, group: local }
+      - { id: isort, ref: isort, note: import 整列, group: local }
+      - { id: black, ref: black, note: 本体の整形, group: local }
+      - { id: ci, ref: github-actions, note: --check-only --diff }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { cfg -> isort: 設定 }
+      - { cfg -> black: 設定 }
+      - { pc -> isort: '1.' }
+      - { pc -> black: '2.' }
+      - { cfg --> ci: 同じ設定 }
+    points:
+      - profile を合わせないと isort と Black が改行を奪い合い、整形が収束しない
+      - CI 上で自分のパッケージをサードパーティと誤判定しないよう known_first_party か src_paths を書く
+      - 新規なら Ruff の I ルールで同等のことができ、ツールを 1 つ減らせる

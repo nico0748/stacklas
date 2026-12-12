@@ -1,0 +1,27 @@
+examples:
+  - id: spring-ai-service
+    title: Spring Boot の業務 API にアシスタントを組み込む
+    summary: インターフェースを宣言するだけで LangChain4j の AI Service が実装を生成し、会話メモリ・社内文書の検索（RAG）・@Tool で公開した業務メソッドの呼び出しをまとめて扱う。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: 社内ポータル }
+      - { id: app, ref: spring-boot, note: REST API, group: svc }
+      - { id: lc4j, ref: langchain4j, note: AI Service, group: svc }
+      - { id: tools, kind: code, label: "@Tool メソッド", note: 業務ロジック, group: svc }
+      - { id: llm, kind: llm, label: Chat モデル, note: OpenAI 等 }
+      - { id: vec, ref: pgvector, note: 埋め込みストア }
+      - { id: mem, ref: redis, note: 会話メモリ }
+      - { id: db, ref: postgresql, note: 業務 DB }
+    groups:
+      - { id: svc, label: アプリケーション }
+    edges:
+      - { client -> app: HTTPS }
+      - app -> lc4j
+      - lc4j <-> llm
+      - { lc4j -> vec: 検索 }
+      - lc4j --> mem
+      - lc4j -> tools
+      - tools -> db
+    points:
+      - ツールとして公開するメソッドは参照系から始め、更新系は確認ステップを挟む
+      - Quarkus なら quarkus-langchain4j 拡張で、同様の宣言を CDI Bean として使える

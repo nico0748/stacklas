@@ -1,0 +1,23 @@
+examples:
+  - id: loan-approval
+    title: BPMN で組む融資審査プロセス
+    summary: 申込 API がプロセスを開始し、Zeebe がサービスタスクをジョブとして配る。Spring Boot のジョブワーカーが与信 API を呼び、判断が要る案件は審査担当のユーザータスクで止まる。
+    nodes:
+      - { id: modeler, kind: developer, label: Camunda Modeler, note: BPMN・DMN }
+      - { id: api, kind: server, label: 申込 API, note: インスタンス開始 }
+      - { id: zeebe, ref: camunda, note: Zeebe エンジン }
+      - { id: worker, ref: spring-boot, note: ジョブワーカー }
+      - { id: score, kind: api, label: 与信スコア API }
+      - { id: reviewer, kind: user, label: 審査担当, note: Tasklist }
+      - { id: es, ref: elastic-stack, note: 二次ストレージ }
+    edges:
+      - { modeler -> zeebe: デプロイ }
+      - { api -> zeebe: 開始 }
+      - { worker <-> zeebe: ジョブ取得・完了 }
+      - { worker -> score: REST }
+      - { reviewer <-> zeebe: ユーザータスク }
+      - { zeebe -> es: エクスポート }
+    points:
+      - ワーカーがジョブを取りに行く方式なので、エンジンから業務システムへの受信経路は要らない
+      - Operate や Tasklist の表示は二次ストレージ経由のため、エンジンの状態より少し遅れて反映される
+      - 外部イベントを待つ箇所はメッセージ相関（相関キー）でインスタンスに届ける

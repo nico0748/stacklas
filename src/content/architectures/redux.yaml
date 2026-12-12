@@ -1,0 +1,22 @@
+examples:
+  - id: rtk-query
+    title: Redux Toolkit と RTK Query の SPA
+    summary: クライアント側の状態は createSlice で作ったスライスに、サーバーのデータは RTK Query のキャッシュに置き、どちらも 1 つのストアにまとめて DevTools で追跡する。
+    nodes:
+      - { id: comp, ref: react, note: useSelector・dispatch, group: browser }
+      - { id: store, ref: redux, note: configureStore, group: browser }
+      - { id: slice, kind: config, label: スライス, note: UI 状態, group: browser }
+      - { id: rtkq, kind: cache, label: RTK Query, note: API キャッシュ, group: browser }
+      - { id: devtools, kind: dashboard, label: Redux DevTools, note: タイムトラベル }
+      - { id: api, kind: api, label: REST API }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { comp -> store: action }
+      - store -> slice
+      - store -> rtkq
+      - { rtkq -> api: fetch }
+      - { store --> devtools: 履歴 }
+    points:
+      - サーバーのデータを手書きの thunk とスライスで持つより、RTK Query に任せる方がコードが減る
+      - タグ（providesTags / invalidatesTags）で更新後の再取得を宣言的に書ける

@@ -1,0 +1,22 @@
+examples:
+  - id: business-rollout
+    title: 既存マネージャから NordPass Business へ移行
+    summary: 旧パスワードマネージャから CSV でエクスポートして取り込み、管理コンソールでメンバー・グループ・共有フォルダを整える。社員はブラウザ拡張やアプリで自動入力し、漏えいスキャナーの警告で変更を促す。
+    nodes:
+      - { id: old, ref: lastpass, note: 移行元 }
+      - { id: csv, kind: file, label: CSV, note: 平文・使い捨て }
+      - { id: np, ref: nordpass, note: Business }
+      - { id: admin, kind: dashboard, label: 管理コンソール, note: グループ・ポリシー }
+      - { id: idp, kind: auth, label: IdP, note: SSO }
+      - { id: ext, kind: browser, label: 拡張・アプリ, note: 社員 }
+      - { id: scan, kind: alert, label: 漏えいスキャナー }
+    edges:
+      - { old -> csv: エクスポート }
+      - { csv -> np: インポート }
+      - { admin -> np: 共有設定 }
+      - { idp -> ext: ログイン }
+      - { np <-> ext: 同期 }
+      - np --> scan
+    points:
+      - 取り込み後は CSV を確実に削除する。ダウンロードフォルダやゴミ箱に残りやすい
+      - 共有はフォルダ単位でグループに付けると、異動・退職時の付け外しが一か所で済む

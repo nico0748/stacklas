@@ -1,0 +1,25 @@
+examples:
+  - id: github-pages-actions
+    title: Jekyll サイトを GitHub Actions で Pages に公開
+    summary: リポジトリの Markdown と _config.yml を Actions 上で bundle exec jekyll build し、成果物を GitHub Pages に配備する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 書き手 }
+      - { id: repo, label: GitHub, icon: si:github, note: _posts・_config.yml, group: gh }
+      - { id: actions, ref: github-actions, note: Pages 用ワークフロー, group: gh }
+      - { id: bundler, ref: bundler, note: Gemfile.lock, group: gh }
+      - { id: jekyll, ref: jekyll, note: jekyll build, group: gh }
+      - { id: pages, label: GitHub Pages, icon: si:githubpages, group: gh }
+      - { id: reader, kind: browser, label: 読者 }
+    groups:
+      - { id: gh, label: GitHub }
+    edges:
+      - { dev -> repo: git push }
+      - repo -> actions
+      - { actions -> bundler: bundle install }
+      - bundler -> jekyll
+      - { jekyll -> pages: _site/ }
+      - { pages -> reader: HTTPS }
+    points:
+      - ブランチから直接公開する従来方式は使えるプラグインが限られる。独自プラグインは Actions で
+      - Ruby と gem のバージョンを Gemfile.lock で固定すると、手元とビルド結果がそろう

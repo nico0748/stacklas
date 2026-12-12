@@ -1,0 +1,25 @@
+examples:
+  - id: headless-nextjs
+    title: Strapi をヘッドレス CMS にした Next.js サイト
+    summary: 編集者が Strapi の管理画面で記事を書き、Next.js が REST API から取得してページを生成する。公開時の Webhook でキャッシュを再検証する。
+    direction: down
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: strapi, ref: strapi, note: 管理画面 / API, group: cms }
+      - { id: db, ref: postgresql, group: cms }
+      - { id: media, kind: bucket, label: S3 互換ストレージ, note: メディア }
+      - { id: next, ref: nextjs, note: ISR }
+      - { id: user, kind: browser, label: 読者 }
+    groups:
+      - { id: cms, label: CMS サーバー }
+    edges:
+      - { editor -> strapi: 入稿 }
+      - { strapi -> db: SQL }
+      - { strapi -> media: アップロード }
+      - { next -> strapi: REST }
+      - { strapi --> next: Webhook }
+      - { user -> next: HTTPS }
+      - media --> user
+    points:
+      - 公開 API は Users & Permissions の Public ロールで読み取りだけを許可し、下書きは API トークンで取得する
+      - コンテンツ型の変更はコードとして生成されるので、本番では管理画面からの型編集を無効にして Git で管理する

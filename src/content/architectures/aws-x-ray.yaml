@@ -1,0 +1,42 @@
+examples:
+  - id: serverless-active-tracing
+    title: サーバーレス API のアクティブトレーシング
+    summary: API Gateway と Lambda のアクティブトレーシングを有効にし、DynamoDB 呼び出しまでを 1 本のトレースとして記録する。サービスマップは CloudWatch コンソールで見る。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: apigw, kind: gateway, label: API Gateway, group: aws }
+      - { id: lambda, kind: function, label: AWS Lambda, note: Active tracing, group: aws }
+      - { id: ddb, kind: database, label: DynamoDB, group: aws }
+      - { id: xray, ref: aws-x-ray, note: セグメント収集, group: aws }
+      - { id: cw, ref: aws-cloudwatch, note: トレースマップ, group: aws }
+    groups:
+      - { id: aws, label: AWS }
+    edges:
+      - { client -> apigw: HTTPS }
+      - apigw -> lambda
+      - { lambda -> ddb: SDK 呼出 }
+      - { apigw --> xray: セグメント }
+      - { lambda --> xray: セグメント }
+      - { xray -> cw: 表示 }
+    points:
+      - トレース ID は X-Amzn-Trace-Id ヘッダでサービス間を伝播する
+      - 既定のサンプリングは毎秒 1 件 + 残りの 5%。全件取りたい経路はサンプリングルールで指定
+  - id: ecs-adot
+    title: ECS 上のアプリを ADOT で計装
+    summary: X-Ray SDK の代わりに OpenTelemetry SDK で計装し、サイドカーの ADOT Collector がトレースを X-Ray に、メトリクスを CloudWatch に送る。
+    nodes:
+      - { id: app, kind: container, label: アプリコンテナ, note: OTel SDK, group: task }
+      - { id: adot, ref: opentelemetry, note: ADOT Collector, group: task }
+      - { id: rds, kind: database, label: Amazon RDS }
+      - { id: xray, ref: aws-x-ray, note: トレース }
+      - { id: cw, ref: aws-cloudwatch, note: メトリクス }
+    groups:
+      - { id: task, label: ECS タスク }
+    edges:
+      - { app -> rds: SQL }
+      - { app -> adot: OTLP }
+      - { adot -> xray: トレース }
+      - { adot -> cw: EMF }
+    points:
+      - X-Ray SDK とデーモンはメンテナンスモード入りしたため、新規は OpenTelemetry での計装が推奨
+      - タスクロールに X-Ray への書き込み権限を付けないと送信が無言で失敗する

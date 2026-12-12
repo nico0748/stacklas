@@ -1,0 +1,25 @@
+examples:
+  - id: self-hosted-server-db
+    title: サーバー DB 版をセルフホストしてチームで使う
+    summary: LobeHub を Docker Compose で動かし、ユーザー・会話・ナレッジベースを PostgreSQL（pgvector）に、アップロードしたファイルを S3 互換ストレージに保存する。ログインは外部の認証プロバイダに任せる。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: lobe, ref: lobehub, note: Next.js アプリ, group: compose }
+      - { id: pg, ref: postgresql, note: pgvector, group: compose }
+      - { id: s3, label: MinIO, icon: si:minio, note: S3 互換, group: compose }
+      - { id: idp, kind: auth, label: 認証プロバイダ, note: OIDC }
+      - { id: llm, kind: llm, label: 各社 LLM API }
+      - { id: mcp, kind: service, label: MCP サーバー, note: プラグイン }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { user -> lobe: HTTPS }
+      - lobe --> idp
+      - lobe -> pg
+      - { lobe -> s3: ファイル }
+      - lobe -> llm
+      - lobe --> mcp
+    points:
+      - ブラウザだけで完結する構成もあるが、複数端末・複数人で使うならサーバー DB 版にする
+      - S3 互換ストレージの公開 URL 設定を誤るとファイルの読み込みに失敗するため、ブラウザから届くアドレスを指定する
+      - 商用での利用はライセンス条件を事前に確認する

@@ -1,0 +1,20 @@
+examples:
+  - id: data-attribute-components
+    title: data 属性で動く Tailwind コンポーネント
+    summary: Flowbite は Tailwind CSS のプラグインとしてスタイルを足し、同梱の JS が data-modal-toggle などの属性を読んでモーダルやドロップダウンを動かす。サーバー描画のテンプレートにそのまま組み込める。
+    nodes:
+      - { id: tpl, ref: laravel, note: Blade テンプレート }
+      - { id: flowbite, ref: flowbite, note: プラグイン + JS }
+      - { id: tw, ref: tailwindcss, note: クラス生成 }
+      - { id: vite, ref: vite, note: バンドル }
+      - { id: browser, kind: browser, label: ブラウザ, note: initFlowbite() }
+    edges:
+      - { tpl -> tw: クラス名 }
+      - { flowbite -> tw: プラグイン }
+      - { flowbite -> vite: flowbite.js }
+      - tw -> vite
+      - { vite -> browser: CSS / JS }
+      - { tpl -> browser: HTML }
+    points:
+      - Turbo や Livewire などで DOM を差し替えたら、初期化関数を呼び直して属性を再バインドする
+      - React / Vue / Svelte では data 属性ではなく専用パッケージ（flowbite-react など）を使う

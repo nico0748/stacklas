@@ -1,0 +1,51 @@
+examples:
+  - id: local-agentic
+    title: ターミナルでリポジトリを任せる
+    summary: Claude Code が CLAUDE.md の指示を読んでコードを編集・実行し、フックで整形を自動化、調査はサブエージェントに分担させ、MCP で GitHub などの外部ツールを使う。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: cc, ref: claude-code, group: pc }
+      - { id: md, kind: document, label: CLAUDE.md, note: プロジェクト指示, group: pc }
+      - { id: hooks, kind: config, label: フック, note: 編集後に実行, group: pc }
+      - { id: fmt, ref: prettier, group: pc }
+      - { id: sub, kind: agent, label: サブエージェント, note: 調査を分担, group: pc }
+      - { id: gh, ref: github-mcp-server, note: Issue・PR }
+      - { id: api, label: Claude API, icon: si:anthropic }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { dev -> cc: 指示・承認 }
+      - md -> cc
+      - cc <-> api
+      - cc -> sub
+      - cc --> hooks
+      - hooks -> fmt
+      - { cc -> gh: MCP }
+    points:
+      - 許可するコマンドは設定で絞り、危険な操作は毎回承認させる
+      - 整形や lint はフックで決定的に実行し、モデルの判断に任せない
+      - サブエージェントは別コンテキストで動くので、本体の文脈を汚さずに調べ物ができる
+  - id: github-mention
+    title: PR で @claude とメンションして直させる
+    summary: PR や Issue のコメントを契機に GitHub Actions 上で Claude Code が動き、OIDC で得た一時的な認証情報で Bedrock 経由のモデルを使ってコミットと返信を行う。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: '@claude' }
+      - { id: gh, label: GitHub, icon: si:github, note: PR・Issue }
+      - { id: gha, ref: github-actions, group: runner }
+      - { id: cc, ref: claude-code, note: 公式 Action, group: runner }
+      - { id: oidc, kind: auth, label: OIDC, note: 一時認証 }
+      - { id: bedrock, kind: cloud, label: Amazon Bedrock }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { dev -> gh: コメント }
+      - { gh -> gha: イベント }
+      - gha -> cc
+      - { gha -> oidc: トークン交換 }
+      - cc <-> bedrock
+      - { cc --> gh: コミット・返信 }
+    points:
+      - 長期の API キーを置かずに済む。直接 API を使うならキーはリポジトリシークレットに置く
+      - 書き込み権限のある人だけが起動できるようにし、使えるツールも絞る

@@ -1,0 +1,27 @@
+# Hatch の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: matrix-build-publish
+    title: 環境マトリクスでテストし hatchling でビルド・公開
+    summary: pyproject.toml に用途別の環境とテストマトリクスを定義し、Hatch が各 Python 版の環境を作って pytest を回す。リリースは hatchling で wheel を作り PyPI へ送る。
+    direction: down
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: '[tool.hatch.envs]' }
+      - { id: hatch, ref: hatch, note: 'hatch test' }
+      - { id: envs, kind: container, label: 環境マトリクス, note: 'py3.11〜3.13' }
+      - { id: pytest, ref: pytest }
+      - { id: backend, kind: build, label: hatchling, note: ビルドバックエンド }
+      - { id: dist, kind: package, label: 'wheel / sdist' }
+      - { id: ci, ref: github-actions, note: 信頼済み公開 }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+    edges:
+      - { cfg -> hatch: 定義 }
+      - { hatch -> envs: 作成 }
+      - { envs -> pytest: 実行 }
+      - { hatch -> backend: hatch build }
+      - { backend -> dist: 生成 }
+      - { dist -> ci: 成果物 }
+      - { ci -> pypi: OIDC で公開 }
+    points:
+      - 'Python 本体も hatch python install で入れられる'
+      - 'hatchling は Hatch を使わない他ツールからもビルドバックエンドとして使える'
+      - 'バージョンは hatch version minor のように更新するか、Git タグから取る'

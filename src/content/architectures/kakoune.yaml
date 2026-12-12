@@ -1,0 +1,27 @@
+# Kakoune の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: client-server-session
+    title: 1 つのセッションを複数ウィンドウから使う
+    summary: kak -d でセッションのサーバーを立て、tmux の各ペインから kak -c でクライアントとして接続する。LSP は kakoune-lsp、そのほかの外部ツールは %sh{} のシェル展開で呼ぶ。
+    direction: down
+    nodes:
+      - { id: tmux, label: tmux, icon: si:tmux, note: ペイン分割, group: term }
+      - { id: c1, kind: terminal, label: クライアント 1, note: kak -c, group: term }
+      - { id: c2, kind: terminal, label: クライアント 2, note: 'kak -c', group: term }
+      - { id: kak, ref: kakoune, note: セッションのサーバー }
+      - { id: lsp, kind: service, label: kakoune-lsp, note: LSP ブリッジ }
+      - { id: ls, kind: service, label: 言語サーバー, note: rust-analyzer 等 }
+      - { id: sh, kind: terminal, label: '%sh{} シェル', note: git・rg・fzf }
+    groups:
+      - { id: term, label: 端末 }
+    edges:
+      - tmux -> c1
+      - tmux -> c2
+      - { c1 <-> kak: セッション }
+      - { c2 <-> kak: セッション }
+      - { kak <-> lsp: kak コマンド }
+      - { lsp <-> ls: LSP }
+      - { kak -> sh: 展開 }
+    points:
+      - バッファとレジスタはサーバー側にあるので、クライアントを閉じても編集状態が残る
+      - ウィンドウ管理は持たず、分割は tmux やウィンドウマネージャに任せる設計

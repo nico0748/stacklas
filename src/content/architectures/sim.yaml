@@ -1,0 +1,24 @@
+examples:
+  - id: deal-agent
+    title: 商談の発生から調査・記録・通知までを行うエージェント
+    summary: HubSpot の新規商談を Webhook で受け、Agent ブロックが LLM とナレッジベースで企業情報を調べ、Notion にメモを作って Slack に知らせる。同じワークフローは API としても公開する。
+    nodes:
+      - { id: hubspot, label: HubSpot, icon: si:hubspot, note: Webhook }
+      - { id: app, kind: server, label: 自社アプリ, note: API 実行 }
+      - { id: sim, ref: sim, note: ワークフロー, group: selfhost }
+      - { id: pg, ref: pgvector, note: ナレッジ・実行ログ, group: selfhost }
+      - { id: llm, kind: llm, label: LLM API, note: Agent ブロック }
+      - { id: notion, label: Notion, icon: si:notion, note: 商談メモ }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: 通知 }
+    groups:
+      - { id: selfhost, label: セルフホスト（Docker） }
+    edges:
+      - { hubspot -> sim: Webhook }
+      - { app -> sim: REST }
+      - { sim -> pg: 検索 }
+      - { sim -> llm: 推論 }
+      - { sim -> notion: ページ作成 }
+      - { sim -> slack: 投稿 }
+    points:
+      - ワークフローはデプロイして初めて API・Webhook・スケジュールから呼べるようになる
+      - 各サービスの認証情報や API キーはワークスペース側に保存し、ブロックからは参照だけにする

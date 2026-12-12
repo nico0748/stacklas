@@ -1,0 +1,40 @@
+examples:
+  - id: approval-flow
+    title: フォーム申請の承認クラウドフロー
+    summary: Microsoft Forms の回答をトリガーにクラウドフローが動き、Teams で上長に承認を求め、結果を SharePoint リストに記録して申請者にメールで知らせる。
+    nodes:
+      - { id: forms, kind: document, label: Microsoft Forms, note: 申請 }
+      - { id: flow, ref: power-automate, note: クラウドフロー }
+      - { id: approver, kind: user, label: 上長, note: Teams で承認 }
+      - { id: sp, kind: database, label: SharePoint リスト, note: 申請台帳 }
+      - { id: mail, kind: email, label: Outlook, note: 結果通知 }
+    edges:
+      - { forms -> flow: 送信時 }
+      - { flow <-> approver: 承認 }
+      - { flow -> sp: 項目作成 }
+      - { flow -> mail: 送信 }
+    points:
+      - フローは接続の所有者の権限で動く。退職や異動に備えてサービスアカウントで接続する
+      - 標準コネクタは Microsoft 365 のライセンス内。プレミアムコネクタを使うと別途ライセンスが要る
+  - id: desktop-rpa
+    title: API のない基幹システムをデスクトップフローで操作
+    summary: クラウドフローが毎朝、登録済みの Windows マシンでデスクトップフローを起動し、API のない基幹システムの画面を操作して帳票データを Excel に書き出す。
+    direction: down
+    nodes:
+      - { id: sched, kind: scheduler, label: 繰り返しトリガー, note: 毎朝 }
+      - { id: flow, ref: power-automate, note: クラウドフロー }
+      - { id: pad, kind: desktop, label: Power Automate Desktop, note: デスクトップフロー, group: onprem }
+      - { id: legacy, kind: desktop, label: 基幹システム, note: 画面操作, group: onprem }
+      - { id: excel, kind: file, label: Excel ファイル, note: 帳票, group: onprem }
+      - { id: mail, kind: email, label: Outlook, note: 失敗通知 }
+    groups:
+      - { id: onprem, label: 社内の Windows マシン }
+    edges:
+      - { sched -> flow: 起動 }
+      - { flow -> pad: マシン接続 }
+      - { pad -> legacy: UI 操作 }
+      - { pad -> excel: 書き出し }
+      - { flow --> mail: エラー時 }
+    points:
+      - 無人実行（unattended）は有料のライセンスが必要で、実行時にマシンへサインインする
+      - 画面要素の指定は UI の変更で壊れやすい。API やコネクタがあるならそちらを優先する

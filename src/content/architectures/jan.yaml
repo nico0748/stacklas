@@ -1,0 +1,24 @@
+examples:
+  - id: offline-desktop
+    title: オフラインのデスクトップチャットとローカル API
+    summary: Jan が Hugging Face から GGUF モデルを取得し、内蔵の llama.cpp で実行する。チャット画面で使うほか、localhost:1337 の OpenAI 互換 API を有効にしてエディタ拡張やスクリプトからも同じモデルを使う。
+    nodes:
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: モデル取得 }
+      - { id: jan, ref: jan, note: デスクトップアプリ, group: pc }
+      - { id: engine, ref: llama-cpp, note: 内蔵エンジン, group: pc }
+      - { id: mcp, kind: service, label: MCP サーバー, note: ツール, group: pc }
+      - { id: ide, ref: continue, note: エディタ拡張, group: pc }
+      - { id: script, kind: code, label: スクリプト, note: OpenAI SDK, group: pc }
+      - { id: cloud, ref: openrouter, note: 任意のクラウド }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { hf --> jan: GGUF }
+      - jan -> engine
+      - jan --> mcp
+      - { ide -> jan: ":1337" }
+      - { script -> jan: ":1337" }
+      - jan --> cloud
+    points:
+      - ローカル API は既定で無効。外部に公開する場合は API キーを設定し、バインド先に注意する
+      - モデルが載りきらない場合はより小さい量子化を選ぶか、GPU に載せる層数を調整する

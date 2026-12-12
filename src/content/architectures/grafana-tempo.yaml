@@ -1,0 +1,24 @@
+examples:
+  - id: tempo-object-storage
+    direction: down
+    title: オブジェクトストレージに貯めるトレース基盤
+    summary: Alloy がテールサンプリングしたトレースを Tempo に送り、Tempo は Parquet ブロックをオブジェクトストレージに保存する。metrics-generator がサービスグラフと RED 指標を Prometheus に書き込む。
+    nodes:
+      - { id: apps, kind: container, label: マイクロサービス, note: OTel SDK }
+      - { id: alloy, ref: grafana-alloy, note: テールサンプリング }
+      - { id: tempo, ref: grafana-tempo, note: TraceQL }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: Parquet }
+      - { id: prom, ref: prometheus, note: サービスグラフ }
+      - { id: loki, ref: loki, note: ログ }
+      - { id: grafana, ref: grafana }
+    edges:
+      - { apps -> alloy: OTLP }
+      - { alloy -> tempo: OTLP }
+      - { tempo -> s3: ブロック }
+      - { tempo -> prom: remote write }
+      - { grafana -> tempo: TraceQL }
+      - { grafana --> loki: trace_id }
+      - { grafana --> prom: exemplar }
+    points:
+      - 検索用の重いインデックスを持たないので、全件近いトレースでもストレージ代で済む
+      - ログに trace_id を出し、Grafana のデータソース設定でトレース↔ログ↔メトリクスを相互リンクする

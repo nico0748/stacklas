@@ -1,0 +1,22 @@
+examples:
+  - id: react-dashboard
+    title: 集計 API の結果を React で描くダッシュボード
+    direction: down
+    summary: バックエンドが集計済みの JSON を返し、TanStack Query で取得したデータを react-chartjs-2 経由で Chart.js が Canvas に描画する。
+    nodes:
+      - { id: db, ref: postgresql, note: 売上データ }
+      - { id: api, ref: fastapi, note: 集計 API }
+      - { id: query, ref: tanstack-query, note: 取得・キャッシュ, group: browser }
+      - { id: react, ref: react, note: react-chartjs-2, group: browser }
+      - { id: chart, ref: chartjs, note: Canvas 描画, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { api -> db: SQL }
+      - { query -> api: JSON }
+      - { query -> react: data }
+      - { react -> chart: datasets }
+    points:
+      - 集計はサーバーで済ませ、ブラウザには描く点数だけ送る
+      - Tree shaking 時は使うスケール・要素を Chart.register で登録しないと描画されない
+      - Canvas 描画なので、表やテキストでの代替表現をアクセシビリティ用に用意する

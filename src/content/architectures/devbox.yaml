@@ -1,0 +1,26 @@
+# Devbox の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: nix-shell-without-nix-lang
+    title: devbox.json だけで再現できる開発シェル
+    summary: devbox.json に並べたパッケージを Nix から入れて隔離されたシェルを作る。同じ定義を CI と Dev Container にも使い回す。
+    nodes:
+      - { id: cfg, kind: config, label: devbox.json, note: 'go@1.23 等' }
+      - { id: devbox, ref: devbox, note: devbox shell }
+      - { id: nixpkgs, label: Nixpkgs, icon: si:nixos, note: パッケージ供給 }
+      - { id: lock, kind: file, label: devbox.lock, note: 版の固定 }
+      - { id: shell, kind: terminal, label: 隔離シェル, note: PATH を差替 }
+      - { id: pg, ref: postgresql, note: devbox services }
+      - { id: ci, ref: github-actions, note: install action }
+      - { id: dc, ref: docker, note: Dev Container 生成 }
+    edges:
+      - { cfg -> devbox: 定義 }
+      - { nixpkgs -> devbox: パッケージ }
+      - { devbox -> lock: 解決結果 }
+      - { devbox -> shell: 起動 }
+      - { devbox --> pg: プロセス管理 }
+      - { ci -> devbox: devbox run }
+      - { devbox --> dc: generate }
+    points:
+      - 'Nix 本体は初回実行時に自動で入れられる'
+      - 'direnv と組み合わせると cd しただけでシェルに入れる'
+      - 'devbox.lock をコミットしてチームの版を揃える'

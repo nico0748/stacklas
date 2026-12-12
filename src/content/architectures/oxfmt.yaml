@@ -1,0 +1,26 @@
+# Oxfmt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: migrate-from-prettier
+    title: Prettier から Oxfmt へ乗り換えて整形を高速化
+    summary: 既存の Prettier 設定を移行コマンドで Oxfmt の設定に変換し、エディタ・コミット前・CI の 3 か所を差し替える。Lint は Oxlint と組み合わせて Oxc ツールチェーンに揃える。
+    nodes:
+      - { id: prc, kind: config, label: .prettierrc, note: 移行元 }
+      - { id: cfg, kind: config, label: .oxfmtrc.json }
+      - { id: vscode, ref: vscode, note: Oxc 拡張, group: local }
+      - { id: ls, ref: lint-staged, note: コミット前, group: local }
+      - { id: oxfmt, ref: oxfmt, note: 整形 }
+      - { id: oxlint, ref: oxlint, note: Lint 担当 }
+      - { id: ci, ref: github-actions, note: oxfmt --check }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { prc -> cfg: 移行 }
+      - { cfg -> oxfmt: 設定 }
+      - { vscode -> oxfmt: 保存時 }
+      - { ls -> oxfmt: ステージ分 }
+      - { ci -> oxfmt: 検査 }
+      - { ci -> oxlint: 検査 }
+    points:
+      - 出力は Prettier 互換が目標だが完全一致ではない。切り替え時は全ファイルを一括整形する 1 コミットを作る
+      - そのコミットを .git-blame-ignore-revs に入れておくと git blame が汚れない
+      - Prettier プラグインに頼っている形式があるなら、対応状況を先に確認する

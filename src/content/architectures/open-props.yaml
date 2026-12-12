@@ -1,0 +1,20 @@
+examples:
+  - id: jit-props
+    title: 使ったトークンだけを CSS に出力する
+    summary: アプリの CSS は Open Props の CSS 変数（--size-3 など）を参照するだけにし、PostCSS の JIT Props プラグインで実際に使われた変数の定義だけを :root に差し込む。
+    nodes:
+      - { id: css, kind: file, label: アプリの CSS, note: "var(--size-3)" }
+      - { id: op, ref: open-props, note: トークン定義 }
+      - { id: postcss, ref: postcss, note: postcss-jit-props, group: build }
+      - { id: vite, ref: vite, note: ビルド, group: build }
+      - { id: browser, kind: browser, label: ブラウザ, note: 使用分の変数のみ }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - { css -> postcss: 参照 }
+      - { op -> postcss: 定義 }
+      - postcss -> vite
+      - { vite -> browser: CSS }
+    points:
+      - open-props.min.css を丸ごと読むと数百個の変数が載るので、本番は JIT か個別 import にする
+      - 値は CSS 変数なので、:root で上書きすればフレームワークを問わずテーマを変えられる

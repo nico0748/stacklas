@@ -1,0 +1,45 @@
+examples:
+  - id: native-on-kubernetes
+    title: ネイティブイメージで Kubernetes に載せる
+    summary: Quarkus アプリをビルド時に GraalVM（Mandrel）でネイティブ実行ファイルにし、小さなコンテナイメージにして Kubernetes にデプロイする。起動が速くメモリも少ない。
+    direction: down
+    nodes:
+      - { id: maven, ref: maven, note: ビルド, group: ci }
+      - { id: quarkus, ref: quarkus, note: ビルド時に初期化, group: ci }
+      - { id: native, kind: build, label: GraalVM native-image, note: ネイティブ化, group: ci }
+      - { id: image, ref: docker, note: コンテナイメージ }
+      - { id: k8s, ref: kubernetes, note: Pod }
+      - { id: db, ref: postgresql }
+      - { id: kafka, label: Apache Kafka, icon: si:apachekafka }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - maven -> quarkus
+      - quarkus -> native
+      - { native -> image: バイナリ }
+      - { image -> k8s: デプロイ }
+      - { k8s -> db: SQL }
+      - { k8s <-> kafka: メッセージ }
+    points:
+      - リフレクションを使うライブラリは Quarkus の拡張（extension）経由で使うとネイティブ化で困りにくい
+      - ネイティブビルドは数分かかりメモリも食うので、CI だけで行い開発中は JVM モードで動かす
+  - id: dev-services
+    title: Dev Services でのローカル開発
+    summary: quarkus dev を起動すると、設定されていない DB や Kafka をコンテナで自動起動して接続設定まで済ませ、コード変更はライブリロードで即反映される。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: local }
+      - { id: quarkus, ref: quarkus, note: dev モード, group: local }
+      - { id: runtime, ref: docker, note: Podman も可, group: local }
+      - { id: db, ref: postgresql, note: 自動起動, group: local }
+      - { id: kafka, label: Apache Kafka, icon: si:apachekafka, note: 自動起動, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { dev -> quarkus: コード変更 }
+      - { quarkus -> runtime: Dev Services }
+      - runtime -> db
+      - runtime -> kafka
+      - { quarkus -> db: 接続 }
+    points:
+      - 接続先 URL を設定に書くと Dev Services は起動しない（本番設定は %prod プロファイルに分ける）
+      - Dev UI（/q/dev-ui）で設定値や起動したサービスを確認できる

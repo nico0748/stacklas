@@ -1,0 +1,24 @@
+examples:
+  - id: docs-github-pages
+    title: OSS のドキュメントサイトを GitHub Pages で公開
+    summary: リポジトリの docs/ に置いた Markdown を GitHub Actions 上で VitePress がビルドし、静的 HTML を GitHub Pages に配置する。検索は内蔵のローカル検索か Algolia DocSearch を使う。
+    direction: down
+    nodes:
+      - { id: md, kind: files, label: docs/*.md }
+      - { id: vue, ref: vue, note: 埋め込み部品 }
+      - { id: vp, ref: vitepress, note: SSG, group: ci }
+      - { id: pages, label: GitHub Pages, icon: si:githubpages }
+      - { id: algolia, label: Algolia DocSearch, icon: si:algolia }
+      - { id: browser, kind: browser, label: 読者 }
+    groups:
+      - { id: ci, label: GitHub Actions }
+    edges:
+      - md -> vp
+      - vue -> vp
+      - { vp -> pages: 静的 HTML }
+      - { pages -> browser: HTTPS }
+      - { pages --> algolia: クロール }
+      - { algolia --> browser: 検索 }
+    points:
+      - プロジェクトページ（/リポジトリ名/）で公開するときは base を設定しないとアセットが 404 になる
+      - 初回は静的 HTML、以降のページ遷移は SPA として動くので、Markdown 内の Vue コンポーネントは SSR 可能に書く

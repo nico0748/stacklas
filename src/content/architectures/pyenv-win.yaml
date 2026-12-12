@@ -1,0 +1,26 @@
+# pyenv-win の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: windows-shims
+    title: Windows で Python の版をプロジェクトごとに切り替える
+    summary: PowerShell から python を呼ぶと pyenv-win のシムが .python-version を見て実体を選ぶ。各版は python.org の公式インストーラで入り、その上に venv を作る。
+    nodes:
+      - { id: ps, kind: terminal, label: PowerShell }
+      - { id: alias, kind: proxy, label: ストアのエイリアス, note: 無効化する }
+      - { id: shims, kind: proxy, label: pyenv-win\shims, note: PATH の先頭 }
+      - { id: pyenv, ref: pyenv-win, note: 版を決定 }
+      - { id: cfg, kind: config, label: .python-version }
+      - { id: org, label: python.org, icon: si:python, note: 公式インストーラ }
+      - { id: py, ref: python, note: 3.12.x }
+      - { id: venv, kind: package, label: .venv, note: pip で依存 }
+    edges:
+      - { ps -> shims: python }
+      - { ps --> alias: 先に当たると誤動作 }
+      - shims -> pyenv
+      - { cfg -> pyenv: 版 }
+      - { org -> pyenv: install }
+      - pyenv -> py
+      - { py -> venv: venv }
+    points:
+      - Windows の「アプリ実行エイリアス」の python.exe が PATH で先に当たるとストアが開くので、設定でオフにする
+      - ソースからビルドする本家 pyenv と違い、公式インストーラを使うのでビルド環境は要らない
+      - CLI を持つパッケージを入れた後は pyenv rehash でシムを作り直す

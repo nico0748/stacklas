@@ -1,0 +1,20 @@
+examples:
+  - id: eden-end-to-end-types
+    title: Eden でサーバーの型をクライアントと共有する API
+    summary: Elysia のルート定義（t.Object のスキーマ）から入力検証・型・OpenAPI を一度に得て、モノレポ内のフロントは Eden Treaty で型付きの呼び出しをする。
+    nodes:
+      - { id: web, ref: react, note: Eden Treaty }
+      - { id: elysia, ref: elysia, note: ルート + スキーマ, group: bun }
+      - { id: drizzle, ref: drizzle-orm, note: クエリ, group: bun }
+      - { id: db, ref: postgresql }
+      - { id: docs, kind: document, label: OpenAPI ドキュメント }
+    groups:
+      - { id: bun, label: Bun ランタイム }
+    edges:
+      - { web -> elysia: 型付き HTTP }
+      - elysia -> drizzle
+      - { drizzle -> db: SQL }
+      - { elysia --> docs: 自動生成 }
+    points:
+      - サーバー側で export type App = typeof app とし、クライアントは型だけを import する
+      - ルートはメソッドチェーンでつなげないと型推論が途切れる

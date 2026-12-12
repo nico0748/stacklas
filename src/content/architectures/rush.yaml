@@ -1,0 +1,23 @@
+examples:
+  - id: monorepo-ci
+    title: 大規模モノレポのビルドと公開
+    summary: rush.json に登録したパッケージ群の依存を pnpm で 1 つにまとめて入れ、変更のあったプロジェクトだけを依存順に増分ビルドし、ビルド結果はクラウドのキャッシュで CI と共有する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: rush change }
+      - { id: ci, ref: github-actions, note: PR・main }
+      - { id: rush, ref: rush, note: install・build }
+      - { id: pnpm, ref: pnpm, note: 依存の解決 }
+      - { id: pkgs, kind: files, label: apps/・libs/, note: 各プロジェクト }
+      - { id: cache, kind: bucket, label: ビルドキャッシュ, note: S3 / Azure Blob }
+      - { id: npm, ref: npm, note: パッケージ公開 }
+    edges:
+      - { dev -> ci: push }
+      - ci -> rush
+      - rush -> pnpm
+      - { rush -> pkgs: 増分ビルド }
+      - rush <-> cache
+      - { rush --> npm: rush publish }
+    points:
+      - 変更を加えたパッケージには rush change で変更ファイルを残し、CI の rush change --verify で漏れを検出する
+      - common/config/rush に lockfile と設定が集約されるので、レビュー時はそこを見る

@@ -1,0 +1,26 @@
+examples:
+  - id: small-saas-uptime-logs
+    direction: down
+    title: 小さな SaaS の稼働監視・ログ・オンコール
+    summary: Better Stack が外からアプリを定期チェックし、cron ジョブはハートビートで生存を知らせる。ログは Vector で送り、障害時はオンコール担当を呼び出してステータスページにも反映する。
+    nodes:
+      - { id: app, kind: server, label: Web アプリ }
+      - { id: cron, kind: scheduler, label: 定期バッチ, note: ハートビート }
+      - { id: vector, ref: vector, note: ログ転送 }
+      - { id: bs, ref: better-stack, note: Uptime・Logs, group: bsg }
+      - { id: status, kind: dashboard, label: ステータスページ, group: bsg }
+      - { id: oncall, kind: user, label: オンコール担当 }
+      - { id: users, kind: users, label: 利用者 }
+    groups:
+      - { id: bsg, label: Better Stack }
+    edges:
+      - { bs -> app: HTTP 監視 }
+      - { cron --> bs: heartbeat }
+      - { app -> vector: ログ }
+      - { vector -> bs: HTTPS }
+      - { bs -> oncall: 電話・Push }
+      - bs -> status
+      - users -> status
+    points:
+      - ハートビートは「期限までに ping が来ない」ことで失敗を検知するので、成功時だけ叩く
+      - 複数地点からの確認で誤検知を抑えられる。確認回数と待ち時間はモニタごとに調整する

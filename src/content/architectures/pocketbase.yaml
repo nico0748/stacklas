@@ -1,0 +1,21 @@
+examples:
+  - id: single-vps
+    title: 1 台の VPS で動かすバックエンド
+    summary: PocketBase の単一バイナリを Caddy の後ろで動かし、SPA は JS SDK で CRUD・認証を呼び、変更は SSE のリアルタイム購読で受け取る。データは同じマシンの SQLite に保存する。
+    nodes:
+      - { id: spa, ref: svelte, note: SPA + JS SDK }
+      - { id: caddy, label: Caddy, icon: si:caddy, note: TLS 終端, group: vps }
+      - { id: pb, ref: pocketbase, note: API・認証・管理画面, group: vps }
+      - { id: db, ref: sqlite, note: pb_data, group: vps }
+      - { id: s3, kind: bucket, label: S3 互換ストレージ, note: ファイル・バックアップ }
+    groups:
+      - { id: vps, label: VPS }
+    edges:
+      - { spa -> caddy: HTTPS }
+      - { caddy -> pb: REST・SSE }
+      - { pb -> db: SQL }
+      - pb --> s3
+    points:
+      - SQLite 組み込みなので水平スケールはできない。1 台で足りる規模向け
+      - 拡張は pb_hooks の JS フックか、Go のライブラリとして組み込んで自前ビルドする
+      - pb_data ディレクトリのバックアップを忘れない（管理画面から S3 へ定期バックアップも可）

@@ -1,0 +1,26 @@
+# commitlint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: conventional-release
+    title: Conventional Commits から自動リリースへ
+    summary: commit-msg フックと PR の CI でメッセージ形式を検査し、main に入った履歴から semantic-release が版番号と変更履歴を決める。
+    nodes:
+      - { id: git, ref: git, note: git commit, group: local }
+      - { id: husky, ref: husky, note: commit-msg, group: local }
+      - { id: cl, ref: commitlint, note: config-conventional }
+      - { id: ci, ref: github-actions, note: PR の全コミット }
+      - { id: sr, label: semantic-release, icon: si:semanticrelease, note: main で実行 }
+      - { id: npm, ref: npm, note: 公開 }
+      - { id: gh, label: GitHub Releases, icon: si:github, note: CHANGELOG }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { git -> husky: フック }
+      - { husky -> cl: メッセージ }
+      - { ci -> cl: '--from/--to' }
+      - { ci -> sr: マージ後 }
+      - { sr -> npm: publish }
+      - { sr -> gh: リリース }
+    points:
+      - 'フックは --no-verify で飛ばせるので、PR の CI でも範囲指定で検査する'
+      - 'スカッシュマージなら PR タイトルが最終的なコミットになるので、タイトルも検査する'
+      - 'feat → minor、fix → patch、BREAKING CHANGE → major と版が決まる'

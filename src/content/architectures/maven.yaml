@@ -1,0 +1,45 @@
+# Apache Maven の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lifecycle-plugins
+    title: mvn package で何が動くか（Spring Boot の場合）
+    summary: Maven Wrapper で版を固定した mvn が pom.xml を読み、ライフサイクルの各フェーズに紐付いたプラグインを順に実行して、実行可能 jar を作る。
+    direction: down
+    nodes:
+      - { id: mvnw, kind: terminal, label: ./mvnw package, note: 版を固定 }
+      - { id: maven, ref: maven, note: pom.xml }
+      - { id: m2, kind: storage, label: ~/.m2/repository, note: ローカルキャッシュ }
+      - { id: central, kind: registry, label: Maven Central }
+      - { id: compile, kind: build, label: compiler プラグイン, note: compile }
+      - { id: test, kind: test, label: surefire プラグイン, note: test }
+      - { id: boot, ref: spring-boot, note: repackage }
+      - { id: jar, kind: artifact, label: 実行可能 jar }
+    edges:
+      - mvnw -> maven
+      - { central -> m2: 依存・プラグイン }
+      - { m2 -> maven: 解決 }
+      - { maven -> compile: '1.' }
+      - { maven -> test: '2.' }
+      - { maven -> boot: 3. package }
+      - boot -> jar
+    points:
+      - 指定したフェーズより前のフェーズはすべて実行される（package なら compile と test も走る）
+      - プラグインの版は pluginManagement で明示しないと Maven 本体の既定値に左右される
+  - id: ci-internal-repo
+    title: 社内リポジトリ経由で依存を取り、成果物を公開する
+    summary: 開発者と CI の settings.xml でミラーを社内の Nexus に向け、Maven Central へのアクセスをキャッシュする。main のビルドは mvn deploy で社内の releases / snapshots リポジトリに公開する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: settings.xml }
+      - { id: ci, ref: github-actions, note: mvn -B verify / deploy }
+      - { id: maven, ref: maven }
+      - { id: nexus, ref: nexus-repository, note: mirror + hosted }
+      - { id: central, kind: registry, label: Maven Central }
+      - { id: svc, kind: service, label: 他チームのサービス, note: 依存として利用 }
+    edges:
+      - dev -> maven
+      - ci -> maven
+      - { maven <-> nexus: 取得・deploy }
+      - { nexus -> central: プロキシ }
+      - { nexus --> svc: 社内ライブラリ }
+    points:
+      - 認証情報は pom ではなく settings.xml の servers に置き、CI ではシークレットから生成する
+      - -SNAPSHOT の版は上書き公開でき、リリース版は再公開できないのが前提

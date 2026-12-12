@@ -1,0 +1,23 @@
+examples:
+  - id: microservice-orchestration
+    title: JSON 定義のワークフローでマイクロサービスをつなぐ
+    summary: 注文 API がワークフローを開始し、Conductor が決済・在庫のタスクを各言語のワーカーにキュー経由で配る。配送 API は HTTP システムタスクとしてサーバーが直接呼ぶ。
+    nodes:
+      - { id: api, kind: server, label: 注文 API, note: ワークフロー開始 }
+      - { id: conductor, ref: conductor, note: Server・UI }
+      - { id: db, ref: postgresql, note: 状態・キュー }
+      - { id: index, ref: opensearch, note: 実行の検索 }
+      - { id: pay, kind: worker, label: Java ワーカー, note: 決済タスク }
+      - { id: stock, kind: worker, label: Python ワーカー, note: 在庫タスク }
+      - { id: ship, kind: api, label: 配送 API, note: HTTP タスク }
+    edges:
+      - { api -> conductor: REST }
+      - { conductor -> db: 永続化 }
+      - { conductor --> index: インデックス }
+      - { pay <-> conductor: poll・結果 }
+      - { stock <-> conductor: poll・結果 }
+      - { conductor -> ship: HTTP }
+    points:
+      - ワーカーはポーリングで動くので言語を問わず、タスク種別ごとに個別にスケールできる
+      - 単純な API 呼び出しはシステムタスク（HTTP）にすればワーカーを書かずに済む
+      - ワークフロー定義はバージョン付き。実行中のインスタンスは開始時のバージョンで走り続ける

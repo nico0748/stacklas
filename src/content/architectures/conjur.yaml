@@ -1,0 +1,26 @@
+# CyberArk Conjur の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: policy-as-code-k8s
+    title: ポリシーをコードで管理し Kubernetes と CI に配布
+    summary: セキュリティチームが YAML ポリシーでホスト・グループ・権限を定義して Conjur に読み込む。Pod は Kubernetes の ID で、CI ジョブは JWT で認証し、許可された変数だけを取り出す。
+    direction: down
+    nodes:
+      - { id: sec, kind: user, label: セキュリティチーム }
+      - { id: pol, kind: file, label: policy.yml, note: Git で管理 }
+      - { id: cj, ref: conjur }
+      - { id: sp, kind: container, label: Secrets Provider, note: init / sidecar, group: k8s }
+      - { id: app, kind: container, label: アプリ Pod, group: k8s }
+      - { id: db, ref: postgresql }
+      - { id: ci, label: Jenkins, icon: si:jenkins, note: JWT 認証 }
+    groups:
+      - { id: k8s, label: Kubernetes クラスタ }
+    edges:
+      - sec -> pol
+      - { pol -> cj: policy load }
+      - { sp -> cj: authn-k8s }
+      - { sp -> app: ファイル / Secret }
+      - { app -> db: 接続 }
+      - { ci -> cj: authn-jwt }
+    points:
+      - アプリに API キーを持たせず、実行基盤の ID（ServiceAccount・JWT）で認証させる
+      - ポリシーは差分レビューを通してから読み込む。手作業の権限追加を残さない

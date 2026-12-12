@@ -1,0 +1,21 @@
+examples:
+  - id: async-api
+    title: 非同期 Python の API サーバー
+    summary: Sanic の組み込みサーバーを複数ワーカーで起動し、各ワーカーのイベントループ上で asyncpg と Redis を非同期に呼んで、HTTP と WebSocket を同じアプリで捌く。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: nginx, label: nginx, icon: si:nginx, note: TLS 終端 }
+      - { id: sanic, ref: sanic, note: マルチワーカー, group: app }
+      - { id: db, ref: postgresql, note: asyncpg }
+      - { id: redis, ref: redis, note: キャッシュ・Pub/Sub }
+    groups:
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { client -> nginx: HTTPS・WS }
+      - nginx -> sanic
+      - { sanic -> db: SQL }
+      - sanic <-> redis
+    points:
+      - ASGI サーバーなしでも本番運用できる。必要なら Uvicorn などの ASGI サーバーでも動く
+      - ハンドラー内で同期の I/O を呼ぶとループ全体が止まる。DB ドライバーも非同期版を選ぶ
+      - DB プールなどはワーカーごとに before_server_start のリスナーで作る

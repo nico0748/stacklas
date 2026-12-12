@@ -1,0 +1,22 @@
+examples:
+  - id: stdlib-service
+    title: net/http 互換の社内 API サービス
+    summary: chi のルーターは http.Handler そのものなので、標準ライブラリや otelhttp などの汎用ミドルウェアをそのまま重ね、サブルーターごとに認証を切り替える。
+    nodes:
+      - { id: caller, kind: service, label: 他サービス }
+      - { id: lb, kind: loadbalancer, label: ロードバランサー }
+      - { id: chi, ref: chi, note: サブルーター, group: svc }
+      - { id: otel, ref: opentelemetry, note: otelhttp, group: svc }
+      - { id: db, ref: postgresql }
+      - { id: jaeger, ref: jaeger, note: トレース }
+    groups:
+      - { id: svc, label: Go サービス }
+    edges:
+      - { caller -> lb: HTTPS }
+      - lb -> chi
+      - { chi -> db: SQL }
+      - otel -> chi
+      - { otel --> jaeger: OTLP }
+    points:
+      - r.Route / r.Group で /api だけに認証ミドルウェアをかけ、/healthz は素通しにする
+      - middleware.Timeout が context をキャンセルするので、DB 呼び出しに r.Context() を渡す

@@ -1,0 +1,22 @@
+examples:
+  - id: high-throughput-api
+    title: fasthttp ベースの高スループット API
+    summary: Nginx の背後で複数の Fiber インスタンスが JSON API を返し、レート制限の回数は Redis ストレージで全インスタンス共有する。
+    nodes:
+      - { id: client, kind: mobile, label: アプリ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: 負荷分散 }
+      - { id: fiber, ref: fiber, note: limiter など, group: app }
+      - { id: redis, ref: redis, note: レート制限の回数 }
+      - { id: db, ref: postgresql }
+      - { id: prom, ref: prometheus, note: メトリクス }
+    groups:
+      - { id: app, label: Fiber インスタンス × N }
+    edges:
+      - { client -> nginx: HTTPS }
+      - nginx -> fiber
+      - fiber <-> redis
+      - { fiber -> db: SQL }
+      - { prom --> fiber: /metrics }
+    points:
+      - net/http ではなく fasthttp 上なので、標準のミドルウェアはアダプター経由でしか使えない
+      - c.Params などの値はハンドラ終了後に再利用されるため、保持するならコピーする

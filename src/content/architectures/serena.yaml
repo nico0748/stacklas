@@ -1,0 +1,22 @@
+examples:
+  - id: semantic-tools
+    title: エージェントにシンボル単位の検索・編集を持たせる
+    summary: コーディングエージェントが Serena を MCP サーバーとして起動し、Serena が言語サーバーに問い合わせて定義・参照をたどり、シンボル単位でコードを書き換える。
+    nodes:
+      - { id: agent, ref: claude-code, note: MCP クライアント }
+      - { id: serena, ref: serena, note: stdio で起動 }
+      - { id: pyls, ref: pyright, note: Python }
+      - { id: gopls, ref: go, label: gopls, note: Go }
+      - { id: jb, label: JetBrains IDE, icon: si:jetbrains, note: プラグイン（代替） }
+      - { id: code, kind: code, label: コードベース }
+      - { id: mem, kind: file, label: メモリー, note: .serena/ }
+    edges:
+      - { agent <-> serena: MCP }
+      - { serena -> pyls: LSP }
+      - { serena -> gopls: LSP }
+      - serena --> jb
+      - { serena -> code: シンボル編集 }
+      - serena --> mem
+    points:
+      - ファイル全体を読ませずに必要なシンボルだけ渡せるので、大きなリポジトリでトークンを節約できる
+      - 最初にプロジェクトをインデックスしておくと、初回のツール呼び出しが速くなる

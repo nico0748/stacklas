@@ -1,0 +1,24 @@
+# Composer の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: php-deps-deploy
+    title: composer.lock で固定して本番イメージに入れる
+    summary: 開発者が composer.json を更新して lock を作り、CI はその lock どおりに開発用依存を除いてインストールし、オートローダを最適化してイメージに焼く。
+    direction: down
+    nodes:
+      - { id: composer, ref: composer, note: composer.json, group: local }
+      - { id: lock, kind: file, label: composer.lock, note: コミット, group: local }
+      - { id: packagist, label: Packagist, icon: si:packagist, note: パッケージ索引 }
+      - { id: ci, ref: github-actions, note: 'install --no-dev' }
+      - { id: app, ref: laravel, note: 'vendor/ 込みイメージ' }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { packagist -> composer: zip / git }
+      - { composer -> lock: 解決結果 }
+      - { lock -> ci: 再現 }
+      - { packagist -> ci: dist }
+      - { ci -> app: イメージ }
+    points:
+      - 'CI では update ではなく install を使い、lock 以外の版を入れない'
+      - '本番は --optimize-autoloader（-o）でクラスマップを生成しておく'
+      - 'vendor/ はコミットせず、lock だけをコミットする'

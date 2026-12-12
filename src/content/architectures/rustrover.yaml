@@ -1,0 +1,29 @@
+# RustRover の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ide-toolchain
+    title: RustRover と Cargo ツールチェーンの関係
+    summary: RustRover は rustup のツールチェーンを使い、独自の解析エンジンで補完・マクロ展開を行う。ビルドとテストは Cargo に任せ、Clippy と rustfmt の結果をエディタに出し、生成バイナリにデバッガを付ける。
+    direction: down
+    nodes:
+      - { id: rustup, ref: rustup, note: ツールチェーン, group: local }
+      - { id: ide, ref: rustrover, note: 独自の解析, group: local }
+      - { id: cargo, ref: cargo, note: build / test, group: local }
+      - { id: crates, kind: registry, label: crates.io }
+      - { id: clippy, ref: clippy, note: 外部リンタ, group: local }
+      - { id: rustfmt, ref: rustfmt, group: local }
+      - { id: bin, kind: artifact, label: target/debug, group: local }
+      - { id: dbg, kind: worker, label: LLDB / GDB, note: デバッガ, group: local }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { rustup -> ide: rustc / std }
+      - { ide -> cargo: 実行 }
+      - { crates -> cargo: 依存 }
+      - { cargo -> bin: ビルド }
+      - { ide --> clippy: 検査 }
+      - { ide --> rustfmt: 整形 }
+      - { ide -> dbg: 起動 }
+      - { dbg -> bin: attach }
+    points:
+      - rust-analyzer ではなく IntelliJ Rust 由来の独自エンジンなので、VS Code と指摘の出方が違うことがある
+      - std のソースは rustup の rust-src コンポーネントから読むので、無いと標準ライブラリへ移動できない

@@ -1,0 +1,27 @@
+# Psalm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: taint-code-scanning
+    title: テイント解析で SQL インジェクションの経路を PR で見つける
+    summary: Psalm のテイント解析でリクエスト値（ソース）が SQL や HTML 出力（シンク）に届く経路を探し、SARIF にして GitHub のコードスキャンに載せる。
+    direction: down
+    nodes:
+      - { id: src, kind: api, label: リクエスト値, note: テイント源, group: code }
+      - { id: ctrl, ref: symfony, note: Controller, group: code }
+      - { id: sink, kind: database, label: PDO::query, note: シンク, group: code }
+      - { id: cfg, kind: config, label: psalm.xml }
+      - { id: psalm, ref: psalm, note: taint analysis, group: ci }
+      - { id: sarif, kind: report, label: SARIF, group: ci }
+      - { id: scan, label: Code Scanning, icon: si:github, note: PR に表示 }
+    groups:
+      - { id: code, label: 解析対象のコード }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { src -> ctrl: 汚染値 }
+      - { ctrl -> sink: 経路 }
+      - { ctrl -> psalm: 静的解析 }
+      - { cfg -> psalm: 設定 }
+      - { psalm -> sarif: 出力 }
+      - { sarif -> scan: upload }
+    points:
+      - テイント解析は通常の型検査とは別の実行モードで、時間がかかるので CI の別ジョブにすることが多い
+      - 独自のサニタイズ関数はアノテーションで「無害化する」と教えないと誤検知になる

@@ -1,0 +1,21 @@
+examples:
+  - id: webhook-home
+    title: 自宅のセンサーから Webhooks で通知と家電操作
+    summary: 自宅の Raspberry Pi がセンサーの値を Webhooks サービスに送り、Applet がスマホへの通知・照明の点灯・スプレッドシートへの記録を行う。
+    nodes:
+      - { id: sensor, kind: iot, label: 自宅センサー, note: Raspberry Pi, group: home }
+      - { id: hue, label: Philips Hue, icon: si:philipshue, note: 照明, group: home }
+      - { id: ifttt, ref: ifttt, note: Applet }
+      - { id: phone, kind: mobile, label: IFTTT アプリ, note: 通知 }
+      - { id: sheets, label: Google Sheets, icon: si:googlesheets, note: ログ }
+    groups:
+      - { id: home, label: 自宅 }
+    edges:
+      - { sensor -> ifttt: Webhooks }
+      - { ifttt -> phone: 通知 }
+      - { ifttt -> hue: 点灯 }
+      - { ifttt --> sheets: 行追加 }
+    points:
+      - Webhooks の URL に含まれるキーは秘密情報。漏れたら再発行する
+      - 複数アクションやフィルターコードは有料プラン。無料なら 1 つのトリガーに 1 アクション
+      - ポーリング型のトリガーは数分遅れることがあり、即時性が要る用途には向かない

@@ -1,0 +1,26 @@
+# gofumpt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: stricter-format-everywhere
+    title: gopls と golangci-lint の両方で gofumpt を有効にする
+    summary: エディタでは gopls の設定で gofumpt を使い、CI では golangci-lint のフォーマッタとして同じ規則を検査する。どちらも gofmt と互換の上乗せルール。
+    direction: down
+    nodes:
+      - { id: editor, ref: vscode, note: 保存時整形, group: local }
+      - { id: gopls, kind: service, label: gopls, note: 'gofumpt: true', group: local }
+      - { id: gofumpt, ref: gofumpt }
+      - { id: gofmt, ref: gofmt, note: 互換のベース }
+      - { id: cfg, kind: config, label: .golangci.yml, note: formatters }
+      - { id: gcl, ref: golangci-lint, note: fmt / run }
+      - { id: ci, ref: github-actions }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { editor <-> gopls: LSP }
+      - { gopls -> gofumpt: 整形 }
+      - { gofumpt --> gofmt: 上位互換 }
+      - { cfg -> gcl: 有効化 }
+      - { gcl -> gofumpt: 検査 }
+      - { ci -> gcl: 実行 }
+    points:
+      - 'gopls と golangci-lint の gofumpt の版がずれると結果が揺れることがある'
+      - 'gofumpt で整形したコードは gofmt を通しても変わらない'

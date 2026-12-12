@@ -1,0 +1,27 @@
+examples:
+  - id: local-and-remote-mcp
+    title: デスクトップ拡張で手元のファイルと DB につなぐ
+    summary: Claude Desktop がローカルの MCP サーバーを子プロセスとして起動してファイルや DB を扱い、リモートのコネクタには Anthropic のクラウドから接続する。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: cd, ref: claude-desktop, group: pc }
+      - { id: ext, kind: package, label: デスクトップ拡張, note: .mcpb, group: pc }
+      - { id: fs, ref: mcp-reference-servers, label: Filesystem, note: 許可フォルダのみ, group: pc }
+      - { id: dbsrv, ref: mcp, label: DB 用 MCP サーバー, group: pc }
+      - { id: db, ref: postgresql, note: 読み取り専用ロール }
+      - { id: claude, label: Claude, icon: si:claude, note: Anthropic }
+      - { id: notion, ref: notion-mcp, note: リモート }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - user -> cd
+      - cd <-> claude
+      - { ext --> dbsrv: インストール }
+      - { cd -> fs: stdio }
+      - { cd -> dbsrv: stdio }
+      - { dbsrv -> db: SQL }
+      - { claude -> notion: HTTPS }
+    points:
+      - ローカルの MCP サーバーは自分の権限で動く。フォルダや DB ロールを絞って渡す
+      - リモートのコネクタは Anthropic のクラウドから呼ばれるので、社内だけにある API には届かない

@@ -1,0 +1,46 @@
+examples:
+  - id: desktop-gateway
+    title: 複数の AI クライアントを 1 つのゲートウェイに束ねる
+    summary: Docker Desktop の MCP Toolkit で有効にしたサーバー群を MCP Gateway が 1 つの MCP サーバーとして公開し、各クライアントはゲートウェイにだけ接続する。各サーバーは個別のコンテナで動く。
+    nodes:
+      - { id: claude, ref: claude-desktop, group: pc }
+      - { id: cursor, ref: cursor, group: pc }
+      - { id: gw, ref: docker-mcp-toolkit, note: MCP Gateway, group: pc }
+      - { id: secrets, kind: secret, label: シークレット・OAuth, group: pc }
+      - { id: gh, ref: github-mcp-server, note: コンテナ, group: pc }
+      - { id: pw, ref: playwright-mcp, note: コンテナ, group: pc }
+      - { id: catalog, kind: registry, label: MCP Catalog, note: Docker Hub }
+    groups:
+      - { id: pc, label: Docker Desktop（ローカル PC） }
+    edges:
+      - { claude -> gw: stdio }
+      - { cursor -> gw: stdio }
+      - gw --> secrets
+      - gw -> gh
+      - gw -> pw
+      - { catalog --> gw: イメージ }
+    points:
+      - クライアント側の設定はゲートウェイ 1 つだけで、サーバーの追加・削除は Toolkit 側で完結する
+      - トークンは各クライアントの設定ファイルに書かず、Toolkit のシークレット管理に置ける
+      - 使うツールだけを有効にすると、LLM に渡るツール一覧が減って選択ミスとトークン消費を抑えられる
+  - id: compose-agent
+    title: Compose でエージェントアプリにゲートウェイを同梱
+    summary: エージェントアプリと MCP Gateway を同じ Compose に定義し、アプリは HTTP でゲートウェイにつなぐ。ゲートウェイが Docker API で各 MCP サーバーのコンテナを起動する。
+    nodes:
+      - { id: app, kind: agent, label: エージェントアプリ, group: compose }
+      - { id: gw, ref: docker-mcp-toolkit, note: MCP Gateway, group: compose }
+      - { id: engine, ref: docker, note: Docker API, group: compose }
+      - { id: s1, kind: container, label: MCP サーバー A, group: compose }
+      - { id: s2, kind: container, label: MCP サーバー B, group: compose }
+      - { id: llm, kind: llm, label: LLM API }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { app -> gw: HTTP }
+      - app <-> llm
+      - gw -> engine
+      - engine -> s1
+      - engine -> s2
+    points:
+      - 使うサーバーとツールを Compose 側で明示しておくと、開発と本番で同じツール構成を再現できる
+      - ゲートウェイに Docker ソケットを渡すことになるため、実行ホストの権限設計に注意する

@@ -1,0 +1,25 @@
+examples:
+  - id: roleplay-synthetic-data
+    title: ロールプレイで合成データを作る
+    summary: RolePlaying で指示役と実行役の 2 エージェントに対話させ、ログを品質フィルタにかけてファインチューニング用のデータセットにする。
+    nodes:
+      - { id: seed, kind: file, label: タスク定義, note: 役割・お題 }
+      - { id: camel, ref: camel, label: RolePlaying }
+      - { id: user, kind: agent, label: AI ユーザー, note: 指示役 }
+      - { id: asst, kind: agent, label: AI アシスタント, note: 実行役 }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: filt, kind: test, label: 品質フィルタ, note: 重複・正誤 }
+      - { id: ds, kind: dataset, label: 合成データセット }
+      - { id: hf, ref: huggingface-hub, note: 共有 }
+    edges:
+      - seed -> camel
+      - camel -> user
+      - camel -> asst
+      - { user <-> asst: 対話 }
+      - camel <-> llm
+      - { camel -> filt: 対話ログ }
+      - filt -> ds
+      - ds --> hf
+    points:
+      - 生成量に比例して API 費用がかかる。小さく回して品質を見てから増やす
+      - 生成に使ったモデルの利用規約が、出力を学習に使うことを許しているか確認する

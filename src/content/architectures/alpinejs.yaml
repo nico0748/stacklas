@@ -1,0 +1,23 @@
+examples:
+  - id: laravel-blade
+    title: サーバーレンダリングのページに小さな動きを足す
+    summary: Laravel の Blade が x-data 付きの HTML を返し、ドロップダウンやモーダルなどの画面内の状態は Alpine.js がブラウザだけで扱う。サーバーとの往復が必要な部分は Livewire に任せる。
+    nodes:
+      - { id: laravel, ref: laravel, note: Blade テンプレート, group: server }
+      - { id: livewire, ref: livewire, note: サーバー側状態, group: server }
+      - { id: vite, ref: vite, note: CSS・JS バンドル }
+      - { id: tw, ref: tailwindcss }
+      - { id: alpine, ref: alpinejs, note: x-data・x-show, group: browser }
+      - { id: dom, kind: browser, label: DOM, group: browser }
+    groups:
+      - { id: server, label: アプリサーバー }
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { laravel -> dom: HTML }
+      - { tw -> vite: CSS }
+      - { vite -> dom: アセット }
+      - { alpine -> dom: 開閉・切替 }
+      - { livewire <-> dom: AJAX }
+    points:
+      - Livewire 3 は Alpine を同梱しているので、二重に読み込まない
+      - 状態がページをまたぐ・サーバーの値が要るなら Alpine で頑張らずサーバー側に寄せる

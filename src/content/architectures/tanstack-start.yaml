@@ -1,0 +1,24 @@
+examples:
+  - id: ssr-server-functions
+    title: SSR とサーバー関数をエッジで動かす
+    summary: 初回は TanStack Start が Router のローダーを実行してストリーミング SSR し、以降はクライアント遷移からサーバー関数を RPC として呼ぶ。Vite でビルドして Cloudflare Workers に載せる。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: start, ref: tanstack-start, note: SSR / ローダー, group: cf }
+      - { id: fn, kind: function, label: createServerFn, group: cf }
+      - { id: orm, ref: drizzle-orm, group: cf }
+      - { id: db, ref: postgresql, note: マネージド DB }
+    groups:
+      - { id: cf, label: Cloudflare Workers }
+    edges:
+      - { browser -> start: HTTPS }
+      - { browser --> fn: RPC }
+      - { start -> fn: ローダー }
+      - fn -> orm
+      - { orm -> db: SQL }
+      - { vite --> start: バンドル }
+    points:
+      - ローダーはサーバーとクライアントの両方で動くので、秘密情報や DB 接続はサーバー関数の中に閉じ込める
+      - サーバー関数の入力は境界をまたぐので、バリデーターで必ず検証する

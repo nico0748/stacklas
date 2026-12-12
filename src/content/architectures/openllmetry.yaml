@@ -1,0 +1,24 @@
+examples:
+  - id: llm-otel-tracing
+    title: LLM アプリを OpenTelemetry で可視化
+    summary: アプリ起動時に Traceloop SDK を初期化すると、LangChain・LLM API・ベクトル DB の呼び出しが自動でスパンになる。OTLP で Collector に送り、既存のトレース基盤で見る。
+    nodes:
+      - { id: app, ref: langchain, note: RAG チェーン, group: proc }
+      - { id: ol, ref: openllmetry, note: Traceloop.init(), group: proc }
+      - { id: llm, kind: llm, label: LLM API, note: OpenAI 等 }
+      - { id: vdb, ref: pinecone, note: 検索 }
+      - { id: col, ref: opentelemetry, note: Collector }
+      - { id: hc, ref: honeycomb, note: SaaS }
+      - { id: tempo, ref: grafana-tempo, note: セルフホスト }
+    groups:
+      - { id: proc, label: アプリプロセス }
+    edges:
+      - { app -> llm: プロンプト }
+      - { app -> vdb: クエリ }
+      - { ol --> app: 自動計装 }
+      - { ol -> col: OTLP }
+      - { col -> hc: OTLP }
+      - { col -> tempo: OTLP }
+    points:
+      - プロンプトと応答の本文もスパン属性に入る。個人情報を含む場合は TRACELOOP_TRACE_CONTENT=false で止める
+      - トークン数やモデル名が属性として付くので、バックエンド側でコスト集計にも使える

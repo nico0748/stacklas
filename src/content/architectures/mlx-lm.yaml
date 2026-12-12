@@ -1,0 +1,41 @@
+examples:
+  - id: mac-local-server
+    title: Mac で量子化モデルをローカル API として使う
+    summary: mlx-community で MLX 形式に変換済みの量子化モデルを取得し、MLX LM のサーバーで OpenAI 互換 API として公開する。Apple Silicon のユニファイドメモリ上で GPU を使って推論する。
+    nodes:
+      - { id: hf, label: Hugging Face, icon: si:huggingface, note: mlx-community }
+      - { id: mlx, ref: mlx-lm, note: mlx_lm.server, group: mac }
+      - { id: chip, label: Apple Silicon, icon: si:apple, note: ユニファイドメモリ, group: mac }
+      - { id: editor, ref: continue, note: エディタ拡張, group: mac }
+      - { id: app, kind: code, label: スクリプト, note: OpenAI SDK, group: mac }
+    groups:
+      - { id: mac, label: Mac }
+    edges:
+      - { hf -> mlx: 4bit 重み }
+      - mlx -> chip
+      - { editor -> mlx: /v1/chat }
+      - { app -> mlx: /v1/chat }
+    points:
+      - モデルのサイズはユニファイドメモリの容量で決まる。量子化ビット数で品質とのバランスを取る
+      - 付属のサーバーは手元での利用向けで、本番運用の機能は最小限
+  - id: lora-finetune
+    title: Mac 上で LoRA ファインチューニングして共有
+    summary: JSONL の学習データで LoRA アダプタを学習し、評価したうえでベースモデルに融合（fuse）して Hugging Face に上げる。
+    nodes:
+      - { id: data, kind: dataset, label: 学習データ, note: JSONL, group: mac }
+      - { id: base, kind: model, label: ベースモデル, note: 量子化可, group: mac }
+      - { id: lora, ref: mlx-lm, note: mlx_lm.lora, group: mac }
+      - { id: adapter, kind: file, label: アダプタ, group: mac }
+      - { id: fuse, ref: mlx-lm, note: mlx_lm.fuse, group: mac }
+      - { id: hub, ref: huggingface-hub, note: アップロード }
+    groups:
+      - { id: mac, label: Mac }
+    edges:
+      - data -> lora
+      - base -> lora
+      - lora -> adapter
+      - adapter -> fuse
+      - fuse -> hub
+    points:
+      - 量子化モデルに対する学習（QLoRA）ならメモリの少ない Mac でも試せる
+      - アダプタのまま配れば容量が小さく、ベースモデルの差し替えにも追従しやすい

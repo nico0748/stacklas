@@ -1,0 +1,23 @@
+examples:
+  - id: browser-remote-dev
+    title: クラウド VM の開発環境をブラウザから使う
+    summary: 強いクラウド VM で code-server を動かし、iPad やノート PC のブラウザから VPN 越しに接続する。ビルドやコンテナは VM 側で動き、拡張は Open VSX から入れる。
+    direction: down
+    nodes:
+      - { id: tablet, kind: mobile, label: iPad / ブラウザ }
+      - { id: vpn, label: Tailscale, icon: si:tailscale, note: VPN }
+      - { id: cs, ref: code-server, note: VS Code（Web）, group: vm }
+      - { id: docker, ref: docker, note: ビルド・DB, group: vm }
+      - { id: ovsx, label: Open VSX, icon: si:openvsx, note: 拡張 }
+      - { id: gh, label: GitHub, icon: si:github, note: リポジトリ }
+    groups:
+      - { id: vm, label: クラウド VM }
+    edges:
+      - { tablet -> vpn: HTTPS }
+      - { vpn -> cs: WebSocket }
+      - { cs -> docker: ターミナル }
+      - { cs -> ovsx: 拡張取得 }
+      - { cs <-> gh: git }
+    points:
+      - パスワード認証だけでインターネットに公開しない。VPN か認証付きリバースプロキシの後ろに置く
+      - Microsoft の Marketplace は使えないので、必要な拡張が Open VSX にあるか確認する

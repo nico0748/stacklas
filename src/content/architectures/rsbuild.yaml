@@ -1,0 +1,22 @@
+examples:
+  - id: webpack-migration
+    title: webpack / CRA からの移行先
+    summary: Rsbuild の小さな設定ファイルから Rspack の設定を組み立て、組み込みの SWC で TypeScript・JSX を変換して、webpack 互換のまま高速にビルドする。
+    nodes:
+      - { id: src, ref: react, note: TS・JSX }
+      - { id: rsbuild, ref: rsbuild, note: rsbuild.config.ts }
+      - { id: rspack, ref: rspack, note: バンドラー }
+      - { id: swc, ref: swc, note: 組み込みの変換 }
+      - { id: browser, kind: browser, label: 開発サーバー, note: HMR }
+      - { id: dist, kind: files, label: dist/, note: 静的ファイル }
+      - { id: cdn, kind: cdn, label: CDN }
+    edges:
+      - src -> rsbuild
+      - { rsbuild -> rspack: 設定を生成 }
+      - rspack <-> swc
+      - { rspack --> browser: dev }
+      - { rspack -> dist: build }
+      - dist -> cdn
+    points:
+      - webpack のローダーやプラグインの多くは Rspack でもそのまま動くので、段階的に移行できる
+      - 既存の webpack 設定を細かく持ち込みたい場合は、Rsbuild の tools.rspack で上書きする

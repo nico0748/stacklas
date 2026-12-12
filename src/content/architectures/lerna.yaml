@@ -1,0 +1,24 @@
+examples:
+  - id: release-packages
+    title: Lerna で複数パッケージを一括リリース
+    summary: CI で Lerna がタスクを Nx に任せてビルド・テストし、Conventional Commits からバージョンと CHANGELOG を決めて npm に公開する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, ref: git, note: packages/* }
+      - { id: actions, ref: github-actions, note: リリースジョブ, group: ci }
+      - { id: lerna, ref: lerna, note: version / publish, group: ci }
+      - { id: nx, ref: nx, note: lerna run・キャッシュ, group: ci }
+      - { id: registry, label: npm registry, icon: si:npm }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> repo: push }
+      - repo -> actions
+      - actions -> lerna
+      - { lerna -> nx: build / test }
+      - { lerna --> repo: タグ・CHANGELOG }
+      - { lerna -> registry: publish }
+    points:
+      - 全パッケージ同じ版にする fixed と、個別に上げる independent のどちらかを最初に決める
+      - lerna version がタグを push するので、CI のトークンにはリポジトリへの書き込み権限が要る

@@ -1,0 +1,26 @@
+examples:
+  - id: tui-lsp-agent
+    title: LSP の診断を見ながら直すターミナルエージェント
+    summary: Crush がコードを編集するたびに言語サーバーから型エラーや診断を受け取り、次の修正に反映する。モデルはセッションの途中でも切り替えられる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: crush, ref: crush, note: TUI, group: pc }
+      - { id: cfg, kind: config, label: crush.json, group: pc }
+      - { id: lsp, ref: go, label: gopls, note: LSP, group: pc }
+      - { id: ws, kind: code, label: 作業ツリー, group: pc }
+      - { id: mcp, ref: mcp, note: stdio・HTTP }
+      - { id: claude, label: Claude, icon: si:anthropic }
+      - { id: local, ref: ollama, note: ローカル }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev -> crush
+      - cfg -> crush
+      - { crush -> ws: 編集 }
+      - { lsp --> crush: 診断 }
+      - crush -> mcp
+      - { crush -> claude: API }
+      - { crush --> local: 途中切替 }
+    points:
+      - 使う言語サーバーを設定しておくと、コンパイルエラーを自力で拾って直せる
+      - ライセンスは FSL-1.1-MIT。競合サービスとしての提供は 2 年間制限される

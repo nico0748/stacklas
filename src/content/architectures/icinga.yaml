@@ -1,0 +1,25 @@
+examples:
+  - id: distributed-zones
+    title: マスター／サテライトによる分散監視
+    summary: マスターが設定を下位ゾーンに配り、拠点ごとのサテライトがエージェントのチェック結果を集めて上げる。状態は Icinga DB を通じて Icinga Web で表示する。
+    direction: down
+    nodes:
+      - { id: git, kind: repo, label: 設定（Git・Director） }
+      - { id: master, ref: icinga, note: マスターゾーン }
+      - { id: sat, kind: server, label: サテライト, note: 拠点ゾーン }
+      - { id: agent, kind: server, label: Icinga Agent, note: check_* 実行 }
+      - { id: redis, ref: redis, note: 現在の状態 }
+      - { id: db, ref: postgresql, note: 履歴 }
+      - { id: web, kind: dashboard, label: Icinga Web }
+      - { id: notify, kind: alert, label: 通知 }
+    edges:
+      - { git -> master: 設定 }
+      - { master <-> sat: API 5665 }
+      - { sat <-> agent: API 5665 }
+      - { master -> redis: 状態 }
+      - { redis -> db: Icinga DB }
+      - { web -> db: 参照 }
+      - { master -> notify: 通知 }
+    points:
+      - apply ルールで「vars.os == Linux のホストにはディスク監視」のように一括で割り当てる
+      - ゾーン間はポート 5665 の相互 TLS。証明書はマスターの CA で署名する

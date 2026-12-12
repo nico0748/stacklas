@@ -1,0 +1,24 @@
+examples:
+  - id: azure-app-aks
+    title: App Service と AKS の監視を Log Analytics に集約
+    summary: アプリは OpenTelemetry Distro で Application Insights に送り、AKS のログは Log Analytics、メトリクスはマネージド Prometheus に集める。KQL とアラートで横断的に扱う。
+    nodes:
+      - { id: app, kind: service, label: App Service, note: OTel Distro, group: azure }
+      - { id: aks, ref: kubernetes, note: AKS・Monitor Agent, group: azure }
+      - { id: appi, kind: monitor, label: Application Insights, note: APM, group: azure }
+      - { id: law, ref: azure-monitor, note: Log Analytics・KQL, group: azure }
+      - { id: amp, kind: database, label: Managed Prometheus, group: azure }
+      - { id: grafana, ref: grafana, note: Managed Grafana, group: azure }
+      - { id: ag, kind: alert, label: アクショングループ, note: メール・Teams, group: azure }
+    groups:
+      - { id: azure, label: Azure サブスクリプション }
+    edges:
+      - { app -> appi: テレメトリ }
+      - { appi -> law: 格納 }
+      - { aks -> law: コンテナログ }
+      - { aks -> amp: メトリクス }
+      - { grafana -> amp: PromQL }
+      - { law -> ag: ログアラート }
+    points:
+      - Application Insights はワークスペースベースにすると、アプリとインフラのログを同じ KQL で結合できる
+      - 取り込み量が料金に直結するので、データ収集ルール（DCR）で送る前にログを絞る

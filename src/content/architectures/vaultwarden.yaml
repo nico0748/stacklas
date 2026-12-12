@@ -1,0 +1,25 @@
+examples:
+  - id: homelab
+    title: 自宅サーバーで動かす軽量な Bitwarden 互換サーバー
+    summary: Vaultwarden を Docker で動かし、Caddy で TLS を終端して VPN 経由でだけ公開する。クライアントは Bitwarden 公式のアプリ・拡張・CLI をそのまま使い、接続先サーバーを変えるだけ。
+    nodes:
+      - { id: ext, kind: browser, label: ブラウザ拡張 }
+      - { id: app, ref: bitwarden, note: 公式アプリ }
+      - { id: cli, ref: bitwarden-cli, note: bw config server }
+      - { id: vpn, label: Tailscale, icon: si:tailscale, note: 外部公開しない }
+      - { id: caddy, label: Caddy, icon: si:caddy, note: TLS 終端, group: host }
+      - { id: vw, ref: vaultwarden, group: host }
+      - { id: db, ref: sqlite, note: /data, group: host }
+    groups:
+      - { id: host, label: 自宅サーバー（Docker） }
+    edges:
+      - { ext -> vpn: HTTPS }
+      - { app -> vpn: HTTPS }
+      - { cli -> vpn: HTTPS }
+      - vpn -> caddy
+      - caddy -> vw
+      - { vw -> db: 暗号化 Vault }
+    points:
+      - Web Vault は WebCrypto のため HTTPS 必須。自己署名でなく正規の証明書を使う
+      - 初期ユーザー作成後は SIGNUPS_ALLOWED=false にし、/admin はトークンを Argon2 ハッシュで設定
+      - バックアップは SQLite（sqlite3 .backup）と attachments フォルダをまとめて取る

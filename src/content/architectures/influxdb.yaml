@@ -1,0 +1,23 @@
+examples:
+  - id: iot-sensors
+    direction: down
+    title: センサーデータの収集と可視化
+    summary: センサーが MQTT で送った値を Telegraf が購読して InfluxDB に書き込み、Grafana で SQL を使ってグラフにする。InfluxDB 3 はデータを Parquet でオブジェクトストレージに保存する。
+    nodes:
+      - { id: sensor, kind: iot, label: センサー, note: 温度・電力, group: site }
+      - { id: mqtt, label: Mosquitto, icon: si:eclipsemosquitto, note: MQTT ブローカー, group: site }
+      - { id: tg, ref: telegraf, note: mqtt_consumer }
+      - { id: influx, ref: influxdb, note: 3 Core }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: Parquet }
+      - { id: grafana, ref: grafana }
+    groups:
+      - { id: site, label: 工場・拠点 }
+    edges:
+      - { sensor -> mqtt: MQTT }
+      - { mqtt -> tg: subscribe }
+      - { tg -> influx: line protocol }
+      - { influx -> s3: Parquet }
+      - { grafana -> influx: SQL }
+    points:
+      - 1.x / 2.x の Flux クエリは 3 では動かない。Grafana からは SQL か InfluxQL で問い合わせる
+      - 3 は v1 / v2 互換の書き込み API も持つので、既存の Telegraf 出力設定を流用しやすい

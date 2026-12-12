@@ -1,0 +1,23 @@
+# gulp の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: web-production-stream
+    title: Web 制作のコーディング環境
+    summary: gulpfile.js でストリームをつなぎ、Sass のコンパイル、PostCSS でのベンダープレフィックス付与、画像の圧縮を行う。ファイル監視とブラウザの自動リロードで静的サイトを組む。
+    nodes:
+      - { id: gulp, ref: gulp, note: 'src/ を監視' }
+      - { id: sass, ref: sass, note: gulp-sass }
+      - { id: postcss, ref: postcss, note: autoprefixer }
+      - { id: img, kind: image, label: 画像圧縮, note: imagemin 等 }
+      - { id: dist, kind: files, label: dist/ }
+      - { id: bs, kind: browser, label: Browsersync, note: 自動リロード }
+    edges:
+      - { gulp -> sass: scss }
+      - { sass -> postcss: css }
+      - { postcss -> dist: dest() }
+      - { gulp -> img: 画像 }
+      - { img -> dist: dest() }
+      - { gulp -> bs: reload }
+    points:
+      - 'gulp-sass には sass（Dart Sass）本体を明示的に渡す'
+      - 'ファイルはメモリ上のストリームで渡るので、Grunt より中間ファイルが少ない'
+      - '新規なら Vite や npm scripts で足りることが多い'

@@ -1,0 +1,23 @@
+# age の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: encrypted-backup
+    title: DB バックアップを公開鍵で暗号化して保管
+    summary: バックアップジョブが pg_dump の出力を age で受信者の公開鍵へ暗号化し、オブジェクトストレージに置く。サーバーには公開鍵しか置かず、復号用の秘密鍵は担当者がオフラインで保管する。
+    nodes:
+      - { id: db, ref: postgresql, group: srv }
+      - { id: job, kind: scheduler, label: バックアップ cron, note: pg_dump, group: srv }
+      - { id: age, ref: age, note: "-r 公開鍵", group: srv }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: .age ファイル }
+      - { id: ops, kind: laptop, label: 担当者 PC, note: 復元時のみ }
+      - { id: key, kind: secret, label: 秘密鍵, note: オフライン保管 }
+    groups:
+      - { id: srv, label: DB サーバー }
+    edges:
+      - { job -> db: ダンプ }
+      - { job -> age: stdin }
+      - { age -> s3: 暗号文 }
+      - { s3 --> ops: 取得 }
+      - { key --> ops: "-d -i" }
+    points:
+      - 受信者を複数指定でき、担当者ごとの鍵や予備の鍵でそれぞれ復号できる
+      - サーバーが侵害されても公開鍵しかないので、過去のバックアップは読まれない

@@ -1,0 +1,25 @@
+# git-crypt の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: repo-encrypted-files
+    title: リポジトリ内の設定ファイルを透過的に暗号化
+    summary: .gitattributes で指定した secrets/ 以下を git-crypt がコミット時に暗号化する。メンバーは GPG 鍵で追加し、CI はエクスポートした対称鍵を CI のシークレットから取り出して unlock する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, note: GPG 鍵, group: pc }
+      - { id: gc, ref: git-crypt, note: clean / smudge, group: pc }
+      - { id: repo, label: GitHub, icon: si:github, note: 暗号化バイナリ }
+      - { id: gha, ref: github-actions, note: unlock, group: ci }
+      - { id: key, kind: secret, label: 対称鍵, note: CI シークレット, group: ci }
+      - { id: deploy, kind: deploy, label: デプロイ先 }
+    groups:
+      - { id: pc, label: 開発者 PC }
+      - { id: ci, label: CI ランナー }
+    edges:
+      - { dev -> gc: git commit }
+      - { gc -> repo: push }
+      - { repo -> gha: checkout }
+      - key -> gha
+      - { gha -> deploy: 平文の設定 }
+    points:
+      - メンバーを外しても過去の鍵で過去のコミットは読める。外したら中のシークレットを全て替える
+      - .gitattributes より前にコミットしたファイルは平文のまま履歴に残る

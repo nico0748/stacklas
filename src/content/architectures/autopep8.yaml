@@ -1,0 +1,23 @@
+examples:
+  - id: legacy-pep8-cleanup
+    title: 既存コードを壊さずに PEP 8 違反だけ直す
+    summary: エディタ保存時とコミット時に autopep8 をかけ、pycodestyle が指摘した箇所だけを直す。CI では flake8 で違反が残っていないかを確認する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: vscode, ref: vscode, note: autopep8 拡張 }
+      - { id: pc, ref: pre-commit, note: 変更ファイル }
+      - { id: autopep8, ref: autopep8 }
+      - { id: pcs, kind: test, label: pycodestyle, note: 違反の検出 }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: flake8, ref: flake8, note: 残りを検査 }
+    edges:
+      - dev -> vscode
+      - { vscode -> autopep8: 保存時 }
+      - { dev -> pc: git commit }
+      - { pc -> autopep8: 修正 }
+      - { autopep8 -> pcs: 違反取得 }
+      - { gha -> flake8: 検査 }
+    points:
+      - Black のように全体を書き換えないので、差分が小さく既存プロジェクトに入れやすい
+      - 最大行長などの設定は flake8 / pycodestyle と同じ値にそろえる
+      - --aggressive は意味が変わりうる修正も含むので、使うなら差分を確認する

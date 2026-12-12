@@ -1,0 +1,25 @@
+# Zed の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: acp-external-agents
+    title: ACP で外部エージェントを動かす Zed
+    summary: Zed は Agent Client Protocol で Claude Code や Gemini CLI を子プロセスとして起動し、エディタの差分表示の中で編集を確認する。言語機能は LSP、共同編集は Zed のサーバー経由。
+    nodes:
+      - { id: zed, ref: zed, note: GPUI, group: local }
+      - { id: acp, ref: agent-client-protocol, note: stdio, group: local }
+      - { id: claude, ref: claude-code, note: アダプタ経由, group: local }
+      - { id: gemini, ref: gemini-cli, group: local }
+      - { id: ts, ref: typescript, note: LSP, group: local }
+      - { id: collab, kind: cloud, label: Zed サーバー, note: 共同編集 }
+      - { id: peer, kind: users, label: 共同編集者 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - zed -> acp
+      - acp -> claude
+      - acp -> gemini
+      - { zed <-> ts: LSP }
+      - { zed <-> collab: 同期 }
+      - { collab <-> peer: 同期 }
+    points:
+      - エージェントの認証や課金はそれぞれのツール側。Zed のプランとは別に契約が要る
+      - AI 機能を使わない場合は設定で丸ごと無効にできる

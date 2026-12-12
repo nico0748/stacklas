@@ -1,0 +1,22 @@
+examples:
+  - id: unstyled-tailwind
+    title: Unstyled モード + Tailwind CSS の管理画面
+    summary: PrimeReact を Unstyled モードで使い、pass-through（pt）で各部品に Tailwind CSS のクラスを当てて自社デザインに合わせつつ、DataTable などの機能はそのまま使う。
+    nodes:
+      - { id: react, ref: react, note: 画面, group: spa }
+      - { id: prime, ref: primereact, note: DataTable 等, group: spa }
+      - { id: tw, ref: tailwindcss, note: pt でクラス指定, group: spa }
+      - { id: query, ref: tanstack-query, note: 取得・キャッシュ, group: spa }
+      - { id: api, ref: aspnet-core, note: Web API }
+      - { id: db, kind: database, label: SQL Server }
+    groups:
+      - { id: spa, label: React SPA }
+    edges:
+      - react -> prime
+      - { tw -> prime: クラス }
+      - react -> query
+      - { query -> api: JSON }
+      - { api -> db: SQL }
+    points:
+      - 共通の pt 設定を PrimeReactProvider に渡すと、全コンポーネントに一括で効く
+      - Styled モードのテーマと Tailwind を混ぜると詳細度で揉めるので、どちらかに寄せる

@@ -1,0 +1,28 @@
+# サクラエディタの構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: legacy-data-handling
+    title: 業務端末で文字コードの違うファイルを扱う
+    summary: 基幹システムが出す Shift_JIS の CSV や、Linux サーバーの EUC-JP のログを、サクラエディタで自動判別して開き、Grep とマクロで調べて置換し、UTF-8 で保存し直して新システムに渡す。
+    direction: down
+    nodes:
+      - { id: legacy, kind: server, label: 基幹システム }
+      - { id: csv, kind: file, label: 出力 CSV, note: Shift_JIS / CRLF }
+      - { id: linux, label: Linux サーバー, icon: si:linux }
+      - { id: log, kind: log, label: ログ, note: EUC-JP / LF }
+      - { id: sakura, ref: sakura-editor, note: 判別・Grep, group: pc }
+      - { id: macro, kind: config, label: マクロ, note: 一括置換, group: pc }
+      - { id: out, kind: file, label: 変換後ファイル, note: UTF-8 }
+      - { id: next, kind: database, label: 新システム, note: 取り込み }
+    groups:
+      - { id: pc, label: Windows 業務端末 }
+    edges:
+      - { legacy -> csv: 出力 }
+      - { linux -> log: 取得 }
+      - { csv -> sakura: 開く }
+      - { log -> sakura: Grep }
+      - { macro -> sakura: 実行 }
+      - { sakura -> out: 保存 }
+      - { out -> next: 取り込み }
+    points:
+      - 保存時の文字コード・BOM の有無・改行コードを明示して選ぶ。取り込み側の想定と合わないと文字化けする
+      - 機種依存文字（①・髙 など）は Shift_JIS の方言によって変換結果が変わるので要確認

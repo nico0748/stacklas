@@ -1,0 +1,20 @@
+examples:
+  - id: vite-local-scope
+    title: ビルド時にクラス名をローカルスコープ化
+    summary: "*.module.css を import すると、バンドラーがクラス名をファイル固有のハッシュ付きに書き換え、元の名前との対応表を JS オブジェクトとして返す。"
+    nodes:
+      - { id: css, kind: file, label: Button.module.css, note: ".button { }" }
+      - { id: vite, ref: vite, note: postcss-modules, group: build }
+      - { id: cssm, ref: css-modules, note: 名前の書き換え, group: build }
+      - { id: comp, ref: react, note: styles.button }
+      - { id: out, kind: file, label: 出力 CSS, note: ハッシュ付きクラス }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - css -> vite
+      - vite -> cssm
+      - { cssm -> comp: クラス名の対応表 }
+      - cssm -> out
+    points:
+      - グローバルに当てたいものは :global(...) で明示し、共通化は composes で行う
+      - TypeScript で styles.xxx を型チェックしたいときは型定義を生成するプラグインを足す

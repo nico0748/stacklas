@@ -1,0 +1,26 @@
+examples:
+  - id: recipes-extensions
+    title: レシピと拡張で定型作業を自動化
+    summary: goose に MCP サーバーを拡張として追加し、手順とパラメータをまとめたレシピをチームで共有する。デスクトップでは対話的に、CLI ではレシピを指定して非対話で同じ作業を実行できる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: goose, ref: goose, note: Desktop / CLI, group: pc }
+      - { id: builtin, kind: terminal, label: 組み込み拡張, note: シェル・ファイル, group: pc }
+      - { id: recipe, kind: file, label: レシピ, note: YAML, group: pc }
+      - { id: ext, ref: github-mcp-server, note: 拡張（MCP） }
+      - { id: llm, ref: openrouter, note: LLM プロバイダ }
+      - { id: local, ref: ollama, note: ローカルモデル, group: pc }
+      - { id: repo, ref: git, note: レシピ共有 }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> goose
+      - recipe --> goose
+      - goose -> builtin
+      - { goose -> ext: MCP }
+      - goose <-> llm
+      - goose --> local
+      - repo --> recipe
+    points:
+      - レシピに使う拡張とプロンプトを固定しておくと、誰が実行しても同じ手順になる
+      - ツールの承認モードを使い分け、シェル実行を自動で許可するのは信頼できる作業だけにする

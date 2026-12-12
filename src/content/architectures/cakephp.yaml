@@ -1,0 +1,23 @@
+examples:
+  - id: nginx-phpfpm-mysql
+    title: Nginx + PHP-FPM で動く CakePHP アプリ
+    summary: Nginx が webroot/ を公開し、PHP リクエストを PHP-FPM 上の CakePHP に渡す。ORM で MySQL を読み書きし、定期処理は cron から bin/cake のコマンドで動かす。
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: nginx, label: Nginx, icon: si:nginx, note: webroot 公開, group: app }
+      - { id: cake, ref: cakephp, note: PHP-FPM 上, group: app }
+      - { id: cron, kind: scheduler, label: cron, note: bin/cake 実行, group: app }
+      - { id: db, ref: mysql, note: ORM 経由 }
+      - { id: redis, ref: redis, note: キャッシュ・セッション }
+    groups:
+      - { id: app, label: アプリサーバー }
+    edges:
+      - { browser -> nginx: HTTPS }
+      - { nginx -> cake: FastCGI }
+      - { cake -> db: SQL }
+      - cake <-> redis
+      - { cron --> cake: コマンド }
+    points:
+      - ドキュメントルートは webroot/ に限定し、config/ や src/ を外に出さない
+      - スキーマ変更は Migrations プラグイン（bin/cake migrations）でコード管理する
+      - bin/cake bake で Model / Controller / テンプレートの雛形を生成できる

@@ -1,0 +1,22 @@
+examples:
+  - id: neovim-lsp-baseline
+    title: Neovim で型チェックし、既存エラーはベースラインで凍結
+    summary: uv で開発依存として basedpyright を入れ、Neovim から言語サーバーとして使う。既存のエラーはベースラインに記録し、CI では新しく増えたエラーだけを落とす。
+    nodes:
+      - { id: nvim, ref: neovim, note: 組み込み LSP }
+      - { id: bp, ref: basedpyright, note: 言語サーバー / CLI }
+      - { id: cfg, kind: config, label: pyproject.toml, note: 厳しさの設定 }
+      - { id: uv, ref: uv, note: 依存を同期 }
+      - { id: venv, kind: package, label: .venv, note: 依存の型情報 }
+      - { id: base, kind: file, label: baseline.json, note: 既存エラー }
+      - { id: gha, ref: github-actions, note: CI }
+    edges:
+      - { nvim <-> bp: LSP }
+      - { cfg -> bp: 設定 }
+      - { uv -> venv: 同期 }
+      - { bp -> venv: import 解決 }
+      - { bp --> base: 既知を除外 }
+      - { gha -> bp: CLI 検査 }
+    points:
+      - PyPI から入るので Node.js を用意しなくてよい。版はロックファイルで固定する
+      - プロジェクト直下の .venv を使うと、エディタと CI で同じ依存を解決できる

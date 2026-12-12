@@ -1,0 +1,23 @@
+examples:
+  - id: mutation-invalidate
+    title: 更新後にキャッシュを無効化して再取得
+    summary: 一覧は useQuery でクエリキーごとにキャッシュし、追加フォームは useMutation で POST する。成功時に invalidateQueries で該当キーを古い扱いにし、一覧を自動で取り直す。
+    nodes:
+      - { id: list, kind: browser, label: 一覧画面, note: "useQuery" , group: client }
+      - { id: form, kind: browser, label: 追加フォーム, note: useMutation, group: client }
+      - { id: qc, ref: tanstack-query, note: QueryClient, group: client }
+      - { id: devtools, kind: dashboard, label: Devtools, group: client }
+      - { id: api, ref: hono, note: REST API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ }
+    edges:
+      - { list <-> qc: "['todos']" }
+      - { form -> qc: mutate }
+      - { qc -> api: fetch }
+      - { api -> db: SQL }
+      - devtools --> qc
+    points:
+      - staleTime の既定は 0 なので、マウントやフォーカスのたびに再取得が走る。用途に合わせて伸ばす
+      - 検索条件などのパラメーターはクエリキーに含めないと、別の条件の結果がキャッシュから返る
+      - 楽観的更新は onMutate でキャッシュを書き換え、失敗時に onError で戻す

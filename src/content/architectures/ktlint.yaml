@@ -1,0 +1,26 @@
+# ktlint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: android-gradle-gate
+    title: Android プロジェクトで .editorconfig を軸に整形を揃える
+    summary: ルールの調整は .editorconfig に集約し、Android Studio のフォーマッタ、Spotless 経由の ktlint、CI の検査がすべて同じ設定を読む。設計上の問題は detekt が別に見る。
+    direction: down
+    nodes:
+      - { id: ec, ref: editorconfig, note: ktlint_* 設定 }
+      - { id: as, ref: android-studio, note: 保存時に整形, group: local }
+      - { id: gradle, ref: gradle, note: spotlessApply, group: local }
+      - { id: spotless, ref: spotless, note: ktlint を呼ぶ, group: local }
+      - { id: ktlint, ref: ktlint, note: 規約チェック・整形, group: local }
+      - { id: ci, ref: github-actions, note: spotlessCheck }
+      - { id: detekt, ref: detekt, note: 複雑度・設計 }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { ec -> as: 読む }
+      - { ec -> ktlint: 読む }
+      - gradle -> spotless
+      - spotless -> ktlint
+      - { gradle --> ci: 同じタスク }
+      - { ci -> detekt: 並行 }
+    points:
+      - IDE のコードスタイルを ktlint に合わせないと、保存のたびに整形がぶつかる
+      - ktlint のバージョンはルールの増減に直結するので、Gradle 側で固定する

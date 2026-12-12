@@ -1,0 +1,24 @@
+examples:
+  - id: web-standard-server
+    title: Web 標準の Request/Response で書くフルスタックアプリ
+    summary: ルートマップに対応するハンドラーが Fetch API の Request を受け取って Response を返す。Web 標準だけに依存するので、同じアプリを Node.js でもエッジのランタイムでも動かせる。
+    direction: down
+    nodes:
+      - { id: browser, kind: browser, label: ブラウザ, note: フォーム送信 }
+      - { id: node, ref: nodejs, note: 主な実行環境, group: runtime }
+      - { id: edge, label: Cloudflare Workers, icon: si:cloudflareworkers, note: 別の選択肢 }
+      - { id: remix, ref: remix, note: ルーター・ハンドラー, group: runtime }
+      - { id: session, kind: auth, label: Cookie セッション, group: runtime }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: runtime, label: サーバー }
+    edges:
+      - { browser -> node: HTTP }
+      - node -> remix
+      - { browser --> edge: HTTP }
+      - edge --> remix
+      - remix -> session
+      - { remix -> db: SQL }
+    points:
+      - ハンドラーは Request → Response の関数なので、テストもサーバーを立てずに呼ぶだけで書ける
+      - Remix v2 のアプリ（loader / action）の移行先は React Router v7 で、3.x とは別物と考える

@@ -1,0 +1,26 @@
+# Helix の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: builtin-lsp-treesitter
+    title: プラグインなしで LSP と Tree-sitter を使う
+    summary: Helix は languages.toml の定義に従って言語サーバーとフォーマッタを起動する。構文解析は組み込みの Tree-sitter で、文法は hx --grammar で取得・ビルドする。
+    nodes:
+      - { id: cfg, kind: config, label: config.toml, note: キーマップ・テーマ }
+      - { id: lang, kind: config, label: languages.toml, note: 言語ごとの設定 }
+      - { id: hx, ref: helix, note: hx --health }
+      - { id: ts, kind: code, label: Tree-sitter 文法, note: '--grammar fetch' }
+      - { id: ra, ref: rust, note: rust-analyzer }
+      - { id: ruff, ref: ruff, note: ruff server }
+      - { id: tsls, ref: typescript, note: ts language server }
+      - { id: fmt, ref: prettier, note: 外部フォーマッタ }
+    edges:
+      - { cfg -> hx: 設定 }
+      - { lang -> hx: サーバー定義 }
+      - { hx -> ts: パース }
+      - { hx <-> ra: LSP }
+      - { hx <-> ruff: LSP }
+      - { hx <-> tsls: LSP }
+      - { hx -> fmt: 標準入出力 }
+    points:
+      - '言語サーバー本体は自分で入れる。hx --health で検出状況を確認できる'
+      - '1 言語に複数のサーバーを割り当てられる（例: 型検査と Lint を別々に）'
+      - 'プラグイン機構は無いので、足りない機能は外部コマンドへのパイプで補う'

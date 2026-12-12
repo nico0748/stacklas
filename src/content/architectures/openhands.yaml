@@ -1,0 +1,26 @@
+examples:
+  - id: agent-canvas
+    title: Agent Canvas で複数のコーディングエージェントを動かす
+    direction: down
+    summary: Docker で起動した Agent Canvas をブラウザから操作し、OpenHands 自身のエージェントや ACP 対応の CLI エージェントにマウントしたプロジェクトを編集させ、結果を GitHub の PR にする。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: canvas, ref: openhands, note: Agent Canvas, group: ctr }
+      - { id: ohagent, kind: agent, label: OpenHands エージェント, group: ctr }
+      - { id: cc, ref: claude-code, note: ACP 経由, group: ctr }
+      - { id: proj, kind: files, label: プロジェクト, note: ボリュームマウント }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: gh, label: GitHub, icon: si:github, note: PR }
+    groups:
+      - { id: ctr, label: Docker コンテナ }
+    edges:
+      - { user -> canvas: ":8000" }
+      - canvas -> ohagent
+      - { canvas -> cc: ACP }
+      - { ohagent -> proj: 編集 }
+      - cc -> proj
+      - ohagent <-> llm
+      - { ohagent --> gh: PR }
+    points:
+      - ポートは 127.0.0.1 にだけ公開する。コンテナなしで起動するとエージェントがホストのファイルを直接触る
+      - マウントするのは作業対象のディレクトリだけにして、影響範囲を限定する

@@ -1,0 +1,21 @@
+examples:
+  - id: ai-ingest-tasks
+    title: テナントごとに公平に流す AI 取り込みタスク
+    summary: API が文書取り込みのワークフローを投入し、Hatchet が PostgreSQL 上のキューから Python ワーカーに配る。テナント単位の同時実行制御と LLM API のレート制限をエンジン側で掛ける。
+    nodes:
+      - { id: api, ref: fastapi, note: ワークフロー投入 }
+      - { id: hatchet, ref: hatchet, note: Engine・Dashboard }
+      - { id: pg, ref: postgresql, note: キュー・実行状態 }
+      - { id: worker, kind: worker, label: Python ワーカー, note: hatchet-sdk }
+      - { id: llm, kind: llm, label: LLM API, note: 要約・埋め込み }
+      - { id: vec, ref: qdrant, note: ベクトル保存 }
+    edges:
+      - { api -> hatchet: 実行要求 }
+      - { hatchet -> pg: 永続化 }
+      - { worker <-> hatchet: gRPC }
+      - { worker -> llm: レート制限付き }
+      - { worker -> vec: upsert }
+    points:
+      - 同時実行キーにテナント ID を使うと、大口テナントのジョブがほかを詰まらせない
+      - ワーカーはエンジンへ外向きに接続して待ち受けるので、ワーカー側に受信ポートは不要
+      - 長い処理は子タスクやステップに分けると、失敗時に途中から再実行できる

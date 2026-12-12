@@ -1,0 +1,24 @@
+examples:
+  - id: multi-cluster-longterm
+    direction: down
+    title: 複数クラスタの Prometheus を長期保存
+    summary: 各クラスタの Prometheus は短期保持にとどめ、remote write で Mimir に集約する。ゲートウェイがテナント ID を付け、Mimir はブロックをオブジェクトストレージに置いて長期間クエリできるようにする。
+    nodes:
+      - { id: pa, ref: prometheus, note: クラスタ A }
+      - { id: pb, ref: prometheus, note: クラスタ B }
+      - { id: gw, kind: gateway, label: 認証ゲートウェイ, note: テナント付与 }
+      - { id: mimir, ref: grafana-mimir, note: 分散 TSDB, group: mc }
+      - { id: s3, kind: bucket, label: オブジェクトストレージ, note: ブロック, group: mc }
+      - { id: grafana, ref: grafana }
+    groups:
+      - { id: mc, label: Mimir クラスタ }
+    edges:
+      - { pa -> gw: remote write }
+      - { pb -> gw: remote write }
+      - { gw -> mimir: OrgID 付与 }
+      - { mimir -> s3: ブロック }
+      - { grafana -> mimir: PromQL }
+    points:
+      - テナントは X-Scope-OrgID ヘッダで分離される。Mimir 自体は認証しないので前段で付与する
+      - 3.0 以降は Kafka 互換の ingest storage で書き込み経路と読み出し経路を分離できる
+      - アラートルールも Mimir の ruler に移すと、複数クラスタ横断のアラートが書ける

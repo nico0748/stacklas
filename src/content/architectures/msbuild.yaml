@@ -1,0 +1,28 @@
+# MSBuild の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dotnet-build-pipeline
+    title: dotnet build の裏側で MSBuild が動く流れ
+    summary: dotnet build や Visual Studio は MSBuild を呼び、ソリューションと各 .csproj、共通の Directory.Build.props を評価する。NuGet の復元、Roslyn によるコンパイル、独自ターゲットを順に実行して bin/ に出力する。
+    direction: down
+    nodes:
+      - { id: cli, label: dotnet build, icon: si:dotnet, note: CI・ターミナル }
+      - { id: vs, ref: visual-studio, note: IDE ビルド }
+      - { id: proj, kind: file, label: .sln / .csproj, note: SDK スタイル }
+      - { id: props, kind: config, label: Directory.Build.props, note: 全プロジェクト共通 }
+      - { id: msbuild, ref: msbuild, note: 評価・ターゲット実行 }
+      - { id: nuget, ref: nuget, note: Restore ターゲット }
+      - { id: csc, kind: build, label: Roslyn (csc), note: CoreCompile }
+      - { id: out, kind: artifact, label: bin/ の成果物 }
+      - { id: binlog, kind: log, label: '-bl のバイナリログ', note: 調査用 }
+    edges:
+      - cli -> msbuild
+      - vs -> msbuild
+      - { proj -> msbuild: インポート }
+      - { props -> msbuild: 自動インポート }
+      - { msbuild -> nuget: 1. 復元 }
+      - { msbuild -> csc: 2. コンパイル }
+      - csc -> out
+      - { msbuild --> binlog: 記録 }
+    points:
+      - 共通の警告設定やバージョン番号は Directory.Build.props に置くと全 .csproj に効く
+      - ビルドが遅い・意図しない値になるときは -bl で出したログを Structured Log Viewer で読むのが近道

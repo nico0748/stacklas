@@ -1,0 +1,25 @@
+examples:
+  - id: apps-and-mcp
+    title: 手元のアプリと社内 API を ChatGPT から使う
+    summary: デスクトップアプリがエディタやターミナルの内容を読み取って質問に添え、開発者モードで追加したリモート MCP サーバーには OpenAI 側から接続して社内 API を呼ぶ。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: app, ref: chatgpt-desktop, note: チャットバー, group: pc }
+      - { id: ide, ref: vscode, note: 開いているファイル, group: pc }
+      - { id: term, kind: terminal, label: ターミナル, group: pc }
+      - { id: openai, kind: cloud, label: ChatGPT サービス, note: 会話履歴 }
+      - { id: mcp, ref: mcp, label: 自社リモート MCP, note: OAuth }
+      - { id: saas, kind: api, label: 社内 API }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - { user -> app: ショートカット }
+      - { ide -> app: 内容共有 }
+      - term -> app
+      - app <-> openai
+      - { openai -> mcp: HTTPS }
+      - mcp -> saas
+    points:
+      - リモート MCP は OpenAI のクラウドから呼ばれるので、インターネットから届く場所に認証付きで置く
+      - アプリ連携には OS の権限やエディタ側の拡張が必要な場合がある

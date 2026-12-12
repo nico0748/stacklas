@@ -1,0 +1,27 @@
+# yamllint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: infra-yaml-checks
+    title: インフラ用 YAML の検査分担
+    summary: 素の YAML は yamllint で構文とスタイルを、Helm テンプレートは描画結果を、Ansible とワークフローは専用 Linter で検査する。
+    nodes:
+      - { id: precommit, ref: pre-commit, note: コミット前 }
+      - { id: cfg, kind: config, label: .yamllint, note: ルール・除外 }
+      - { id: yamllint, ref: yamllint, note: 構文・スタイル }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: helm, ref: helm, note: helm template }
+      - { id: al, ref: ansible-lint, note: yamllint を利用 }
+      - { id: actionlint, ref: actionlint, note: ワークフロー }
+      - { id: k8s, ref: kubernetes, note: デプロイ先 }
+    edges:
+      - precommit -> yamllint
+      - cfg -> yamllint
+      - { ci -> yamllint: マニフェスト }
+      - { ci -> helm: 描画 }
+      - { helm -> yamllint: 描画結果 }
+      - { ci -> al: playbook }
+      - { al --> yamllint: 内部で }
+      - { ci -> actionlint: .github }
+      - { ci --> k8s: マージ後 }
+    points:
+      - Helm の templates/ は Go テンプレートで YAML として不正なので除外し、描画結果を標準入力で渡す
+      - yes/no などの truthy や document-start（---）のルールはチームの方針に合わせて調整する

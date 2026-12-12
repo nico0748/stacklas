@@ -1,0 +1,23 @@
+# Akeyless の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: gateway-dynamic-secrets
+    title: SaaS 本体と社内ゲートウェイで動的 DB 認証情報を配る
+    summary: Kubernetes の Pod は ServiceAccount で Akeyless Gateway に認証し、Gateway が社内 DB に有効期限付きのユーザーを作って返す。CI は OIDC で SaaS 本体に認証して静的シークレットを読む。
+    nodes:
+      - { id: ak, ref: akeyless, note: SaaS 本体 }
+      - { id: gw, kind: gateway, label: Akeyless Gateway, group: vpc }
+      - { id: pod, kind: container, label: アプリ Pod, note: K8s Auth, group: vpc }
+      - { id: db, ref: postgresql, note: 動的ユーザー, group: vpc }
+      - { id: gha, ref: github-actions, note: OIDC }
+      - { id: admin, kind: user, label: 管理者, note: ポリシー設定 }
+    groups:
+      - { id: vpc, label: 社内ネットワーク / VPC }
+    edges:
+      - { pod -> gw: 認証 + 取得 }
+      - { gw <-> ak: 暗号化通信 }
+      - { gw -> db: ユーザー作成 }
+      - { gha -> ak: OIDC }
+      - admin -> ak
+    points:
+      - DB への接続権限は Gateway だけが持ち、SaaS 側からは社内 DB に直接つながない
+      - 動的シークレットは TTL で失効するので、アプリ側で再取得と接続の張り直しを実装する

@@ -1,0 +1,23 @@
+examples:
+  - id: design-system
+    title: 自社デザインシステムの土台
+    summary: 振る舞いとアクセシビリティは React Aria Components に任せ、見た目は Tailwind CSS で付けた社内 UI ライブラリを作り、Storybook で確認して各アプリに配布する。
+    direction: down
+    nodes:
+      - { id: ra, ref: react-aria, note: 振る舞い・a11y, group: ds }
+      - { id: tw, ref: tailwindcss, note: 見た目, group: ds }
+      - { id: lib, kind: package, label: 社内 UI ライブラリ, group: ds }
+      - { id: sb, label: Storybook, icon: si:storybook, note: カタログ・テスト }
+      - { id: app, ref: nextjs, note: 利用側アプリ }
+      - { id: at, kind: user, label: 支援技術, note: スクリーンリーダー }
+    groups:
+      - { id: ds, label: デザインシステム }
+    edges:
+      - ra -> lib
+      - { tw -> lib: data 属性で装飾 }
+      - lib --> sb
+      - { lib -> app: npm }
+      - { app -> at: ARIA }
+    points:
+      - キーボード操作・フォーカス管理・ARIA 属性を自前で書かずに済むのが最大の利点
+      - 状態は data-pressed などの属性で公開されるので、CSS や Tailwind の data-* バリアントで装飾できる

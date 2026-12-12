@@ -1,0 +1,24 @@
+examples:
+  - id: vercel-personal
+    title: Vercel にデプロイした自分専用チャット
+    summary: リポジトリをフォークして Vercel にデプロイし、環境変数の API キーとアクセスコードで自分（や家族・チーム）だけが使える ChatGPT 風アプリにする。会話履歴はブラウザ側に保存される。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ / PWA }
+      - { id: app, ref: nextchat, note: API ルートで中継, group: vercel }
+      - { id: env, kind: secret, label: 環境変数, note: API キー・CODE, group: vercel }
+      - { id: openai, kind: llm, label: OpenAI API }
+      - { id: claude, label: Claude API, icon: si:anthropic }
+      - { id: gemini, label: Gemini API, icon: si:googlegemini }
+      - { id: sync, kind: storage, label: WebDAV / Upstash, note: 履歴同期（任意） }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { user -> app: HTTPS }
+      - env --> app
+      - app -> openai
+      - app -> claude
+      - app -> gemini
+      - { user --> sync: 同期 }
+    points:
+      - アクセスコード（CODE）を設定しないと、URL を知った誰でも自分の API キーで使えてしまう
+      - 会話はブラウザのローカルストレージにあるので、端末をまたぐなら同期機能を使う

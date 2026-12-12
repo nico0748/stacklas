@@ -1,0 +1,25 @@
+examples:
+  - id: embedded-debug
+    title: マイコンのファームウェアをビルドしてオンチップデバッグ
+    summary: CLion が CMake プロジェクトを読み込んで ARM 用クロスコンパイラでビルドし、OpenOCD とデバッグプローブ経由で書き込み・ブレークポイントでのデバッグを行う。
+    direction: down
+    nodes:
+      - { id: clion, ref: clion, group: pc }
+      - { id: cmake, ref: cmake, note: ツールチェーン指定, group: pc }
+      - { id: gcc, kind: build, label: arm-none-eabi-gcc, group: pc }
+      - { id: gdb, kind: terminal, label: GDB, group: pc }
+      - { id: ocd, kind: service, label: OpenOCD, note: GDB サーバー, group: pc }
+      - { id: probe, kind: device, label: ST-Link, note: デバッグプローブ }
+      - { id: mcu, kind: iot, label: STM32 ボード }
+    groups:
+      - { id: pc, label: 開発 PC }
+    edges:
+      - { clion -> cmake: 読み込み }
+      - { cmake -> gcc: クロスビルド }
+      - { clion -> gdb: デバッグ }
+      - { gdb -> ocd: リモート }
+      - { ocd -> probe: USB }
+      - { probe -> mcu: SWD }
+    points:
+      - 周辺レジスタは SVD ファイルを読み込むとデバッガ上で名前付きで見られる
+      - ツールチェーンは CMake のツールチェーンファイルで指定し、CI とビルド設定を共有する

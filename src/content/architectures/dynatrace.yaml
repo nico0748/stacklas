@@ -1,0 +1,28 @@
+examples:
+  - id: k8s-operator
+    direction: down
+    title: Kubernetes を Dynatrace Operator で監視
+    summary: Operator が OneAgent をノードに配置し、Pod にはコードモジュールを自動注入する。ActiveGate がデータを中継しつつ Kubernetes API も監視し、Davis が依存関係から根本原因をまとめる。
+    nodes:
+      - { id: op, kind: config, label: Dynatrace Operator, note: Helm, group: cluster }
+      - { id: oa, kind: worker, label: OneAgent, note: ノードごと, group: cluster }
+      - { id: pods, kind: container, label: アプリ Pod, note: 自動注入, group: cluster }
+      - { id: ag, kind: gateway, label: ActiveGate, note: 中継・API 監視, group: cluster }
+      - { id: k8s, ref: kubernetes, note: API Server, group: cluster }
+      - { id: dt, ref: dynatrace, note: Grail・Davis }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: cluster, label: Kubernetes クラスタ }
+    edges:
+      - { op -> oa: 配置 }
+      - { op -> pods: 注入 }
+      - { oa -> ag: ホスト指標 }
+      - { pods -> ag: トレース }
+      - { ag -> k8s: API 監視 }
+      - { ag -> dt: HTTPS }
+      - { dt -> pd: Problem }
+      - { sre -> dt: DQL }
+    points:
+      - Davis は Smartscape の依存関係をたどり、関連するアラートを 1 つの Problem にまとめて通知する
+      - 課金は監視対象の量に比例するため、注入する namespace をラベルで絞っておく

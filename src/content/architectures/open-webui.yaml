@@ -1,0 +1,43 @@
+examples:
+  - id: local-docker
+    title: 自宅・個人 PC でローカル LLM のチャット環境
+    summary: Docker で Open WebUI を立て、同じマシンの Ollama のモデルとチャットする。アップロードした文書は内蔵のベクトル DB で RAG に使い、Web 検索は SearXNG を呼ぶ。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: owui, ref: open-webui, note: ":3000", group: pc }
+      - { id: ollama, ref: ollama, note: GPU 推論, group: pc }
+      - { id: chroma, ref: chroma, note: 内蔵 RAG, group: pc }
+      - { id: searx, label: SearXNG, icon: si:searxng, note: Web 検索, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC（Docker） }
+    edges:
+      - { user -> owui: HTTP }
+      - { owui -> ollama: API }
+      - { owui -> chroma: 埋め込み }
+      - owui --> searx
+    points:
+      - コンテナから Ollama へは host.docker.internal 経由でつなぐのが定番のハマりどころ
+      - 最初に登録したアカウントが管理者になるので、公開前に必ず作っておく
+  - id: team-portal
+    title: 社内向けの共通チャットポータル
+    summary: リバースプロキシと社内 SSO の後ろに Open WebUI を置き、モデル呼び出しは LiteLLM に集約してセルフホストと商用 API を使い分ける。
+    nodes:
+      - { id: users, kind: users, label: 社員 }
+      - { id: proxy, label: Nginx, icon: si:nginx, note: TLS 終端 }
+      - { id: sso, kind: auth, label: 社内 IdP, note: OIDC }
+      - { id: owui, ref: open-webui, note: 権限・グループ }
+      - { id: db, ref: postgresql, note: 会話・設定 }
+      - { id: gw, ref: litellm, note: 予算・ログ }
+      - { id: vllm, ref: vllm, note: 社内 GPU }
+      - { id: openai, kind: llm, label: 商用 LLM API }
+    edges:
+      - { users -> proxy: HTTPS }
+      - proxy -> owui
+      - { owui <-> sso: OIDC }
+      - owui -> db
+      - { owui -> gw: OpenAI 互換 }
+      - gw -> vllm
+      - gw -> openai
+    points:
+      - 既定の SQLite から PostgreSQL に変えておくと複数レプリカやバックアップが楽になる
+      - モデルごとの公開範囲はグループ単位で絞り、コストは LiteLLM 側で部署ごとに見る

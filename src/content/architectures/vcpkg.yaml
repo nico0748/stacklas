@@ -1,0 +1,27 @@
+# vcpkg の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: manifest-cmake
+    title: マニフェストモードと CMake の統合
+    direction: down
+    summary: vcpkg.json に依存を書き、CMake のツールチェーンとして vcpkg を読み込むと、configure 時にライブラリがソースからビルドされる。CI ではバイナリキャッシュで再ビルドを避ける。
+    nodes:
+      - { id: manifest, kind: config, label: vcpkg.json, note: 依存・baseline }
+      - { id: ci, ref: github-actions, note: Windows / Linux }
+      - { id: cmake, ref: cmake, note: CMakePresets }
+      - { id: vcpkg, ref: vcpkg, note: ツールチェーン }
+      - { id: ports, label: vcpkg レジストリ, icon: si:github, note: ports }
+      - { id: compiler, kind: build, label: MSVC / Clang, note: triplet }
+      - { id: cache, ref: nuget, note: バイナリキャッシュ }
+      - { id: app, kind: artifact, label: 実行ファイル }
+    edges:
+      - { ci -> cmake: configure }
+      - { cmake -> vcpkg: toolchain }
+      - manifest -> vcpkg
+      - { vcpkg -> ports: baseline }
+      - { vcpkg <-> cache: 復元 / 保存 }
+      - { vcpkg -> compiler: ソースビルド }
+      - { compiler -> app: リンク }
+    points:
+      - builtin-baseline でレジストリのコミットを固定すると、全員が同じ版のライブラリを使う
+      - バイナリキャッシュがないと CI のたびに依存を全部ソースからビルドして長時間かかる
+      - triplet（x64-windows など）で静的・動的リンクや CRT の種類が決まる

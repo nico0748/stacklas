@@ -1,0 +1,25 @@
+# JSR の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: publish-and-consume
+    title: TypeScript ライブラリを JSR に公開し Deno と npm 系から使う
+    summary: GitHub Actions から OIDC でトークンなしに JSR へ公開し、Deno は jsr 指定子で、Node.js 側は JSR の npm 互換レイヤー経由で同じパッケージを取り込む。
+    direction: down
+    nodes:
+      - { id: repo, kind: repo, label: ライブラリ, note: jsr.json + .ts }
+      - { id: gha, ref: github-actions, note: OIDC, group: ci }
+      - { id: jsr, ref: jsr, note: 型ドキュメント生成 }
+      - { id: deno, ref: deno, note: 'jsr:@scope/pkg' }
+      - { id: pnpm, ref: pnpm, note: '@jsr スコープ' }
+      - { id: node, ref: nodejs, note: トランスパイル済み }
+    groups:
+      - { id: ci, label: CI }
+    edges:
+      - repo -> gha
+      - { gha -> jsr: publish }
+      - { jsr -> deno: TS のまま }
+      - { jsr -> pnpm: npm 互換 }
+      - pnpm -> node
+    points:
+      - TS ソースをそのまま公開でき、npm 互換レイヤーが JS と .d.ts への変換を引き受ける
+      - GitHub リポジトリをパッケージに紐付けると、Actions からの公開に来歴（provenance）が付く
+      - 公開 API に明示的な型注釈がないと「slow types」として警告され、スコアにも響く

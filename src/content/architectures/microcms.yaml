@@ -1,0 +1,23 @@
+examples:
+  - id: nextjs-corporate
+    title: microCMS + Next.js のコーポレートサイト
+    summary: 担当者が microCMS の管理画面で入稿し、公開時の Webhook で Next.js のページを再生成。画像は microCMS の画像 CDN から変換付きで配る。
+    nodes:
+      - { id: editor, kind: user, label: 広報担当 }
+      - { id: cms, ref: microcms, note: API スキーマ }
+      - { id: next, ref: nextjs, note: SSG / ISR, group: vercel }
+      - { id: edge, kind: cdn, label: Edge Network, group: vercel }
+      - { id: img, kind: cdn, label: 画像 CDN, note: URL で変換 }
+      - { id: reader, kind: browser, label: 閲覧者 }
+    groups:
+      - { id: vercel, label: Vercel }
+    edges:
+      - { editor -> cms: 入稿 }
+      - { cms -> next: REST JSON }
+      - { cms --> next: Webhook }
+      - next -> edge
+      - { edge -> reader: HTML }
+      - { img -> reader: 画像 }
+    points:
+      - API キーはサーバー側だけで使う。クライアントの JS に埋め込まない
+      - 下書きのプレビューは draftKey 付きで取得し、プレビュー用ルートだけで動的に描画する

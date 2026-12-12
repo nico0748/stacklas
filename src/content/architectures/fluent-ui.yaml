@@ -1,0 +1,20 @@
+examples:
+  - id: teams-tab-app
+    title: Fluent UI で作る Microsoft Teams のタブアプリ
+    summary: Teams の中に iframe で表示される React アプリを Fluent UI React v9 で組み、Teams のテーマに合わせて配色を切り替える。SSO で得たトークンで Microsoft Graph からデータを読む。
+    nodes:
+      - { id: teams, kind: desktop, label: Teams クライアント }
+      - { id: tab, ref: react, note: タブアプリ }
+      - { id: fluent, ref: fluent-ui, note: v9 + テーマ }
+      - { id: sdk, kind: package, label: Teams JS SDK, note: コンテキスト }
+      - { id: entra, kind: auth, label: Microsoft Entra ID, note: SSO }
+      - { id: graph, kind: api, label: Microsoft Graph }
+    edges:
+      - { teams -> tab: iframe }
+      - { fluent -> tab: UI 部品 }
+      - { tab -> sdk: テーマ取得 }
+      - { tab -> entra: トークン }
+      - { tab -> graph: REST }
+    points:
+      - Teams のテーマ変更に合わせて FluentProvider の theme を teamsLightTheme / teamsDarkTheme などへ切り替える
+      - スタイルは Griffel（makeStyles）で書き、トークン経由で色を参照するとテーマに追従する

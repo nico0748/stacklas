@@ -1,0 +1,24 @@
+examples:
+  - id: rag-service
+    title: Spring Boot の社内 RAG API
+    summary: ETL パイプラインで社内文書を埋め込んで pgvector に入れ、ChatClient の Advisor が質問ごとに関連文書を検索してプロンプトに足す。業務データは @Tool のメソッドとしてモデルに呼ばせる。
+    nodes:
+      - { id: client, kind: browser, label: 社内ポータル }
+      - { id: boot, ref: spring-boot, note: REST API, group: app }
+      - { id: sai, ref: spring-ai, note: ChatClient + Advisor, group: app }
+      - { id: docs, kind: document, label: 社内文書, note: PDF・Wiki }
+      - { id: vec, ref: pgvector, note: VectorStore }
+      - { id: llm, kind: llm, label: LLM API, note: Bedrock・OpenAI 等 }
+      - { id: svc, kind: service, label: 業務システム, note: "@Tool" }
+    groups:
+      - { id: app, label: JVM アプリ }
+    edges:
+      - { client -> boot: 質問 }
+      - boot -> sai
+      - { sai -> vec: 類似検索 }
+      - sai <-> llm
+      - { sai -> svc: ツール呼出 }
+      - { docs --> vec: ETL・埋め込み }
+    points:
+      - プロバイダは starter の差し替えと設定だけで変えられ、ChatClient のコードはそのまま使える
+      - 構造化出力は entity() で Java のレコードに直接マッピングできる

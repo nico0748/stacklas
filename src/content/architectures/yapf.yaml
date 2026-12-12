@@ -1,0 +1,21 @@
+# YAPF の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: google-style-repo
+    title: Google スタイルの Python リポジトリ
+    summary: pyproject.toml の YAPF 設定で Google スタイルを基に整形し、import の並べ替えは isort、Lint は Google の pylintrc を使う Pylint に分担させる。
+    nodes:
+      - { id: cfg, kind: config, label: pyproject.toml, note: "[tool.yapf]" }
+      - { id: precommit, ref: pre-commit, note: コミット前 }
+      - { id: isort, ref: isort, note: profile google }
+      - { id: yapf, ref: yapf, note: based_on_style }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: pylint, ref: pylint, note: Google pylintrc }
+    edges:
+      - cfg -> yapf
+      - { precommit -> isort: 先に実行 }
+      - { precommit -> yapf: -i }
+      - { ci -> yapf: --diff }
+      - { ci -> pylint: lint }
+    points:
+      - YAPF は import を並べ替えないので isort を先に走らせ、両者のスタイルを合わせる
+      - 開発が止まっているため、新規なら Black や Ruff の formatter を選ぶ方が無難

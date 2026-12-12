@@ -1,0 +1,26 @@
+# Cursor の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ai-editor-agent
+    title: エディタ内エージェントとコードベース索引
+    summary: リポジトリをインデックス化して検索し、エージェントが LLM と MCP サーバーを使いながらファイル編集とコマンド実行を進める。変更は PR にして Bugbot がレビューする。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: rules, kind: config, label: .cursor/rules, note: プロジェクト規約 }
+      - { id: cursor, ref: cursor, note: Agent / Tab }
+      - { id: index, kind: search, label: コードベース索引, note: 埋め込み検索 }
+      - { id: llm, kind: llm, label: LLM, note: 複数社のモデル }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: term, kind: terminal, label: ターミナル, note: テスト実行 }
+      - { id: gh, label: GitHub, icon: si:github, note: PR / Bugbot }
+    edges:
+      - { dev -> cursor: 指示 }
+      - { rules -> cursor: コンテキスト }
+      - { cursor <-> index: 検索 }
+      - { cursor <-> llm: プロンプト }
+      - { cursor <-> mcp: ツール呼出 }
+      - { cursor -> term: コマンド }
+      - { cursor -> gh: push / PR }
+    points:
+      - '.cursorignore に入れたファイルは索引やコンテキストから外れる'
+      - 'ターミナル実行は許可リストや確認を挟む設定にしておく'
+      - '2026 年 11 月に Grok Build への統合が発表され、機能は同アプリに引き継がれる'

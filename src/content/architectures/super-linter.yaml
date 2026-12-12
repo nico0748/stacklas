@@ -1,0 +1,31 @@
+# Super-Linter の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: pr-lint-container
+    title: 1 つのコンテナで多言語を検査する PR チェック
+    direction: down
+    summary: PR ごとに GitHub Actions が Super-Linter のコンテナを起動し、変更されたファイルの種類に応じて各 Linter を呼び分け、結果をステータスチェックとして返す。
+    nodes:
+      - { id: pr, label: Pull Request, icon: si:github }
+      - { id: gha, ref: github-actions, note: ワークフロー, group: runner }
+      - { id: sl, ref: super-linter, note: コンテナ, group: runner }
+      - { id: eslint, ref: eslint, group: runner }
+      - { id: shellcheck, ref: shellcheck, group: runner }
+      - { id: hadolint, ref: hadolint, group: runner }
+      - { id: yamllint, ref: yamllint, group: runner }
+      - { id: md, ref: markdownlint, group: runner }
+      - { id: status, kind: report, label: ステータスチェック }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { pr -> gha: イベント }
+      - gha -> sl
+      - sl -> eslint
+      - sl -> shellcheck
+      - sl -> hadolint
+      - sl -> yamllint
+      - sl -> md
+      - { sl -> status: 結果 }
+    points:
+      - 変更ファイルだけを検査するには checkout で fetch-depth 0 にして履歴を取る
+      - 各 Linter の設定は .github/linters/ に置くとコンテナ内のツールが読む
+      - イメージが大きいので、必要な言語だけの slim 版や VALIDATE_* で対象を絞る

@@ -1,0 +1,47 @@
+# OpenSearch の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: aws-log-analytics
+    title: Amazon OpenSearch Service でのログ・トレース分析
+    summary: EC2／EKS 上の Fluent Bit と OpenTelemetry Collector から OpenSearch Ingestion（Data Prepper）に送り、加工してドメインへ索引する。分析は OpenSearch Dashboards の Discover や PPL で行う。
+    nodes:
+      - { id: fb, ref: fluent-bit, note: ログ, group: wl }
+      - { id: otel, ref: opentelemetry, note: トレース, group: wl }
+      - { id: osi, kind: pipeline, label: OpenSearch Ingestion, note: Data Prepper, group: aws }
+      - { id: os, ref: opensearch, note: 日次インデックス, group: aws }
+      - { id: s3, kind: bucket, label: Amazon S3, note: 生ログ退避, group: aws }
+      - { id: dash, kind: dashboard, label: OpenSearch Dashboards, group: aws }
+      - { id: sre, kind: user, label: SRE }
+    groups:
+      - { id: wl, label: EKS / EC2 }
+      - { id: aws, label: AWS }
+    edges:
+      - { fb -> osi: HTTP }
+      - { otel -> osi: OTLP }
+      - { osi -> os: bulk }
+      - osi --> s3
+      - { dash -> os: PPL / DSL }
+      - sre -> dash
+    points:
+      - ISM ポリシーで古いインデックスを UltraWarm／削除へ回し、シャード数の肥大を防ぐ
+      - マッピングを固定しないとフィールド数が爆発しやすい。インデックステンプレートで先に決める
+  - id: hybrid-search
+    title: RAG のハイブリッド検索バックエンド
+    summary: 文書をチャンク化して埋め込みを付け、BM25 用のテキストと k-NN ベクトルを同じインデックスに入れる。質問時はキーワードとベクトルの両方で検索し、スコアを合成して LLM に渡す。
+    nodes:
+      - { id: docs, kind: files, label: 社内文書 }
+      - { id: ingest, kind: worker, label: 取り込みジョブ, note: チャンク化 }
+      - { id: emb, kind: model, label: 埋め込みモデル }
+      - { id: os, ref: opensearch, note: k-NN + BM25 }
+      - { id: app, ref: fastapi, note: 検索 API }
+      - { id: llm, kind: llm, label: LLM }
+      - { id: user, kind: browser, label: ブラウザ }
+    edges:
+      - docs -> ingest
+      - { ingest -> emb: テキスト }
+      - { ingest -> os: 文書 + ベクトル }
+      - { user -> app: 質問 }
+      - { app -> os: hybrid query }
+      - { app -> llm: 文脈 + 質問 }
+    points:
+      - 検索パイプラインの正規化プロセッサでキーワードとベクトルのスコアを揃えて合成する
+      - 埋め込みモデルを変えたら全文書の再索引が必要。インデックス名にモデル版を入れておく

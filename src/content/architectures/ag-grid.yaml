@@ -1,0 +1,23 @@
+examples:
+  - id: server-side-rows
+    title: 数百万行の一覧をサーバー側で絞り込む
+    summary: AG Grid がスクロールに合わせて必要なブロックだけを要求し、ソート・フィルター条件ごと API に渡す。API が SQL に変換してページ単位で返すので、ブラウザに全件を持たない。
+    nodes:
+      - { id: user, kind: user, label: 業務担当者 }
+      - { id: react, ref: react, note: 画面, group: browser }
+      - { id: grid, ref: ag-grid, note: 行モデル, group: browser }
+      - { id: api, ref: nestjs, note: 一覧 API }
+      - { id: db, ref: postgresql, note: インデックス }
+      - { id: xlsx, kind: file, label: Excel, note: エクスポート }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - user -> react
+      - react -> grid
+      - { grid -> api: 範囲・条件 }
+      - { api -> db: SQL }
+      - { api -> grid: 行ブロック }
+      - grid --> xlsx
+    points:
+      - Server-Side Row Model と Excel 出力は Enterprise。Community なら Infinite Row Model で同じ形にできる
+      - フィルター・ソート対象の列は DB 側のインデックスを前提に絞っておく

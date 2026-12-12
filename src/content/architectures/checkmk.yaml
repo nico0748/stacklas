@@ -1,0 +1,24 @@
+examples:
+  - id: datacenter-monitoring
+    title: オンプレミス環境の統合監視
+    summary: Checkmk サーバーがエージェント・SNMP・API（特殊エージェント）でサーバー、ネットワーク機器、vCenter を監視し、拠点のリモートサイトの状態も中央で集約する。
+    nodes:
+      - { id: cmk, ref: checkmk, note: 中央サイト }
+      - { id: lin, kind: server, label: Linux サーバー, note: Checkmk agent }
+      - { id: win, kind: server, label: Windows サーバー, note: Checkmk agent }
+      - { id: sw, label: ネットワーク機器, icon: si:cisco }
+      - { id: vc, label: vCenter, icon: si:vmware, note: 特殊エージェント }
+      - { id: remote, kind: server, label: リモートサイト, note: 拠点の監視 }
+      - { id: pd, label: PagerDuty, icon: si:pagerduty }
+      - { id: ops, kind: user, label: 運用担当 }
+    edges:
+      - { cmk -> lin: agent }
+      - { cmk -> win: agent }
+      - { cmk -> sw: SNMP }
+      - { cmk -> vc: API }
+      - { cmk <-> remote: Livestatus }
+      - { cmk -> pd: 通知 }
+      - { ops -> cmk: Web UI }
+    points:
+      - サービスディスカバリで見つかった項目を承認して監視に入れる。変更は「Activate changes」で反映
+      - しきい値はフォルダやホストタグに対するルールで指定すると、ホストが増えても設定が増えない

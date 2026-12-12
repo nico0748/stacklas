@@ -1,0 +1,25 @@
+# typescript-eslint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: typed-linting
+    title: 型情報を使う Lint の内部構造
+    direction: down
+    summary: ESLint が typescript-eslint のパーサーで TS を AST に変換し、型付きルールは TypeScript の Program に型を問い合わせる。no-floating-promises などはこの仕組みで動く。
+    nodes:
+      - { id: src, kind: code, label: .ts / .tsx }
+      - { id: eslint, ref: eslint, note: eslint.config.mjs }
+      - { id: tse, ref: typescript-eslint, note: parser + rules }
+      - { id: ts, ref: typescript, note: 型チェッカー }
+      - { id: tsconfig, kind: config, label: tsconfig.json }
+      - { id: editor, ref: vscode, note: ESLint 拡張 }
+      - { id: ci, ref: github-actions, note: eslint . }
+    edges:
+      - { src -> eslint: 対象 }
+      - { eslint -> tse: AST / ルール }
+      - { tse <-> ts: 型情報 }
+      - tsconfig -> ts
+      - editor -> eslint
+      - ci -> eslint
+    points:
+      - 型付きルールは Program を作るぶん遅い。recommended と型付きの設定を必要な範囲で使い分ける
+      - 新しい版の projectService を使うと、tsconfig の指定を個別に書かずエディタと同じ解決になる
+      - tsconfig に含まれないファイル（設定ファイルなど）は型付きルールの対象外にする

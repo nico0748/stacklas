@@ -1,0 +1,26 @@
+examples:
+  - id: kb-openai-api
+    title: 社内文書のナレッジベースを OpenAI 互換 API で提供
+    summary: 社内文書を FastGPT に取り込んでベクトル化し、RAG とワークフローを組んだアプリを作る。社内システムはアプリごとの API キーで、OpenAI 互換のエンドポイントとして呼ぶ。
+    direction: down
+    nodes:
+      - { id: docs, kind: files, label: 社内文書, note: PDF・Web ページ }
+      - { id: fastgpt, ref: fastgpt, note: ナレッジ・ワークフロー, group: compose }
+      - { id: mongo, ref: mongodb, note: アプリ・データ, group: compose }
+      - { id: vec, ref: pgvector, note: ベクトル, group: compose }
+      - { id: proxy, kind: gateway, label: モデルゲートウェイ, note: AI Proxy 等, group: compose }
+      - { id: llm, kind: llm, label: LLM・Embedding API }
+      - { id: app, kind: server, label: 社内システム, note: OpenAI SDK }
+    groups:
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { docs -> fastgpt: 取り込み }
+      - { fastgpt -> mongo: 保存 }
+      - { fastgpt -> vec: 検索 }
+      - { fastgpt -> proxy: 推論 }
+      - { proxy -> llm: API }
+      - { app -> fastgpt: chat/completions }
+    points:
+      - 埋め込みモデルを後から変えると全文書の再ベクトル化が必要になる
+      - ベクトル DB は既定の PostgreSQL（pgvector）のほか、規模に応じて Milvus なども選べる
+      - 独自ライセンスのため、マルチテナントの SaaS として提供する場合は条件を確認する

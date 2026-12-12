@@ -1,0 +1,22 @@
+examples:
+  - id: vite-presets
+    title: プリセットを組み合わせたオンデマンド CSS 生成
+    summary: Vite プラグインが読み込んだモジュールからクラス名や属性を抽出し、UnoCSS がプリセットのルールに一致したものだけ CSS を生成する。アイコンも Iconify のデータから CSS として出す。
+    nodes:
+      - { id: src, kind: code, label: .vue / .tsx }
+      - { id: vite, ref: vite, note: unocss/vite }
+      - { id: uno, ref: unocss, note: エンジン }
+      - { id: config, kind: config, label: uno.config.ts }
+      - { id: wind, kind: package, label: presetWind4, note: Tailwind 互換 }
+      - { id: icons, label: "@iconify-json/*", icon: si:iconify, note: presetIcons }
+      - { id: css, kind: file, label: virtual:uno.css }
+    edges:
+      - src -> vite
+      - { vite -> uno: トークン }
+      - config -> uno
+      - { wind --> config: ルール }
+      - { icons --> config: SVG }
+      - uno -> css
+    points:
+      - 抽出はソース文字列の静的な照合なので、文字列連結で組み立てたクラス名は safelist に入れる
+      - アイコンは使った分だけ CSS（mask や背景の SVG）として埋め込まれ、フォントやコンポーネントが要らない

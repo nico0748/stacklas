@@ -1,0 +1,22 @@
+# Staticcheck の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: editor-and-ci
+    title: エディタと CI で同じ解析を回す Go プロジェクト
+    summary: エディタでは gopls が Staticcheck の解析器を読み込んで即時に警告し、CI では golangci-lint の一部として同じチェックを実行する。
+    nodes:
+      - { id: editor, ref: vscode, note: Go 拡張 }
+      - { id: gopls, kind: service, label: gopls, note: 言語サーバー }
+      - { id: sc, ref: staticcheck, note: SA / S / ST }
+      - { id: ci, ref: github-actions, note: PR }
+      - { id: golangci, ref: golangci-lint, note: linter 集約 }
+      - { id: go, ref: go, note: go list / vet }
+    edges:
+      - { editor <-> gopls: LSP }
+      - { gopls -> sc: 解析器 }
+      - ci -> golangci
+      - { golangci -> sc: 組み込み }
+      - { sc --> go: パッケージ読込 }
+    points:
+      - gopls では staticcheck 設定を有効にしないと一部の解析しか動かない
+      - golangci-lint 経由と単体実行で版がずれると指摘内容が変わるので CI 側で版を固定する
+      - チェックの取捨選択は staticcheck.conf（または golangci-lint の設定）にまとめる

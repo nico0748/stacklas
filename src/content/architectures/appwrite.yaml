@@ -1,0 +1,26 @@
+examples:
+  - id: self-hosted
+    title: Docker でセルフホストする Appwrite
+    summary: Appwrite の Compose 一式は Traefik を入口に、API サーバー・MariaDB・Redis・関数実行環境などのコンテナで動く。Web や Flutter のアプリは SDK から REST と Realtime（WebSocket）で使う。
+    nodes:
+      - { id: web, kind: browser, label: Web アプリ, note: Web SDK }
+      - { id: mobile, ref: flutter, note: Flutter SDK }
+      - { id: traefik, kind: proxy, label: Traefik, note: TLS・ルーティング, group: host }
+      - { id: aw, ref: appwrite, note: API・Realtime, group: host }
+      - { id: db, label: MariaDB, icon: si:mariadb, group: host }
+      - { id: redis, ref: redis, note: キャッシュ・キュー, group: host }
+      - { id: fn, kind: function, label: Functions, note: 実行ランタイム, group: host }
+      - { id: vol, kind: storage, label: ストレージ, note: ボリューム / S3, group: host }
+    groups:
+      - { id: host, label: Docker ホスト }
+    edges:
+      - { web -> traefik: HTTPS / WS }
+      - { mobile -> traefik: HTTPS / WS }
+      - traefik -> aw
+      - aw -> db
+      - aw <-> redis
+      - aw -> fn
+      - aw -> vol
+    points:
+      - アクセス制御はコレクション・ファイルごとの権限で設定する。クライアントから直接叩かれる前提で絞る
+      - 管理者用の API キーはサーバー側（Functions など）だけで使い、アプリには埋め込まない

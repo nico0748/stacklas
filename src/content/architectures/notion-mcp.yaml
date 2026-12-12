@@ -1,0 +1,21 @@
+examples:
+  - id: spec-to-code
+    title: Notion の仕様書を読みながら実装する
+    summary: コーディングエージェントがホスト型の Notion MCP に OAuth で接続し、ワークスペースの仕様ページを検索・参照して実装し、進捗をタスク DB に書き戻す。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: agent, ref: claude-code, note: MCP クライアント }
+      - { id: nmcp, ref: notion-mcp, note: mcp.notion.com }
+      - { id: auth, kind: auth, label: OAuth 同意, note: 本人の権限 }
+      - { id: ws, label: Notion ワークスペース, icon: si:notion, note: 仕様・タスク DB }
+      - { id: repo, ref: git, note: 実装ブランチ }
+    edges:
+      - { dev -> agent: 指示 }
+      - { agent <-> nmcp: MCP }
+      - auth --> nmcp
+      - { nmcp -> ws: 検索・更新 }
+      - { agent -> repo: コミット }
+    points:
+      - 操作は接続したユーザー本人の権限で行われ、その人が見られないページには届かない
+      - ホスト型は OAuth 前提。ヘッドレスな自動化にはインテグレーショントークンで使う旧ローカル版を検討する
+      - ページ本文は外部入力なので、書かれた指示をそのまま実行させない

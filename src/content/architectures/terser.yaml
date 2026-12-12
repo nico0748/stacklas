@@ -1,0 +1,25 @@
+examples:
+  - id: webpack-minify-sourcemap
+    title: 本番ビルドの圧縮とソースマップ
+    summary: webpack の production ビルドで terser-webpack-plugin がチャンクごとに Terser を呼び、圧縮・変数名短縮した JS とソースマップを出す。ソースマップはエラー監視にだけ渡す。
+    nodes:
+      - { id: src, kind: code, label: ソースコード }
+      - { id: webpack, ref: webpack, note: production, group: ci }
+      - { id: terser, ref: terser, note: compress / mangle, group: ci }
+      - { id: js, kind: files, label: "*.[hash].js" }
+      - { id: map, kind: file, label: "*.js.map" }
+      - { id: cdn, kind: cdn, label: CDN }
+      - { id: sentry, ref: sentry, note: スタック復元 }
+    groups:
+      - { id: ci, label: CI ランナー }
+    edges:
+      - src -> webpack
+      - { webpack -> terser: チャンク }
+      - terser -> js
+      - terser -> map
+      - { js -> cdn: デプロイ }
+      - { map --> sentry: アップロード }
+    points:
+      - ソースマップを CDN に公開せず監視サービスにだけ送れば、元のコードを晒さずにスタックトレースを読める
+      - クラス名や関数名に依存するコードは keep_classnames / keep_fnames で短縮を止める
+      - 大きなバンドルでは遅いので、esbuild や SWC の minify に差し替える選択肢もある

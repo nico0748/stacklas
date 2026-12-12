@@ -1,0 +1,26 @@
+examples:
+  - id: cross-team-agents
+    title: 別チームのエージェントに A2A でタスクを委譲
+    summary: ホストエージェントが Agent Card で相手の能力と認証方式を調べ、フレームワークの異なるリモートエージェントに JSON-RPC でタスクを送り、進捗を SSE で受け取る。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: host, ref: google-adk, note: ホストエージェント }
+      - { id: card, kind: document, label: Agent Card, note: .well-known }
+      - { id: s1, ref: a2a, label: A2A サーバー, note: 経費チーム, group: remote }
+      - { id: ag1, ref: langgraph, note: 経費精算, group: remote }
+      - { id: s2, ref: a2a, label: A2A サーバー, note: 調査チーム, group: remote }
+      - { id: ag2, ref: crewai, note: 市場調査, group: remote }
+    groups:
+      - { id: remote, label: 他チームのサービス }
+    edges:
+      - { user -> host: 依頼 }
+      - { host -> card: 発見 }
+      - { host -> s1: JSON-RPC }
+      - { host -> s2: JSON-RPC }
+      - s1 -> ag1
+      - s2 -> ag2
+      - { s1 --> host: SSE 進捗 }
+    points:
+      - 相手の内部（プロンプト・ツール）は見えず、タスクとメッセージ・成果物だけをやり取りする
+      - 長時間タスクはタスク ID で状態を追い、ストリーミングかプッシュ通知で結果を受ける
+      - 各エージェントが社内ツールを使う部分は MCP、エージェント同士は A2A と役割を分ける

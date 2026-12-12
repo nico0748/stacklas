@@ -1,0 +1,25 @@
+# Windsurf の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: cascade-agent
+    title: Cascade で進める複数ファイル編集
+    summary: エージェント Cascade がコードベースの索引とルールを手がかりに変更計画を立て、ファイル編集・ターミナル実行・MCP のツールを組み合わせて作業する。長い作業はクラウドの Devin に任せられる。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: ws, ref: windsurf, note: Cascade }
+      - { id: rules, kind: config, label: ルール / メモリ }
+      - { id: index, kind: search, label: コードベース索引 }
+      - { id: llm, kind: llm, label: SWE / 外部モデル }
+      - { id: term, kind: terminal, label: ターミナル }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: devin, ref: devin, note: タスク委任 }
+    edges:
+      - { dev -> ws: 指示 }
+      - rules -> ws
+      - { ws -> index: 文脈検索 }
+      - { ws <-> llm: 推論 }
+      - { ws -> term: コマンド }
+      - { ws -> mcp: ツール呼出 }
+      - { ws --> devin: 非同期 }
+    points:
+      - ターミナル実行の自動承認範囲は狭めに設定し、破壊的なコマンドは都度確認にする
+      - ルールにテスト方法やコーディング規約を書いておくと、毎回の指示が短くなる

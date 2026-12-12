@@ -1,0 +1,22 @@
+examples:
+  - id: code-agent-sandbox
+    title: CodeAgent が書いたコードをサンドボックスで実行
+    summary: CodeAgent はツール呼び出しを Python コードとして生成し、隔離された実行環境で動かして結果を観察しながらループする。モデルは Hub の Inference Providers や LiteLLM 経由で差し替える。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: agent, ref: smolagents, note: CodeAgent }
+      - { id: model, label: Inference Providers, icon: si:huggingface, note: モデル }
+      - { id: sandbox, ref: docker, note: コード実行 }
+      - { id: search, kind: search, label: Web 検索ツール }
+      - { id: mcp, ref: mcp, note: 外部ツール }
+      - { id: hub, ref: huggingface-hub, note: ツール・エージェント共有 }
+    edges:
+      - { user -> agent: タスク }
+      - agent <-> model
+      - { agent -> sandbox: Python コード }
+      - sandbox -> search
+      - sandbox -> mcp
+      - hub --> agent
+    points:
+      - 既定のローカル実行器は import 制限があるだけで、安全なサンドボックスではない。外部入力を扱うなら隔離環境で動かす
+      - 1 ステップで複数ツールを組み合わせられるので、JSON 形式より呼び出し回数が減りやすい

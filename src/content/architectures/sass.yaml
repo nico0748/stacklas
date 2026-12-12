@@ -1,0 +1,23 @@
+examples:
+  - id: module-system
+    title: "@use で組むスタイルの構成"
+    summary: トークンやミックスインを partial に分け、各コンポーネントの SCSS から @use で読み込み、Vite 経由で Dart Sass がまとめて CSS にコンパイルする。
+    nodes:
+      - { id: tokens, kind: file, label: _tokens.scss, note: 色・余白 }
+      - { id: mixins, kind: file, label: _mixins.scss, note: ブレークポイント }
+      - { id: comp, kind: files, label: コンポーネント SCSS }
+      - { id: lint, ref: stylelint, note: SCSS の Lint }
+      - { id: sass, ref: sass, note: Dart Sass, group: build }
+      - { id: vite, ref: vite, note: CSS を出力, group: build }
+    groups:
+      - { id: build, label: ビルド }
+    edges:
+      - { tokens -> comp: "@use" }
+      - { mixins -> comp: "@use" }
+      - lint --> comp
+      - comp -> sass
+      - { sass -> vite: CSS }
+    points:
+      - "@import は非推奨。@use / @forward はファイルごとに名前空間が分かれ、二重出力も起きない"
+      - LibSass（node-sass）は開発終了。sass か sass-embedded（Dart Sass）を使う
+      - 実行時に変えたい値は Sass 変数ではなく CSS カスタムプロパティとして出力する

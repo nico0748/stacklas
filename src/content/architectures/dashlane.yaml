@@ -1,0 +1,23 @@
+# Dashlane の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: dev-secret-injection
+    title: チームの Vault から開発用シークレットを注入
+    summary: 管理者がブラウザ拡張でチームの共有コレクションに API キーを登録する。開発者は .env に dl:// 参照だけを書き、Dashlane CLI が実行時に値へ置き換えてアプリを起動する。
+    nodes:
+      - { id: admin, kind: user, label: 管理者, note: ブラウザ拡張 }
+      - { id: dl, ref: dashlane, note: 共有コレクション }
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: env, kind: file, label: .env テンプレート, note: "dl:// 参照", group: pc }
+      - { id: cli, kind: terminal, label: Dashlane CLI, note: dcli, group: pc }
+      - { id: app, ref: nodejs, label: ローカルアプリ, group: pc }
+    groups:
+      - { id: pc, label: 開発者 PC }
+    edges:
+      - { admin -> dl: 登録 }
+      - dev -> cli
+      - { env -> cli: 参照 }
+      - { cli <-> dl: 復号して取得 }
+      - { cli -> app: 環境変数 }
+    points:
+      - 参照だけのテンプレートはコミットできるので、新メンバーの環境構築が楽になる
+      - CI や本番では人のアカウントではなく、専用のシークレット管理サービスを使う

@@ -1,0 +1,25 @@
+examples:
+  - id: nextjs-embedded-cms
+    title: Next.js アプリに組み込んだ CMS
+    summary: Payload を Next.js アプリ内に同居させ、管理画面は /admin で提供し、公開ページの Server Components からは Local API で HTTP を介さずにコンテンツを読む。
+    nodes:
+      - { id: editor, kind: user, label: 編集者, note: /admin }
+      - { id: visitor, kind: browser, label: 閲覧者 }
+      - { id: next, ref: nextjs, note: 公開ページ, group: app }
+      - { id: payload, ref: payload, note: 管理画面・Local API, group: app }
+      - { id: db, ref: postgresql, note: DB アダプター }
+      - { id: s3, kind: bucket, label: S3 互換ストレージ, note: メディア }
+      - { id: mobile, kind: mobile, label: モバイルアプリ }
+    groups:
+      - { id: app, label: Next.js アプリ（同一プロセス） }
+    edges:
+      - { editor -> payload: 管理 UI }
+      - { visitor -> next: HTTPS }
+      - { next -> payload: Local API }
+      - { payload -> db: SQL }
+      - { payload -> s3: アップロード }
+      - { mobile --> payload: REST/GraphQL }
+    points:
+      - コレクションを TypeScript で定義すると、管理画面・API・型がまとめて生成される
+      - 外部クライアント向けには REST と GraphQL も自動で生える
+      - Local API は既定でアクセス制御を通らないので、ユーザー権限で読むときは明示的に有効にする

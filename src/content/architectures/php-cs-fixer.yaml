@@ -1,0 +1,26 @@
+# PHP CS Fixer の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: rector-fixer-phpstan
+    title: Rector → PHP CS Fixer → PHPStan の順で品質を揃える
+    summary: Rector で構文を機械的に書き換えたあと、PHP CS Fixer で規約どおりに整形し、最後に PHPStan で型を検査する。CI では各ツールを書き換えなしのモードで実行し、差分があれば落とす。
+    nodes:
+      - { id: cfg, kind: config, label: .php-cs-fixer.dist.php, note: '@PER-CS など' }
+      - { id: storm, ref: phpstorm, note: 保存時に実行, group: local }
+      - { id: rector, ref: rector, note: 1. 書き換え }
+      - { id: fixer, ref: php-cs-fixer, note: 2. 整形 }
+      - { id: phpstan, ref: phpstan, note: 3. 型検査 }
+      - { id: cache, kind: cache, label: .php-cs-fixer.cache, note: 未変更はスキップ }
+      - { id: ci, ref: github-actions, note: --dry-run --diff }
+    groups:
+      - { id: local, label: ローカル PC }
+    edges:
+      - { storm -> fixer: 外部ツール }
+      - { cfg -> fixer: ルール }
+      - { rector -> fixer: 書き換え後 }
+      - { fixer -> phpstan: 整形後 }
+      - { fixer <-> cache: 差分判定 }
+      - { ci -> fixer: 検査 }
+    points:
+      - Rector の出力は規約に沿わないことがあるので、必ず Fixer を後に走らせる
+      - risky なルールは挙動を変えうるので、setRiskyAllowed で明示的に許可した場合だけ有効になる
+      - Laravel なら同じエンジンを包んだ Pint で、設定なしに近い形で使える

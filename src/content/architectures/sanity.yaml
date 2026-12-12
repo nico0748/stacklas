@@ -1,0 +1,23 @@
+examples:
+  - id: headless-nextjs
+    title: Next.js サイトのヘッドレス CMS
+    summary: 編集者は React 製の Sanity Studio で記事を書き、内容はホスティング型の Content Lake に保存される。Next.js は GROQ で API CDN から取得し、公開時の Webhook で該当ページを再検証する。
+    nodes:
+      - { id: editor, kind: user, label: 編集者 }
+      - { id: studio, ref: sanity, note: Sanity Studio }
+      - { id: lake, kind: database, label: Content Lake, note: Sanity がホスト, group: cloud }
+      - { id: apicdn, kind: cdn, label: API CDN, note: GROQ・画像, group: cloud }
+      - { id: next, ref: nextjs, note: ISR }
+      - { id: visitor, kind: browser, label: 閲覧者 }
+    groups:
+      - { id: cloud, label: Sanity のクラウド }
+    edges:
+      - { editor -> studio: 編集 }
+      - { studio <-> lake: リアルタイム }
+      - lake -> apicdn
+      - { next -> apicdn: GROQ }
+      - { lake --> next: Webhook }
+      - { visitor -> next: HTTPS }
+    points:
+      - スキーマは Studio 側のコードで定義し、Content Lake 自体はスキーマレスの JSON ドキュメントを持つ
+      - 下書きやプレビューは API CDN ではなく、トークン付きでライブ API から読む

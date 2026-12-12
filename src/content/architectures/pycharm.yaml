@@ -1,0 +1,24 @@
+# PyCharm の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: compose-interpreter
+    title: Docker Compose のコンテナをインタープリタにして Django を開発
+    summary: PyCharm は Compose のサービスを Python インタープリタとして使い、コンテナ内で Django の実行・デバッグと pytest を回しつつ、同じ DB を IDE のデータベースツールからも覗く。
+    nodes:
+      - { id: ide, ref: pycharm, note: Pro 機能, group: local }
+      - { id: browser, kind: browser, label: ブラウザ, group: local }
+      - { id: django, ref: django, note: runserver, group: compose }
+      - { id: pytest, ref: pytest, note: コンテナ内, group: compose }
+      - { id: db, ref: postgresql, group: compose }
+    groups:
+      - { id: local, label: ローカル PC }
+      - { id: compose, label: Docker Compose }
+    edges:
+      - { ide -> django: 実行・デバッグ }
+      - { ide -> pytest: テスト実行 }
+      - pytest -> django
+      - { browser -> django: HTTP }
+      - { django -> db: SQL }
+      - { ide -> db: DB ツール }
+    points:
+      - 依存パッケージはコンテナ内にあるので、補完のためにイメージを IDE が読み込んでインデックスする
+      - ブレークポイントはコンテナ内のパスとプロジェクトのパスの対応で解決される

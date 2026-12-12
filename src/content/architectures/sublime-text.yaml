@@ -1,0 +1,21 @@
+# Sublime Text の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: lsp-python
+    title: LSP パッケージで組む Python 開発環境
+    summary: Package Control でコミュニティ製の LSP パッケージと言語サーバー用ヘルパーを入れ、軽量なエディタのまま型チェックと Lint を得る。Git のコミットメッセージ編集にも subl を使う。
+    nodes:
+      - { id: pc, kind: package, label: Package Control, note: パッケージ導入 }
+      - { id: subl, ref: sublime-text, note: plugin_host }
+      - { id: lsp, kind: service, label: LSP パッケージ, note: クライアント }
+      - { id: pyright, ref: pyright, note: 型チェック }
+      - { id: ruff, ref: ruff, note: Lint / 整形 }
+      - { id: git, ref: git, note: core.editor }
+    edges:
+      - { pc -> subl: 導入 }
+      - subl -> lsp
+      - { lsp <-> pyright: LSP }
+      - { lsp <-> ruff: LSP }
+      - { git -> subl: subl -w }
+    points:
+      - プラグインは別プロセスの plugin_host で動くので、重いプラグインでも UI は固まりにくい
+      - 言語ごとに LSP-pyright のような補助パッケージを入れるとサーバーの導入まで自動化される

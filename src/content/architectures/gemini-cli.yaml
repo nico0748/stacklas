@@ -1,0 +1,42 @@
+examples:
+  - id: local-terminal
+    title: ターミナルで GEMINI.md と MCP を使って作業
+    summary: プロジェクト直下で gemini を起動すると、GEMINI.md の指示とリポジトリのファイルを読み、シェルコマンドや MCP ツールを承認付きで実行しながら Gemini モデルと対話する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者, group: pc }
+      - { id: cli, ref: gemini-cli, group: pc }
+      - { id: md, kind: file, label: GEMINI.md, note: プロジェクト指示, group: pc }
+      - { id: repo, ref: git, note: 作業ツリー, group: pc }
+      - { id: mcp, ref: github-mcp-server, note: MCP }
+      - { id: model, label: Gemini API, icon: si:googlegemini, note: Code Assist / API キー }
+    groups:
+      - { id: pc, label: ローカル PC }
+    edges:
+      - dev <-> cli
+      - md --> cli
+      - { cli -> repo: 読む・編集 }
+      - { cli -> mcp: ツール }
+      - cli <-> model
+    points:
+      - 個人の無料枠・AI Pro / Ultra での利用は後継の Antigravity CLI に移ったため、組織の Code Assist か有料 API キーで使う前提になる
+      - ファイル書き込みやシェル実行は既定で確認が入る。自動承認はサンドボックス内に限る
+  - id: ci-review
+    title: GitHub Actions で PR を自動レビュー
+    summary: PR イベントでワークフローが Gemini CLI を非対話モードで実行し、差分を読ませてレビューコメントを PR に書き戻す。
+    nodes:
+      - { id: pr, label: Pull Request, icon: si:github }
+      - { id: gha, ref: github-actions, group: runner }
+      - { id: cli, ref: gemini-cli, note: 非対話モード, group: runner }
+      - { id: model, label: Gemini API, icon: si:googlegemini }
+      - { id: secret, kind: secret, label: API キー, note: Secrets, group: runner }
+    groups:
+      - { id: runner, label: CI ランナー }
+    edges:
+      - { pr -> gha: イベント }
+      - gha -> cli
+      - secret --> cli
+      - cli <-> model
+      - { cli -> pr: コメント }
+    points:
+      - フォークからの PR ではシークレットが渡らない。実行条件を絞り、外部の入力をそのまま指示として扱わない
+      - トークンの権限は PR へのコメントに必要な範囲に限る

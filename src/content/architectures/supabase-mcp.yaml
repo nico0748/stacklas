@@ -1,0 +1,23 @@
+examples:
+  - id: dev-project
+    title: 開発用プロジェクトにつないでスキーマを作る
+    summary: エディタのエージェントが Supabase MCP を介して開発用プロジェクトでテーブル設計や SQL・ログ確認を行い、確定した変更はマイグレーションとしてリポジトリに入れて CI から本番へ適用する。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: ide, ref: cursor, note: エージェント }
+      - { id: smcp, ref: supabase-mcp, note: 対象・読み取り専用を指定 }
+      - { id: devdb, ref: supabase, note: 開発用プロジェクト }
+      - { id: mig, kind: file, label: マイグレーション, note: supabase/migrations }
+      - { id: ci, ref: github-actions, note: db push }
+      - { id: prod, label: 本番プロジェクト, icon: si:supabase }
+    edges:
+      - dev -> ide
+      - { ide <-> smcp: MCP }
+      - { smcp -> devdb: SQL・ログ }
+      - { ide -> mig: 生成 }
+      - { mig -> ci: push }
+      - ci -> prod
+    points:
+      - 本番プロジェクトには接続しない。URL でプロジェクトを限定し、読み取り専用を基本にする
+      - テーブル内のデータに埋め込まれた指示でエージェントが操られうるので、ツール実行は人が確認する

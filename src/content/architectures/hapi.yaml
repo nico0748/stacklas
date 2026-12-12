@@ -1,0 +1,24 @@
+examples:
+  - id: plugin-api
+    title: プラグインで組み立てる hapi の API サーバー
+    summary: 認証・入力検証・キャッシュ・API ドキュメントをプラグインとルート設定で宣言し、ハンドラーは業務処理だけに集中させる構成。
+    nodes:
+      - { id: client, kind: mobile, label: クライアント }
+      - { id: hapi, ref: hapi, note: ルート設定, group: node }
+      - { id: jwt, kind: auth, label: '@hapi/jwt', note: 認証戦略, group: node }
+      - { id: joi, kind: config, label: Joi, note: 入力検証, group: node }
+      - { id: swagger, label: hapi-swagger, icon: si:swagger, note: OpenAPI, group: node }
+      - { id: db, ref: postgresql }
+      - { id: redis, ref: redis, note: catbox キャッシュ }
+    groups:
+      - { id: node, label: Node.js プロセス }
+    edges:
+      - { client -> hapi: HTTPS }
+      - { hapi -> jwt: auth }
+      - { hapi -> joi: validate }
+      - hapi --> swagger
+      - { hapi -> db: SQL }
+      - { hapi --> redis: server.cache }
+    points:
+      - 認証・検証はルートの options に書くので、どのルートが保護されているか設定だけで読める
+      - リクエストは onRequest → 認証 → 検証 → ハンドラーの順に固定のライフサイクルを通る

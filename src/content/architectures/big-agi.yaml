@@ -1,0 +1,25 @@
+examples:
+  - id: beam-multi-model
+    title: Beam で複数モデルに同時に聞いて統合する
+    summary: セルフホストした big-AGI から、同じ質問を複数のクラウド LLM とローカルモデルへ並列に送り、回答を比べて 1 つにまとめる。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: ui, ref: big-agi, label: big-AGI UI, note: 設定はブラウザ, group: browser }
+      - { id: srv, ref: big-agi, label: big-AGI サーバー, note: Next.js, group: host }
+      - { id: claude, label: Claude, icon: si:anthropic }
+      - { id: gpt, kind: llm, label: GPT }
+      - { id: gemini, label: Gemini, icon: si:googlegemini }
+      - { id: ollama, ref: ollama, note: ローカル, group: host }
+    groups:
+      - { id: browser, label: ブラウザ }
+      - { id: host, label: セルフホスト }
+    edges:
+      - user -> ui
+      - { ui -> srv: API 中継 }
+      - srv -> claude
+      - srv -> gpt
+      - srv -> gemini
+      - srv -> ollama
+    points:
+      - Beam はモデル数ぶん課金される。比較したい問いに絞って使う
+      - 送られたリクエストの中身はインスペクタで確認できる

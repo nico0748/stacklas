@@ -1,0 +1,24 @@
+examples:
+  - id: presets-vcpkg-ninja
+    title: プリセットと vcpkg でそろえる C++ ビルド
+    summary: CMakePresets.json に構成を書き、vcpkg のツールチェーンで依存を解決して Ninja 用のビルドファイルを生成する。テストは CTest で実行し、IDE と CI が同じプリセットを使う。
+    direction: down
+    nodes:
+      - { id: presets, kind: config, label: CMakePresets.json }
+      - { id: gha, ref: github-actions, note: "--preset ci" }
+      - { id: cmake, ref: cmake, note: 構成・生成 }
+      - { id: vcpkg, ref: vcpkg, note: manifest モード }
+      - { id: ninja, kind: build, label: Ninja }
+      - { id: cc, kind: build, label: GCC / Clang / MSVC }
+      - { id: ctest, kind: test, label: CTest }
+    edges:
+      - { presets -> cmake: 構成 }
+      - { gha -> cmake: 実行 }
+      - { vcpkg -> cmake: find_package }
+      - { cmake -> ninja: build.ninja }
+      - { ninja -> cc: コンパイル }
+      - { cmake --> ctest: テスト登録 }
+    points:
+      - vcpkg はプリセット内で CMAKE_TOOLCHAIN_FILE として注入する
+      - CLion・Visual Studio・VS Code はプリセットを読めるので、手元と CI の設定差が減る
+      - ソースと別のディレクトリにビルドし（out-of-source）、構成ごとに分ける

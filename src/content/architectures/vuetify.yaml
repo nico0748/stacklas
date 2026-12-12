@@ -1,0 +1,25 @@
+examples:
+  - id: admin-dashboard
+    title: Vue + Vuetify の業務管理画面
+    summary: Vuetify のデータテーブルやフォームで画面を組み、Pinia のストアから API を呼ぶ SPA。Vite プラグインで使ったコンポーネントだけを取り込む。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 担当者 }
+      - { id: vuetify, ref: vuetify, note: v-data-table-server, group: spa }
+      - { id: vue, ref: vue, group: spa }
+      - { id: pinia, ref: pinia, note: ストア, group: spa }
+      - { id: vite, ref: vite, note: vite-plugin-vuetify }
+      - { id: api, ref: laravel, note: REST API }
+      - { id: db, ref: mysql }
+    groups:
+      - { id: spa, label: ブラウザ（SPA） }
+    edges:
+      - user -> vuetify
+      - vuetify <-> vue
+      - vue -> pinia
+      - { pinia -> api: JSON }
+      - { api -> db: SQL }
+      - { vite --> vuetify: 自動 import }
+    points:
+      - v-data-table-server は並び順・ページ変更のイベントを受けて API を呼び直す前提で、件数は items-length で渡す
+      - SASS 変数でのテーマ調整はビルドが遅くなるので、まずはテーマ設定の色や CSS 変数で済ませる

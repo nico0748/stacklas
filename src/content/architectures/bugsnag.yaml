@@ -1,0 +1,24 @@
+examples:
+  - id: mobile-release-stability
+    direction: down
+    title: モバイルアプリのクラッシュ監視とリリース品質
+    summary: CI がビルド時に dSYM・ProGuard マッピングを BugSnag に送り、ストア配布後のクラッシュはリリースごとの安定性スコアで追う。重大なエラーは Jira のチケットにする。
+    nodes:
+      - { id: ci, ref: github-actions, note: ビルド・配布 }
+      - { id: sym, kind: file, label: dSYM・mapping, note: シンボル }
+      - { id: store, kind: registry, label: App Store・Play }
+      - { id: app, ref: react-native, note: BugSnag SDK }
+      - { id: bs, ref: bugsnag, note: 安定性スコア }
+      - { id: jira, label: Jira, icon: si:jira }
+      - { id: dev, kind: developer, label: 開発者 }
+    edges:
+      - ci -> sym
+      - { sym -> bs: アップロード }
+      - { ci -> store: 配布 }
+      - { store -> app: インストール }
+      - { app -> bs: クラッシュ }
+      - { bs -> jira: チケット }
+      - { dev -> bs: トリアージ }
+    points:
+      - シンボルファイルが無いとスタックトレースが読めない。ビルドごとに必ず CI から送る
+      - appVersion とリリースステージを正しく付けないと、リリース単位の安定性比較ができない

@@ -1,0 +1,23 @@
+examples:
+  - id: tower-layers
+    title: Tower ミドルウェアを重ねた axum サービス
+    summary: tower-http のトレース・CORS・圧縮・タイムアウトを Router に layer で重ね、ハンドラーは State と Json などのエクストラクターで受ける。tracing のスパンを OpenTelemetry で Jaeger に送る。
+    direction: down
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: layers, kind: proxy, label: tower-http, note: trace・CORS・圧縮, group: svc }
+      - { id: axum, ref: axum, note: Router・ハンドラー, group: svc }
+      - { id: db, ref: postgresql, note: sqlx }
+      - { id: otel, ref: opentelemetry, note: OTLP }
+      - { id: jaeger, ref: jaeger }
+    groups:
+      - { id: svc, label: Tokio ランタイム }
+    edges:
+      - { client -> layers: HTTP }
+      - layers -> axum
+      - { axum -> db: SQL }
+      - { layers --> otel: スパン }
+      - { otel -> jaeger: トレース }
+    points:
+      - ミドルウェアは Tower の Service なので、hyper や tonic（gRPC）と同じものを使い回せる
+      - layer は後から足したものほど外側で先に実行される。順序に注意

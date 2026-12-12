@@ -1,0 +1,26 @@
+# textlint の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: ja-docs-review
+    title: 日本語技術文書の校正パイプライン
+    direction: down
+    summary: 技術文書向けプリセットと prh の用語辞書を組み合わせ、執筆中はエディタで、PR では reviewdog が該当行にコメントする。
+    nodes:
+      - { id: md, kind: document, label: Markdown 原稿 }
+      - { id: editor, ref: vscode, note: textlint 拡張 }
+      - { id: textlint, ref: textlint, note: .textlintrc }
+      - { id: preset, kind: package, label: ja-technical-writing, note: プリセット }
+      - { id: prh, kind: config, label: prh.yml, note: 表記ゆれ辞書 }
+      - { id: ci, ref: github-actions, note: 変更行のみ }
+      - { id: rd, ref: reviewdog, note: 結果を変換 }
+      - { id: pr, label: PR コメント, icon: si:github }
+    edges:
+      - md -> editor
+      - { editor -> textlint: 保存時 }
+      - { preset -> textlint: ルール }
+      - { prh -> textlint: 用語 }
+      - { ci -> textlint: 差分検査 }
+      - { textlint -> rd: checkstyle }
+      - { rd -> pr: 指摘 }
+    points:
+      - ルールは npm パッケージなので package.json で版を固定でき、執筆者間で結果が揃う
+      - 文長・ら抜き・二重否定など機械的な指摘に絞り、文体の好みは prh 辞書で吸収する

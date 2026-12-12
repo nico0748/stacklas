@@ -1,0 +1,25 @@
+examples:
+  - id: existing-db-backend
+    title: 既存の SQL DB に管理画面と API をかぶせる
+    direction: down
+    summary: Directus を既存の PostgreSQL につなぐと、テーブルを解析して管理画面と REST / GraphQL API を自動で用意する。フロントは SDK で読み、ファイルは S3 互換ストレージに置く。
+    nodes:
+      - { id: editor, kind: user, label: 運用担当 }
+      - { id: directus, ref: directus, note: 管理画面 + API, group: docker }
+      - { id: redis, ref: redis, note: キャッシュ, group: docker }
+      - { id: db, ref: postgresql, note: 既存 DB }
+      - { id: bucket, kind: bucket, label: S3 互換ストレージ, note: アセット }
+      - { id: nuxt, ref: nuxt, note: "@directus/sdk" }
+      - { id: browser, kind: browser, label: 訪問者 }
+    groups:
+      - { id: docker, label: Docker }
+    edges:
+      - { editor -> directus: 管理画面 }
+      - { directus -> db: SQL }
+      - directus <-> redis
+      - directus -> bucket
+      - { nuxt -> directus: REST }
+      - browser -> nuxt
+    points:
+      - 既存テーブルをそのまま使えるが、Directus 用のシステムテーブル（directus_*）が同じ DB に追加される
+      - 公開用は権限を絞ったロールの静的トークンで読み、管理者トークンをフロントに渡さない

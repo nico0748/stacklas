@@ -1,0 +1,25 @@
+examples:
+  - id: server-side-grid
+    title: サーバー側でソート・ページングする管理画面の表
+    summary: TanStack Table が並び順やページ番号などの状態だけを持ち、それをクエリキーにして API から 1 ページ分を取得する。見た目は shadcn/ui の Table で自前に書く。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 管理者 }
+      - { id: ui, ref: shadcn-ui, note: Table マークアップ, group: client }
+      - { id: table, ref: tanstack-table, note: 状態と行モデル, group: client }
+      - { id: query, ref: tanstack-query, note: ページ取得, group: client }
+      - { id: api, kind: api, label: REST API }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ }
+    edges:
+      - { user -> ui: 操作 }
+      - { ui <-> table: 状態 / 行 }
+      - { table -> query: sort・page }
+      - { query -> api: "?page=&sort=" }
+      - { api -> db: SQL }
+      - { query --> table: 行データ }
+    points:
+      - サーバー側で処理するときは manualPagination / manualSorting を有効にし、総件数を別に渡す
+      - columns と data は useMemo などで参照を安定させないと、再描画が止まらなくなる
+      - 数千行を一度に描くなら TanStack Virtual で仮想スクロールにする

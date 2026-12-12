@@ -1,0 +1,25 @@
+examples:
+  - id: universal-repo-hub
+    title: 依存の取得と成果物の公開を 1 か所に集める
+    summary: 開発者と CI は Artifactory の仮想リポジトリだけを見て npm / PyPI の依存を取り、上流はリモートリポジトリがキャッシュする。CI がビルドしたイメージを置き、Kubernetes はそこから pull する。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gha, ref: github-actions, note: jf CLI }
+      - { id: art, ref: artifactory, note: 仮想リポジトリ, group: jfrog }
+      - { id: xray, label: JFrog Xray, icon: si:jfrog, note: 脆弱性スキャン, group: jfrog }
+      - { id: npmjs, label: npmjs.com, icon: si:npm }
+      - { id: pypi, label: PyPI, icon: si:pypi }
+      - { id: k8s, ref: kubernetes, note: image pull }
+    groups:
+      - { id: jfrog, label: JFrog Platform }
+    edges:
+      - { dev -> art: npm install }
+      - { gha -> art: 依存取得・push }
+      - { art -> npmjs: リモート }
+      - { art -> pypi: リモート }
+      - art --> xray
+      - { k8s -> art: pull }
+    points:
+      - 仮想リポジトリでローカル（社内）とリモート（上流キャッシュ）を 1 つの URL にまとめる
+      - 上流の障害やレート制限、パッケージの削除から CI を守れる
+      - build-info を送ると、成果物とそれを作った CI ビルド・依存の対応を追える

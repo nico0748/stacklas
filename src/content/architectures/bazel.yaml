@@ -1,0 +1,23 @@
+examples:
+  - id: monorepo-remote-cache
+    title: モノレポのビルドをリモートキャッシュで共有する
+    summary: Bazelisk が .bazelversion の版の Bazel を起動し、MODULE.bazel の依存をレジストリから取得してビルドする。CI と開発者がリモートキャッシュを共有し、同じアクションは再実行しない。
+    direction: down
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: gha, ref: github-actions, note: CI }
+      - { id: bazelisk, kind: terminal, label: Bazelisk, note: .bazelversion }
+      - { id: bazel, ref: bazel, note: サンドボックス }
+      - { id: mod, kind: config, label: MODULE.bazel, note: Bzlmod }
+      - { id: bcr, kind: registry, label: Bazel Central Registry }
+      - { id: cache, kind: cache, label: リモートキャッシュ / 実行, note: REAPI }
+    edges:
+      - { dev -> bazelisk: bazel test }
+      - { gha -> bazelisk: bazel test }
+      - { bazelisk -> bazel: 版を固定 }
+      - { mod -> bazel: 依存宣言 }
+      - { bazel -> bcr: モジュール取得 }
+      - { bazel <-> cache: アクション結果 }
+    points:
+      - CI だけがキャッシュに書き込み、開発者は読み取り専用にすると汚染を防げる
+      - 依存を宣言し漏れるとサンドボックスで失敗する。その厳しさがキャッシュの正しさを支える

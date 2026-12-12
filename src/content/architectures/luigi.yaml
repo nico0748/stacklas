@@ -1,0 +1,21 @@
+examples:
+  - id: nightly-batch
+    title: cron で回す夜間バッチの依存グラフ
+    summary: cron が最終タスクを起動すると、Luigi が requires を辿って未完了のタスクだけを実行する。業務 DB を抽出して HDFS に置き、Spark で集計する。中央スケジューラが重複実行を防ぐ。
+    nodes:
+      - { id: cron, kind: scheduler, label: cron, note: 毎晩 }
+      - { id: luigi, ref: luigi, note: Worker }
+      - { id: luigid, kind: dashboard, label: luigid, note: 中央スケジューラ }
+      - { id: db, ref: mysql, note: 業務 DB }
+      - { id: hdfs, label: HDFS, icon: si:apachehadoop, note: Target（成果物） }
+      - { id: spark, label: Apache Spark, icon: si:apachespark, note: 集計ジョブ }
+    edges:
+      - { cron -> luigi: 起動 }
+      - { luigi <-> luigid: 依存・ロック }
+      - { db -> luigi: 抽出 }
+      - { luigi -> hdfs: output() }
+      - { luigi -> spark: spark-submit }
+      - { spark -> hdfs: 集計結果 }
+    points:
+      - 完了判定は「output が存在するか」。途中で落ちても壊れたファイルが残らないよう原子的に書く
+      - 日付をパラメーターにすると、過去日の再実行は該当日の成果物を消して再投入するだけ
