@@ -73,7 +73,8 @@ export async function layoutExample(ex, resolve, opts = {}) {
     return {
       id: `g:${g.id}`,
       layoutOptions: {
-        'elk.padding': `[top=${DIM.groupTop},left=16,bottom=16,right=16]`,
+        // 縦向きの図はエッジが上から入るので、グループ名は下側に置く
+        'elk.padding': direction === 'down' ? `[top=16,left=16,bottom=${DIM.groupTop},right=16]` : `[top=${DIM.groupTop},left=16,bottom=16,right=16]`,
         'elk.nodeSize.constraints': 'MINIMUM_SIZE',
         'elk.nodeSize.minimum': `(${labelW},60)`,
       },
@@ -119,7 +120,7 @@ export async function layoutExample(ex, resolve, opts = {}) {
     for (const c of n.children ?? []) {
       if (c.id.startsWith('g:')) {
         const g = groupMap.get(c.id.slice(2));
-        groupsOut.push({ id: g.id, label: g.label, x: c.x, y: c.y, w: c.width, h: c.height, depth });
+        groupsOut.push({ id: g.id, label: g.label, x: c.x, y: c.y, w: c.width, h: c.height, depth, labelBottom: direction === 'down' });
         walk(c, depth + 1);
       } else pos.set(c.id, c);
     }
@@ -179,9 +180,8 @@ export function renderSvg(m, o) {
   const H = m.height + P * 2;
   const parts = [];
   parts.push(
-    `<svg class="arch-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-P} ${-P} ${W} ${H}" width="${W}" height="${H}" role="img" aria-labelledby="${u}-t${o.desc ? ` ${u}-d` : ''}" data-dir="${m.direction}">`,
+    `<svg class="arch-svg" xmlns="http://www.w3.org/2000/svg" viewBox="${-P} ${-P} ${W} ${H}" width="${W}" height="${H}" role="group" aria-labelledby="${u}-t" data-dir="${m.direction}">`,
     `<title id="${u}-t">${escXml(o.title)}</title>`,
-    o.desc ? `<desc id="${u}-d">${escXml(o.desc)}</desc>` : '',
     `<defs><marker id="${u}-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arch-ah" d="M1,1.5 L9,5 L1,8.5 Z"/></marker>`,
     `<marker id="${u}-ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arch-ah arch-ah-hi" d="M1,1.5 L9,5 L1,8.5 Z"/></marker></defs>`,
   );
@@ -189,7 +189,7 @@ export function renderSvg(m, o) {
   for (const g of [...m.groups].sort((a, b) => a.depth - b.depth)) {
     parts.push(
       `<g class="arch-group" data-depth="${g.depth}"><rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" rx="14"/>`,
-      `<text x="${g.x + 14}" y="${g.y + 19}">${escXml(g.label)}</text></g>`,
+      `<text x="${g.x + 14}" y="${g.labelBottom ? g.y + g.h - 15 : g.y + 19}">${escXml(g.label)}</text></g>`,
     );
   }
   // エッジ
@@ -215,8 +215,8 @@ export function renderSvg(m, o) {
     const iy = n.y + (n.h - DIM.icon) / 2;
     const tx = ix + DIM.icon + DIM.gap;
     const open = n.href
-      ? `<a class="arch-node${n.focus ? ' is-focus' : ''}" href="${escXml(n.href)}" data-node="${n.id}"${n.cat ? ` data-cat="${n.cat}"` : ''}>`
-      : `<g class="arch-node is-generic" data-node="${n.id}" tabindex="0">`;
+      ? `<a class="arch-node${n.focus ? ' is-focus' : ''}" href="${escXml(n.href)}" data-node="${n.id}" aria-label="${escXml(n.label + (n.note ? `（${n.note}）` : ''))}"${n.cat ? ` data-cat="${n.cat}"` : ''}>`
+      : `<g class="arch-node is-generic" data-node="${n.id}" role="img" aria-label="${escXml(n.label + (n.note ? `（${n.note}）` : ''))}">`;
     parts.push(open, `<rect class="arch-box" x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="11"/>`);
     if (n.icon.type === 'img') {
       parts.push(

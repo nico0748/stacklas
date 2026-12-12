@@ -43,4 +43,16 @@ import { href } from '../lib/data';
     margin-top: 16px;
   }
   #search mark { background: var(--accent-soft); color: var(--text); }
+  #search .pagefind-ui__search-input { font-weight: 400; border-radius: 10px; border-width: 1px; }
+  #search .pagefind-ui__search-input::placeholder { font-weight: 400; color: var(--faint); opacity: 1; }
+  #search .pagefind-ui__search-clear { background: transparent; color: var(--muted); }
+  #search .pagefind-ui__form::before { background-color: var(--faint); }
+  #search .pagefind-ui__result { border-top-color: var(--border); }
+  #search .pagefind-ui__result-link { color: var(--text); }
+  #search .pagefind-ui__result-link:hover { color: var(--accent-ink); }
+  #search .pagefind-ui__result-nested .pagefind-ui__result-link::before { content: none; }
+  #search .pagefind-ui__result-nested { padding-left: 14px; border-left: 2px solid var(--border); }
+  #search .pagefind-ui__result-excerpt { color: var(--muted); }
+  #search .pagefind-ui__button { border-color: var(--border); background: var(--surface); color: var(--text); }
+  #search .pagefind-ui__message { color: var(--muted); }
 </style>

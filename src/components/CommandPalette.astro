@@ -7,8 +7,8 @@ import { href } from '../lib/data';
     <div class="p-input">
       <Icon name="search" size={18} />
       <input type="text" id="palette-q" placeholder="ツール名・別名・用途で検索（例: k8s, ORM, ポートスキャン）" autocomplete="off" spellcheck="false"
-        role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" />
-      <kbd>Esc</kbd>
+        role="combobox" aria-expanded="false" aria-label="ツールと構成例を検索" aria-controls="palette-list" aria-autocomplete="list" />
+      <button type="button" class="p-esc" aria-label="閉じる" onclick="this.closest('dialog').close()"><kbd>Esc</kbd></button>
     </div>
     <ul class="p-list" id="palette-list" role="listbox" aria-label="検索結果"></ul>
     <p class="p-foot"><span><kbd>↑</kbd><kbd>↓</kbd> で選択</span><span><kbd>Enter</kbd> で開く</span></p>
@@ -75,6 +75,7 @@ import { href } from '../lib/data';
     }
     list.innerHTML = q ? rows.join('') : '<li class="p-hint">名前の一部、別名（k8s など）、用途（偵察、ORM など）で探せます。構成例のタイトルも検索対象です。</li>';
     input.setAttribute('aria-activedescendant', q ? `p-opt-${active}` : '');
+    input.setAttribute('aria-expanded', String(!!q));
   }
 
   function move(d: number) {
@@ -99,7 +100,7 @@ import { href } from '../lib/data';
   document.addEventListener('keydown', (e) => {
     const t = e.target as HTMLElement;
     const typing = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable;
-    if ((e.key === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
+    if ((e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) || (e.key === '/' && !typing)) {
       e.preventDefault();
       open();
     }
@@ -135,13 +136,14 @@ import { href } from '../lib/data';
   .p-input { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); color: var(--faint); }
   .p-input input { flex: 1; min-width: 0; border: 0; padding: 0; background: transparent; font-size: 16px; box-shadow: none; }
   .p-input input:focus { box-shadow: none; }
+  .p-esc { background: none; border: 0; padding: 0; cursor: pointer; }
   .p-list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; min-height: 60px; }
   .p-list :global(li a) {
     display: grid; grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr); align-items: center; gap: 10px;
     padding: 8px 10px; border-radius: 8px; color: var(--text); text-decoration: none;
   }
   .p-list :global(li[aria-selected='true'] a) { background: var(--accent-soft); }
-  .p-list :global(.p-ico) { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: #fff; border: 1px solid var(--border); }
+  .p-list :global(.p-ico) { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 7px; background: var(--tile-bg); border: 1px solid var(--border); }
   .p-list :global(.p-ico img) { width: 18px; height: 18px; object-fit: contain; }
   .p-list :global(.p-arch) { background: var(--surface-2); color: var(--muted); }
   .p-list :global(.p-name) { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

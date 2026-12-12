@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryIcon from '../../components/EntryIcon.astro';
 import ArchDiagram from '../../components/ArchDiagram.astro';
+import ArchCard from '../../components/ArchCard.astro';
+import KindSprite from '../../components/KindSprite.astro';
 import Icon from '../../components/Icon.astro';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
@@ -184,25 +186,24 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
     </aside>
   </div>
 
+  {featured.length > 0 && <KindSprite kinds={featured.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).map((n) => n.kind ?? 'service'))} />}
   {featured.length > 0 && (
     <section class="container featured" id="featured" aria-labelledby="featured-h" data-pagefind-ignore>
       <div class="section-head">
         <h2 id="featured-h">ほかの構成例での登場</h2>
         <p>{featured.length} 件の構成例に {displayName(entry)} が出てきます。</p>
       </div>
-      <div class="featured-grid">
-        {featured.map((ex) => {
-          const o = byId.get(ex.owner)!;
-          return (
-            <div class="feat">
-              <ArchDiagram example={ex} focus={entry.id} compact />
-              <p class="feat-meta">
-                <a href={href(`/entries/${ex.owner}/#arch-${ex.id}`)}><EntryIcon entry={o} size={20} />{displayName(o)} の構成例を開く</a>
-              </p>
-            </div>
-          );
-        })}
-      </div>
+      <ul class="featured-list">
+        {featured.slice(0, 8).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} highlight={entry.id} /></li>)}
+      </ul>
+      {featured.length > 8 && (
+        <details class="more-feat">
+          <summary>残り {featured.length - 8} 件を表示</summary>
+          <ul class="featured-list">
+            {featured.slice(8).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} highlight={entry.id} /></li>)}
+          </ul>
+        </details>
+      )}
     </section>
   )}
 
@@ -237,7 +238,8 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
 </script>
 
 <style>
-  .crumbs { display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--faint); margin: 28px 0 20px; }
+  .crumbs a { white-space: nowrap; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--faint); margin: 28px 0 20px; }
   .crumbs a { color: var(--muted); text-decoration: none; }
   .crumbs a:hover { color: var(--text); text-decoration: underline; }
 
@@ -260,7 +262,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .stat + .stat { padding-left: 20px; border-left: 1px solid var(--border); }
   .stat dt { font-size: 12.5px; color: var(--muted); }
   .stat dd { margin: 0; display: flex; flex-direction: column; min-width: 0; }
-  .stat-v { font-size: 19px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .stat-v { font-size: 19px; font-weight: 500; overflow-wrap: anywhere; line-height: 1.4; }
   .stat-src { font-size: 11.5px; color: var(--faint); }
   .stat-src a { color: inherit; }
 
@@ -276,6 +278,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .arch-list { display: flex; flex-direction: column; gap: 48px; }
 
   .body { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 48px; margin-top: 48px; align-items: start; }
+  .body-main { min-width: 0; }
   .body-aside { position: sticky; top: calc(var(--header-h) + 20px); display: flex; flex-direction: column; gap: 14px; }
   .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px; }
   .panel h2 { font-size: 13px; color: var(--muted); font-weight: 500; margin: 0 0 10px; letter-spacing: 0.02em; }
@@ -317,15 +320,13 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .md :global(ul), .md :global(ol) { padding-left: 1.4em; }
 
   .featured { margin-top: 64px; }
-  .featured-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 28px 24px; }
-  .feat { min-width: 0; }
-  .feat-meta { margin: 8px 0 0; font-size: 13px; }
-  .feat-meta a { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); text-decoration: none; }
-  .feat-meta a:hover { color: var(--accent); }
+  .featured-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); column-gap: 32px; }
+  .featured-list > li { border-bottom: 1px solid var(--border); }
+  .more-feat summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 12px 0; }
   .edit { margin-top: 48px; font-size: 12.5px; color: var(--faint); }
 
   @media (max-width: 980px) {
-    .body { grid-template-columns: 1fr; gap: 32px; }
+    .body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .body-aside { position: static; order: -1; }
     .toc { display: none; }
   }

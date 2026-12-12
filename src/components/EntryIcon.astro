@@ -17,7 +17,7 @@ const vt = transitionName ? `;view-transition-name:icon-${entry.id}` : '';
     flex: none; display: inline-grid; place-items: center;
     width: var(--tile); height: var(--tile);
     border-radius: calc(var(--tile) * 0.26);
-    background: #fff; border: 1px solid rgba(15, 30, 51, 0.1);
+    background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1);
     overflow: hidden;
   }
   :global([data-theme='dark']) .icon-tile { border-color: rgba(255, 255, 255, 0.1); }

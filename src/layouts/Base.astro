@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import fontsCss from '../styles/fonts.css?url';
 import Icon from '../components/Icon.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { href, taxonomy, label } from '../lib/data';
@@ -23,6 +24,8 @@ const nav = [
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="stylesheet" href={fontsCss} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontsCss} /></noscript>
     <meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1424" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={fullTitle} />
@@ -59,7 +62,7 @@ const nav = [
           <span class="st-label">ツールを検索</span>
           <kbd class="st-kbd">⌘K</kbd>
         </button>
-        <button class="theme-toggle" type="button" aria-label="ダークモード切り替え" title="ダークモード切り替え">
+        <button class="theme-toggle" type="button" aria-label="ダークモード" aria-pressed="false" title="ダークモード">
           <Icon name="sun" class="icon-sun" size={18} /><Icon name="moon" class="icon-moon" size={18} />
         </button>
       </div>
@@ -88,10 +91,13 @@ const nav = [
 
     <script>
       const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
+      const sync = () => btn?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+      sync();
       btn?.addEventListener('click', () => {
         const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
         document.documentElement.dataset.theme = next;
         localStorage.setItem('theme', next);
+        sync();
       });
       if (!/Mac|iPhone|iPad/.test(navigator.platform)) {
         document.querySelectorAll('.st-kbd').forEach((k) => (k.textContent = 'Ctrl K'));

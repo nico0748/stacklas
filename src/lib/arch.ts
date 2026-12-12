@@ -64,14 +64,13 @@ export async function renderExample(ex: Example, focus?: string, uidPrefix = '')
   const resolveEntry = await resolver();
   const fixIcons = { ...ex, nodes: ex.nodes.map((n) => (n.icon ? { ...n, icon: nodeIconSrc(n.icon) } : n)) };
   const uid = `${uidPrefix}${ex.owner}-${ex.id}`;
-  const desc = ex.summary;
   const a = await layoutExample(fixIcons, resolveEntry, { focus });
-  const wide = renderSvg(a, { uid: `${uid}-w`, title: ex.title, desc });
+  const wide = renderSvg(a, { uid: `${uid}-w`, title: ex.title });
   let narrow: string | null = null;
   let narrowWidth: number | null = null;
   if (ex.direction === 'right') {
     const b = await layoutExample(fixIcons, resolveEntry, { focus, direction: 'down' });
-    narrow = renderSvg(b, { uid: `${uid}-n`, title: ex.title, desc });
+    narrow = renderSvg(b, { uid: `${uid}-n`, title: ex.title });
     narrowWidth = b.width;
   }
   const out = { wide, narrow, width: a.width, narrowWidth, nodes: ex.nodes.length };
