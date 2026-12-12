@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Coder社が開発する、VS Codeをサーバーで動かしてブラウザから使えるようにするソフトウェア（MIT）。手元の端末に依存せず、強力なリモートマシンやクラウド上の開発環境を、iPadなど任意のブラウザから操作できる。拡張機能はOpen VSXから入れる。インストールスクリプト、各種パッケージ、Dockerイメージで導入できる。
   en: VS Code in the browser.
+useCases:
+  - iPad などブラウザだけの端末から VS Code で開発したいとき
+  - 強力なリモートマシン上の開発環境をブラウザで使いたいとき
+  - チームに同じ開発環境を自社サーバーで配りたいとき
 links:
   website: https://coder.com/docs/code-server
   repo: https://github.com/coder/code-server

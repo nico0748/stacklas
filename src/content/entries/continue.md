@@ -15,6 +15,9 @@ tags:
 summary:
   ja: VS Code・JetBrains向けのオープンソースAIコーディングアシスタント（Apache-2.0）。任意のLLM（APIキーやOllamaなどのローカルモデル）で補完・チャット・エージェントを使える拡張として広まり、のちにCLI（cn）とPRごとにAIチェックを走らせる機能を加えた。2026年に開発を終了し、最終版2.0.0を出してリポジトリは読み取り専用になった。既存の利用者は継続して使えるが、新規導入は他のツールを検討したい。
   en: Open-source coding agent available as a CLI, VS Code extension, and JetBrains plugin (no longer actively maintained).
+useCases:
+  - すでに導入済みのContinueの設定をそのまま使い続けたいとき
+  - 開発終了したツールからの移行を計画したいとき
 links:
   website: https://www.continue.dev/
   repo: https://github.com/continuedev/continue

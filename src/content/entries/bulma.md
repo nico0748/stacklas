@@ -13,6 +13,10 @@ icon: devicon:bulma/bulma-plain.svg
 summary:
   ja: Flexboxベースの、JavaScriptを含まないCSSだけのフレームワーク。columns・button・cardなど読みやすいクラス名で組み立てられ、v1.0からCSS変数によるテーマ・ダークモードに対応した。Sassでカスタマイズできる。
   en: The modern CSS framework that just works.
+useCases:
+  - JavaScript を含まない CSS だけのフレームワークで画面を組みたいとき
+  - 読みやすいクラス名で手早くページを作りたいとき
+  - CSS 変数でテーマやダークモードを切り替えたいとき
 links:
   website: https://bulma.io/
   repo: https://github.com/jgthms/bulma

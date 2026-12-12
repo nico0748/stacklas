@@ -11,6 +11,10 @@ icon: devicon:python/python-original.svg
 summary:
   ja: ソースコードやドキュメント中のよくある英単語のスペルミスを、誤記辞書に基づいて検出・修正するPython製ツール。辞書にない単語は指摘しないため誤検知が少なく、pre-commitやCIで多くのOSSが使っている。GPL-2.0ライセンス。
   en: Check code for common misspellings.
+useCases:
+  - コードやドキュメントの英単語のスペルミスを誤検知少なく見つけたいとき
+  - OSS の CI や pre-commit でタイポを自動修正したいとき
+  - コメントや README の typo を一括で直したいとき
 links:
   repo: https://github.com/codespell-project/codespell
   docs: https://github.com/codespell-project/codespell#readme

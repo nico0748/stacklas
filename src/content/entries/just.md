@@ -13,6 +13,10 @@ icon: si:just
 summary:
   ja: Rust製のコマンドランナー。Makefile風の構文でjustfileにレシピを書き、引数付きレシピや.envの読み込み、任意のシェル・言語での実行ができる。ビルドシステムではないので、Makeの.PHONYやタブ問題などの癖がない。ライセンスはCC0。
   en: Just a command runner.
+useCases:
+  - プロジェクトでよく使うコマンドを短い名前で呼び出したいとき
+  - Makefileの.PHONYやタブの癖なしでタスクを書きたいとき
+  - 引数を受け取るタスクや.envを読み込むタスクを定義したいとき
 links:
   website: https://just.systems/
   repo: https://github.com/casey/just

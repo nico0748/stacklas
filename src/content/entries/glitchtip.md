@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Sentry の SDK・API と互換のあるオープンソースのエラートラッキング。構成が軽く（PostgreSQL + Valkey/Redis）、稼働監視も備える。MIT ライセンスで GitLab 上で開発。ホスティング版もある。
   en: Open source, Sentry-compatible error tracking and uptime monitoring.
+useCases:
+  - Sentry互換のエラー監視を軽い構成でセルフホストしたいとき
+  - 既存のSentry SDKを使ったままエラー収集先を移したいとき
+  - エラー監視と稼働監視をOSSでまとめて運用したいとき
 links:
   website: https://glitchtip.com/
   repo: https://gitlab.com/glitchtip/glitchtip-backend

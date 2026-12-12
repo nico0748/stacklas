@@ -14,6 +14,10 @@ tags:
 summary:
   ja: LLM アプリのトレース・評価・プロンプト管理・データセットを扱うオープンソースのオブザーバビリティ基盤。OpenTelemetry ベースの SDK を持ち、セルフホスト可能。2026 年 1 月に ClickHouse が買収。MIT（ee/ ディレクトリは商用ライセンス）。
   en: Open source LLM engineering platform — observability, metrics, evals, prompt management.
+useCases:
+  - LLMアプリのトレースや評価基盤をセルフホストしたいとき
+  - プロンプトをバージョン管理してアプリから切り替えたいとき
+  - OSSのLLMオブザーバビリティで本番の挙動を追いたいとき
 links:
   website: https://langfuse.com/
   repo: https://github.com/langfuse/langfuse

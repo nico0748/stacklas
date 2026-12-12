@@ -16,6 +16,10 @@ icon: si:spring
 summary:
   ja: Spring公式のAIアプリ開発フレームワーク（Java）。ChatClient APIで主要プロバイダ（OpenAI・Anthropic・Bedrock・Google・Ollamaなど）を共通に扱い、構造化出力、ツール呼び出し、メモリ、MCP、ベクトルストア抽象化とRAGを備える。Spring Bootの自動設定で使える。Apache-2.0。
   en: An Application Framework for AI Engineering.
+useCases:
+  - Spring BootアプリにLLM機能を自動設定で組み込みたいとき
+  - Javaでプロバイダを切り替えられるRAGを作りたいとき
+  - SpringアプリからMCPやツール呼び出しを使いたいとき
 links:
   website: https://spring.io/projects/spring-ai
   repo: https://github.com/spring-projects/spring-ai

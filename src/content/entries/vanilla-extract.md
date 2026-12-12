@@ -14,6 +14,10 @@ icon: si:vanillaextract
 summary:
   ja: TypeScriptでスタイルを書き、ビルド時に静的なCSSファイルへ変換する「ゼロランタイム」のCSS-in-TS。型安全なテーマ変数やバリアント（recipes）を持ち、実行時コストがないためServer Componentsとも組み合わせられる。
   en: Zero-runtime Stylesheets-in-TypeScript.
+useCases:
+  - TypeScript で型安全にスタイルとテーマを書きたいとき
+  - Server Components でもゼロランタイムの CSS-in-TS を使いたいとき
+  - CSS Modules より型の効くスタイル管理をしたいとき
 links:
   website: https://vanilla-extract.style/
   repo: https://github.com/vanilla-extract-css/vanilla-extract

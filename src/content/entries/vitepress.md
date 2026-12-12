@@ -14,6 +14,10 @@ icon: si:vitepress
 summary:
   ja: VueとViteで動くドキュメント向け静的サイトジェネレーター。Markdown中心で設定が少なく、起動・HMRが速い。Vue・Vite・Vitestなど多くのOSSの公式ドキュメントで使われており、Markdown内でVueコンポーネントも使える。
   en: Vite & Vue powered static site generator.
+useCases:
+  - Vue や Vite の OSS のような公式ドキュメントを作りたいとき
+  - 少ない設定で Markdown 中心のドキュメントを公開したいとき
+  - Markdown 内で Vue コンポーネントを使いたいとき
 links:
   website: https://vitepress.dev/
   repo: https://github.com/vuejs/vitepress

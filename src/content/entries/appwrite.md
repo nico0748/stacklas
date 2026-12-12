@@ -17,6 +17,10 @@ icon: devicon:appwrite/appwrite-original.svg
 summary:
   ja: オープンソースのBaaS。認証・DB・ストレージ・Functions・メッセージング・リアルタイム・サイトホスティング（Sites）をまとめて提供し、Dockerでセルフホストするか、無料枠のあるAppwrite Cloudを使う。Web・Flutter・Apple・Android向けSDKがある。BSD-3-Clause。
   en: The developer infrastructure for building web, mobile, and AI apps.
+useCases:
+  - 認証・DB・ストレージをまとめた BaaS をセルフホストしたいとき
+  - Flutter やモバイルアプリのバックエンドを手早く用意したいとき
+  - Firebase に近い機能を OSS で使いたいとき
 links:
   website: https://appwrite.io/
   repo: https://github.com/appwrite/appwrite

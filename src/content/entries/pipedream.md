@@ -11,6 +11,10 @@ tags:
 summary:
   ja: 3,000 以上の API 連携を持つ開発者向けの統合・ワークフロー基盤。各ステップに Node.js・Python のコードを書け、Pipedream Connect で自社アプリや AI エージェントに連携を組み込める。2025年に Workday が買収を発表。連携コンポーネントのリポジトリはソースアベイラブルライセンス。
   en: Connect APIs, AI, databases and more.
+useCases:
+  - ワークフローの途中で Node.js や Python のコードを書きたいとき
+  - Webhook を受けて API を呼ぶ処理をサーバーなしで動かしたいとき
+  - 自社アプリや AI エージェントに外部サービス連携を組み込みたいとき
 links:
   website: https://pipedream.com/
   repo: https://github.com/PipedreamHQ/pipedream

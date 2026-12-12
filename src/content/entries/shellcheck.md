@@ -12,6 +12,10 @@ tags:
 summary:
   ja: sh/bashスクリプトの静的解析ツール。クォート漏れや移植性の問題などをSCコード付きで指摘する。Haskell製、GPL-3.0ライセンス。
   en: A static analysis tool for shell scripts.
+useCases:
+  - シェルスクリプトのクォート漏れなどのバグを見つけたいとき
+  - sh と bash の移植性の問題を事前に確認したいとき
+  - CI でデプロイスクリプトを自動検査したいとき
 links:
   website: https://www.shellcheck.net/
   repo: https://github.com/koalaman/shellcheck

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: AWS のマネージドなシークレット保管サービス。DB 認証情報や API キーを KMS で暗号化して保存し、IAM でアクセス制御、Lambda による自動ローテーションができる。シークレット数と API 呼び出し数に応じた従量課金。
   en: Centrally manage the lifecycle of secrets.
+useCases:
+  - AWS 上の DB パスワードを自動でローテーションしたいとき
+  - アプリから IAM 権限で API キーを安全に取得したいとき
+  - シークレットの管理を AWS のマネージドサービスに任せたいとき
 links:
   website: https://aws.amazon.com/secrets-manager/
   docs: https://docs.aws.amazon.com/secretsmanager/

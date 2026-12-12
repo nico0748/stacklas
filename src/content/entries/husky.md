@@ -10,6 +10,10 @@ tags:
 summary:
   ja: npmプロジェクトでGitフックを簡単に設定するツール。.husky/配下のシェルスクリプトがフックになる。lint-stagedと組み合わせ、変更ファイルだけをLint・整形するのが定番。
   en: Modern native Git hooks made easy.
+useCases:
+  - npm プロジェクトでコミット前に Lint やテストを自動実行したいとき
+  - lint-staged と組み合わせて変更ファイルだけを整形したいとき
+  - チーム全員に同じ Git フックを npm install で配りたいとき
 links:
   website: https://typicode.github.io/husky/
   repo: https://github.com/typicode/husky

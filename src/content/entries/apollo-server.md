@@ -15,6 +15,10 @@ icon: devicon:apollographql/apollographql-original.svg
 summary:
   ja: Apollo GraphQL社のGraphQLサーバー実装。スキーマとリゾルバーを渡すだけで動き、単体起動のほかExpressなどにミドルウェアとして組み込める。Apollo Federationで複数サービスのスキーマを統合する構成でも使われる。
   en: A spec-compliant GraphQL server.
+useCases:
+  - スキーマとリゾルバーを渡すだけで GraphQL サーバーを立てたいとき
+  - 既存の Express アプリに GraphQL のエンドポイントを追加したいとき
+  - Apollo Federation で複数サービスのスキーマを統合したいとき
 links:
   website: https://www.apollographql.com/docs/apollo-server
   repo: https://github.com/apollographql/apollo-server

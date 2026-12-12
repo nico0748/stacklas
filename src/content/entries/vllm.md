@@ -11,6 +11,10 @@ icon: si:vllm
 summary:
   ja: GPU向けの高スループットなLLM推論・サービングエンジン。PagedAttentionで効率よく多数のリクエストをさばく。
   en: High-throughput LLM inference and serving engine.
+useCases:
+  - GPUサーバーで多数のリクエストを高スループットにさばきたいとき
+  - オープンモデルをOpenAI互換APIとして本番提供したいとき
+  - 自社でLLM推論基盤を構築したいとき
 links:
   website: https://docs.vllm.ai/
   repo: https://github.com/vllm-project/vllm

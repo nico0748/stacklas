@@ -13,6 +13,9 @@ tags:
 summary:
   ja: 古くからあるRubyのバージョン・環境マネージャ。Rubyのビルドとインストール、切り替えに加え、gemset（gemのセットを分ける機能）を持つ。シェル関数として動き、cdを上書きするなど侵襲的なので、今はrbenvやmiseを選ぶことも多い。
   en: Ruby enVironment Manager. Manages Ruby application environments and enables switching between them.
+useCases:
+  - rvmで構築された既存のRuby環境を保守するとき
+  - gemsetでプロジェクトごとにgemの集合を分けたいとき
 links:
   website: https://rvm.io/
   repo: https://github.com/rvm/rvm

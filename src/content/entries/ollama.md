@@ -11,6 +11,10 @@ icon: devicon:ollama/ollama-original.svg
 summary:
   ja: ローカルでLLMを手軽に実行するツール。モデルの取得・実行・APIサーバーをコマンド1つで扱える。
   en: Run large language models locally.
+useCases:
+  - コマンド1つでローカルLLMを取得して実行したいとき
+  - 手元のモデルをAPIサーバーとして開発中のアプリから呼びたいとき
+  - 社外にデータを出さずにLLMを試したいとき
 links:
   website: https://ollama.com/
   repo: https://github.com/ollama/ollama

@@ -14,6 +14,10 @@ icon: si:gsap
 summary:
   ja: タイムライン制御に強いJavaScriptアニメーションライブラリ。CSS・SVG・Canvasなど何でも動かせ、ScrollTriggerなどのプラグインでスクロール連動演出も作れる。Webflow傘下となり2025年から全プラグイン込みで商用も無料だが、OSSではなく独自ライセンス。
   en: A wildly robust JavaScript animation library built for professionals.
+useCases:
+  - タイムラインで複雑なアニメーションを細かく制御したいとき
+  - スクロールに連動した演出を作りたいとき
+  - SVG や Canvas の要素をなめらかに動かしたいとき
 links:
   website: https://gsap.com/
   repo: https://github.com/greensock/GSAP

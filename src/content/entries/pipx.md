@@ -11,6 +11,10 @@ icon: si:pipx
 summary:
   ja: Python製のCLIアプリをアプリごとに隔離した仮想環境へインストールし、PATHから使えるようにするツール（PyPA）。システムのPythonを汚さずにruffやpoetryなどを入れられる。uvの`uv tool` / `uvx`がほぼ同じ役割を持つ。
   en: Install and Run Python Applications in Isolated Environments.
+useCases:
+  - ruffやpoetryなどのPython製CLIをシステムを汚さずに入れたいとき
+  - Python製ツールごとに依存の衝突を避けて別環境に入れたいとき
+  - Python製CLIをインストールせずに一度だけ試したいとき
 links:
   website: https://pipx.pypa.io/
   repo: https://github.com/pypa/pipx

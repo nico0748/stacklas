@@ -16,6 +16,10 @@ icon: devicon:ember/ember-original.svg
 summary:
   ja: 「設定より規約」のフルスタックなSPAフレームワーク。ルーター・データ層（EmberData）・テスト・CLIが揃い、新規アプリはViteでビルドする。LTSリリースと後方互換を重視するため、長期運用の大規模アプリで使われ続けている。
   en: A framework for ambitious web developers.
+useCases:
+  - 長期運用する大規模な SPA を規約に沿って作りたいとき
+  - 既存の Ember アプリを LTS に沿って保守したいとき
+  - ルーターやデータ層が揃ったフレームワークで統一したいとき
 links:
   website: https://emberjs.com/
   repo: https://github.com/emberjs/ember.js

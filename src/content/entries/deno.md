@@ -11,6 +11,10 @@ icon: si:deno
 summary:
   ja: Node.jsの作者が開発したセキュアなJavaScript/TypeScriptランタイム。権限は明示的に許可する方式で、フォーマッタやLinterも内蔵。
   en: Secure-by-default JS/TS runtime.
+useCases:
+  - ファイルやネットワークへのアクセスを権限で制限して実行したいとき
+  - フォーマッタやLinterを別途入れずにTypeScriptで開発したいとき
+  - TypeScriptのスクリプトを設定なしで実行したいとき
 links:
   website: https://deno.com/
   repo: https://github.com/denoland/deno

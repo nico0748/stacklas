@@ -11,6 +11,10 @@ icon: si:polars
 summary:
   ja: Rust製の高速なDataFrameライブラリ。遅延評価とマルチスレッドで大きなデータを速く処理できる。
   en: Fast DataFrame library written in Rust.
+useCases:
+  - pandasでは時間がかかる大きな表データを速く処理したいとき
+  - 遅延評価でクエリを最適化してデータ処理を回したいとき
+  - マルチコアを活かしてデータ集計を高速化したいとき
 links:
   website: https://pola.rs/
   repo: https://github.com/pola-rs/polars

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: ドキュメントとのチャット（RAG）とAIエージェントをまとめたオールインワンのAIアプリ。デスクトップ版とDocker版があり、内蔵のllama.cppエンジンやOllama・LM Studio・OpenAI・Anthropicなど多数のLLMにつなげ、埋め込みとベクトルDB（既定はLanceDB）を同梱して設定なしで動く。マルチユーザー・権限管理・埋め込みチャットウィジェットはDocker版のみ。Mintplex Labs製、MIT。
   en: The all-in-one AI app you were looking for.
+useCases:
+  - 社内文書を読み込ませて質問できるチャット環境を手早く作りたいとき
+  - ベクトルDBを別途用意せずにローカルでRAGを試したいとき
+  - 自社サイトにドキュメント回答用のチャットウィジェットを埋め込みたいとき
 links:
   website: https://anythingllm.com
   repo: https://github.com/Mintplex-Labs/anything-llm

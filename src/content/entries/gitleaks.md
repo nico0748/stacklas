@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Git リポジトリやディレクトリから API キー・パスワード・トークンなどのハードコードされたシークレットを検出するスキャナー。正規表現ルールを TOML で拡張でき、pre-commit フックや GitHub Actions に組み込みやすい。MIT。
   en: Find secrets with Gitleaks.
+useCases:
+  - コミット前にハードコードされた API キーを検出したいとき
+  - GitHub Actions でシークレット漏えいのチェックを自動化したいとき
+  - 独自形式のトークンを TOML のルールで追加検出したいとき
 links:
   website: https://gitleaks.io/
   repo: https://github.com/gitleaks/gitleaks

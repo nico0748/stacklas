@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Go製の高速Webファザー。ディレクトリ・ファイル・パラメータ・仮想ホストの探索に使う。
   en: Fast web fuzzer written in Go.
+useCases:
+  - 診断を依頼された Web アプリの隠しパスを探したいとき
+  - CTF でパラメータや仮想ホストを総当たりで探索したいとき
+  - 自社サイトに公開されたままのファイルがないか確認したいとき
 links:
   repo: https://github.com/ffuf/ffuf
 sources:

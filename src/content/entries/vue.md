@@ -13,6 +13,10 @@ icon: devicon:vuejs/vuejs-original.svg
 summary:
   ja: 段階的に導入できるUIフレームワーク。テンプレート構文とリアクティブなデータで直感的に書ける。
   en: Progressive framework for building UIs.
+useCases:
+  - 既存のページに段階的にリアクティブな UI を導入したいとき
+  - テンプレート構文で直感的に UI を書きたいとき
+  - Nuxt と組み合わせて Vue でアプリを作りたいとき
 links:
   website: https://vuejs.org/
   repo: https://github.com/vuejs/core

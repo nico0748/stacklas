@@ -13,6 +13,10 @@ tags:
 summary:
   ja: AIコーディングエージェント向けの指示を書く「エージェント用README」のオープン形式。リポジトリ直下（モノレポでは各パッケージ）の AGENTS.md にセットアップ・テスト・規約・PRルールをMarkdownで書く。Codex・Copilot・Cursor・Jules・Ampなどが読む。2025年12月からAAIFのプロジェクト。MIT。
   en: A simple, open format for guiding coding agents.
+useCases:
+  - リポジトリのビルドやテスト手順をAIエージェントに伝えたいとき
+  - 複数のコーディングエージェントに共通の指示を置きたいとき
+  - モノレポのパッケージごとにAIへの規約を書き分けたいとき
 links:
   website: https://agents.md/
   repo: https://github.com/agentsmd/agents.md

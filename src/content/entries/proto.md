@@ -13,6 +13,10 @@ icon: si:moonrepo
 summary:
   ja: moonrepo製のRustで書かれた多言語対応バージョンマネージャ。Node・Bun・Deno・Python・Go・Rustなどを.prototoolsで管理し、WASMプラグインで対応ツールを拡張できる。チェックサム検証に対応し、モノレポツールmoonのツールチェーン基盤にもなっている。
   en: A pluggable multi-language version manager.
+useCases:
+  - BunやDenoを含む複数ランタイムのバージョンを固定したいとき
+  - moonのモノレポでツールチェーンのバージョンをそろえたいとき
+  - WASMプラグインで独自ツールのバージョン管理を追加したいとき
 links:
   website: https://moonrepo.dev/proto
   repo: https://github.com/moonrepo/proto

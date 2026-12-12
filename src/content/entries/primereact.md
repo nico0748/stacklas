@@ -14,6 +14,9 @@ icon: si:primereact
 summary:
   ja: PrimeTek社のReact向けUIコンポーネント集。DataTable・チャート・エディタなど業務アプリ向けの部品が多い。2026年7月のv11からPrimeUIの独自ライセンス（個人・小規模組織は無償、それ以外は有料）に変わり、v10まではMIT。
   en: The ultimate collection of design-agnostic, flexible and accessible React UI components.
+useCases:
+  - React でデータテーブルなど業務向けの部品を多く使いたいとき
+  - 既存の PrimeReact v10 以前のアプリを保守したいとき
 links:
   website: https://primereact.dev/
 sources:

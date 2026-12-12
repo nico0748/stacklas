@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Lance列指向フォーマット上に作られた組み込み型のマルチモーダルDB。SQLiteのようにアプリ内で動き、ローカルディスクやS3に置いたデータへベクトル・全文・ハイブリッド検索ができる。コアはRust製でPython/TypeScript/Rust SDKがある。OSS版はApache-2.0（分散版のEnterpriseは商用）。
   en: Developer-friendly, embedded retrieval engine for multimodal AI.
+useCases:
+  - サーバーなしでアプリに組み込めるベクトル検索 DB が欲しいとき
+  - S3 に置いたデータへ直接ベクトル検索やハイブリッド検索をしたいとき
+  - 画像やテキストなどマルチモーダルなデータを一緒に管理したいとき
 links:
   website: https://lancedb.com/
   repo: https://github.com/lancedb/lancedb

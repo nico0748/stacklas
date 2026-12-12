@@ -11,6 +11,10 @@ tags:
 summary:
   ja: .env ファイルのキーと値を読み込んで環境変数に設定する Python ライブラリ。load_dotenv() の一行で使え、dict として読む dotenv_values()、変数の展開、CLI（dotenv run / set / list）を備える。Django・Flask・FastAPI の設定で広く使われ、pydantic-settings も .env の読み込みに利用する。.env は平文なので Git にコミットしない。BSD-3-Clause。
   en: Reads key-value pairs from a .env file and sets them as environment variables.
+useCases:
+  - Python アプリで .env の値を環境変数として読み込みたいとき
+  - Django や Flask の開発環境で設定をコードから分けたいとき
+  - dotenv run で .env を読み込んでコマンドを実行したいとき
 links:
   repo: https://github.com/theskumar/python-dotenv
   docs: https://saurabh-kumar.com/python-dotenv/

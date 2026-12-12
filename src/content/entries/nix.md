@@ -14,6 +14,10 @@ icon: devicon:nixos/nixos-original.svg
 summary:
   ja: 純粋関数型のパッケージマネージャ。パッケージを/nix/storeにハッシュ付きで隔離して入れるため、複数バージョンの共存・ロールバック・再現可能なビルドができる。パッケージ集nixpkgsは最大級の規模。flakesは今も実験的機能扱いで有効化が必要。Linux・macOSで動き、NixOSの土台でもある。
   en: Nix, the purely functional package manager.
+useCases:
+  - 同じソフトの複数バージョンを衝突させずに共存させたいとき
+  - どのマシンでも同じ結果になる再現可能なビルドを作りたいとき
+  - パッケージ更新で壊れた環境を以前の状態にロールバックしたいとき
 links:
   website: https://nixos.org/
   repo: https://github.com/NixOS/nix

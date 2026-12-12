@@ -17,6 +17,10 @@ icon: si:googlegemini
 summary:
   ja: Google公式のGemini用SDK。Gemini Developer APIとGoogle Cloudのgemini platform（旧Vertex AI）を同じコードで呼べる。新規コードはInteractions API推奨で、generate_contentも使える。Python・JS/TS・Go・Java・.NET版。旧google-generativeaiの後継。Apache-2.0。
   en: Google Gen AI SDK for the Gemini Developer API and Gemini platform APIs.
+useCases:
+  - 自作アプリからGemini APIを呼び出したいとき
+  - Gemini Developer APIとGoogle Cloudを同じコードで切り替えたいとき
+  - 旧google-generativeaiから移行したいとき
 links:
   website: https://ai.google.dev/
   repo: https://github.com/googleapis/python-genai

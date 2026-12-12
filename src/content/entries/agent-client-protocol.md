@@ -15,6 +15,10 @@ tags:
 summary:
   ja: コードエディタとAIコーディングエージェントの通信を標準化するプロトコル（エージェント版のLSP）。Zedが始め、現在は独立組織が管理。エディタがエージェントを起動しJSON-RPC over stdioで通信する。Zed・JetBrains・Neovim等が対応。IBM発の旧Agent Communication Protocolとは別物。Apache-2.0。
   en: The Agent Client Protocol standardizes communication between code editors and coding agents.
+useCases:
+  - 自作のエディタにAIコーディングエージェントを組み込みたいとき
+  - 自作エージェントを複数のエディタから使えるようにしたいとき
+  - ZedやNeovimで好きなエージェントを使いたいとき
 links:
   website: https://agentclientprotocol.com/
   repo: https://github.com/agentclientprotocol/agent-client-protocol

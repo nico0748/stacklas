@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Bun向けに最適化されたTypeScriptのWebフレームワーク。スキーマ（t.Object）から入力検証・型推論・OpenAPIを一括で得られ、Edenでサーバーの型をそのままクライアントに共有できる。Web標準APIベースでNode.jsなど他ランタイムにも対応する。
   en: Ergonomic framework for humans.
+useCases:
+  - Bun で型安全な Web API を作りたいとき
+  - スキーマから入力検証と OpenAPI を同時に得たいとき
+  - Eden でサーバーの型をフロントエンドと共有したいとき
 links:
   website: https://elysiajs.com/
   repo: https://github.com/elysiajs/elysia

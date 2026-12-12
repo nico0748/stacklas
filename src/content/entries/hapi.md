@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Walmartで生まれた、設定中心のNode.jsのWebフレームワーク。ルート定義にバリデーション（joi）・認証・キャッシュを宣言的に書け、プラグインで機能を分割できる。依存パッケージをhapi組織内のものに限る方針で、サプライチェーンの安全性を重視している。
   en: The simple, secure framework developers trust.
+useCases:
+  - ルートごとに入力検証や認証を宣言的に定義した Node.js の API を作りたいとき
+  - 大規模な Node.js サービスをプラグイン単位で分割して開発したいとき
+  - 依存パッケージを絞ってサプライチェーンのリスクを抑えたいとき
 links:
   website: https://hapi.dev/
   repo: https://github.com/hapijs/hapi

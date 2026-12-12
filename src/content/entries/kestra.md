@@ -11,6 +11,10 @@ tags:
 summary:
   ja: YAML でフローを宣言するイベント駆動のオーケストレーター。Python・SQL・シェルなど任意の言語のタスクを動かせ、UI エディタと豊富なプラグインを持つ。Java 製で Apache-2.0、エンタープライズ版は有料。
   en: Event-driven declarative orchestration platform.
+useCases:
+  - YAMLでデータパイプラインを宣言的に定義したいとき
+  - PythonやSQL、シェルなど言語の違うタスクを1つのフローにまとめたいとき
+  - UIエディタでフローを編集・監視したいとき
 links:
   website: https://kestra.io/
   repo: https://github.com/kestra-io/kestra

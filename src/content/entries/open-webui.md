@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Ollama・OpenAI互換APIなどにつないで使う、セルフホスト型のChatGPT風Web UI（旧Ollama WebUI）。マルチユーザー・権限管理、RAG、Web検索、ツール・MCP、画像生成、音声入出力を備え、オフラインでも動くローカルLLMの定番フロントエンド。2025年からOpen WebUI License（BSD-3-Clauseにブランド表示の保持義務を加えた独自ライセンス）。
   en: User-friendly AI interface (supports Ollama, OpenAI API, ...).
+useCases:
+  - Ollamaのローカルモデルをブラウザから使えるチャット画面を立てたいとき
+  - オフライン環境で社内向けのAIチャットを運用したいとき
+  - ユーザーごとの権限管理付きでRAGやWeb検索を使わせたいとき
 links:
   website: https://openwebui.com/
   repo: https://github.com/open-webui/open-webui

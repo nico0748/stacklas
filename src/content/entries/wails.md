@@ -11,6 +11,10 @@ icon: si:wails
 summary:
   ja: GoのバックエンドとWebフロントエンドでデスクトップアプリを作るフレームワーク。Tauriに近い発想のGo版。
   en: Build desktop apps using Go and web technologies.
+useCases:
+  - Go のバックエンドと Web フロントでデスクトップアプリを作りたいとき
+  - Go で書いた CLI ツールに GUI を付けたいとき
+  - Rust を使わずに OS の WebView ベースの軽量アプリを作りたいとき
 links:
   website: https://wails.io/
   repo: https://github.com/wailsapp/wails

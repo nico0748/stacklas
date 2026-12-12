@@ -16,6 +16,10 @@ icon: devicon:pulumi/pulumi-original.svg
 summary:
   ja: Pulumi Cloud のシークレット・設定管理サービス（Environments, Secrets, and Configuration）。環境を YAML で定義して合成・継承でき、AWS・Azure・GCP への OIDC ログインで短命な認証情報を発行したり、Vault・AWS Secrets Manager・1Password などから値を取り込んだりできる。Pulumi の IaC と併用しなくても pulumi env run で任意のコマンドに注入できる。CLI は Pulumi CLI に統合され、単体の esc CLI は v0.26 で更新終了。CLI と評価エンジンは Apache-2.0、サービス本体はプロプライエタリ（無料枠あり）。
   en: Centralized secrets management and orchestration by Pulumi.
+useCases:
+  - クラウドの短命な認証情報を OIDC で発行して使いたいとき
+  - 環境ごとの設定を YAML で継承・合成して管理したいとき
+  - 複数のシークレットストアの値をまとめてコマンドに注入したいとき
 links:
   website: https://www.pulumi.com/product/esc/
   repo: https://github.com/pulumi/esc

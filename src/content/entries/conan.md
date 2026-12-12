@@ -14,6 +14,10 @@ icon: si:conan
 summary:
   ja: Python製の分散型C/C++パッケージマネージャ。conanfile.txt／conanfile.pyに依存を書き、ConanCenterのビルド済みバイナリ（なければソースからビルド）を取得してCMakeなどのビルドシステムに渡す。プロファイルでコンパイラや設定ごとのバイナリを管理できる。現行はConan 2系。
   en: The open-source C and C++ package manager.
+useCases:
+  - C/C++プロジェクトでサードパーティライブラリの依存を管理したいとき
+  - ビルド済みバイナリを使ってC++ライブラリの導入を速くしたいとき
+  - コンパイラや設定ごとにC++のバイナリを使い分けたいとき
 links:
   website: https://conan.io/
   repo: https://github.com/conan-io/conan

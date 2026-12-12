@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Java向けのLLMアプリ・エージェント開発ライブラリ。インターフェース宣言だけで実装される AI Services、@Tool によるツール呼び出し、RAG、MCP、構造化出力、チャットメモリを備え、多数のLLM・埋め込みストアを共通APIで扱う。Quarkus・Spring Boot等と統合できる。LangChainとは独立したプロジェクト。Apache-2.0。
   en: An open-source Java library for building applications and agents powered by large language models.
+useCases:
+  - JavaやSpring BootのアプリにLLM機能を組み込みたいとき
+  - インターフェース宣言だけでAIサービスを実装したいとき
+  - QuarkusアプリでRAGやツール呼び出しを使いたいとき
 links:
   website: https://docs.langchain4j.dev/
   repo: https://github.com/langchain4j/langchain4j

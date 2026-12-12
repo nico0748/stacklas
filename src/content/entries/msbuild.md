@@ -14,6 +14,10 @@ icon: devicon:msbuild/msbuild-original.svg
 summary:
   ja: Microsoftの.NET・Visual Studio用ビルドエンジン。.csprojや.vcxproj、.slnなどのXMLプロジェクトファイルに書かれたターゲットとタスクを実行する。dotnet buildやVisual Studioのビルドも内部ではMSBuildが動いており、独自のターゲットを追加してビルド前後の処理も書ける。
   en: The Microsoft Build Engine is a platform for building applications.
+useCases:
+  - .NETやVisual Studioのプロジェクトをコマンドラインでビルドしたいとき
+  - csprojにビルド前後の独自処理を追加したいとき
+  - CIサーバーでC++のvcxprojやslnをビルドしたいとき
 links:
   repo: https://github.com/dotnet/msbuild
   docs: https://learn.microsoft.com/visualstudio/msbuild/msbuild

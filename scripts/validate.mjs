@@ -83,6 +83,9 @@ for (const e of entries) {
   if (s.versionFrom && s.versionFrom !== 'none' && !s[s.versionFrom]) err(e.file, `sources.versionFrom が "${s.versionFrom}" ですが sources.${s.versionFrom} がありません`);
   if (s.github && d.links.repo && !d.links.repo.toLowerCase().includes(s.github.toLowerCase()))
     warn(e.file, `links.repo と sources.github が一致しません（${d.links.repo} / ${s.github}）`);
+  if (d.useCases.length === 0) warn(e.file, '「こんなときに使える」（useCases）がありません');
+  else if (d.useCases.length < 2) warn(e.file, 'useCases は2項目以上を推奨します');
+  if (new Set(d.useCases).size !== d.useCases.length) err(e.file, 'useCases に重複があります');
   if (!e.body.trim() && d.tags.includes('cli')) warn(e.file, 'CLI ツールですがチートシートがありません');
 }
 

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Metaが開発し、Facebook・Instagram・WhatsAppなどで使われているスタイリングライブラリ。JavaScriptのオブジェクトでスタイルを書き、ビルド時にアトミックなCSSへコンパイルするためランタイムコストがない。スタイルの合成順が決定的で、型安全なテーマ変数を持つ。
   en: The styling system that powers Meta.
+useCases:
+  - 大規模な React アプリでスタイルの競合や肥大化を防ぎたいとき
+  - ランタイムコストのない型安全なスタイルを書きたいとき
+  - 型安全なテーマ変数でデザインシステムを作りたいとき
 links:
   website: https://stylexjs.com/
   repo: https://github.com/facebook/stylex

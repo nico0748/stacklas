@@ -15,6 +15,10 @@ icon: devicon:claude/claude-original.svg
 summary:
   ja: AnthropicのClaude公式デスクトップアプリ（macOS・Windows）。Web・モバイル版と同じチャット、プロジェクト、アーティファクトに加え、ローカルのMCPサーバーを最初に扱えたクライアントで、設定ファイルかワンクリックで入るデスクトップ拡張（.mcpb）でファイル・DB・社内ツールなどにつなげる。ローカルのファイルを扱って作業を進めるCowork、Claude Codeの画面も同じアプリから使える。無料プランと有料プランがあり、プロプライエタリ。
   en: Claude's official desktop app for macOS and Windows.
+useCases:
+  - ローカルのMCPサーバーをつないでClaudeにファイルや社内ツールを扱わせたいとき
+  - Claudeのプロジェクトやアーティファクトをデスクトップで使いたいとき
+  - 手元のファイルを使った作業をClaudeに任せたいとき
 links:
   website: https://claude.ai/download
   docs: https://support.claude.com/

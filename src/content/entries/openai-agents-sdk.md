@@ -13,6 +13,10 @@ tags:
 summary:
   ja: OpenAI製の軽量なマルチエージェントSDK（Python・TypeScript）。エージェント、ツール、ハンドオフ、ガードレール、セッション、トレーシングを少ない概念で扱える。Responses / Chat Completions API のほか100以上の他社モデルにも対応。MITライセンス。
   en: A lightweight, powerful framework for multi-agent workflows.
+useCases:
+  - 少ない概念でマルチエージェントのハンドオフを組みたいとき
+  - ガードレールやトレーシング付きのエージェントを作りたいとき
+  - OpenAIのResponses APIを前提にエージェントを作りたいとき
 links:
   website: https://openai.github.io/openai-agents-python/
   repo: https://github.com/openai/openai-agents-python

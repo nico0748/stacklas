@@ -14,6 +14,10 @@ icon: si:debian
 summary:
   ja: Debian・Ubuntu系Linuxの標準パッケージマネージャ（.debパッケージ）。OSのリポジトリからソフトウェアを依存関係ごとインストール・更新する。対話的にはapt、スクリプトやDockerfileでは出力が安定したapt-getを使うのが定石。ライセンスはGPL-2.0以降。
   en: APT is the main command-line package manager for Debian and its derivatives.
+useCases:
+  - UbuntuサーバーにNginxなどのソフトを依存関係ごと入れたいとき
+  - DockerfileでDebian系イメージに必要なパッケージを追加したいとき
+  - Debian系Linuxのパッケージをまとめて最新に更新したいとき
 links:
   website: https://wiki.debian.org/Apt
   repo: https://salsa.debian.org/apt-team/apt

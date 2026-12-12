@@ -14,6 +14,10 @@ icon: devicon:fastify/fastify-original.svg
 summary:
   ja: 低オーバーヘッドを重視したNode.jsのWebフレームワーク。JSON Schemaによる入力検証とシリアライズの高速化、プラグインによるカプセル化が特徴。OpenJS Foundation傘下。
   en: Fast and low overhead web framework, for Node.js.
+useCases:
+  - Express より低いオーバーヘッドで Node.js の API を作りたいとき
+  - JSON Schema で入力検証とレスポンスの高速化を両立したいとき
+  - プラグイン単位で機能を分離して大きな API を構成したいとき
 links:
   website: https://fastify.dev/
   repo: https://github.com/fastify/fastify

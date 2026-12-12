@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Meta発のRust製Python型チェッカー兼言語サーバー。旧Pyreの後継で2026年5月に1.0となり、InstagramのほかGoogleもPytypeの後継として社内モノレポに採用した。mypy・Pyrightの設定からの移行や既存エラーの一括抑制のコマンドを備える。
   en: A fast type checker and language server for Python with powerful IDE features.
+useCases:
+  - 大規模な Python モノレポで高速に型チェックしたいとき
+  - mypy や Pyright の設定から型チェッカーを乗り換えたいとき
+  - 既存の型エラーを一括抑制して段階的に導入したいとき
 links:
   website: https://pyrefly.org/
   repo: https://github.com/pyrefly-org/pyrefly

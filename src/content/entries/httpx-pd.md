@@ -12,6 +12,10 @@ tags:
 summary:
   ja: 大量のホストに対してHTTPの生存確認・ステータス・タイトル・技術スタックを調べるツール。PythonのHTTPクライアント「httpx」とは別物。
   en: Fast multi-purpose HTTP toolkit for probing.
+useCases:
+  - 洗い出した大量のホストから HTTP で応答するものを絞り込みたいとき
+  - 自社の公開ホストのタイトルや使用技術を一覧化したいとき
+  - subfinder の結果をパイプで渡して生存確認したいとき
 links:
   website: https://docs.projectdiscovery.io/tools/httpx/overview
   repo: https://github.com/projectdiscovery/httpx

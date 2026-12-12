@@ -11,6 +11,10 @@ icon: si:trivy
 summary:
   ja: Aqua Security製の脆弱性・設定ミススキャナ。コンテナイメージ、ファイルシステム、Gitリポジトリ、IaC、Kubernetesをスキャンし、SBOMも生成できる。
   en: Scanner for vulnerabilities, misconfigurations and secrets.
+useCases:
+  - コンテナイメージの脆弱性を CI でスキャンしたいとき
+  - Terraform や Kubernetes マニフェストの設定ミスを検出したいとき
+  - 依存関係から SBOM を生成したいとき
 links:
   website: https://trivy.dev/
   repo: https://github.com/aquasecurity/trivy

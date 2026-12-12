@@ -16,6 +16,10 @@ icon: si:graylog
 summary:
   ja: ログの集中管理・検索・アラート・ダッシュボードを Web UI で提供するログ管理基盤。Syslog・GELF・Beats などで受信し、ストリームとパイプラインルールで振り分け・加工する。保存先は OpenSearch（Graylog Data Node）、設定は MongoDB。SIEM 用途の Graylog Security もある。無償版 Graylog Open は SSPL（OSI 承認の OSS ではない）で、上位機能は商用版。
   en: Centralized log management, search and analysis platform.
+useCases:
+  - 社内の複数サーバーの Syslog を1か所に集めて Web UI で検索したいとき
+  - 受信したログをルールで振り分け・加工してからアラートを出したいとき
+  - Elasticsearch を直接触らずに GUI 中心でログ基盤を運用したいとき
 links:
   website: https://graylog.org/
   repo: https://github.com/Graylog2/graylog2-server

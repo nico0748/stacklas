@@ -14,6 +14,10 @@ icon: devicon:pycharm/pycharm-original.svg
 summary:
   ja: JetBrainsのPython向け統合開発環境。型を考慮した補完・リファクタリング・検査、デバッガ、pytest、仮想環境（venv・uv・Poetry・conda）の管理、Jupyterノートブック、Gitを備え、有料のProではDjango・FastAPI・Flaskなどのフレームワーク支援、データベース、リモート開発が使える。2025年にCommunity EditionとProfessionalを1つの配布に統合し、基本機能は無料。JetBrains AIを統合。プロプライエタリ。
   en: The Python IDE for data science and web development.
+useCases:
+  - Python の仮想環境やテストを IDE でまとめて管理したいとき
+  - Django や FastAPI の Web アプリを強力な補完で開発したいとき
+  - 大きめの Python コードを型を意識してリファクタリングしたいとき
 links:
   website: https://www.jetbrains.com/pycharm/
   docs: https://www.jetbrains.com/help/pycharm/

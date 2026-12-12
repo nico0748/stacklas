@@ -14,6 +14,10 @@ icon: si:moonrepo
 summary:
   ja: moonrepo社のRust製モノレポ管理・ビルドシステム（MIT）。プロジェクト単位のタスクをYAMLで定義し、入力のハッシュによるキャッシュ（リモートキャッシュ対応）、依存グラフ、変更の影響を受けたものだけの実行、コード生成を備える。同社のproto経由でNode.js・Bun・Deno・Pythonなどのツールチェーンのバージョンもワークスペース全体で固定できる。JavaScript/TypeScript中心だが言語を問わず使える。
   en: A build system and monorepo management tool for the web ecosystem, written in Rust.
+useCases:
+  - YAML でタスクを定義した言語横断のモノレポを管理したいとき
+  - 変更の影響を受けたプロジェクトだけをキャッシュ付きで実行したいとき
+  - Node.js などのツールのバージョンをワークスペース全体で固定したいとき
 links:
   website: https://moonrepo.dev/moon
   repo: https://github.com/moonrepo/moon

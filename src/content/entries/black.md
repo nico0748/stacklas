@@ -11,6 +11,10 @@ icon: si:black
 summary:
   ja: 設定項目をほぼ持たない「妥協しない」Pythonコードフォーマッタ。チーム内のスタイル議論をなくす目的で広く使われる。Ruffのformatterはほぼ互換。
   en: The uncompromising Python code formatter.
+useCases:
+  - Python のコードスタイルをめぐるチーム内の議論をなくしたいとき
+  - PR のレビューで書式の差分を気にしたくないとき
+  - 設定をほぼ持たないフォーマッタで全体を統一したいとき
 links:
   website: https://black.readthedocs.io/
   repo: https://github.com/psf/black

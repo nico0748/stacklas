@@ -13,6 +13,10 @@ tags:
 summary:
   ja: RAG・LLM アプリの評価ライブラリ。忠実性（faithfulness）・コンテキストの適合率／再現率・回答関連性などの RAG 向け指標を LLM-as-a-judge で計算し、評価用データセットの自動生成や独自メトリクスの定義もできる。API の変更が多いのでバージョンごとのドキュメントに注意。リポジトリの所有者は explodinggradients から vibrantlabsai に変わった。Apache-2.0。
   en: Supercharge your LLM application evaluations.
+useCases:
+  - RAGの検索結果と回答の品質を指標で評価したいとき
+  - RAG評価用の質問データセットを自動生成したいとき
+  - 独自の評価メトリクスをLLM-as-a-judgeで定義したいとき
 links:
   website: https://www.ragas.io/
   repo: https://github.com/vibrantlabsai/ragas

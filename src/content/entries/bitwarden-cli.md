@@ -14,6 +14,10 @@ icon: si:bitwarden
 summary:
   ja: Bitwarden パスワードマネージャの公式 CLI（bw）。保管庫のアイテム検索・取得・作成、パスワード生成、ローカル REST API（bw serve）を提供し、スクリプトから認証情報を取り出せる。セルフホストのサーバーにも接続可能。GPL-3.0。
   en: Command-line interface to access and manage a Bitwarden vault.
+useCases:
+  - スクリプトから Bitwarden の保管庫の認証情報を取り出したいとき
+  - ターミナルでパスワードを生成・検索したいとき
+  - セルフホストの Bitwarden サーバーを CLI から操作したいとき
 links:
   website: https://bitwarden.com/
   repo: https://github.com/bitwarden/clients

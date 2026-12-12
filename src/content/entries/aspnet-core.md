@@ -17,6 +17,10 @@ icon: devicon:dotnetcore/dotnetcore-original.svg
 summary:
   ja: Microsoftのクロスプラットフォームな.NET向けWebフレームワーク。Minimal API・MVC・Razor Pages・SignalR・gRPC・Blazorを含み、高い性能とEntity Framework Coreなど.NETとの統合が特徴。Windows専用だった旧ASP.NETの後継。
   en: A cross-platform .NET framework for building modern cloud-based web applications.
+useCases:
+  - C# と .NET で高性能な Web API を作りたいとき
+  - SignalR でリアルタイム通信を実装したいとき
+  - Entity Framework Core と組み合わせて業務システムを作りたいとき
 links:
   website: https://dotnet.microsoft.com/apps/aspnet
   repo: https://github.com/dotnet/aspnetcore

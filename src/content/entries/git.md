@@ -11,6 +11,10 @@ icon: devicon:git/git-original.svg
 summary:
   ja: 分散型バージョン管理システム。ほぼすべての開発プロジェクトで使われる。
   en: Distributed version control system.
+useCases:
+  - ソースコードの変更履歴を残していつでも戻せるようにしたいとき
+  - ブランチを切って複数の機能開発を並行して進めたいとき
+  - GitHubなどでチームとコードを共有してレビューしたいとき
 links:
   website: https://git-scm.com/
   repo: https://github.com/git/git

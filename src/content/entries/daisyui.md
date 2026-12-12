@@ -14,6 +14,10 @@ icon: si:daisyui
 summary:
   ja: Tailwind CSSのプラグインとして動くコンポーネントライブラリ。btn・card・modalなどの意味のあるクラス名でコンポーネントを組み立て、テーマを切り替えられる。JavaScriptを持たないCSSだけの構成なので、React・Vue・サーバーテンプレートなどどこでも使える。
   en: The most popular component library for Tailwind CSS.
+useCases:
+  - Tailwind CSS で意味のあるクラス名のコンポーネントを使いたいとき
+  - JavaScript なしで複数のテーマを切り替えたいとき
+  - サーバーテンプレートでも同じ UI 部品を使いたいとき
 links:
   website: https://daisyui.com/
   repo: https://github.com/saadeghi/daisyui

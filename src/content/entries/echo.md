@@ -13,6 +13,10 @@ tags:
 summary:
   ja: LabStack製の高性能で拡張しやすいGoのWebフレームワーク。高速なルーター、ミドルウェア（ログ・リカバリ・CORS・JWTなど）、データバインド・検証を備える。2026年1月のv5でハンドラーの引数が *echo.Context になった（v4はバグ修正が2026年末まで、セキュリティ修正が2027年末まで）。
   en: High performance, minimalist Go web framework.
+useCases:
+  - Go で JWT や CORS のミドルウェア付きの REST API を作りたいとき
+  - リクエストのバインドと検証を備えた Go のフレームワークを使いたいとき
+  - 既存の Echo v4 のアプリを v5 へ移行するとき
 links:
   website: https://echo.labstack.com/
   repo: https://github.com/labstack/echo

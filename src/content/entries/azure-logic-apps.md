@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Azure のサーバーレスなワークフロー／システム連携サービス。1,400 以上のコネクタと JSON の Workflow Definition Language でクラウド・オンプレミスの連携を組み、ポータルのデザイナーや VS Code 拡張で開発する。実行回数課金の Consumption と、専用ホストで動かす Standard がある。Power Automate と同じワークフローエンジンを使う開発者・IT 部門向けの位置付け。
   en: Create and run automated workflows with little to no code.
+useCases:
+  - Azure上でSaaSとオンプレミスのシステムをコネクタでつなぎたいとき
+  - VS Codeでシステム連携ワークフローを開発したいとき
+  - 実行回数課金でサーバーレスに連携処理を動かしたいとき
 links:
   website: https://azure.microsoft.com/products/logic-apps
   docs: https://learn.microsoft.com/azure/logic-apps/

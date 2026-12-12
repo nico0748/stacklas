@@ -14,6 +14,10 @@ tags:
 summary:
   ja: はてなが提供する国産のサーバー監視 SaaS。エージェントを入れるとホストのメトリクスを集め、「サービス／ロール」単位でホストを整理してグラフ・アラートを扱える。公式プラグインで MySQL・nginx 等の監視を追加でき、OpenTelemetry ベースのトレース（APM）とログにも対応した。エージェントと CLI（mkr）は Apache-2.0 の OSS、サービス本体は有料（無料プランあり）。
   en: Server monitoring and observability SaaS by Hatena.
+useCases:
+  - 日本語のサポートとドキュメントがあるサーバー監視 SaaS を使いたいとき
+  - ホストをサービスとロールの単位で整理して監視したいとき
+  - エージェントを入れてすぐに MySQL や nginx の監視を追加したいとき
 links:
   website: https://mackerel.io/
   repo: https://github.com/mackerelio/mackerel-agent

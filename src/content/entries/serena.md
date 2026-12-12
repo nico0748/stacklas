@@ -15,6 +15,10 @@ tags:
 summary:
   ja: コーディングエージェントにIDE並みの意味的なコード検索・編集機能を与えるMCPツールキット。言語サーバー（40以上の言語）またはJetBrainsプラグインで、シンボル単位の参照・定義ジャンプ・編集を提供し、大きなコードベースでもファイル全体を読ませずに済む。uvで導入。GPL-3.0-or-later（SolidLSPはMIT）。
   en: A powerful MCP toolkit for coding, providing semantic retrieval and editing capabilities - the IDE for your agent.
+useCases:
+  - 大規模なコードベースでAIにシンボル単位で検索・編集させたいとき
+  - ファイル全体を読ませずにトークンを節約したいとき
+  - 言語サーバーの定義ジャンプや参照検索をエージェントに使わせたいとき
 links:
   website: https://oraios.github.io/serena/
   repo: https://github.com/oraios/serena

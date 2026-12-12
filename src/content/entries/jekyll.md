@@ -14,6 +14,10 @@ icon: devicon:jekyll/jekyll-original.svg
 summary:
   ja: Ruby製の静的サイトジェネレーター。MarkdownとLiquidテンプレートからブログやサイトを生成する。GitHub Pagesに標準で組み込まれているため、個人ブログやプロジェクトサイトで長く使われている。
   en: A blog-aware static site generator in Ruby.
+useCases:
+  - GitHub Pages で追加設定なしにブログを公開したいとき
+  - Markdown と Liquid でプロジェクトサイトを作りたいとき
+  - 既存の Jekyll 製サイトを保守したいとき
 links:
   website: https://jekyllrb.com/
   repo: https://github.com/jekyll/jekyll

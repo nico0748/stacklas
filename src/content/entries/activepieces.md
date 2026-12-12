@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Zapier 代替を掲げるオープンソースのワークフロー自動化ツール。連携部品「Piece」を TypeScript で書け、MCP サーバーとしても公開できる。本体は MIT、ee ディレクトリは商用ライセンス。
   en: Open source AI automation platform and Zapier alternative.
+useCases:
+  - Zapierのような業務自動化をセルフホストで運用したいとき
+  - TypeScriptで独自の連携部品を作りたいとき
+  - 自動化フローをMCPサーバーとしてAIから呼び出したいとき
 links:
   website: https://www.activepieces.com/
   repo: https://github.com/activepieces/activepieces

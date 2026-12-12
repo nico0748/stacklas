@@ -10,6 +10,10 @@ tags:
 summary:
   ja: HTTP/HTTPSを中継して閲覧・改変できる対話型プロキシ。CLI（mitmproxy）、Web UI（mitmweb）、スクリプト実行（mitmdump）がある。アプリの通信解析に便利。
   en: Interactive HTTPS proxy.
+useCases:
+  - スマホアプリの HTTPS 通信の中身を確認したいとき
+  - Python スクリプトでリクエストやレスポンスを書き換えたいとき
+  - 開発中の API クライアントが送る通信をデバッグしたいとき
 links:
   website: https://mitmproxy.org/
   repo: https://github.com/mitmproxy/mitmproxy

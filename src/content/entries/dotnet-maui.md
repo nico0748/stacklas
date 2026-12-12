@@ -13,6 +13,10 @@ icon: devicon:dot-net/dot-net-original.svg
 summary:
   ja: MicrosoftのC#製クロスプラットフォームUIフレームワーク。1つのコードベースでWindows・macOS・iOS・Androidアプリを作る。
   en: .NET Multi-platform App UI.
+useCases:
+  - C# 1つのコードでデスクトップとモバイルのアプリを作りたいとき
+  - Xamarin.Forms のアプリを後継の環境へ移行したいとき
+  - 既存の .NET 資産を使ってモバイルアプリを作りたいとき
 links:
   website: https://dotnet.microsoft.com/apps/maui
   repo: https://github.com/dotnet/maui

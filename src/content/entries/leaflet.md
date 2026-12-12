@@ -13,6 +13,10 @@ icon: si:leaflet
 summary:
   ja: モバイル対応のインタラクティブな地図を作るための軽量JavaScriptライブラリ。OpenStreetMapなどのタイル地図にマーカー・ポップアップ・GeoJSONレイヤーを重ねられ、プラグインが豊富。Web地図ライブラリの定番。BSD-2-Clause。
   en: JavaScript library for mobile-friendly interactive maps.
+useCases:
+  - OpenStreetMap の地図にマーカーやポップアップを載せたいとき
+  - GeoJSON のデータを Web 地図に重ねて表示したいとき
+  - モバイル対応の軽量な地図をサイトに埋め込みたいとき
 links:
   website: https://leafletjs.com/
   repo: https://github.com/Leaflet/Leaflet

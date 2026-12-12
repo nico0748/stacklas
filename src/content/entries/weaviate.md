@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Go製のオープンソースのベクトルデータベース。オブジェクトとベクトルを一緒に保存し、ベクトル検索とキーワード（BM25）のハイブリッド検索、取り込み時の自動ベクトル化、マルチテナンシーを備える。マネージドのWeaviate Cloudもある。BSD-3-Clause。
   en: Open-source vector database that stores both objects and vectors.
+useCases:
+  - ベクトル検索とキーワード検索のハイブリッド検索をしたいとき
+  - 取り込み時に自動でベクトル化してデータを入れたいとき
+  - マルチテナントの SaaS でテナントごとにデータを分けたいとき
 links:
   website: https://weaviate.io/
   repo: https://github.com/weaviate/weaviate

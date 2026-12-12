@@ -12,6 +12,10 @@ tags:
 summary:
   ja: Python製の軽量なASGIフレームワーク／ツールキット。ルーティング・WebSocket・バックグラウンドタスク・ミドルウェアを備え、FastAPIの土台になっている。uvicornなどのASGIサーバーで動かす。リポジトリはencode/starletteからKludex/starletteへ移った。
   en: The little ASGI framework that shines.
+useCases:
+  - Python で最小限の ASGI アプリや WebSocket サーバーを書きたいとき
+  - FastAPI の内部の仕組みを理解しつつ薄い構成で作りたいとき
+  - 独自の Python Web フレームワークの土台を用意したいとき
 links:
   website: https://starlette.dev/
   repo: https://github.com/Kludex/starlette

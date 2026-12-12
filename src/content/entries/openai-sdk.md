@@ -16,6 +16,10 @@ icon: file:openai-agents-sdk.svg
 summary:
   ja: OpenAI公式のAPIクライアントライブラリ。Responses API（現在の主要API）・Chat Completions・埋め込み・画像・音声・Realtimeを型付きで呼べ、ストリーミングや自動リトライを備える。Python・TS/JSのほかJava・Go・.NET・Ruby版もある。base_urlを変えればOpenAI互換API（vLLM・Ollama等）にも使える。Apache-2.0。
   en: The official Python library for the OpenAI API.
+useCases:
+  - 自作アプリからOpenAI APIを型付きで呼び出したいとき
+  - vLLMやOllamaなどOpenAI互換のAPIを同じコードで呼びたいとき
+  - Realtime APIで音声のやり取りを実装したいとき
 links:
   website: https://developers.openai.com/
   repo: https://github.com/openai/openai-python

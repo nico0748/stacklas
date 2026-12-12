@@ -10,6 +10,9 @@ tags:
 summary:
   ja: Rust製のJavaScriptツールチェーン管理。Node.jsとnpm/Yarn/pnpmのバージョンをpackage.jsonの`volta`フィールドに固定でき、Windowsにも対応。ただし公式に「unmaintained（メンテナンス終了）」と告知されており、miseへの移行が推奨されている。
   en: The Hassle-Free JavaScript Tool Manager.
+useCases:
+  - Voltaで管理されている既存のNode.js環境を保守するとき
+  - Voltaからmiseなどへの移行を計画するとき
 links:
   website: https://volta.sh/
   repo: https://github.com/volta-cli/volta

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: YAML・JSON・ENV・INI ファイルの「値だけ」を暗号化してキーは平文のまま残すツール。age・PGP・AWS KMS・GCP KMS・Azure Key Vault に対応し、暗号化した設定を Git で差分管理できる。Mozilla 発で現在は CNCF プロジェクト（getsops）。MPL-2.0。
   en: Simple and flexible tool for managing secrets.
+useCases:
+  - YAML や JSON の設定ファイルを値だけ暗号化して Git で管理したいとき
+  - 暗号化したままキーの差分をレビューしたいとき
+  - AWS KMS や age など既存の鍵でファイルを暗号化したいとき
 links:
   website: https://getsops.io/
   repo: https://github.com/getsops/sops

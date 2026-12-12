@@ -14,6 +14,10 @@ icon: devicon:kubernetes/kubernetes-original.svg
 summary:
   ja: コンテナのデプロイ・スケーリング・自己修復を自動化するオーケストレーションシステム。クラウドネイティブの事実上の標準。
   en: Production-grade container orchestration.
+useCases:
+  - 多数のコンテナを複数ノードにまたがって運用したいとき
+  - 負荷に応じてコンテナを自動でスケールさせたいとき
+  - 落ちたコンテナを自動で再起動して可用性を保ちたいとき
 links:
   website: https://kubernetes.io/
   repo: https://github.com/kubernetes/kubernetes

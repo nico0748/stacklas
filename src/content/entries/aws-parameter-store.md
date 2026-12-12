@@ -14,6 +14,10 @@ tags:
 summary:
   ja: AWS Systems Manager の設定値・シークレット保管機能。/myapp/prod/db_password のような階層名でパラメータを保存し、SecureString は KMS で暗号化、IAM でパス単位にアクセス制御できる。標準パラメータは追加料金なしで使え、ECS・Lambda・CloudFormation などから参照できる。自動ローテーションが必要なら AWS Secrets Manager を使う。
   en: Secure, hierarchical storage for configuration data and secrets.
+useCases:
+  - AWS 上のアプリの設定値を階層名で整理して保存したいとき
+  - 追加料金をかけずに KMS で暗号化した値を保管したいとき
+  - IAM でパス単位にパラメータへのアクセスを制限したいとき
 links:
   website: https://aws.amazon.com/systems-manager/
   docs: https://docs.aws.amazon.com/systems-manager/latest/userguide/systems-manager-parameter-store.html

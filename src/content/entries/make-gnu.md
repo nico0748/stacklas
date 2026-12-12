@@ -14,6 +14,10 @@ icon: si:gnu
 summary:
   ja: Makefileに書いたルール（ターゲット・依存・コマンド）に従い、更新が必要なものだけをビルドする古典的なビルドツール。タスクランナーとしても広く使われる。レシピ行はタブでインデントする必要がある。ライセンスはGPL-3.0以降。
   en: A tool which controls the generation of executables and other non-source files of a program from the program's source files.
+useCases:
+  - C言語のプロジェクトで変更があったファイルだけを再ビルドしたいとき
+  - Linux環境で追加ツールなしに定型コマンドをまとめたいとき
+  - make testなどの定番コマンドでプロジェクトの操作を統一したいとき
 links:
   website: https://www.gnu.org/software/make/
   docs: https://www.gnu.org/software/make/manual/

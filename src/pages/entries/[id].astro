@@ -110,6 +110,15 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
       </dl>
     )}
 
+    {d.useCases.length > 0 && (
+      <section class="uses" id="use-cases" aria-labelledby="use-cases-h">
+        <h2 id="use-cases-h"><Icon name="lightbulb" size={18} />こんなときに使える</h2>
+        <ul>
+          {d.useCases.map((u) => <li><Icon name="check" size={16} class="uses-check" />{u}</li>)}
+        </ul>
+      </section>
+    )}
+
     {d.security?.caution && (
       <div class="caution" role="note">
         <Icon name="triangle-alert" size={20} />
@@ -293,6 +302,18 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .stat-v { font-size: 19px; font-weight: 500; overflow-wrap: anywhere; line-height: 1.4; }
   .stat-src { font-size: 11.5px; color: var(--faint); }
   .stat-src a { color: inherit; }
+
+  .uses {
+    margin: 28px 0 0; padding: 16px 20px 18px; border-radius: var(--r);
+    background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+  .uses h2 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; font-size: 15px; font-weight: 600; color: var(--accent-ink); }
+  .uses ul {
+    list-style: none; margin: 0; padding: 0;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 8px 28px;
+  }
+  .uses li { display: flex; gap: 8px; align-items: flex-start; font-size: 14.5px; line-height: 1.65; }
+  .uses :global(.uses-check) { flex: none; margin-top: 4px; color: var(--accent); }
 
   .caution {
     margin: 24px 0 0; padding: 14px 18px; border-radius: var(--r);

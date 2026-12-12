@@ -10,6 +10,10 @@ tags:
 summary:
   ja: prefix.dev製のRustで書かれたパッケージマネージャ兼ワークフローツール。condaエコシステム（conda-forge）とPyPIのパッケージを1つのpixi.tomlとロックファイルで扱え、タスク実行やグローバルなツールのインストールにも対応する。
   en: Package management made easy.
+useCases:
+  - conda-forgeとPyPIのパッケージを1つのプロジェクトで扱いたいとき
+  - ロックファイルでconda環境を確実に再現できるようにしたいとき
+  - プロジェクトのタスクと環境を1つの設定ファイルで管理したいとき
 links:
   website: https://pixi.sh/
   repo: https://github.com/prefix-dev/pixi

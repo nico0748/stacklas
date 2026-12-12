@@ -15,6 +15,10 @@ icon: si:betterstack
 summary:
   ja: 稼働監視（Uptime）・ステータスページ・オンコール／インシデント管理・ログ管理（旧 Logtail）・メトリクス・エラートラッキングをまとめた商用 SaaS。ログ基盤は ClickHouse ベースで SQL で検索でき、無料枠が広く個人開発やスタートアップでよく使われる。
   en: Uptime monitoring, incident management, status pages and log management in one platform.
+useCases:
+  - 個人開発のサービスに死活監視とステータスページを手早く用意したいとき
+  - オンコール通知とインシデント管理を1つの SaaS で済ませたいとき
+  - ログを SQL で検索できるホスト型ログ管理を無料枠から使いたいとき
 links:
   website: https://betterstack.com/
   docs: https://betterstack.com/docs/

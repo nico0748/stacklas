@@ -13,6 +13,10 @@ icon: devicon:axios/axios-plain.svg
 summary:
   ja: ブラウザとNode.jsの両方で使えるPromiseベースのHTTPクライアント。JSONの自動変換・インターセプター・タイムアウト・共通設定のインスタンスを備え、fetch普及後も広く使われる。2026年3月に悪意ある版（1.14.1 / 0.30.4）が公開・削除されるサプライチェーン攻撃を受けた。
   en: Promise based HTTP client for the browser and node.js.
+useCases:
+  - インターセプターで認証トークンやエラー処理を共通化したいとき
+  - ブラウザと Node.js で同じ HTTP クライアントを使いたいとき
+  - タイムアウトやベース URL を設定したインスタンスで API を呼びたいとき
 links:
   website: https://axios-http.com/
   repo: https://github.com/axios/axios

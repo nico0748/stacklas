@@ -15,6 +15,10 @@ icon: si:crewai
 summary:
   ja: 役割・目標を持つ複数のエージェントを「Crew」として協調させるPython製マルチエージェントフレームワーク。イベント駆動で処理を制御する「Flows」も備え、LangChainには依存しない。MITライセンス（商用のAMPプラットフォームは別）。
   en: Framework for orchestrating role-playing, autonomous AI agents.
+useCases:
+  - 役割と目標を持つ複数のエージェントに分担させて作業したいとき
+  - LangChainに依存せずにPythonでマルチエージェントを組みたいとき
+  - Flowsでイベント駆動の処理とエージェントを組み合わせたいとき
 links:
   website: https://www.crewai.com/
   repo: https://github.com/crewAIInc/crewAI

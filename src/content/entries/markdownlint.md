@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Markdownの書き方（見出しレベルの飛び、リスト記号の不統一、末尾空白など）を検査するLinter。MD001〜のルールを設定ファイルで個別に調整でき、VS Code拡張やCLI（markdownlint-cli2・markdownlint-cli）から使う。
   en: A Node.js style checker and lint tool for Markdown/CommonMark files.
+useCases:
+  - Markdown の見出しやリスト記号の書き方を統一したいとき
+  - ドキュメントサイトの原稿を CI で自動検査したいとき
+  - VS Code で Markdown の書式の乱れをその場で直したいとき
 links:
   repo: https://github.com/DavidAnson/markdownlint
   docs: https://github.com/DavidAnson/markdownlint/blob/main/doc/Rules.md

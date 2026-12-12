@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Weights & Biases の LLM アプリ・エージェント向けトレース・評価ツールキット。`@weave.op` を付けた関数の入出力・コスト・レイテンシを自動記録し、データセットとスコアラーで評価（Evaluation）を回して比較できる。OpenAI・Anthropic などの SDK 呼び出しは自動でトレースされる。W&B は 2025 年に CoreWeave が買収。SDK は Apache-2.0、プラットフォームは SaaS（専用クラウド・オンプレは Enterprise）。
   en: Toolkit for tracing and evaluating AI-powered applications, built by Weights & Biases.
+useCases:
+  - 関数にデコレータを付けるだけでLLM呼び出しを記録したいとき
+  - W&Bで実験管理しているチームがLLMアプリも評価したいとき
+  - 評価を回してモデルやプロンプトの性能を比較したいとき
 links:
   website: https://wandb.ai/site/weave/
   repo: https://github.com/wandb/weave

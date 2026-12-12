@@ -15,6 +15,10 @@ tags:
 summary:
   ja: 継続的プロファイリング基盤。本番で CPU・メモリ・ロック待ちなどのプロファイルを常時収集し、フレームグラフを時系列で比較してボトルネックを探せる。各言語の SDK・eBPF・Grafana Alloy から送れ、トレースとも紐付く。2023 年に Grafana Labs が買収し Phlare と統合。AGPLv3。
   en: Continuous profiling platform. Debug performance issues down to a single line of code.
+useCases:
+  - 本番環境で CPU やメモリを食っている関数を継続的に探したいとき
+  - デプロイ前後のフレームグラフを比較して性能劣化を調べたいとき
+  - 遅いトレースとプロファイルを紐付けて原因を特定したいとき
 links:
   website: https://grafana.com/oss/pyroscope/
   repo: https://github.com/grafana/pyroscope

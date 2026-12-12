@@ -15,6 +15,10 @@ icon: si:xstate
 summary:
   ja: 有限状態機械とステートチャート（アクターモデル）で複雑なUIロジックやワークフローを記述するライブラリ。状態遷移を図として可視化・編集できるStately Studioがあり、フロントエンドでもNode.jsでも使える。
   en: Actor-based state management and orchestration for complex app logic.
+useCases:
+  - 複雑な画面遷移やワークフローを状態機械で整理したいとき
+  - 状態遷移を図で可視化してチームで共有したいとき
+  - 起こりえない状態の組み合わせを防ぎたいとき
 links:
   website: https://stately.ai/
   repo: https://github.com/statelyai/xstate

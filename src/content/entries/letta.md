@@ -16,6 +16,10 @@ tags:
 summary:
   ja: MemGPT論文から生まれた、記憶を持ち学習し続けるステートフルエージェントの基盤。現在の本体は Letta Code（letta-ai/letta-code）で、git管理のメモリ・スキル・サブエージェントを備えたCLI・App Server・TypeScript用Agent SDKを提供する。旧Letta APIサーバー（letta-ai/letta）は退役。Apache-2.0。
   en: "Letta Code: stateful agents in your terminal."
+useCases:
+  - 会話をまたいで記憶を保ち続けるエージェントを作りたいとき
+  - メモリをgitで管理しながらエージェントを育てたいとき
+  - TypeScriptのSDKでステートフルなエージェントを組み込みたいとき
 links:
   website: https://www.letta.com/
   repo: https://github.com/letta-ai/letta-code

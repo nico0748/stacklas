@@ -14,6 +14,10 @@ tags:
 summary:
   ja: サーバー・ネットワーク機器・アプリを監視するエンタープライズ向け統合監視ソフト。エージェント／SNMP／IPMI などで収集し、テンプレートとトリガーで障害検知する。7.0 以降は AGPLv3（以前は GPLv2）。
   en: Enterprise-class open source distributed monitoring solution.
+useCases:
+  - サーバーとネットワーク機器を SNMP も含めて一元監視したいとき
+  - テンプレートとトリガーで多数のホストの障害検知を揃えたいとき
+  - オンプレ中心の企業システムで定番の統合監視を導入したいとき
 links:
   website: https://www.zabbix.com/
   repo: https://github.com/zabbix/zabbix

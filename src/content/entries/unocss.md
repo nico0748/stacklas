@@ -14,6 +14,10 @@ icon: si:unocss
 summary:
   ja: 使われたクラスだけをオンデマンドで生成するアトミックCSSエンジン。ルールをプリセットとして差し替えられ、Tailwind互換（presetWind3/presetWind4）・アイコン（presetIcons）・属性モードなどを組み合わせられる。Vite・Nuxtとの統合が強い。
   en: The instant on-demand atomic CSS engine.
+useCases:
+  - Vite や Nuxt で高速にアトミック CSS を生成したいとき
+  - Tailwind 互換のクラスに独自ルールを足したいとき
+  - アイコンを CSS クラスで手軽に使いたいとき
 links:
   website: https://unocss.dev/
   repo: https://github.com/unocss/unocss

@@ -9,6 +9,9 @@ tags:
 summary:
   ja: Vercel製のRust製インクリメンタルバンドラ。Next.jsに同梱され、Next.js 16からdev/buildの既定バンドラ。単体のCLIやnpmパッケージは提供されておらず、Next.js以外では使えない。
   en: An incremental bundler optimized for JavaScript and TypeScript, written in Rust, and built into Next.js.
+useCases:
+  - Next.js の開発サーバーやビルドを高速化したいとき
+  - 大規模な Next.js アプリで HMR の待ち時間を減らしたいとき
 links:
   website: https://nextjs.org/docs/app/api-reference/turbopack
   repo: https://github.com/vercel/next.js/tree/canary/turbopack

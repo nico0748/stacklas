@@ -13,6 +13,10 @@ icon: devicon:ruby/ruby-original.svg
 summary:
   ja: まつもとゆきひろ氏が開発した、書きやすさと読みやすさを重視したオブジェクト指向スクリプト言語。Ruby on RailsとともにWeb開発で広く使われ、毎年12月25日に新バージョンが出る。2025年12月の4.0では次世代JITのZJIT（試験段階）と、実験的な分離機能Ruby Boxが入り、SetとPathnameが組み込みクラスになった。
   en: A dynamic, open source programming language with a focus on simplicity and productivity.
+useCases:
+  - Ruby on RailsでWebアプリを素早く立ち上げたいとき
+  - 読みやすく書きやすいスクリプトで作業を自動化したいとき
+  - Webサービスのプロトタイプを短期間で作りたいとき
 links:
   website: https://www.ruby-lang.org/ja/
   repo: https://github.com/ruby/ruby

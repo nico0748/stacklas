@@ -12,6 +12,10 @@ tags:
 summary:
   ja: PyPA管理のPython向け依存関係・仮想環境マネージャ。Pipfileに依存を書き、Pipfile.lockでハッシュ付きに固定し、仮想環境の作成も自動で行う。アプリケーション開発向けで、ライブラリのパッケージングは扱わない。
   en: Python Development Workflow for Humans.
+useCases:
+  - Pythonアプリの依存と仮想環境をまとめて管理したいとき
+  - Pipfile.lockでハッシュ付きに依存を固定して再現性を高めたいとき
+  - Pipenvを採用している既存のPythonプロジェクトを保守するとき
 links:
   website: https://pipenv.pypa.io/
   repo: https://github.com/pypa/pipenv

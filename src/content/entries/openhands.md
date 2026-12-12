@@ -16,6 +16,10 @@ tags:
 summary:
   ja: オープンソースの自律型AIソフトウェア開発エージェント（旧OpenDevin、MIT）。現在の中心はセルフホスト型の操作画面Agent Canvasで、OpenHands自身のエージェントに加えClaude Code・Codex・OpenCodeなどACP対応エージェントを、ローカル・Docker・VM・クラウドのバックエンドで動かし、Slack・GitHub・Linearと連携した定期実行の自動化も組める。エージェントSDK（Python）とホスト版OpenHands Cloudもある。
   en: Self-hosted developer control center for coding agents and automations.
+useCases:
+  - 自社環境でAIソフトウェア開発エージェントをセルフホストしたいとき
+  - Claude CodeやCodexなど複数のエージェントを1つの画面で動かしたいとき
+  - GitHubやSlackと連携した定期実行の開発自動化を組みたいとき
 links:
   website: https://openhands.dev/
   repo: https://github.com/OpenHands/OpenHands

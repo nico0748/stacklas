@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Datadog が開発する Rust 製の高性能オブザーバビリティデータパイプライン。ログ・メトリクスを sources → transforms → sinks の構成で収集・加工・転送し、変換には専用言語 VRL（Vector Remap Language）を使う。エージェントとしても集約サーバーとしても動き、Loki・Elasticsearch・S3・Kafka・各種 SaaS へ送れる。MPL-2.0。
   en: A high-performance observability data pipeline.
+useCases:
+  - ログを収集して加工してから Loki や S3 など複数の宛先へ送りたいとき
+  - VRL でログのフィールド変換やマスキングを書きたいとき
+  - Fluentd より軽量なエージェントでログ転送の負荷を下げたいとき
 links:
   website: https://vector.dev/
   repo: https://github.com/vectordotdev/vector

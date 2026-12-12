@@ -10,6 +10,10 @@ tags:
 summary:
   ja: ネットワーク探索・ポートスキャンの定番ツール。ホスト発見、ポート/サービス/OSの識別、NSEスクリプトによる追加調査ができる。
   en: Network discovery and security auditing tool.
+useCases:
+  - 社内ネットワークで稼働中のホストと開いているポートを洗い出したいとき
+  - 許可を得たサーバーのサービスや OS のバージョンを特定したいとき
+  - NSE スクリプトで既知の設定不備を追加で確認したいとき
 links:
   website: https://nmap.org/
   repo: https://github.com/nmap/nmap

@@ -13,6 +13,10 @@ tags:
 summary:
   ja: メモリダンプを解析するフォレンジックフレームワーク。プロセス・ネットワーク接続・注入コードなどをメモリイメージから抽出する。
   en: Memory forensics framework.
+useCases:
+  - インシデント対応で取得したメモリダンプから不審なプロセスを探したいとき
+  - メモリ上の通信先や注入されたコードを調べたいとき
+  - CTF のメモリフォレンジック問題を解きたいとき
 links:
   website: https://volatilityfoundation.org/
   repo: https://github.com/volatilityfoundation/volatility3

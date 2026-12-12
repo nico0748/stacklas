@@ -15,6 +15,10 @@ icon: si:make
 summary:
   ja: 旧 Integromat。モジュールを線でつなぐビジュアルな「シナリオ」で SaaS 連携を作る iPaaS。ルーター・イテレーター・エラーハンドラなど分岐やデータ変換に強い。クラウド専用で、無料プランはオペレーション数に上限あり。
   en: Visual platform to design, build and automate workflows.
+useCases:
+  - 分岐やループを含む SaaS 連携を画面上で組み立てたいとき
+  - 複数サービス間でデータを変換しながら受け渡したいとき
+  - Zapier より細かくシナリオの流れやエラー処理を制御したいとき
 links:
   website: https://www.make.com/
   docs: https://help.make.com/

@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Comet 製の LLM アプリ・RAG・エージェント向けトレース／評価／プロンプト最適化プラットフォーム。LLM-as-a-judge の評価指標を内蔵し、セルフホストも Comet のクラウドも使える。Apache-2.0。
   en: Debug, evaluate, and monitor your LLM applications, RAG systems, and agentic workflows.
+useCases:
+  - 組み込みのLLM-as-a-judge評価指標をすぐに使いたいとき
+  - RAGやエージェントのトレースをセルフホストで集めたいとき
+  - プロンプトを自動で最適化して改善したいとき
 links:
   website: https://www.comet.com/site/products/opik/
   repo: https://github.com/comet-ml/opik

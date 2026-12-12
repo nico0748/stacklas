@@ -15,6 +15,10 @@ icon: devicon:drupal/drupal-original.svg
 summary:
   ja: PHP製のエンタープライズ向けCMS。柔軟なコンテンツモデル・権限管理・多言語対応に強く、政府機関・大学・大規模サイトで使われる。Symfonyのコンポーネントの上に作られ、JSON:APIでヘッドレスCMSとしても使える。GPLv2以降。
   en: An open source content management platform.
+useCases:
+  - 権限や多言語対応が複雑な大規模サイトを構築したいとき
+  - 大学や行政機関のような大量のコンテンツを運用したいとき
+  - PHP の CMS を JSON:API でヘッドレスに使いたいとき
 links:
   website: https://www.drupal.org/
   repo: https://github.com/drupal/drupal

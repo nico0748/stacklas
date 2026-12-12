@@ -13,6 +13,10 @@ icon: si:chocolatey
 summary:
   ja: Windows向けの老舗パッケージマネージャ。コミュニティリポジトリの大量のパッケージをPowerShellから一括インストール・更新できる。基本は管理者権限で使う。CLI本体はApache-2.0のOSSで、組織向けの有償版（Chocolatey for Business）もある。
   en: The package manager for Windows.
+useCases:
+  - Windows PCの開発ツールをPowerShellから一括インストールしたいとき
+  - 社内のWindows端末へのソフト配布を自動化したいとき
+  - コミュニティリポジトリの豊富なパッケージをシステム全体に入れたいとき
 links:
   website: https://chocolatey.org/
   repo: https://github.com/chocolatey/choco

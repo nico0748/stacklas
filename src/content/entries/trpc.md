@@ -15,6 +15,10 @@ icon: devicon:trpc/trpc-original.svg
 summary:
   ja: スキーマ定義やコード生成なしに、TypeScriptの型推論だけでサーバーとクライアントの間を型安全につなぐAPIライブラリ。手続き（procedure）を定義するとクライアントから関数のように呼べる。Next.jsやTanStack Queryとの統合が公式に用意されている。
   en: End-to-end typesafe APIs made easy.
+useCases:
+  - TypeScript のフロントとバックエンドで API の型を共有したいとき
+  - スキーマ定義やコード生成なしで型安全な API を作りたいとき
+  - Next.js のモノレポ内で API を関数のように呼びたいとき
 links:
   website: https://trpc.io/
   repo: https://github.com/trpc/trpc

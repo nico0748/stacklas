@@ -13,6 +13,10 @@ icon: devicon:vuetify/vuetify-original.svg
 summary:
   ja: Material Designに基づくVue向けの大規模UIコンポーネントフレームワーク。データテーブル・フォーム・日付ピッカーなど豊富なコンポーネントとテーマ・レイアウト機能を持ち、Vueの管理画面や業務アプリで定番。
   en: Vue Component Framework.
+useCases:
+  - Material Design に沿った Vue の管理画面を作りたいとき
+  - データテーブルや日付ピッカーを Vue アプリで使いたいとき
+  - レイアウトやテーマ機能が揃った Vue の UI を使いたいとき
 links:
   website: https://vuetifyjs.com/
   repo: https://github.com/vuetifyjs/vuetify

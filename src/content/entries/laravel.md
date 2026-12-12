@@ -15,6 +15,10 @@ icon: devicon:laravel/laravel-original.svg
 summary:
   ja: PHPで最も使われているフルスタックWebフレームワーク。Eloquent ORM・マイグレーション・キュー・認証などを備え、artisan CLIで開発する。フロントはBlade、またはInertia経由でReact/Vue、LivewireでSPA風UIを作れ、ビルドにはViteを使う。
   en: The PHP framework for web artisans.
+useCases:
+  - PHP で認証やキュー付きの Web アプリを素早く作りたいとき
+  - Inertia で React や Vue の画面を持つ PHP アプリを作りたいとき
+  - artisan でマイグレーションや雛形生成を一通りこなしたいとき
 links:
   website: https://laravel.com/
   repo: https://github.com/laravel/framework

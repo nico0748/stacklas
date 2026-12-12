@@ -13,6 +13,10 @@ icon: si:pinia
 summary:
   ja: Vue公式の状態管理ライブラリ（Vuexの後継）。defineStoreでstate・getters・actionsを定義し、Composition API風のsetupストアも書ける。型推論が効き、Vue DevToolsやNuxtと統合されている。
   en: Intuitive, type safe, light and flexible Store for Vue.
+useCases:
+  - Vue 3 アプリで共有する状態を管理したいとき
+  - Vuex から公式の後継へ移行したいとき
+  - 型推論の効く状態管理を Nuxt で使いたいとき
 links:
   website: https://pinia.vuejs.org/
   repo: https://github.com/vuejs/pinia

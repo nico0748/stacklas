@@ -14,6 +14,10 @@ icon: devicon:playwright/playwright-original.svg
 summary:
   ja: Microsoft製のブラウザ操作用MCPサーバー。スクリーンショットではなくアクセシビリティツリーを使うため、画像認識なしでLLMがページを操作できる。トークン効率を重視するコーディングエージェントには姉妹プロジェクトの Playwright CLI + Skills も勧められている。Apache-2.0。
   en: Playwright MCP server for browser automation.
+useCases:
+  - 画像認識なしでLLMにWebページを操作させたいとき
+  - AIエージェントにE2Eの操作手順を試させたいとき
+  - フォーム入力などの定型ブラウザ作業をAIに任せたいとき
 links:
   repo: https://github.com/microsoft/playwright-mcp
 sources:

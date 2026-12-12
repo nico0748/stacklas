@@ -15,6 +15,10 @@ tags:
 summary:
   ja: Apache 財団の APM（アプリケーション性能監視）システム。Java・.NET・Go・Python・Node.js などのエージェントで分散トレース・メトリクス・ログを集め、サービス間トポロジーを可視化する。中国を中心に大規模採用が多く、eBPF によるプロファイリング（Rover）や専用 DB の BanyanDB も持つ。Web UI は Booster UI から次世代の Horizon UI へ移行中。Apache-2.0。
   en: APM, Application Performance Monitoring System.
+useCases:
+  - Java や .NET などの多言語サービスを1つの APM で監視したいとき
+  - サービス間のトポロジーを自動で可視化したいとき
+  - Apache 財団の OSS で APM をセルフホストしたいとき
 links:
   website: https://skywalking.apache.org/
   repo: https://github.com/apache/skywalking

@@ -12,6 +12,10 @@ tags:
 summary:
   ja: PyPA管理のPythonプロジェクト管理ツール。pyproject.tomlを中心に、複数の環境（テスト用・ドキュメント用など）とスクリプト、テストマトリクス、ビルド・公開、バージョン更新、Python本体のインストールまで扱える。ビルドバックエンドのhatchlingは他のツールからも広く使われている。
   en: Modern, extensible Python project management.
+useCases:
+  - テスト用やドキュメント用など複数のPython環境を使い分けたいとき
+  - 複数のPythonバージョンでテストマトリクスを回したいとき
+  - PythonライブラリのビルドからPyPI公開までを1つのツールで行いたいとき
 links:
   website: https://hatch.pypa.io/
   repo: https://github.com/pypa/hatch

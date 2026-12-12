@@ -12,6 +12,10 @@ tags:
 summary:
   ja: 自分のサーバーで動かす「ハックできる IFTTT / Zapier」。Web ページの監視・RSS・API の取得などを行う Agent を有向グラフでつなぎ、イベントを受け渡して通知や自動処理を行う。Agent は gem として追加できる。Ruby on Rails 製で MIT ライセンス。
   en: Create agents that monitor and act on your behalf.
+useCases:
+  - Web ページの更新や RSS を自前サーバーで監視して通知したいとき
+  - 外部 SaaS にデータを預けずに個人用の自動化を組みたいとき
+  - Ruby で独自の Agent を書いて処理を拡張したいとき
 links:
   repo: https://github.com/huginn/huginn
   docs: https://github.com/huginn/huginn/wiki

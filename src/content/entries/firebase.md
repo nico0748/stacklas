@@ -16,6 +16,10 @@ icon: devicon:firebase/firebase-original.svg
 summary:
   ja: GoogleのBaaS。認証・Firestore/Realtime Database・ストレージ・Hosting・Cloud Functions・プッシュ通知などをSDKから直接使え、サーバーを持たずにWeb・モバイルアプリを作れる。無料枠（Spark）と従量課金（Blaze）がある。
   en: Google's app development platform with backend services for web and mobile apps.
+useCases:
+  - サーバーを持たずにモバイルアプリに認証とデータベースを付けたいとき
+  - Firestore でクライアントからリアルタイムにデータを同期したいとき
+  - プッシュ通知や Hosting までまとめて Google のサービスで揃えたいとき
 links:
   website: https://firebase.google.com/
   repo: https://github.com/firebase/firebase-tools

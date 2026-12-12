@@ -19,6 +19,10 @@ icon: si:githubcopilot
 summary:
   ja: GitHubのAIコーディング支援。VS Code・Visual Studio・JetBrains・Xcode・Eclipseでのコード補完とチャット・エージェントモードに加え、IssueからPRまでを自律的に作るCopilot cloud agent（旧coding agent）、PRの自動レビュー、ターミナルで動くCopilot CLI（2026年2月GA）、デスクトップのGitHub Copilot appがある。OpenAI・Anthropic・Googleなど複数のモデルを選べ、MCPとAGENTS.mdに対応。無料プランあり、本体はプロプライエタリ。
   en: AI pair programmer and coding agent built into GitHub, your editor and your terminal.
+useCases:
+  - 普段使いのIDEでAIのコード補完とチャットを使いたいとき
+  - IssueをアサインするだけでAIにPRを作らせたいとき
+  - PRの自動レビューをGitHub上で回したいとき
 links:
   website: https://github.com/features/copilot
   repo: https://github.com/github/copilot-cli

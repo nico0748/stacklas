@@ -15,6 +15,10 @@ icon: si:radixui
 summary:
   ja: スタイルを持たずアクセシビリティ・キーボード操作・フォーカス管理を担うReact用ヘッドレスUIプリミティブ（Primitives）と、スタイル付きのRadix Themesからなる。WorkOSが保守。shadcn/uiの土台として普及したが、同じ開発者らによるBase UIへ移る動きもある。
   en: An open source component library optimized for fast development, easy maintenance, and accessibility.
+useCases:
+  - アクセシブルな React の UI 部品に自分で見た目を付けたいとき
+  - shadcn/ui の土台を Radix UI で構成したいとき
+  - Radix Themes でスタイル付きの部品をすぐ使いたいとき
 links:
   website: https://www.radix-ui.com/
   repo: https://github.com/radix-ui/primitives

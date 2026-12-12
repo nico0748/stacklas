@@ -13,6 +13,10 @@ tags:
 summary:
   ja: AWS のイベント駆動型サーバーレス実行環境（FaaS）。関数コードを置くだけで、API Gateway・関数 URL・S3・SQS・EventBridge などのイベントを契機に自動でスケールして実行される。Node.js・Python・Java・.NET・Ruby に対応し、コンテナイメージでも動かせる。1回の実行は最大15分で、リクエスト数と実行時間（GB秒）の従量課金。
   en: Event-driven, serverless compute service from AWS.
+useCases:
+  - S3へのアップロードなどのイベントを契機に処理を動かしたいとき
+  - サーバーを管理せずにAPIのバックエンドを動かしたいとき
+  - 実行頻度の低い処理を使った分だけの料金で動かしたいとき
 links:
   website: https://aws.amazon.com/lambda/
   docs: https://docs.aws.amazon.com/lambda/

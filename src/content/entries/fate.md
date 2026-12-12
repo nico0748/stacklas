@@ -14,6 +14,10 @@ tags:
 summary:
   ja: RelayとGraphQLの考え方（コンポーネントごとのデータ宣言、正規化キャッシュ、データマスキング）を、GraphQLなしの素のTypeScriptで使えるようにしたWeb向けデータクライアント。コンポーネントの横に「ビュー」で必要なフィールドを書くと、画面単位で1リクエストにまとめて取得し、Suspenseやアクション・楽観的更新とも連携する。2025年12月にChristoph Nakazawa（Nakazawa Tech）が公開し、tRPC・独自のHTTPプロトコル・GraphQLのサーバー、PrismaやDrizzleと組み合わせて使う（React版とVue版がある）。
   en: A modern data client for the web, inspired by Relay and GraphQL.
+useCases:
+  - GraphQL を導入せずに Relay のようなデータ取得の仕組みを使いたいとき
+  - コンポーネントごとに必要なフィールドを宣言して1リクエストにまとめたいとき
+  - tRPC のサーバーと正規化キャッシュ付きのクライアントを組み合わせたいとき
 links:
   website: https://fate.technology/
   repo: https://github.com/nkzw-tech/fate

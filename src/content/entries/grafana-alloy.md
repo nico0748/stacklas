@@ -14,6 +14,10 @@ tags:
 summary:
   ja: Grafana Labs 製の OpenTelemetry Collector ディストリビューション。メトリクス・ログ・トレース・プロファイルを 1 つのエージェントで収集・加工し、Prometheus／Loki／Tempo／Pyroscope や OTLP 送信先へ送る。.alloy ファイルで構成し、Grafana Agent と Promtail の後継（どちらも EOL）。Apache-2.0。
   en: OpenTelemetry Collector distribution with programmable pipelines.
+useCases:
+  - メトリクス・ログ・トレースの収集を1つのエージェントにまとめたいとき
+  - Promtail や Grafana Agent から後継のエージェントへ移行したいとき
+  - Loki や Tempo など Grafana のスタックへテレメトリを送りたいとき
 links:
   website: https://grafana.com/oss/alloy-opentelemetry-collector/
   repo: https://github.com/grafana/alloy

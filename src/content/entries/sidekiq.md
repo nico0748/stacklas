@@ -11,6 +11,10 @@ tags:
 summary:
   ja: Ruby のバックグラウンドジョブ処理の定番。Redis（互換の Valkey・Dragonfly も可）をキューにしてマルチスレッドでジョブを実行し、Rails の Active Job のバックエンドとして広く使われる。リトライ、遅延実行、Web UI を備える。OSS 版は LGPL-3.0 で、バッチ・レート制限・定期実行などは有料の Sidekiq Pro / Enterprise。
   en: Simple, efficient background processing for Ruby.
+useCases:
+  - Railsアプリのメール送信などをバックグラウンドで処理したいとき
+  - Active Jobのバックエンドに高速なジョブキューを使いたいとき
+  - Web UIで失敗したジョブを確認して再実行したいとき
 links:
   website: https://sidekiq.org/
   repo: https://github.com/sidekiq/sidekiq

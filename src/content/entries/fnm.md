@@ -13,6 +13,10 @@ tags:
 summary:
   ja: Rust製の高速なNode.jsバージョンマネージャ（nvmの代替）。単一バイナリでWindowsにも対応し、.nvmrc / .node-version を読んでディレクトリ移動時に自動で切り替えられる。ライセンスはGPL-3.0。
   en: Fast and simple Node.js version manager, built in Rust.
+useCases:
+  - nvmより高速にNode.jsのバージョンを切り替えたいとき
+  - ディレクトリ移動に合わせてNode.jsのバージョンを自動で切り替えたいとき
+  - WindowsでもmacOSと同じ方法でNode.jsのバージョンを管理したいとき
 links:
   repo: https://github.com/Schniz/fnm
 sources:

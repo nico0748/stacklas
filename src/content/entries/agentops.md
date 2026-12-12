@@ -14,6 +14,10 @@ tags:
 summary:
   ja: AI エージェントの実行を記録・可視化する Python SDK とダッシュボード。LLM 呼び出しのコスト・ツール呼び出し・エージェント間のやり取りをセッション単位で再生でき、CrewAI・AG2（AutoGen）・OpenAI Agents SDK・LangChain などと少ないコードで連携する。SDK とアプリ本体は MIT で、クラウド版のほかセルフホストもできる。
   en: Python SDK for AI agent monitoring, LLM cost tracking, benchmarking, and more.
+useCases:
+  - AIエージェントの実行をセッション単位で再生して確認したいとき
+  - CrewAIなどのエージェントのLLMコストとツール呼び出しを追いたいとき
+  - エージェントの監視ダッシュボードをセルフホストしたいとき
 links:
   website: https://www.agentops.ai/
   repo: https://github.com/AgentOps-AI/agentops

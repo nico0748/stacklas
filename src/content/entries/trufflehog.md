@@ -10,6 +10,10 @@ tags:
 summary:
   ja: Git・GitHub・ファイルシステム・S3・Docker イメージなどから漏えいした認証情報を探すスキャナー。800 種以上の検出器を持ち、見つけたキーが実際に有効かを API で検証（verified）できる。Truffle Security 製で AGPL-3.0。
   en: Find, verify, and analyze leaked credentials.
+useCases:
+  - 漏えいした認証情報が実際に使えるか検証して優先度を付けたいとき
+  - Git 以外の S3 や Docker イメージからもシークレットを探したいとき
+  - 組織の GitHub 全体を横断してシークレットを洗い出したいとき
 links:
   website: https://trufflesecurity.com/trufflehog
   repo: https://github.com/trufflesecurity/trufflehog

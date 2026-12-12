@@ -16,6 +16,10 @@ icon: si:agentskills
 summary:
   ja: AIエージェントに専門知識や手順を追加するオープンな形式。スキルは SKILL.md（name・descriptionと手順）を含むフォルダで、スクリプトや資料も同梱でき、必要時だけ本文を読み込む。Anthropicが2025年12月に公開し、AAIFへ寄贈。Claude Code・Codex・Copilot・Cursor等が対応。Apache-2.0（文書はCC-BY-4.0）。
   en: A standardized way to give AI agents new capabilities and expertise.
+useCases:
+  - AIエージェントに社内の手順や専門知識を追加したいとき
+  - 同じスキルを複数のエージェントで使い回したいとき
+  - スクリプトや資料を同梱した作業手順をエージェントに渡したいとき
 links:
   website: https://agentskills.io/
   repo: https://github.com/agentskills/agentskills
