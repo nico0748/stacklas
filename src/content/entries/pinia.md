@@ -34,8 +34,10 @@ relations:
 
 ### セットアップ
 
+Pinia 4 からは `@vue/devtools-api` も一緒に入れる
+
 ```sh
-npm install pinia
+npm install pinia @vue/devtools-api
 ```
 
 ```ts

@@ -11,11 +11,12 @@ tags:
   - cli
 icon: devicon:terraform/terraform-original.svg
 summary:
-  ja: Terraform向けのプラグイン型Linter。AWS・Azure・Google Cloud用のルールセットで、存在しないインスタンスタイプなどterraform validateでは見つからない誤りや非推奨構文を検出する。本体はMPL-2.0だが、Terraform由来の一部ファイルはBUSL-1.1のため配布バイナリは両方のライセンスに従う。
+  ja: Terraform向けのプラグイン型Linter。AWS・Azure・Google Cloud用のルールセットで、存在しないインスタンスタイプなどterraform validateでは見つからない誤りや非推奨構文を検出する。大部分はMPL-2.0だが一部ファイルがBUSL-1.1のため、配布バイナリは両方に従う。
   en: A pluggable Terraform linter.
 links:
   repo: https://github.com/terraform-linters/tflint
   docs: https://github.com/terraform-linters/tflint/tree/master/docs
+license: MPL-2.0（一部 BUSL-1.1）
 sources:
   github: terraform-linters/tflint
 platforms:

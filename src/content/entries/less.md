@@ -39,9 +39,10 @@ npm install -D less
 npx lessc styles.less styles.css
 ```
 
-圧縮して出力
+圧縮して出力（clean-css プラグインが必要）
 
 ```sh
+npm install -D less-plugin-clean-css
 npx lessc --clean-css styles.less styles.min.css
 ```
 

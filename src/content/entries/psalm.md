@@ -1,6 +1,9 @@
 ---
 name:
   en: Psalm
+aliases:
+  - psalter
+  - vimeo/psalm
 category:
   main: devtools
   sub: lint-format

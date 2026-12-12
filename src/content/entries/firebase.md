@@ -14,7 +14,7 @@ tags:
   - cli
 icon: devicon:firebase/firebase-original.svg
 summary:
-  ja: GoogleのBaaS（Backend as a Service）。認証・Firestore/Realtime Database・ストレージ・Hosting・Cloud Functions・プッシュ通知などをSDKから直接使え、サーバーを持たずにWeb・モバイルアプリを作れる。無料枠（Spark）と従量課金（Blaze）がある。
+  ja: GoogleのBaaS。認証・Firestore/Realtime Database・ストレージ・Hosting・Cloud Functions・プッシュ通知などをSDKから直接使え、サーバーを持たずにWeb・モバイルアプリを作れる。無料枠（Spark）と従量課金（Blaze）がある。
   en: Google's app development platform with backend services for web and mobile apps.
 links:
   website: https://firebase.google.com/

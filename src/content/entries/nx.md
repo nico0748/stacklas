@@ -1,6 +1,9 @@
 ---
 name:
   en: Nx
+aliases:
+  - nrwl
+  - Nx Cloud
 category:
   main: web
   sub: build
@@ -10,7 +13,7 @@ tags:
   - freemium
 icon: si:nx
 summary:
-  ja: Nrwl製のモノレポ向けビルドシステム。プロジェクトグラフから影響範囲（affected）だけを実行し、キャッシュとプラグインで多言語に対応する。リモートキャッシュ・分散実行のNx Cloudは有料プランあり。
+  ja: Nx社（旧Nrwl）製のモノレポ向けビルドシステム。プロジェクトグラフから影響範囲（affected）だけを実行し、キャッシュとプラグインで多言語に対応する。リモートキャッシュ・分散実行のNx Cloudは有料プランあり。
   en: Smart monorepo build system with caching and affected-based task execution.
 links:
   website: https://nx.dev/

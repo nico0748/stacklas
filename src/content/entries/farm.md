@@ -3,6 +3,7 @@ name:
   en: Farm
 aliases:
   - farmfe
+  - '@farmfe/core'
 category:
   main: web
   sub: build
@@ -10,7 +11,7 @@ tags:
   - oss
   - cli
 summary:
-  ja: Rust製のWebビルドツール。Viteと互換性のあるプラグインとHMRを持ち、部分バンドリングと永続キャッシュで大規模プロジェクトの起動・ビルドを高速化する。2.0が公開されている。中国発のコミュニティプロジェクト。
+  ja: Rust製のWebビルドツール。Viteと互換性のあるプラグインとHMRを持ち、部分バンドリングと永続キャッシュで大規模プロジェクトの起動・ビルドを高速化する。2026年11月に2.0が公開された。
   en: Extremely fast Vite-compatible web build tool written in Rust.
 links:
   website: https://farmfe.org/

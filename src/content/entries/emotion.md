@@ -12,7 +12,7 @@ tags:
   - oss
   - library
 summary:
-  ja: JavaScriptの中でスタイルを書くCSS-in-JSライブラリ。css propとstyled APIを持ち、MUI（v5〜v6）の既定スタイルエンジンとして広く使われている。実行時にスタイルを生成する方式のため、React Server Componentsでは使えない点に注意。
+  ja: JavaScriptの中でスタイルを書くCSS-in-JSライブラリ。css propとstyled APIを持ち、MUI（v5以降）の既定スタイルエンジンとして広く使われている。実行時にスタイルを生成する方式のため、React Server Componentsでは使えずクライアントコンポーネントにする必要がある。
   en: CSS-in-JS library designed for high performance style composition.
 links:
   website: https://emotion.sh/

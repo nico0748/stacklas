@@ -30,6 +30,7 @@ relations:
   pairs:
     - postgresql
     - mysql
+    - pre-commit
 ---
 
 ### よく使うコマンド

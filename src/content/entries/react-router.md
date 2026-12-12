@@ -4,7 +4,7 @@ name:
 aliases:
   - react-router
   - react-router-dom
-  - remix
+  - Remix v2
   - create-react-router
 category:
   main: web
@@ -15,7 +15,7 @@ tags:
   - library
 icon: devicon:reactrouter/reactrouter-original.svg
 summary:
-  ja: React定番のルーター。v7でRemix v2の機能（loader/action・SSR・Viteプラグイン）を統合し、ライブラリとしても「Framework Mode」のフルスタックフレームワークとしても使える（現行はv8）。Remixの名前はReactに依存しない別フレームワーク（Remix 3）に引き継がれたため、Remix v2からの移行先はReact Router。
+  ja: React定番のルーター。v7でRemix v2の機能（loader/action・SSR・Viteプラグイン）を統合し、ライブラリとしても「Framework Mode」のフルスタックフレームワークとしても使える（2026年時点の最新はv8）。Remix v2からの移行先はこちら。
   en: A multi-strategy router for React, usable as a library or a framework.
 links:
   website: https://reactrouter.com/
@@ -80,7 +80,8 @@ export default function Post({ loaderData }: Route.ComponentProps) {
 既存の React アプリに組み込む
 
 ```tsx
-import { createBrowserRouter, RouterProvider } from 'react-router';
+import { createBrowserRouter } from 'react-router';
+import { RouterProvider } from 'react-router/dom';
 
 const router = createBrowserRouter([
   { path: '/', element: <Home /> },

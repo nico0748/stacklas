@@ -3,6 +3,7 @@ name:
   en: typescript-eslint
 aliases:
   - "@typescript-eslint"
+  - tseslint
 category:
   main: devtools
   sub: lint-format

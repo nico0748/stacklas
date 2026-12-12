@@ -5,8 +5,8 @@ aliases:
   - LobeChat
   - Lobe Chat
 category:
-  main: automation
-  sub: llm-app
+  main: ai
+  sub: chat-ui
 tags:
   - self-hosted
   - saas

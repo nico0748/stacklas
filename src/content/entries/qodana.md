@@ -10,7 +10,7 @@ tags:
   - saas
 icon: devicon:qodana/qodana-original.svg
 summary:
-  ja: JetBrains製のコード品質プラットフォーム。IntelliJ IDEAなどのIDEと同じインスペクションをCIで実行し、Java・Kotlin・JS/TS・Python・PHP・Go・.NETなどを解析して品質ゲートやQodana Cloudのレポートで結果を共有する。一部のリンターは無料（Community）で、多くの機能は有料プラン。CLIはApache-2.0。
+  ja: JetBrains製のコード品質プラットフォーム。IntelliJ IDEAなどと同じインスペクションをCIで実行し、Java・Kotlin・JS/TS・Python・PHP・Go・.NETなどを解析して品質ゲートやQodana Cloudで結果を共有する。一部のリンター（Community）は無料、多くは有料プラン。CLIはApache-2.0。
   en: The code quality platform by JetBrains that brings IDE inspections to your CI pipeline.
 links:
   website: https://www.jetbrains.com/qodana/
@@ -53,8 +53,8 @@ qodana init
 qodana scan --show-report
 ```
 
-リンターを指定して解析
+リンターを指定して解析（既定は Docker / Podman コンテナで実行）
 
 ```sh
-qodana scan --linter jetbrains/qodana-js
+qodana scan --linter qodana-js
 ```

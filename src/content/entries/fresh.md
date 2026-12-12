@@ -15,9 +15,9 @@ summary:
   ja: Deno公式のフルスタックWebフレームワーク。基本はサーバーでHTMLを描画し、islands/ に置いたコンポーネントだけをPreactでハイドレーションする「アイランドアーキテクチャ」でJavaScript送信量を抑える。Fresh 2（2025年）でViteにも対応した。
   en: The simple, approachable, productive web framework for Deno.
 links:
-  website: https://fresh.deno.dev/
+  website: https://usefresh.dev/
   repo: https://github.com/denoland/fresh
-  docs: https://fresh.deno.dev/docs
+  docs: https://usefresh.dev/docs/introduction
 sources:
   github: denoland/fresh
 platforms:

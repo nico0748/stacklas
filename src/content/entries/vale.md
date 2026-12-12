@@ -14,10 +14,10 @@ summary:
   en: A markup-aware linter for prose built with speed and extensibility in mind.
 links:
   website: https://vale.sh/
-  repo: https://github.com/errata-ai/vale
+  repo: https://github.com/vale-cli/vale
   docs: https://vale.sh/docs
 sources:
-  github: errata-ai/vale
+  github: vale-cli/vale
 platforms:
   - linux
   - macos

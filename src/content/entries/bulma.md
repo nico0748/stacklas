@@ -25,6 +25,8 @@ platforms:
 relations:
   alternatives:
     - bootstrap
+  pairs:
+    - sass
 ---
 
 ### 導入

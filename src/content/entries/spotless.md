@@ -23,9 +23,9 @@ languages:
   - java
   - kotlin
 relations:
-  depends:
-    - gradle
   pairs:
+    - gradle
+    - maven
     - ktlint
 ---
 

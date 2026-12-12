@@ -11,10 +11,11 @@ tags:
   - oss
   - self-hosted
   - saas
+  - freemium
   - cli
 icon: devicon:appwrite/appwrite-original.svg
 summary:
-  ja: オープンソースのBaaS。認証・データベース・ストレージ・Functions・メッセージング・リアルタイム・サイトホスティング（Sites）をまとめて提供し、DockerでセルフホストするかマネージドのAppwrite Cloudを使う。Web・Flutter・Apple・Androidなど多数のSDKがある。BSD-3-Clause。
+  ja: オープンソースのBaaS。認証・DB・ストレージ・Functions・メッセージング・リアルタイム・サイトホスティング（Sites）をまとめて提供し、Dockerでセルフホストするか、無料枠のあるAppwrite Cloudを使う。Web・Flutter・Apple・Android向けSDKがある。BSD-3-Clause。
   en: The developer infrastructure for building web, mobile, and AI apps.
 links:
   website: https://appwrite.io/

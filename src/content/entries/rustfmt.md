@@ -1,6 +1,8 @@
 ---
 name:
   en: rustfmt
+aliases:
+  - cargo fmt
 category:
   main: devtools
   sub: lint-format

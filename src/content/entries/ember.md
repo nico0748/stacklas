@@ -14,7 +14,7 @@ tags:
   - cli
 icon: devicon:ember/ember-original.svg
 summary:
-  ja: 「設定より規約」のフルスタックなSPAフレームワーク。ルーター・データ層（Ember Data）・テスト・CLIが揃い、LTSリリースと後方互換を重視するため長期運用の大規模アプリで使われ続けている。
+  ja: 「設定より規約」のフルスタックなSPAフレームワーク。ルーター・データ層（EmberData）・テスト・CLIが揃い、新規アプリはViteでビルドする。LTSリリースと後方互換を重視するため、長期運用の大規模アプリで使われ続けている。
   en: A framework for ambitious web developers.
 links:
   website: https://emberjs.com/
@@ -38,13 +38,13 @@ relations:
 
 ### プロジェクト作成
 
-CLI を入れて新規作成・起動
+CLI を入れて新規作成し、開発サーバー（Vite）を起動
 
 ```sh
 npm install -g ember-cli
 ember new my-app
 cd my-app
-ember serve
+npm start
 ```
 
 ### コード生成
@@ -57,7 +57,9 @@ ember generate service session
 
 ### テスト・ビルド
 
+新規アプリでは package.json のスクリプト経由で Vite と Testem を動かす
+
 ```sh
-ember test
-ember build --environment=production
+npm test
+npm run build
 ```

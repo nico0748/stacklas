@@ -12,7 +12,7 @@ tags:
   - library
 icon: devicon:htmx/htmx-original.svg
 summary:
-  ja: HTML属性（hx-get / hx-post / hx-swap など）だけでAJAX・部分更新を行う軽量ライブラリ。サーバーがHTML断片を返す設計で、Django・Rails・Laravelなど任意のバックエンドと組み合わせられる。2026年8月にfetchベースのv4が出たが、npmの latest タグは当面v2（v4は next タグ）。
+  ja: HTML属性（hx-get / hx-post / hx-swap など）だけでAJAX・部分更新を行う軽量ライブラリ。サーバーがHTML断片を返す設計で、任意のバックエンドと組み合わせられる。2026年8月にfetchベースのv4が出たが、npmのlatestは当面v2（v4はnextタグ）。
   en: High power tools for HTML.
 links:
   website: https://htmx.org/

@@ -53,6 +53,8 @@ categories:
       - { id: protocol, name: { ja: プロトコル, en: Protocol } }
       - { id: mcp-server, name: { ja: MCPサーバー・開発キット, en: MCP Servers & Toolkits } }
       - { id: local-inference, name: { ja: ローカル推論, en: Local Inference } }
+      - { id: chat-ui, name: { ja: チャットUI・クライアント, en: Chat UIs & Clients } }
+      - { id: coding-agent, name: { ja: コーディングエージェント, en: Coding Agents } }
   - id: automation
     name: { ja: ワークフロー・自動化・統合, en: Workflow Automation & Integration }
     subs:

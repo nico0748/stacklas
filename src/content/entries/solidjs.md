@@ -48,15 +48,18 @@ npm run dev
 
 ### シグナル
 
-状態は signal、表示はゲッター呼び出しで追跡される
+状態は signal、表示はゲッター呼び出しで追跡される。2.0 では DOM への描画は `@solidjs/web` から読み込む
 
 ```tsx
 import { createSignal } from 'solid-js';
+import { render } from '@solidjs/web';
 
-export function Counter() {
+function Counter() {
   const [count, setCount] = createSignal(0);
-  return <button onClick={() => setCount(count() + 1)}>{count()}</button>;
+  return <button onClick={() => setCount((c) => c + 1)}>{count()}</button>;
 }
+
+render(() => <Counter />, document.getElementById('app')!);
 ```
 
 ### リスト描画

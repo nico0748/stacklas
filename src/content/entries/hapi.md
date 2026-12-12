@@ -11,7 +11,7 @@ tags:
   - oss
   - framework
 summary:
-  ja: Walmartで生まれた、設定中心のNode.jsのWebフレームワーク。ルート定義にバリデーション（joi）・認証・キャッシュを宣言的に書け、プラグインで機能を分割できる。外部依存を持たない方針でセキュリティを重視している。
+  ja: Walmartで生まれた、設定中心のNode.jsのWebフレームワーク。ルート定義にバリデーション（joi）・認証・キャッシュを宣言的に書け、プラグインで機能を分割できる。依存パッケージをhapi組織内のものに限る方針で、サプライチェーンの安全性を重視している。
   en: The simple, secure framework developers trust.
 links:
   website: https://hapi.dev/

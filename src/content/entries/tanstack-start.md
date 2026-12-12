@@ -13,7 +13,7 @@ tags:
   - oss
   - framework
 summary:
-  ja: 型安全なTanStack Routerを土台にしたReact（とSolid）向けフルスタックフレームワーク。SSR・ストリーミング・サーバー関数（createServerFn）を備え、ViteとNitroで各種ランタイムにデプロイできる。2026年10月に1.0が安定版になった。
+  ja: 型安全なTanStack Routerを土台にしたReact・Solid向けフルスタックフレームワーク。SSR・ストリーミング・サーバー関数（createServerFn）を備え、Vite（またはRsbuild）でビルドして各種ランタイムにデプロイできる。2026年10月に1.0が安定版になった。
   en: Full-stack React and Solid framework powered by TanStack Router.
 links:
   website: https://tanstack.com/start
@@ -37,8 +37,10 @@ relations:
 
 ### プロジェクト作成
 
+TanStack CLI で対話式に作成（パッケージマネージャーや Tailwind CSS などを選ぶ）
+
 ```sh
-npm create @tanstack/start@latest
+npx @tanstack/cli@latest create
 cd my-app
 npm run dev
 ```

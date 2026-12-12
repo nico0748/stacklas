@@ -42,7 +42,7 @@ php artisan make:livewire counter
 
 `resources/views/components/⚡counter.blade.php` が作られる
 
-```php
+```blade
 <?php
 
 use Livewire\Component;
@@ -65,6 +65,6 @@ new class extends Component {
 
 ### Blade から使う
 
-```html
+```blade
 <livewire:counter />
 ```

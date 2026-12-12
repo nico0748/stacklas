@@ -6,7 +6,7 @@ aliases:
   - Mintplex Labs AnythingLLM
 category:
   main: ai
-  sub: local-inference
+  sub: chat-ui
 tags:
   - oss
   - gui

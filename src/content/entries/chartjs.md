@@ -47,7 +47,7 @@ npm install chart.js
 ```js
 import Chart from 'chart.js/auto';
 
-new Chart(document.getElementById('myChart'), {
+const chart = new Chart(document.getElementById('myChart'), {
   type: 'bar',
   data: {
     labels: ['Red', 'Blue', 'Yellow'],

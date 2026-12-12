@@ -12,7 +12,7 @@ tags:
   - saas
 icon: si:directus
 summary:
-  ja: 既存のSQLデータベース（PostgreSQL・MySQL・SQLiteなど）にかぶせて、管理画面とREST/GraphQL APIを即座に提供するデータプラットフォーム兼ヘッドレスCMS。v10からBusiness Source License（BSL 1.1）で、総収益・資金調達額が500万ドル以上の組織の本番利用は有償ライセンスが必要。
+  ja: 既存のSQLデータベース（PostgreSQL・MySQL・SQLiteなど）にかぶせて、管理画面とREST/GraphQL APIを提供するデータプラットフォーム兼ヘッドレスCMS。v12（2026年6月）から独自のMSCL-1.0-GPLライセンスで、Directus自体を競合サービスとして提供するのは禁止（各版は4年後にGPL-3.0になる。v10〜v11はBSL 1.1）。
   en: The flexible backend for all your projects. Turn your DB into a headless CMS, admin panels, or apps.
 links:
   website: https://directus.io/
@@ -21,7 +21,7 @@ links:
 sources:
   github: directus/directus
   npm: directus
-license: BSL-1.1
+license: MSCL-1.0-GPL
 platforms:
   - linux
   - macos

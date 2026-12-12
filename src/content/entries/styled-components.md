@@ -11,7 +11,7 @@ tags:
   - library
 icon: devicon:styledcomponents/styledcomponents-original.svg
 summary:
-  ja: タグ付きテンプレートリテラルでコンポーネントにCSSを書くCSS-in-JSの代表格。props に応じたスタイル切り替えやテーマ機能を持つ。2025年にメンテナーが保守モード（Reactの新バージョン対応など最小限の修正中心）を表明しており、ランタイム生成のためReact Server Componentsとは相性が悪い。既存プロジェクトでは今も広く使われる。
+  ja: タグ付きテンプレートリテラルでコンポーネントにCSSを書くCSS-in-JSの代表格。propsに応じたスタイル切り替えやテーマ機能を持つ。2026年1月のv6.3でReact Server Componentsに対応した（RSCではThemeProviderが効かないなどの制約あり）。
   en: Visual primitives for the component age.
 links:
   website: https://styled-components.com/

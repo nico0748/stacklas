@@ -12,7 +12,7 @@ tags:
   - self-hosted
   - saas
   - cli
-icon: devicon:ghost/ghost-original.svg
+icon: si:ghost
 summary:
   ja: Node.js製のブログ・メディア向け出版プラットフォーム。エディタ・テーマ・会員登録・有料購読・ニュースレター配信を標準で備え、Content APIでヘッドレスCMSとしても使える。セルフホストのほか公式のGhost(Pro)がある。MITライセンス。
   en: Independent technology for modern publishing, memberships, subscriptions and newsletters.

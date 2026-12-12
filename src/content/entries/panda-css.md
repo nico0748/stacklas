@@ -12,7 +12,7 @@ tags:
   - cli
   - library
 summary:
-  ja: Chakra UIチームが作る、ビルド時にアトミックCSSを生成するCSS-in-JS。css()やパターン・レシピを型安全なオブジェクト記法で書き、デザイントークンとテーマを扱える。ランタイムを持たないためServer Componentsとも使える。
+  ja: Chakra UIチームが作る、ビルド時にアトミックCSSを生成するCSS-in-JS。css()やパターン・レシピを型安全なオブジェクト記法で書き、デザイントークンとテーマを扱える。実行時にスタイルを注入しないためServer Componentsとも使える。2026年9月のv2でOxcベースのRustエンジンになり大幅に高速化した。
   en: Build modern websites using build time and type-safe CSS-in-JS.
 links:
   website: https://panda-css.com/
@@ -33,16 +33,26 @@ relations:
     - chakra-ui
 ---
 
-### セットアップ
+### セットアップ（Vite）
 
-設定ファイルと PostCSS 設定を生成
+`panda.config.ts` を生成（PostCSS で使う場合は `npx panda init --postcss`）
 
 ```sh
-npm i -D @pandacss/dev
-npx panda init -p
+npm install -D @pandacss/dev @pandacss/vite
+npx panda init
 ```
 
-エントリ CSS にレイヤーを宣言
+`vite.config.ts`（フレームワークのプラグインより前に置く）
+
+```ts
+import { defineConfig } from 'vite';
+import pandacss from '@pandacss/vite';
+import react from '@vitejs/plugin-react';
+
+export default defineConfig({ plugins: [pandacss(), react()] });
+```
+
+エントリ CSS でレイヤー順を宣言
 
 ```css
 @layer reset, base, tokens, recipes, utilities;
@@ -59,7 +69,7 @@ import { hstack } from '../styled-system/patterns';
 </div>;
 ```
 
-`styled-system/` を再生成
+`styled-system/` を再生成（`package.json` の `prepare` に入れておくと型チェックやエディタで参照できる）
 
 ```sh
 npx panda codegen

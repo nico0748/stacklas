@@ -4,6 +4,7 @@ name:
 aliases:
   - phpcs
   - phpcbf
+  - squizlabs/php_codesniffer
 category:
   main: devtools
   sub: lint-format
@@ -12,7 +13,7 @@ tags:
   - cli
 icon: devicon:php/php-original.svg
 summary:
-  ja: PHP・JavaScript・CSSのコーディング規約違反を検出するphpcsと、自動修正するphpcbfのセット。PSR-12などの規約や、WordPress Coding Standardsなどのコミュニティ規約で使われる。元のsquizlabs版は終了し、PHPCSStandardsが開発を引き継いでいる（Composerパッケージ名はsquizlabs/php_codesnifferのまま）。
+  ja: PHPのコーディング規約違反を検出するphpcsと、自動修正するphpcbfのセット。PSR-12やWordPress Coding Standardsなどで使われる。squizlabs版の終了後はPHPCSStandardsが開発を継続（Composerパッケージ名はsquizlabs/php_codesnifferのまま）。4.0でJavaScript・CSSの検査は廃止された。
   en: Tokenizes PHP files and detects violations of a defined set of coding standards.
 links:
   repo: https://github.com/PHPCSStandards/PHP_CodeSniffer

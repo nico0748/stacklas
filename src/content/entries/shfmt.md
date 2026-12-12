@@ -1,6 +1,8 @@
 ---
 name:
   en: shfmt
+aliases:
+  - mvdan/sh
 category:
   main: devtools
   sub: lint-format

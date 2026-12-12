@@ -17,7 +17,7 @@ summary:
 links:
   website: https://preactjs.com/
   repo: https://github.com/preactjs/preact
-  docs: https://preactjs.com/guide/v10/getting-started
+  docs: https://preactjs.com/guide/v11/getting-started
 sources:
   github: preactjs/preact
   npm: preact

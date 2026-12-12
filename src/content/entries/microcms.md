@@ -12,7 +12,7 @@ tags:
   - freemium
   - paid
 summary:
-  ja: 日本製のSaaS型ヘッドレスCMS。管理画面・ドキュメント・サポートが日本語で完結し、APIスキーマを画面で定義するとREST APIで配信できる。国内のコーポレートサイトやメディアで採用が多い。無料のHobbyプランは転送量などの上限が厳しめ。
+  ja: 日本製のSaaS型ヘッドレスCMS。管理画面・ドキュメント・サポートが日本語で完結し、APIスキーマを画面で定義するとREST APIで配信できる。国内のコーポレートサイトやメディアで採用が多い。無料のHobbyプランと有料プランがある。
   en: A Japanese headless CMS (SaaS) for delivering content via API.
 links:
   website: https://microcms.io/

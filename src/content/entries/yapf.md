@@ -11,7 +11,7 @@ tags:
   - cli
 icon: devicon:python/python-original.svg
 summary:
-  ja: GoogleのエンジニアによるPythonフォーマッタ（Googleの公式製品ではない）。pep8・google・facebookなどの基本スタイルから細かく調整でき、clang-formatの手法で最も読みやすい整形を探索する。2024年11月の0.43.0以降リリースが止まっており、新規ではBlackやRuffが選ばれることが多い。
+  ja: Google発のPythonフォーマッタ（Googleの公式製品ではない）。pep8・googleなどの基本スタイルを細かく調整でき、clang-formatの手法で最も読みやすい整形を探索する。2024年11月の0.43.0以降リリースがなく、新規ではBlackやRuffが選ばれることが多い。
   en: A formatter for Python files.
 links:
   repo: https://github.com/google/yapf
@@ -29,6 +29,7 @@ relations:
   alternatives:
     - black
     - ruff
+    - autopep8
 ---
 
 ### 整形

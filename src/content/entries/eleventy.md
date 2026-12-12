@@ -5,6 +5,8 @@ aliases:
   - 11ty
   - '@11ty/eleventy'
   - Build Awesome
+  - buildawesome
+  - '@awesome.me/buildawesome'
 category:
   main: web
   sub: frontend
@@ -14,7 +16,7 @@ tags:
   - framework
 icon: devicon:eleventy/eleventy-original.svg
 summary:
-  ja: JavaScript製のシンプルな静的サイトジェネレーター。Markdown・Nunjucks・Liquid・WebCなど複数のテンプレート言語を混ぜて使え、クライアント側JavaScriptを出力しない。Font Awesome傘下で2026年に「Build Awesome」への改称が発表され、リポジトリ名も11ty/buildawesomeに変わった（npmの@11ty/eleventyは引き続き使える）。
+  ja: JavaScript製のシンプルな静的サイトジェネレーター（11ty）。Markdown・Nunjucks・Liquidなど複数のテンプレート言語を混在でき、クライアントJSを出力しない。Font Awesome傘下で2026年に「Build Awesome」へ改称中（安定版は@11ty/eleventy 3.x）。
   en: A simpler static site generator.
 links:
   website: https://www.11ty.dev/

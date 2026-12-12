@@ -11,7 +11,6 @@ tags:
   - saas
   - freemium
   - gui
-icon: si:uipath
 summary:
   ja: RPA（ロボティック・プロセス・オートメーション）の代表的な製品。Studio で画面操作・Excel・メール・API 呼び出しを組み合わせたワークフローを作り、ロボットに実行させ、Orchestrator（Automation Cloud）でスケジュール実行・監視する。AI エージェントを組み込む Agentic Automation にも対応。個人・小規模向けの無料プランがあり、企業利用は有料。日本企業での導入も多い。
   en: Platform for agentic automation and RPA.

@@ -1,6 +1,10 @@
 ---
 name:
   en: Babel
+aliases:
+  - babeljs
+  - '@babel/core'
+  - '@babel/cli'
 category:
   main: web
   sub: build
@@ -10,7 +14,7 @@ tags:
   - library
 icon: devicon:babel/babel-original.svg
 summary:
-  ja: JavaScriptの定番トランスパイラ。新しい構文を古い環境向けに変換し、プラグインでJSXや実験的構文にも対応する。Babel 8でESM専用化。速度重視の新規案件ではSWCやesbuildが使われることが多い。
+  ja: JavaScriptの定番トランスパイラ。新しい構文を古い環境向けに変換し、プラグインでJSXや実験的構文にも対応する。2026年6月のBabel 8でESM専用になった。速度重視の新規案件ではSWCやesbuildが使われることが多い。
   en: The compiler for next generation JavaScript.
 links:
   website: https://babeljs.io/

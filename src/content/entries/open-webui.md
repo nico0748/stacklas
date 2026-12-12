@@ -7,7 +7,7 @@ aliases:
   - openwebui
 category:
   main: ai
-  sub: local-inference
+  sub: chat-ui
 tags:
   - self-hosted
   - gui

@@ -10,7 +10,6 @@ category:
 tags:
   - oss
   - cli
-icon: devicon:php/php-original.svg
 summary:
   ja: PHPコードを自動でリファクタリング・アップグレードするツール。PHPのバージョンアップやLaravel・Symfony・PHPUnitの移行に必要な書き換え、デッドコード削除などをルールセットで一括適用する。開発元は有料の移行支援も提供している。
   en: Instant upgrades and automated refactoring of any PHP code.
@@ -27,7 +26,7 @@ platforms:
 languages:
   - php
 relations:
-  pairs:
+  depends:
     - phpstan
 ---
 

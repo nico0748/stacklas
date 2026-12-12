@@ -28,6 +28,8 @@ languages:
 relations:
   alternatives:
     - tailwindcss
+  pairs:
+    - sass
 ---
 
 ### 導入

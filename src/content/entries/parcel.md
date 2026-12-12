@@ -1,6 +1,9 @@
 ---
 name:
   en: Parcel
+aliases:
+  - parceljs
+  - parcel-bundler
 category:
   main: web
   sub: build

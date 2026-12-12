@@ -40,7 +40,7 @@ relations:
 
 ### プロジェクト作成
 
-スターターキット（hypermedia / react / vue / api など）を選んで作成
+スターターキット（hypermedia / react / vue / api / api-monorepo）を選んで作成
 
 ```sh
 npm create adonisjs@latest my-app -- --kit=api
@@ -58,13 +58,13 @@ node ace migration:run
 
 ### ルート
 
-`start/routes.ts`
+`start/routes.ts`（v7 はコントローラーの一覧 `#generated/controllers` が自動生成される）
 
 ```ts
 import router from '@adonisjs/core/services/router';
-
-const UsersController = () => import('#controllers/users_controller');
+import { controllers } from '#generated/controllers';
 
 router.get('/', async () => ({ hello: 'world' }));
-router.resource('users', UsersController).apiOnly();
+router.get('users', [controllers.Users, 'index']);
+router.get('users/:id', [controllers.Users, 'show']);
 ```

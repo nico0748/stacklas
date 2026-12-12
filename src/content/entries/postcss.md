@@ -37,16 +37,15 @@ relations:
 ### インストール
 
 ```sh
-npm install -D postcss postcss-cli autoprefixer postcss-preset-env
+npm install -D postcss postcss-cli postcss-preset-env
 ```
 
-`postcss.config.js`（Vite などはこのファイルを自動で読む）
+`postcss.config.js`（Vite などはこのファイルを自動で読む）。postcss-preset-env は Autoprefixer を内蔵している
 
 ```js
 export default {
   plugins: {
     'postcss-preset-env': {},
-    autoprefixer: {},
   },
 };
 ```

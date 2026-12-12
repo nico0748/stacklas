@@ -36,6 +36,7 @@ relations:
     - rails
     - react
     - vue
+    - svelte
 ---
 
 ### 導入（Laravel）

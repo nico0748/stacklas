@@ -11,7 +11,7 @@ tags:
   - cli
 icon: devicon:githubactions/githubactions-original.svg
 summary:
-  ja: 多数の言語・形式のLinterやフォーマッタを1つのコンテナにまとめ、GitHub Actionsからそのまま実行できるツール。変更ファイルだけを検査してステータスチェックやPRコメントで報告する。元はGitHub社のgithub/super-linterで、現在は独立したsuper-linter/super-linterとして開発されている。MITライセンス。
+  ja: 多数の言語・形式のLinterやフォーマッタを1つのコンテナにまとめ、GitHub Actionsからそのまま実行できるツール。変更ファイルだけを検査し、ステータスチェックやPRコメントで報告する。元はGitHub社のgithub/super-linterで、現在はsuper-linter/super-linterで独立して開発されている。
   en: Combination of multiple linters to run as a GitHub Action or standalone.
 links:
   repo: https://github.com/super-linter/super-linter
@@ -61,5 +61,5 @@ jobs:
 ### ローカルで実行
 
 ```sh
-docker run -e RUN_LOCAL=true -v "$(pwd)":/tmp/lint ghcr.io/super-linter/super-linter:latest
+docker run --rm -e RUN_LOCAL=true -v "$(pwd)":/tmp/lint ghcr.io/super-linter/super-linter:latest
 ```

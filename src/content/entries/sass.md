@@ -27,6 +27,7 @@ platforms:
   - macos
   - windows
 languages:
+  - dart
   - javascript
 relations:
   pairs:

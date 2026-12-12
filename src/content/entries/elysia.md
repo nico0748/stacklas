@@ -26,11 +26,11 @@ platforms:
 languages:
   - typescript
 relations:
-  depends:
-    - bun
   alternatives:
     - hono
     - express
+  pairs:
+    - bun
 ---
 
 ### プロジェクト作成

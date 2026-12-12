@@ -4,6 +4,7 @@ name:
 aliases:
   - php-cs-fixer
   - PHP Coding Standards Fixer
+  - friendsofphp/php-cs-fixer
 category:
   main: devtools
   sub: lint-format

@@ -12,7 +12,7 @@ tags:
   - oss
   - cli
 summary:
-  ja: Meta製のRustで書かれた高速なPython型チェッカー兼言語サーバー。旧Pyreの後継で2026年に1.0となり、Instagramのほか、GoogleもPytypeの後継として社内モノレポに採用した。mypy・Pyrightの設定からの移行コマンドを備える。リポジトリはpyrefly-org/pyreflyに移管済み。
+  ja: Meta発のRust製Python型チェッカー兼言語サーバー。旧Pyreの後継で2026年5月に1.0となり、InstagramのほかGoogleもPytypeの後継として社内モノレポに採用した。mypy・Pyrightの設定からの移行や既存エラーの一括抑制のコマンドを備える。
   en: A fast type checker and language server for Python with powerful IDE features.
 links:
   website: https://pyrefly.org/

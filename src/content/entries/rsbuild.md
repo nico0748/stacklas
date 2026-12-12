@@ -7,9 +7,8 @@ category:
 tags:
   - oss
   - cli
-icon: file:rspack.png
 summary:
-  ja: ByteDance製の、Rspackを基盤としたWebアプリ向けビルドツール。webpack・Create React Appに近い機能を少ない設定で提供し、React・Vue・Svelteなどをプラグインで扱う。2026年に2.0でESM専用化した。ライブラリ向けの姉妹ツールとしてRslibがある。
+  ja: ByteDance製の、Rspackを基盤としたWebアプリ向けビルドツール。webpack・Create React Appに近い機能を少ない設定で提供し、React・Vue・Svelteなどをプラグインで扱う。2026年4月の2.0でESM専用になった。ライブラリ向けの姉妹ツールとしてRslibがある。
   en: The Rspack-based build tool. It's fast, out-of-the-box and extensible.
 links:
   website: https://rsbuild.rs/

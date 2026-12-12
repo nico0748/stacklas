@@ -1,6 +1,9 @@
 ---
 name:
   en: Metro
+aliases:
+  - Metro bundler
+  - metro-bundler
 category:
   main: web
   sub: build

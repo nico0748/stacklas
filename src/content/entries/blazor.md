@@ -19,6 +19,7 @@ links:
   website: https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor
   repo: https://github.com/dotnet/aspnetcore
   docs: https://learn.microsoft.com/aspnet/core/blazor/
+license: MIT
 platforms:
   - web
 languages:

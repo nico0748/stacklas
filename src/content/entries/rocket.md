@@ -12,7 +12,7 @@ tags:
   - framework
 icon: si:rocket
 summary:
-  ja: 使いやすさと型安全性を重視したRustのWebフレームワーク。属性マクロでルートを書き、リクエストガードやフォーム・JSONの検証を型で表現する。0.5で安定版Rustとasyncに対応した。リポジトリはRocket Web Framework Foundation（rwf2）へ移管されたが、リリースは数年おきと少なめ。
+  ja: 使いやすさと型安全性を重視したRustのWebフレームワーク。属性マクロでルートを書き、リクエストガードやフォーム・JSONの検証を型で表現する。リポジトリはrwf2へ移管。0.5以降は長く停滞したが、2026年11月に0.6.0-rc.1（tracingベースのログ、HTTP/3プレビューなど）が出た。
   en: A web framework for Rust that makes it simple to write fast, secure web applications.
 links:
   website: https://rocket.rs/

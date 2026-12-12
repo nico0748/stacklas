@@ -2,8 +2,8 @@
 name:
   en: LibreChat
 category:
-  main: automation
-  sub: llm-app
+  main: ai
+  sub: chat-ui
 tags:
   - oss
   - self-hosted

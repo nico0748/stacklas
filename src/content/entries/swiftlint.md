@@ -24,7 +24,6 @@ languages:
 relations:
   pairs:
     - swift
-  alternatives:
     - swiftformat
 ---
 
