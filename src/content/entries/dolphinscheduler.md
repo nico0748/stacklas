@@ -19,7 +19,6 @@ summary:
 links:
   website: https://dolphinscheduler.apache.org/
   repo: https://github.com/apache/dolphinscheduler
-  docs: https://dolphinscheduler.apache.org/en-us/docs/latest
 sources:
   github: apache/dolphinscheduler
 platforms:

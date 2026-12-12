@@ -16,7 +16,7 @@ summary:
 links:
   website: https://zustand.docs.pmnd.rs/
   repo: https://github.com/pmndrs/zustand
-  docs: https://zustand.docs.pmnd.rs/getting-started/introduction
+  docs: https://zustand.docs.pmnd.rs/learn/getting-started/introduction
 sources:
   github: pmndrs/zustand
   npm: zustand
