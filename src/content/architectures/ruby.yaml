@@ -1,0 +1,46 @@
+examples:
+  - id: rails-production
+    title: Ruby で動く Rails アプリの本番構成
+    summary: アプリサーバーの Puma が Rails を動かし、時間のかかる処理は Redis 経由で Sidekiq のワーカーに任せる。gem のバージョンは Bundler が Gemfile.lock で固定する。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: puma, kind: server, label: Puma, note: アプリサーバー, group: app }
+      - { id: rails, ref: rails, group: app }
+      - { id: ruby, ref: ruby, note: YJIT 有効 }
+      - { id: bundler, ref: bundler, note: Gemfile.lock }
+      - { id: redis, ref: redis, note: ジョブキュー }
+      - { id: sidekiq, ref: sidekiq, note: ワーカー }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: app, label: Web プロセス }
+    edges:
+      - { user -> puma: HTTPS }
+      - puma -> rails
+      - { ruby --> rails: 実行 }
+      - { bundler --> rails: gem を読み込み }
+      - { rails -> db: SQL }
+      - { rails -> redis: ジョブ投入 }
+      - redis -> sidekiq
+      - { sidekiq -> db: SQL }
+    points:
+      - Rails 7.2 以降は Ruby 3.3 以上で YJIT を自動で有効にする
+      - Ruby のバージョンは .ruby-version で固定し、rbenv や mise で切り替える
+  - id: gem-release
+    title: gem の開発と公開
+    summary: gem のコードを GitHub に push すると、GitHub Actions で RuboCop と rake test を実行し、タグを付けたときに rubygems.org へ公開する。
+    nodes:
+      - { id: code, ref: ruby, label: lib/*.rb, note: gem のコード }
+      - { id: bundler, ref: bundler, note: 開発用の依存 }
+      - { id: ci, ref: github-actions, note: CI }
+      - { id: rubocop, ref: rubocop, note: Lint・整形 }
+      - { id: rake, ref: rake, note: rake test }
+      - { id: registry, ref: rubygems, label: rubygems.org, note: gem push }
+    edges:
+      - { code -> ci: push }
+      - bundler --> ci
+      - ci -> rubocop
+      - ci -> rake
+      - { ci -> registry: タグで公開 }
+    points:
+      - bundle gem mygem で gemspec・Rakefile・テストの雛形が揃う
+      - rubygems.org の Trusted Publishing を使うと、API キーを置かずに GitHub Actions から公開できる

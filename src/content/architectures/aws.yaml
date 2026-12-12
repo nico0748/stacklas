@@ -1,0 +1,52 @@
+# AWS の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: oidc-deploy
+    title: GitHub Actions から OIDC で AWS にデプロイ
+    summary: GitHub Actions が OIDC トークンで IAM ロールを引き受け、長期のアクセスキーなしで Terraform による環境更新と S3 へのフロントエンド配置を行う。配信は CloudFront、API は Lambda で動かす。
+    nodes:
+      - { id: repo, kind: repo, label: GitHub リポジトリ }
+      - { id: gha, ref: github-actions, note: OIDC トークン }
+      - { id: iam, ref: aws, note: IAM ロール / STS, group: acct }
+      - { id: tf, ref: terraform, note: plan / apply }
+      - { id: s3, kind: bucket, label: Amazon S3, note: 静的ファイル, group: acct }
+      - { id: cdn, kind: cdn, label: CloudFront, group: acct }
+      - { id: fn, ref: aws-lambda, note: API, group: acct }
+      - { id: user, kind: browser, label: ブラウザ }
+    groups:
+      - { id: acct, label: AWS アカウント }
+    edges:
+      - { repo -> gha: push }
+      - { gha -> iam: AssumeRole }
+      - { gha -> tf: 一時認証情報 }
+      - { tf -> fn: 作成・更新 }
+      - tf -> cdn
+      - { gha -> s3: aws s3 sync }
+      - { user -> cdn: HTTPS }
+      - cdn -> s3
+      - cdn -> fn
+    points:
+      - IAM ロールの信頼ポリシーで、引き受けられるリポジトリとブランチ（sub クレーム）を絞る
+      - ワークフロー側は permissions に id-token write を付け、aws-actions/configure-aws-credentials で認証する
+  - id: ecs-web
+    title: ECS Fargate と RDS の定番 Web 構成
+    summary: ALB の後ろで ECS Fargate のコンテナを動かし、RDS for PostgreSQL にデータを保存する。DB の認証情報は Secrets Manager からタスクに注入し、ログとメトリクスは CloudWatch に集める。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: alb, kind: loadbalancer, label: ALB, group: vpc }
+      - { id: ecs, kind: container, label: ECS Fargate, note: アプリコンテナ, group: vpc }
+      - { id: rds, ref: postgresql, note: Amazon RDS, group: vpc }
+      - { id: ecr, kind: registry, label: Amazon ECR, note: イメージ }
+      - { id: sm, ref: aws-secrets-manager, note: DB 認証情報 }
+      - { id: cw, ref: aws-cloudwatch, note: ログ・アラーム }
+    groups:
+      - { id: vpc, label: VPC }
+    edges:
+      - { user -> alb: HTTPS }
+      - alb -> ecs
+      - { ecs -> rds: SQL }
+      - { ecr --> ecs: pull }
+      - { sm --> ecs: 起動時に注入 }
+      - { ecs --> cw: awslogs }
+    points:
+      - ALB だけをパブリックサブネットに置き、ECS と RDS はプライベートサブネットに閉じる
+      - 権限はタスク実行ロール（イメージ取得・シークレット読み出し）とタスクロール（アプリが呼ぶ AWS API）に分ける

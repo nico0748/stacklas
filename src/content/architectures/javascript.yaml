@@ -1,0 +1,48 @@
+examples:
+  - id: browser-and-server
+    title: ブラウザとサーバーの両方で JavaScript を使う Web アプリ
+    summary: ブラウザでは HTML から読み込まれたモジュールが画面を操作し、サーバーでは Node.js 上の Express が API を提供する。同じ言語で両側を書ける。
+    nodes:
+      - { id: user, kind: user, label: ユーザー }
+      - { id: html, ref: html, note: index.html, group: browser }
+      - { id: client, ref: javascript, label: クライアント JS, note: ES Modules・DOM 操作, group: browser }
+      - { id: vite, ref: vite, note: 開発サーバー・バンドル }
+      - { id: api, ref: express, note: REST API, group: server }
+      - { id: node, ref: nodejs, note: ランタイム, group: server }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: browser, label: ブラウザ }
+      - { id: server, label: サーバー }
+    edges:
+      - user -> html
+      - { html -> client: script type=module }
+      - { client -> api: fetch / JSON }
+      - { node -> api: 実行 }
+      - { api -> db: SQL }
+      - { vite --> client: ビルド }
+    points:
+      - 言語本体（ECMAScript）は共通だが、使える API は違う。ブラウザは DOM・fetch など、Node.js は fs・http などを持つ
+      - 型が欲しい場合は TypeScript で書き、ビルド時に JavaScript へ変換する
+  - id: project-toolchain
+    title: JavaScript プロジェクトの開発ツール
+    summary: npm で依存を入れ、ESLint・Prettier・Vitest でコードを検査・整形・テストしてから、Vite で本番用のファイルにまとめる。
+    nodes:
+      - { id: npm, ref: npm, note: 依存の取得 }
+      - { id: src, ref: javascript, label: src/*.js, note: ソースコード }
+      - { id: eslint, ref: eslint, note: Lint, group: check }
+      - { id: prettier, ref: prettier, note: 整形, group: check }
+      - { id: vitest, ref: vitest, note: テスト, group: check }
+      - { id: vite, ref: vite, note: バンドル・最小化 }
+      - { id: dist, kind: files, label: dist/ }
+    groups:
+      - { id: check, label: 品質チェック（CI でも実行） }
+    edges:
+      - { npm -> src: node_modules }
+      - src -> eslint
+      - src -> prettier
+      - src -> vitest
+      - src -> vite
+      - vite -> dist
+    points:
+      - コマンドは package.json の scripts にまとめ、ローカルと CI で同じものを実行する
+      - Biome や Oxlint を使うと、Lint と整形を高速な 1 つのツールにまとめられる

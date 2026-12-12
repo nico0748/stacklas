@@ -1,0 +1,40 @@
+# Cloudflare Workers の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: fullstack-worker
+    title: SPA と API を 1 つの Worker で配信
+    summary: Vite でビルドした SPA を Workers の静的アセットとして置き、/api/* だけを Worker のコードで処理する。データは D1、アップロード画像は R2 にバインディング経由で保存する。
+    nodes:
+      - { id: vite, ref: vite, note: ビルド }
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: assets, kind: files, label: 静的アセット, note: SPA, group: cf }
+      - { id: worker, ref: cloudflare-workers, note: /api/*, group: cf }
+      - { id: d1, kind: database, label: D1, note: SQLite, group: cf }
+      - { id: r2, kind: bucket, label: R2, note: 画像, group: cf }
+    groups:
+      - { id: cf, label: Cloudflare }
+    edges:
+      - { vite -> assets: wrangler deploy }
+      - { user -> assets: HTTPS }
+      - { user -> worker: fetch /api }
+      - { worker -> d1: SQL }
+      - { worker -> r2: put / get }
+    points:
+      - 静的アセットへのリクエストは Worker のコードを実行せずに返され、課金対象にならない
+      - assets の not_found_handling を single-page-application にすると、SPA のルーティングに対応できる
+  - id: durable-objects-chat
+    title: Durable Objects でリアルタイムチャット
+    summary: Worker が WebSocket 接続をルーム名ごとの Durable Object に振り分け、Durable Object がメッセージの配信と履歴の保存を一手に担う。
+    nodes:
+      - { id: users, kind: users, label: 参加者 }
+      - { id: worker, ref: cloudflare-workers, note: ルーティング, group: cf }
+      - { id: room, kind: server, label: Durable Object, note: ルームごと, group: cf }
+      - { id: store, kind: database, label: SQLite ストレージ, note: 履歴, group: cf }
+    groups:
+      - { id: cf, label: Cloudflare }
+    edges:
+      - { users <-> worker: WebSocket }
+      - { worker -> room: idFromName(room) }
+      - room -> store
+    points:
+      - 同じ名前の Durable Object は世界で 1 インスタンスだけなので、ルーム内の状態を一貫して扱える
+      - WebSocket Hibernation API を使うと、接続を保ったまま待機中の実行時間課金を抑えられる

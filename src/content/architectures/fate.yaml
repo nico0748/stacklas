@@ -1,0 +1,50 @@
+examples:
+  - id: trpc-prisma
+    title: tRPC と Prisma の上で画面単位にデータを取得する
+    summary: 各コンポーネントがビューで必要なフィールドを宣言し、画面のルートの useRequest がそれを合成して 1 回で取得する。サーバーは既存の tRPC ルーターに fate の byId / list 手続きを足し、データビューで公開するフィールドを絞ったうえで Prisma のクエリに変換する。
+    direction: down
+    nodes:
+      - { id: root, kind: browser, label: 画面ルート, note: useRequest, group: client }
+      - { id: card, kind: browser, label: PostCard, note: useView, group: client }
+      - { id: fate, ref: fate, note: 正規化キャッシュ, group: client }
+      - { id: vite, ref: vite, note: fate プラグイン }
+      - { id: trpc, ref: trpc, note: byId / list, group: server }
+      - { id: views, kind: code, label: データビュー, note: dataView, group: server }
+      - { id: prisma, ref: prisma, group: server }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ（React） }
+      - { id: server, label: API サーバー }
+    edges:
+      - { root -> fate: 合成したビュー }
+      - { fate -> card: ViewRef }
+      - { fate -> trpc: httpBatchLink }
+      - { trpc -> views: 選択を制限 }
+      - { views -> prisma: select }
+      - { prisma -> db: SQL }
+      - { vite --> fate: 型付きクライアント }
+    points:
+      - サーバーのデータビューに無いフィールドはクライアントから選べない。password などはデータビューに入れない
+      - 子コンポーネントには ViewRef だけを渡し、各自が useView で自分のフィールドを読む。選んでいないフィールドが変わっても再描画されない
+  - id: optimistic-live
+    title: アクションの楽観的更新とライブ更新
+    summary: いいねボタンは useActionState で fate.actions を呼び、結果を待たずに正規化キャッシュの likes を書き換える。サーバーは Hono 上のネイティブプロトコルでミューテーションを処理し、他のユーザーの変更は SSE で各クライアントのキャッシュにマージされる。
+    nodes:
+      - { id: button, kind: browser, label: いいねボタン, note: useActionState, group: client }
+      - { id: card, kind: browser, label: 投稿カード, note: likes を選択, group: client }
+      - { id: fate, ref: fate, note: 楽観的更新, group: client }
+      - { id: hono, ref: hono, note: /fate・/fate/live }
+      - { id: orm, ref: drizzle-orm }
+      - { id: db, ref: postgresql }
+    groups:
+      - { id: client, label: ブラウザ（React） }
+    edges:
+      - { button -> fate: post.like }
+      - { fate -> card: 即時に反映 }
+      - { fate -> hono: ミューテーション }
+      - { hono -> orm: 更新 }
+      - { orm -> db: SQL }
+      - { hono --> fate: SSE（Live Views） }
+    points:
+      - 失敗するとキャッシュが元に戻る。likes を選んでいるビューだけが再描画される
+      - 楽観的更新は関数で書くと、確定データが変わったときに順番どおり再適用される

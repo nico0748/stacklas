@@ -1,0 +1,26 @@
+examples:
+  - id: multi-target
+    title: 1 つのコードを複数のターゲットへ
+    summary: moon build の --target を変えるだけで、同じ MoonBit のコードをブラウザ向けの Wasm、Node.js 向けの JavaScript、サーバー向けのネイティブバイナリに出力できる。
+    nodes:
+      - { id: registry, kind: registry, label: mooncakes.io, note: パッケージ }
+      - { id: src, kind: code, label: "*.mbt" }
+      - { id: moon, ref: moonbit, label: moon build, note: --target }
+      - { id: wasm, kind: file, label: .wasm, note: wasm / wasm-gc }
+      - { id: js, kind: file, label: .js }
+      - { id: native, kind: file, label: 実行ファイル, note: native / llvm }
+      - { id: browser, kind: browser, label: ブラウザ }
+      - { id: node, ref: nodejs }
+      - { id: server, kind: server, label: サーバー / CLI }
+    edges:
+      - { registry --> moon: moon add }
+      - src -> moon
+      - moon -> wasm
+      - moon -> js
+      - moon -> native
+      - wasm -> browser
+      - js -> node
+      - native -> server
+    points:
+      - 既定のターゲットは moon.mod の preferred_target で変えられる
+      - ターゲットごとに使えない API があるため、moon check や moon test も対象ターゲットを指定して実行する

@@ -1,0 +1,46 @@
+# AWS Lambda の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: s3-image-processing
+    title: S3 へのアップロードをきっかけに画像を処理
+    summary: クライアントが署名付き URL で S3 に画像を置くと、ObjectCreated イベントで Lambda が起動してサムネイルを別バケットへ書き出し、メタデータを DynamoDB に保存する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: in, kind: bucket, label: 入力バケット, group: aws }
+      - { id: fn, ref: aws-lambda, note: リサイズ, group: aws }
+      - { id: out, kind: bucket, label: 出力バケット, group: aws }
+      - { id: ddb, label: DynamoDB, icon: devicon:dynamodb/dynamodb-original.svg, note: メタデータ, group: aws }
+      - { id: cw, ref: aws-cloudwatch, note: ログ, group: aws }
+    groups:
+      - { id: aws, label: AWS }
+    edges:
+      - { client -> in: 署名付き URL で PUT }
+      - { in --> fn: ObjectCreated }
+      - { fn -> out: サムネイル }
+      - { fn -> ddb: 書き込み }
+      - fn --> cw
+    points:
+      - 出力を入力と同じバケット・プレフィックスに書くと自分自身を再び起動してループするので分ける
+      - メモリを増やすと割り当て CPU も比例して増えるため、画像処理は時間とコストが下がることが多い
+  - id: sqs-worker
+    title: SQS でバッファリングする非同期 API
+    summary: API Gateway の裏の Lambda はリクエストを検証して SQS に積むだけにし、重い処理はキューから一括で受け取るワーカー Lambda が行う。失敗を繰り返したメッセージは DLQ に退避する。
+    nodes:
+      - { id: client, kind: browser, label: クライアント }
+      - { id: apigw, kind: gateway, label: API Gateway, group: aws }
+      - { id: api, ref: aws-lambda, note: 受付・検証, group: aws }
+      - { id: sqs, kind: queue, label: Amazon SQS, group: aws }
+      - { id: worker, ref: aws-lambda, note: バッチ処理, group: aws }
+      - { id: dlq, kind: queue, label: DLQ, note: 失敗メッセージ, group: aws }
+      - { id: ddb, label: DynamoDB, icon: devicon:dynamodb/dynamodb-original.svg, group: aws }
+    groups:
+      - { id: aws, label: AWS }
+    edges:
+      - { client -> apigw: HTTPS }
+      - apigw -> api
+      - { api -> sqs: SendMessage }
+      - { sqs -> worker: バッチで受信 }
+      - { worker -> ddb: 書き込み }
+      - { sqs --> dlq: 再試行超過 }
+    points:
+      - API はキューに積んだ時点で 202 を返し、処理時間の長さをクライアントに待たせない
+      - バッチの一部だけ失敗したときは ReportBatchItemFailures で失敗分だけを再試行させる

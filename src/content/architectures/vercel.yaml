@@ -1,0 +1,42 @@
+# Vercel の構成例。書き方は docs/architecture.md を参照
+examples:
+  - id: stacklas
+    title: このサイト（Stacklas）の構成
+    summary: Markdown と YAML のデータを GitHub で管理し、main への push を Vercel が検知して Astro で静的サイトを生成する。メタ情報は GitHub Actions が毎日更新してコミットし、それが次のデプロイになる。
+    nodes:
+      - { id: gha, ref: github-actions, note: 毎日メタ情報を更新 }
+      - { id: repo, kind: repo, label: GitHub リポジトリ, note: Markdown・YAML }
+      - { id: vercel, ref: vercel, note: Git 連携ビルド }
+      - { id: astro, ref: astro, note: 静的生成 + Pagefind }
+      - { id: cdn, kind: cdn, label: Vercel CDN }
+      - { id: user, kind: browser, label: 閲覧者 }
+    edges:
+      - { gha -> repo: meta.json をコミット }
+      - { repo -> vercel: push }
+      - { vercel -> astro: npm run build }
+      - { vercel -> cdn: dist/ を配置 }
+      - { user -> cdn: HTTPS }
+    points:
+      - vercel.json で framework・buildCommand・outputDirectory・trailingSlash を指定している
+      - サーバー処理を持たない完全な静的サイトなので、データ更新もコミット → 自動デプロイだけで反映される
+  - id: preview-deployments
+    title: PR ごとのプレビューデプロイ
+    summary: GitHub と連携すると、ブランチへの push ごとにプレビュー環境が作られ、main へのマージで本番ドメインに反映される。環境変数は Preview と Production で別々に持つ。
+    nodes:
+      - { id: dev, kind: developer, label: 開発者 }
+      - { id: repo, kind: repo, label: GitHub リポジトリ }
+      - { id: vercel, ref: vercel, note: ビルド・デプロイ }
+      - { id: env, kind: secret, label: 環境変数, note: 環境ごと }
+      - { id: preview, kind: deploy, label: プレビュー環境, note: ブランチごとの URL }
+      - { id: prod, kind: cdn, label: 本番ドメイン }
+      - { id: reviewer, kind: browser, label: レビュアー }
+    edges:
+      - { dev -> repo: push / PR }
+      - { repo -> vercel: Webhook }
+      - { env --> vercel: ビルド時に注入 }
+      - { vercel -> preview: PR ブランチ }
+      - { vercel -> prod: main }
+      - { reviewer -> preview: 確認 }
+    points:
+      - PR にプレビュー URL がコメントされ、マージ前に実際の画面で確認できる
+      - 本番で問題が出たら、以前のデプロイへ再ビルドなしで即座にロールバックできる

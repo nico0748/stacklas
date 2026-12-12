@@ -1,0 +1,42 @@
+examples:
+  - id: rendering-flow
+    title: HTML が届いてから画面に表示されるまで
+    summary: ブラウザは受け取った HTML を解析して DOM を作り、link で指定された CSS と script で指定された JavaScript を読み込んで、スタイルを適用した画面を描画する。
+    nodes:
+      - { id: server, kind: cdn, label: Web サーバー / CDN }
+      - { id: html, ref: html, note: index.html, group: browser }
+      - { id: css, ref: css, note: link rel=stylesheet, group: browser }
+      - { id: js, ref: javascript, note: script type=module, group: browser }
+      - { id: dom, kind: code, label: DOM, group: browser }
+      - { id: screen, kind: desktop, label: 画面表示, group: browser }
+    groups:
+      - { id: browser, label: ブラウザ }
+    edges:
+      - { server -> html: HTTP }
+      - { html -> dom: 解析 }
+      - { html -> css: 読み込み }
+      - { html -> js: 読み込み }
+      - { js -> dom: 操作 }
+      - { css -> screen: スタイル適用 }
+      - dom -> screen
+    points:
+      - type=module のスクリプトは HTML の解析を止めずに読み込まれ、解析が終わってから実行される
+      - CSS は描画を止めるため、最初の画面に必要なスタイルを小さく保つと表示が速くなる
+  - id: server-rendered
+    title: サーバーで HTML を組み立てる構成
+    summary: Rails がテンプレートから HTML を生成して返し、htmx がサーバーから受け取った HTML 断片でページの一部だけを差し替える。クライアント側に JSON API や描画ロジックを持たない。
+    nodes:
+      - { id: user, kind: browser, label: ブラウザ }
+      - { id: htmx, ref: htmx, note: hx-get / hx-post }
+      - { id: rails, ref: rails, note: コントローラー }
+      - { id: tpl, ref: html, label: ERB テンプレート, note: ページ / 断片 }
+      - { id: db, ref: postgresql }
+    edges:
+      - { user -> rails: 初回 GET }
+      - { htmx -> rails: 部分更新 }
+      - rails -> tpl
+      - { rails -> db: SQL }
+      - { tpl --> user: HTML }
+      - user -> htmx
+    points:
+      - フォームやリンクは素の HTML でも動くように書き、htmx は体験を上乗せする位置づけにすると壊れにくい

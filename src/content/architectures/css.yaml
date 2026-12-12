@@ -1,0 +1,20 @@
+examples:
+  - id: build-and-deliver
+    title: CSS のビルドと配信
+    summary: ネストや @layer を使って書いた CSS を、Vite のビルド中に PostCSS で対象ブラウザ向けに変換し、1 つのファイルにまとめて最小化してから配信する。
+    nodes:
+      - { id: src, ref: css, label: src/*.css, note: ネスト・@layer }
+      - { id: stylelint, ref: stylelint, note: Lint }
+      - { id: postcss, ref: postcss, note: autoprefixer など }
+      - { id: vite, ref: vite, note: 結合・最小化 }
+      - { id: out, kind: file, label: "style.[hash].css" }
+      - { id: user, kind: browser, label: ブラウザ }
+    edges:
+      - { stylelint --> src: 検査 }
+      - src -> postcss
+      - postcss -> vite
+      - vite -> out
+      - { out -> user: link rel=stylesheet }
+    points:
+      - 変換の対象ブラウザは package.json などの Browserslist 設定で決まる
+      - ネストや light-dark() などは主要ブラウザが対応済みで、多くの場合プリプロセッサなしで書ける
