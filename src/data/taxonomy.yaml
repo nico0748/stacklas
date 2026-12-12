@@ -13,8 +13,9 @@ categories:
     subs:
       - { id: frontend, name: { ja: フロントエンド, en: Frontend } }
       - { id: backend, name: { ja: バックエンド, en: Backend } }
+      - { id: ui, name: { ja: UIコンポーネントライブラリ, en: UI Component Libraries } }
       - { id: css, name: { ja: CSS, en: CSS } }
-      - { id: build, name: { ja: ビルドツール, en: Build Tools } }
+      - { id: build, name: { ja: ビルドツール・バンドラー, en: Build Tools & Bundlers } }
   - id: mobile
     name: { ja: モバイル, en: Mobile }
     subs:
@@ -50,7 +51,14 @@ categories:
       - { id: sdk, name: { ja: SDK, en: SDK } }
       - { id: framework, name: { ja: フレームワーク, en: Framework } }
       - { id: protocol, name: { ja: プロトコル, en: Protocol } }
+      - { id: mcp-server, name: { ja: MCPサーバー・開発キット, en: MCP Servers & Toolkits } }
       - { id: local-inference, name: { ja: ローカル推論, en: Local Inference } }
+  - id: automation
+    name: { ja: ワークフロー・自動化・統合, en: Workflow Automation & Integration }
+    subs:
+      - { id: workflow, name: { ja: ワークフロー自動化・iPaaS, en: Workflow Automation & iPaaS } }
+      - { id: llm-app, name: { ja: LLMアプリ開発基盤, en: LLM App Platforms } }
+      - { id: orchestration, name: { ja: ジョブ・データオーケストレーション, en: Job & Data Orchestration } }
   - id: security
     name: { ja: セキュリティ, en: Security }
     # セキュリティの中カテゴリ = 用途区分（要件定義書 5章）
@@ -61,20 +69,30 @@ categories:
       - { id: malware-re, name: { ja: マルウェア解析・リバースエンジニアリング, en: Malware Analysis & RE } }
       - { id: forensics, name: { ja: フォレンジック, en: Forensics } }
       - { id: vuln-scan, name: { ja: 脆弱性スキャン・静的解析, en: Vulnerability Scanning & SAST } }
-      - { id: secrets, name: { ja: 認証・パスワード・シークレット管理, en: Auth, Passwords & Secrets } }
+      - { id: secret-vault, name: { ja: シークレット保管庫・パスワード管理, en: Secret Vaults & Password Managers } }
+      - { id: secret-injection, name: { ja: シークレット注入・統合管理CLI, en: Secret Injection & Management CLIs } }
   - id: infra
     name: { ja: インフラ・クラウド, en: Infrastructure & Cloud }
     subs:
       - { id: container, name: { ja: コンテナ, en: Containers } }
       - { id: iac, name: { ja: IaC, en: IaC } }
       - { id: cicd, name: { ja: CI/CD, en: CI/CD } }
+  - id: observability
+    name: { ja: 観測性・監視, en: Observability & Monitoring }
+    subs:
+      - { id: monitoring, name: { ja: メトリクス・ダッシュボード, en: Metrics & Dashboards } }
+      - { id: tracing, name: { ja: トレーシング・テレメトリ, en: Tracing & Telemetry } }
+      - { id: logging, name: { ja: ログ収集・分析, en: Logging } }
+      - { id: error-tracking, name: { ja: エラー監視, en: Error Tracking } }
+      - { id: llm-observability, name: { ja: LLMオブザーバビリティ, en: LLM Observability } }
   - id: devtools
     name: { ja: 開発ツール, en: Developer Tools }
     subs:
       - { id: vcs, name: { ja: バージョン管理, en: Version Control } }
       - { id: version-manager, name: { ja: 言語バージョン管理, en: Language Version Managers } }
-      - { id: lint-format, name: { ja: Lint/Formatter, en: Lint & Format } }
-      - { id: package-manager, name: { ja: パッケージ管理, en: Package Managers } }
+      - { id: lint-format, name: { ja: コード品質・リンター・フォーマッター, en: Code Quality, Linters & Formatters } }
+      - { id: package-manager, name: { ja: パッケージ・依存関係管理, en: Package & Dependency Management } }
+      - { id: task-runner, name: { ja: タスクランナー・コマンド統合, en: Task Runners } }
       - { id: testing, name: { ja: テスト, en: Testing } }
       - { id: editor, name: { ja: エディタ, en: Editors } }
 
@@ -115,5 +133,8 @@ languages:
   - { id: dart, name: Dart }
   - { id: sql, name: SQL }
   - { id: lua, name: Lua }
+  - { id: ruby, name: Ruby }
+  - { id: php, name: PHP }
+  - { id: shell, name: Shell }
   - { id: hcl, name: HCL }
   - { id: yaml, name: YAML }

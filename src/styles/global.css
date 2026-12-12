@@ -50,6 +50,8 @@
 [data-cat='security'] { --cat: #ef4444; }
 [data-cat='infra'] { --cat: #14b8a6; }
 [data-cat='devtools'] { --cat: #64748b; }
+[data-cat='automation'] { --cat: #f97316; }
+[data-cat='observability'] { --cat: #0891b2; }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
