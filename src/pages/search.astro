@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { href } from '../lib/data';
 ---
 <Base title="全文検索">
+  <div class="container page">
   <h1>全文検索</h1>
   <p class="muted">チートシートを含む詳細ページ全体を検索します（Pagefind・ビルド時に索引を生成）。名前やタグで素早く絞り込むなら<a href={href('/')}>一覧</a>の検索が便利です。</p>
   <div id="search"></div>
@@ -28,6 +29,7 @@ import { href } from '../lib/data';
     };
     document.head.appendChild(s);
   </script>
+  </div>
 </Base>
 <style is:global>
   #search {

@@ -4,6 +4,7 @@ import { getEntries, taxonomy, metaGeneratedAt, formatDateTime } from '../lib/da
 const entries = await getEntries();
 ---
 <Base title="このサイトについて">
+  <div class="container page">
   <article class="prose">
     <h1>このサイトについて</h1>
     <p>
@@ -30,6 +31,7 @@ const entries = await getEntries();
     <h2>データ品質</h2>
     <p>PR のたびに GitHub Actions がスキーマ・分類 ID・関係先 ID の存在・重複・リンク切れを検証します。</p>
   </article>
+  </div>
 </Base>
 <style>
   .prose { max-width: 760px; }

@@ -1,12 +1,11 @@
 ---
 import EntryIcon from './EntryIcon.astro';
 import {
-  type Entry, displayName, categoryOf, subOf, label, tagLabel, getMeta, licenseOf,
-  formatStars, href,
+  type Entry, displayName, categoryOf, subOf, label, getMeta, licenseOf, formatStars, href,
 } from '../lib/data';
 
-interface Props { entry: Entry; showCategory?: boolean }
-const { entry, showCategory = true } = Astro.props;
+interface Props { entry: Entry; showCategory?: boolean; archCount?: number }
+const { entry, showCategory = true, archCount = 0 } = Astro.props;
 const d = entry.data;
 const meta = getMeta(entry.id);
 const lic = licenseOf(entry);
@@ -15,52 +14,52 @@ const sub = subOf(d.category.main, d.category.sub);
 ---
 <article class="card" data-cat={d.category.main} data-id={entry.id}>
   <div class="top">
-    <EntryIcon entry={entry} size={36} />
+    <EntryIcon entry={entry} size={40} transitionName />
     <div class="title">
       <h3><a href={href(`/entries/${entry.id}/`)}>{displayName(entry)}</a></h3>
-      {meta.version?.value && <span class="ver mono" title="最新バージョン">{meta.version.value}</span>}
+      <p class="cat">
+        {showCategory ? <><span class="sw" aria-hidden="true"></span><span class="cat-t">{label(cat.name)} › {label(sub.name)}</span></> : <span class="cat-t">{label(sub.name)}</span>}
+      </p>
     </div>
+    {meta.version?.value && <span class="ver num" title="最新バージョン">{meta.version.value}</span>}
   </div>
-  {showCategory && (
-    <p class="cat"><span class="chip chip-cat">{label(cat.name)} › {label(sub.name)}</span></p>
-  )}
   <p class="summary">{d.summary.ja}</p>
   <div class="foot">
-    <span class="tags">
-      {d.security?.caution && <span class="chip chip-warn" title="攻撃にも使えるツール">⚠ 要許可</span>}
-      {d.tags.slice(0, 4).map((t) => <span class="chip">{tagLabel(t)}</span>)}
-    </span>
-    <span class="stats mono">
+    {d.security?.caution && <span class="flag flag-warn" title="攻撃にも使えるツール。許可された対象にのみ使用">要許可</span>}
+    <span class="stats num">
       {meta.stars?.value != null && <span title="GitHub スター数">★ {formatStars(meta.stars.value)}</span>}
-      {lic && <span title="ライセンス">{lic.value}</span>}
+      {lic && <span class="lic" title="ライセンス">{lic.value}</span>}
     </span>
   </div>
 </article>
 
 <style>
   .card {
-    min-width: 0;
-    position: relative; display: flex; flex-direction: column; gap: 6px;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 14px 16px 12px; box-shadow: var(--shadow);
-    border-top: 3px solid var(--cat, var(--border));
-    transition: border-color .15s, transform .15s;
+    min-width: 0; position: relative; display: flex; flex-direction: column; gap: 10px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 16px 14px;
   }
-  .card:hover { border-color: var(--accent); border-top-color: var(--cat); transform: translateY(-1px); }
-  .top { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .title { display: flex; flex-direction: column; min-width: 0; line-height: 1.3; }
-  h3 { margin: 0; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card:hover { border-color: var(--border-strong); }
+  .card:has(a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .title { display: flex; flex-direction: column; min-width: 0; flex: 1; line-height: 1.35; }
+  h3 { margin: 0; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   h3 a { color: var(--text); text-decoration: none; }
-  h3 a::after { content: ''; position: absolute; inset: 0; } /* カード全体をクリック可能に */
-  .ver { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .cat { margin: 0; min-width: 0; }
-  .cat .chip { max-width: 100%; overflow: hidden; text-overflow: ellipsis; display: inline-block; line-height: 1.3; }
-  .cat .chip::before { display: inline-block; margin-right: 4px; }
+  h3 a:focus-visible { outline: none; }
+  h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 12px; } /* カード全体をクリック可能に */
+  .card:hover h3 a { color: var(--accent-ink); }
+  .cat { margin: 2px 0 0; font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
+  .cat-t { overflow: hidden; text-overflow: ellipsis; }
+  .sw { width: 7px; height: 7px; border-radius: 2px; background: var(--cat); flex: none; }
+  .ver { align-self: flex-start; font-size: 11.5px; color: var(--muted); background: var(--surface-2); padding: 2px 7px; border-radius: 6px; max-width: 96px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .summary {
-    margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6;
-    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.7;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
-  .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: auto; padding-top: 4px; flex-wrap: wrap; }
-  .tags { display: flex; gap: 4px; flex-wrap: wrap; }
-  .stats { min-width: 0; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 10px; font-size: 12px; color: var(--muted); }
+  .foot { display: flex; align-items: center; gap: 6px; margin-top: auto; min-height: 22px; }
+  .flag { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 2px 8px; border-radius: 6px; white-space: nowrap; line-height: 1.5; }
+  .flag-warn { background: var(--warn-bg); color: var(--warn-text); }
+  .flag-arch { background: var(--accent-soft); color: var(--accent-ink); }
+  .stats { margin-left: auto; min-width: 0; display: flex; gap: 10px; font-size: 11.5px; color: var(--faint); white-space: nowrap; overflow: hidden; }
+  .lic { overflow: hidden; text-overflow: ellipsis; max-width: 110px; }
 </style>

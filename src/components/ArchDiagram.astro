@@ -1,0 +1,229 @@
+---
+// 構成例（アーキテクチャ図）1 枚。SVG はビルド時に生成済み、JS はハイライトと拡大表示だけ
+import Icon from './Icon.astro';
+import { type Example, renderExample, exampleAnchor } from '../lib/arch';
+
+interface Props {
+  example: Example;
+  /** 強調する（＝今見ているページの）エントリ ID */
+  focus?: string;
+  /** 見出しのレベル */
+  level?: 2 | 3;
+  /** 図の下に「どのツールの構成例か」を出す */
+  ownerLabel?: { name: string; href: string } | null;
+  compact?: boolean;
+}
+const { example: ex, focus, level = 3, ownerLabel = null, compact = false } = Astro.props;
+const r = await renderExample(ex, focus, compact ? 'c-' : '');
+const H = `h${level}` as 'h2' | 'h3';
+const anchor = compact ? undefined : exampleAnchor(ex);
+---
+<figure class:list={['arch', { compact }]} id={anchor} data-arch>
+  <figcaption class="arch-head">
+    <H class="arch-title">{anchor ? <a href={`#${anchor}`}>{ex.title}</a> : ex.title}</H>
+    {!compact && <p class="arch-summary">{ex.summary}</p>}
+  </figcaption>
+  <div class="arch-canvas dotgrid" style={`--w:${r.width}px;--nw:${r.narrowWidth ?? r.width}px`}>
+    <div class:list={['arch-view', 'arch-wide', { 'has-narrow': !!r.narrow }]} set:html={r.wide} />
+    {r.narrow && <div class="arch-view arch-narrow" set:html={r.narrow} />}
+    <button class="arch-zoom" type="button" data-arch-zoom aria-label={`「${ex.title}」を拡大表示`} title="拡大表示">
+      <Icon name="maximize-2" size={15} />
+    </button>
+  </div>
+  {!compact && (
+    <div class="arch-foot">
+      {ex.points.length > 0 && (
+        <ul class="arch-points">
+          {ex.points.map((p) => <li>{p}</li>)}
+        </ul>
+      )}
+      <p class="arch-legend" aria-hidden="true">
+        {focus && <span class="lg lg-focus">このツール</span>}
+        <span class="lg lg-solid">主な流れ</span>
+        <span class="lg lg-dash">非同期・任意</span>
+      </p>
+      {ownerLabel && <p class="arch-owner">出典: <a href={ownerLabel.href}>{ownerLabel.name}</a> の構成例</p>}
+    </div>
+  )}
+</figure>
+
+<script>
+  // ノードにカーソル／フォーカスがあるとき、つながるエッジとノードだけを強調
+  document.querySelectorAll<HTMLElement>('[data-arch]').forEach((fig) => {
+    if (fig.dataset.bound) return;
+    fig.dataset.bound = '1';
+    const bind = (svg: SVGSVGElement) => {
+      const edges = [...svg.querySelectorAll<SVGGElement>('.arch-edge')];
+      const nodes = [...svg.querySelectorAll<SVGElement>('.arch-node')];
+      const on = (id: string) => {
+        const near = new Set([id]);
+        edges.forEach((e) => {
+          const hit = e.dataset.from === id || e.dataset.to === id;
+          e.classList.toggle('is-hi', hit);
+          const p = e.querySelector('path');
+          if (p) {
+            const m = p.dataset.m!;
+            p.setAttribute('marker-end', `url(#${m}${hit ? '-ahh' : '-ah'})`);
+            if (p.hasAttribute('marker-start')) p.setAttribute('marker-start', `url(#${m}${hit ? '-ahh' : '-ah'})`);
+          }
+          if (hit) { near.add(e.dataset.from!); near.add(e.dataset.to!); }
+        });
+        nodes.forEach((n) => n.classList.toggle('is-near', near.has(n.dataset.node!)));
+        svg.classList.add('is-tracing');
+      };
+      const off = () => {
+        svg.classList.remove('is-tracing');
+        edges.forEach((e) => {
+          e.classList.remove('is-hi');
+          const p = e.querySelector('path');
+          if (p) {
+            p.setAttribute('marker-end', `url(#${p.dataset.m}-ah)`);
+            if (p.hasAttribute('marker-start')) p.setAttribute('marker-start', `url(#${p.dataset.m}-ah)`);
+          }
+        });
+      };
+      nodes.forEach((n) => {
+        n.addEventListener('pointerenter', () => on(n.dataset.node!));
+        n.addEventListener('pointerleave', off);
+        n.addEventListener('focus', () => on(n.dataset.node!));
+        n.addEventListener('blur', off);
+      });
+    };
+    fig.querySelectorAll<SVGSVGElement>('svg.arch-svg').forEach(bind);
+
+    // 拡大表示（ダイアログに横向きの図を原寸で出す）
+    fig.querySelector('[data-arch-zoom]')?.addEventListener('click', () => {
+      const dlg = document.createElement('dialog');
+      dlg.className = 'arch-dialog';
+      const title = fig.querySelector('.arch-title')?.textContent ?? '';
+      dlg.innerHTML = `<div class="arch-dialog-bar"><p></p><button type="button" class="btn" autofocus>閉じる</button></div><div class="arch-dialog-body dotgrid"></div>`;
+      dlg.querySelector('p')!.textContent = title;
+      const svg = fig.querySelector('.arch-wide svg')!.cloneNode(true) as SVGSVGElement;
+      // id の重複を避ける
+      svg.querySelectorAll('[id]').forEach((el) => (el.id = 'z-' + el.id));
+      svg.querySelectorAll('path[data-m]').forEach((p) => {
+        (p as SVGPathElement).dataset.m = 'z-' + (p as SVGPathElement).dataset.m;
+        ['marker-end', 'marker-start'].forEach((a) => {
+          const v = p.getAttribute(a);
+          if (v) p.setAttribute(a, v.replace('url(#', 'url(#z-'));
+        });
+      });
+      svg.removeAttribute('aria-labelledby');
+      dlg.querySelector('.arch-dialog-body')!.append(svg);
+      bind(svg);
+      document.body.append(dlg);
+      dlg.querySelector('button')!.addEventListener('click', () => dlg.close());
+      dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+      dlg.addEventListener('close', () => dlg.remove());
+      dlg.showModal();
+    });
+  });
+</script>
+
+<style>
+  .arch { margin: 0; min-width: 0; }
+  .arch-head { margin-bottom: 12px; }
+  .arch-title { font-size: 17px; margin: 0 0 4px; }
+  .arch-title a { color: var(--text); text-decoration: none; }
+  .arch-title a:hover { text-decoration: underline; text-decoration-color: var(--border-strong); }
+  .arch-summary { margin: 0; color: var(--muted); font-size: 14px; max-width: 72ch; }
+  .arch-canvas {
+    position: relative;
+    border: 1px solid var(--border); border-radius: var(--r-lg);
+    background-color: var(--surface);
+    padding: 20px; overflow-x: auto; overscroll-behavior-x: contain;
+  }
+  .compact .arch-canvas { padding: 16px; border-radius: var(--r); }
+  .arch-view :global(svg) { display: block; margin: 0 auto; height: auto; }
+  /* 縮めすぎると文字が読めないので、元の 72% より小さくはしない（それ以上は横スクロール） */
+  .arch-wide :global(svg) { width: 100%; max-width: var(--w); min-width: calc(var(--w) * 0.72); }
+  .compact .arch-canvas { height: 300px; display: flex; overflow: hidden; }
+  .compact .arch-view { flex: 1; min-width: 0; display: flex !important; }
+  .compact .arch-narrow { display: none !important; }
+  .compact .arch-wide :global(svg) { width: 100%; height: 100%; max-width: 100%; min-width: 0; }
+  .arch-narrow { display: none; }
+  .arch-narrow :global(svg) { width: 100%; max-width: var(--nw); min-width: min(calc(var(--nw) * 0.8), 100%); }
+  @media (max-width: 760px) {
+    .arch-wide.has-narrow { display: none; }
+    .arch-narrow { display: block; }
+    .arch-canvas { padding: 14px 10px; }
+  }
+  .arch-zoom {
+    position: absolute; top: 8px; right: 8px;
+    display: grid; place-items: center; width: 30px; height: 30px; cursor: pointer;
+    border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    opacity: 0; transition: opacity .15s;
+  }
+  .arch-canvas:hover .arch-zoom, .arch-zoom:focus-visible { opacity: 1; }
+  @media (hover: none) { .arch-zoom { opacity: 1; } }
+  .arch-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: 12px; }
+  .arch-points { margin: 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--text); flex: 1 1 420px; max-width: 76ch; }
+  .arch-points li { position: relative; padding-left: 18px; margin-bottom: 4px; }
+  .arch-points li::before {
+    content: ''; position: absolute; left: 2px; top: 0.72em; width: 8px; height: 2px; background: var(--accent); border-radius: 1px;
+  }
+  .arch-legend { display: flex; gap: 14px; margin: 0; font-size: 12px; color: var(--muted); align-self: flex-start; flex-wrap: wrap; }
+  .lg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .lg::before { content: ''; display: inline-block; }
+  .lg-focus::before { width: 12px; height: 12px; border-radius: 4px; border: 2px solid var(--marker); background: var(--marker-soft); }
+  .lg-solid::before { width: 18px; height: 0; border-top: 1.5px solid var(--arch-edge); }
+  .lg-dash::before { width: 18px; height: 0; border-top: 1.5px dashed var(--arch-edge); }
+  .arch-owner { flex-basis: 100%; margin: 0; font-size: 12.5px; color: var(--muted); }
+</style>
+
+<style is:global>
+  :root {
+    --arch-edge: #7d8ba1;
+    --arch-edge-hi: var(--accent);
+    --arch-node: var(--surface);
+    --arch-node-border: var(--border-strong);
+    --arch-group: rgba(36, 87, 230, 0.035);
+    --arch-group-border: #a9b7ca;
+  }
+  :root[data-theme='dark'] {
+    --arch-edge: #6d7f9c;
+    --arch-group: rgba(126, 166, 255, 0.04);
+    --arch-group-border: #3a5078;
+  }
+  .arch-svg { font-family: var(--font); overflow: visible; }
+  .arch-svg text { dominant-baseline: middle; }
+  .arch-group rect { fill: var(--arch-group); stroke: var(--arch-group-border); stroke-width: 1; stroke-dasharray: 5 4; }
+  .arch-group[data-depth='1'] rect { fill: transparent; }
+  .arch-group text { font-size: 11.5px; font-weight: 500; fill: var(--muted); dominant-baseline: middle; letter-spacing: 0.02em; }
+  .arch-edge path { fill: none; stroke: var(--arch-edge); stroke-width: 1.5; transition: stroke .12s, opacity .12s; }
+  .arch-edge.is-dashed path { stroke-dasharray: 5 4; }
+  .arch-ah { fill: var(--arch-edge); }
+  .arch-ah-hi { fill: var(--arch-edge-hi); }
+  .arch-elabel-bg { fill: var(--surface); stroke: var(--border); stroke-width: 1; }
+  .arch-elabel { font-size: 11px; fill: var(--muted); text-anchor: middle; font-family: var(--font); }
+  .arch-box { fill: var(--arch-node); stroke: var(--arch-node-border); stroke-width: 1; transition: stroke .12s, fill .12s; }
+  .arch-node.is-focus .arch-box { stroke: var(--marker); stroke-width: 2; fill: color-mix(in srgb, var(--marker) 9%, var(--surface)); }
+  .arch-tile { fill: #fff; stroke: rgba(15, 30, 51, 0.12); stroke-width: 1; }
+  .arch-tile.is-kind { fill: var(--surface-2); stroke: none; }
+  .arch-lucide { stroke: var(--muted); color: var(--muted); }
+  .arch-label { font-size: 13.5px; font-weight: 500; fill: var(--text); }
+  .arch-note { font-size: 11px; fill: var(--muted); }
+  a.arch-node { cursor: pointer; }
+  a.arch-node:hover .arch-box, a.arch-node:focus-visible .arch-box { stroke: var(--accent); }
+  a.arch-node:hover .arch-label { fill: var(--accent-ink); }
+  .arch-node:focus { outline: none; }
+  .arch-node:focus-visible .arch-box { stroke: var(--accent); stroke-width: 2; }
+  /* たどる: 関係ないものを薄く */
+  .arch-svg.is-tracing .arch-edge:not(.is-hi) { opacity: 0.18; }
+  .arch-svg.is-tracing .arch-node:not(.is-near) { opacity: 0.35; }
+  .arch-svg.is-tracing .arch-edge.is-hi path { stroke: var(--arch-edge-hi); stroke-width: 2; }
+  .arch-svg.is-tracing .arch-edge.is-hi .arch-elabel { fill: var(--text); }
+  .arch-node, .arch-edge { transition: opacity .12s; }
+
+  .arch-dialog {
+    width: calc(100vw - 32px); max-width: none; height: calc(100vh - 32px); max-height: none;
+    padding: 0; border: 1px solid var(--border-strong); border-radius: var(--r-lg);
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow-lg);
+  }
+  .arch-dialog[open] { display: flex; flex-direction: column; }
+  .arch-dialog::backdrop { background: rgba(11, 20, 36, 0.5); }
+  .arch-dialog-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px 10px 20px; border-bottom: 1px solid var(--border); }
+  .arch-dialog-bar p { margin: 0; font-weight: 700; }
+  .arch-dialog-body { flex: 1; overflow: auto; padding: 32px; display: grid; place-items: center; }
+  .arch-dialog-body svg { width: auto; max-width: none; }
+</style>
