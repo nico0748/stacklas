@@ -1,0 +1,488 @@
+---
+// Compare: 2〜4 個のツールを並べて違いを見る。選択は URL（?ids=）だけに持つ（src/lib/compare.ts）
+import Base from '../../layouts/Base.astro';
+import Icon from '../../components/Icon.astro';
+import EntryIcon from '../../components/EntryIcon.astro';
+import { getEntries, displayName, href } from '../../lib/data';
+
+const byId = new Map((await getEntries()).map((e) => [e.id, e]));
+const samples = [
+  { title: 'ORM を選ぶ', ids: ['prisma', 'drizzle-orm'] },
+  { title: 'エージェントのフレームワークを選ぶ', ids: ['langgraph', 'crewai', 'openai-agents-sdk'] },
+  { title: 'データベースを選ぶ', ids: ['postgresql', 'mysql', 'sqlite'] },
+].map((s) => ({ ...s, entries: s.ids.map((id) => byId.get(id)).filter((e) => !!e) })).filter((s) => s.entries.length === s.ids.length);
+---
+<Base title="Compare" description="2〜4個のツールを並べて、用途・対応環境・ライセンス・更新状況・使われ方の違いを確認する">
+  <div class="container cmp" id="cmp" data-tools={href('/tools.json')} data-base={href('')} data-pagefind-ignore>
+    <header class="page-head">
+      <h1>ツールを比較する</h1>
+      <p>迷っているツールを 2〜4 個選ぶと、向いている用途と、対応環境・ライセンス・更新状況などの違いを並べて確認できます。</p>
+    </header>
+
+    <form class="pick" role="search" data-pick>
+      <label for="cmp-q" data-pick-label>比べるツールを追加</label>
+      <div class="pick-box"><Icon name="search" size={18} /><input type="search" id="cmp-q" placeholder="例: Prisma, Docker" autocomplete="off" spellcheck="false" /></div>
+      <ul class="hits" data-hits aria-label="追加できるツール"></ul>
+      <div class="cands" data-cands hidden><p>比べる相手の候補</p><ul></ul></div>
+    </form>
+    <p class="msg" data-msg role="status" hidden></p>
+
+    <div class="start" data-start hidden>
+      <section data-mine hidden><h2>My Stack から選ぶ</h2><ul class="chips"></ul></section>
+      <section>
+        <h2>比較の例</h2>
+        <ul class="samples">
+          {samples.map((s) => (
+            <li><a href={href(`/compare/?ids=${s.ids.join(',')}`)} data-sample={s.ids.join(',')}>
+              <span class="s-icons">{s.entries.map((e) => <EntryIcon entry={e} size={30} />)}</span>
+              <span class="s-t">{s.title}</span><span class="s-n">{s.entries.map(displayName).join(' / ')}</span>
+            </a></li>
+          ))}
+        </ul>
+      </section>
+    </div>
+
+    <div data-result hidden>
+      <div class="heads" data-heads></div>
+      <div data-body hidden>
+        <ul class="rels" data-rels hidden></ul>
+        <section aria-labelledby="c-uses">
+          <h2 id="c-uses">こんなときに使える</h2>
+          <p class="hint">自分のプロジェクトに当てはまるものに印を付けると、選定メモに入ります。</p>
+          <div class="cols" data-uses></div>
+        </section>
+        <section aria-labelledby="c-traits" data-traits-sec>
+          <h2 id="c-traits">それぞれの特徴</h2>
+          <p class="hint">選んだ中で 1 つだけに当てはまる点を、このサイトのデータから抜き出しています。</p>
+          <div class="cols" data-traits></div>
+          <div class="says" data-says hidden><h3>ほかの候補に触れている説明</h3><ul></ul></div>
+        </section>
+        <section aria-labelledby="c-table">
+          <h2 id="c-table">項目ごとの比較</h2>
+          <div data-table></div>
+          <p class="foot-note">「記載なし」は、このサイトに情報がないという意味です。使えないという意味ではありません。</p>
+        </section>
+        <section class="memo" aria-labelledby="c-memo">
+          <h2 id="c-memo">選定メモを残す</h2>
+          <p class="hint">選んだツールと理由を書くと、比較の内容と合わせて Markdown でコピーできます。この欄の内容は保存されません。</p>
+          <fieldset><legend>選ぶツール</legend><div data-choice></div></fieldset>
+          <label for="c-reason">理由</label>
+          <textarea id="c-reason" rows="3" placeholder="例: 型安全なクエリを書きたく、生成ステップを増やしたくないため"></textarea>
+          <div class="btns">
+            <button type="button" class="btn btn-primary" data-memo><Icon name="copy" />選定メモをコピー</button>
+            <button type="button" class="btn" data-link><Icon name="link" />この比較のリンクをコピー</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import {
+    MAX, buildRows, candidates, memo, mentions, parseIds, relations, uniqueTraits, type Cell, type CompareTool, type Row,
+  } from '../../lib/compare';
+  import { readStack, STACK_EVENT, type ToolData } from '../../lib/stack';
+  import { fetchTools, searchTools } from '../../lib/tools-data';
+  import { toast } from '../../scripts/toast';
+
+  const root = document.getElementById('cmp')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const base = root.dataset.base ?? '';
+  let index: ToolData | null = null;
+  let ids: string[] = [];
+  let tools: CompareTool[] = []; // ids のうち読み込めたもの（同じ順）
+  let failed: string[] = [];
+  let run = 0;
+  const cache = new Map<string, CompareTool>();
+  const fits = new Set<string>(); // 「当てはまる」を付けた用途（ID:本文）
+  let choice = '';
+
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', ...kids: (Node | string)[]) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    e.append(...kids);
+    return e;
+  }
+  function tile(src: string) {
+    const t = el('span', 'tile');
+    if (src) t.append(Object.assign(el('img'), { src, alt: '', width: 22, height: 22, decoding: 'async' }));
+    return t;
+  }
+  function button(cls: string, aria: string, click: () => void, ...kids: (Node | string)[]) {
+    const b = el('button', cls, ...kids);
+    b.type = 'button';
+    if (aria) b.setAttribute('aria-label', aria);
+    b.addEventListener('click', click);
+    return b;
+  }
+  const nameOf = (id: string) => index?.tools[id]?.n ?? cache.get(id)?.n ?? id;
+
+  // --- 選択 ---
+  const urlOf = (list: string[]) => `${base}/compare/${list.length ? `?ids=${list.join(',')}` : ''}`;
+  function select(next: string[]) {
+    history.pushState(null, '', urlOf(next));
+    message([]);
+    apply(next);
+  }
+  function add(id: string) {
+    if (ids.includes(id) || ids.length >= MAX) return;
+    q.value = '';
+    select([...ids, id]);
+    toast(`${nameOf(id)} を追加しました`);
+    if (ids.length < MAX) q.focus();
+  }
+  function remove(id: string) {
+    const at = ids.indexOf(id);
+    select(ids.filter((x) => x !== id));
+    const rest = root.querySelectorAll<HTMLElement>('[data-remove]');
+    (rest[Math.min(at, rest.length - 1)] ?? q).focus();
+  }
+  function message(lines: string[]) {
+    $('[data-msg]').hidden = !lines.length;
+    $('[data-msg]').textContent = lines.join(' ');
+  }
+  async function apply(next: string[]) {
+    ids = next;
+    const mine = ++run;
+    failed = [];
+    tools = ids.map((id) => cache.get(id)).filter((t) => !!t);
+    render();
+    const need = ids.filter((id) => !cache.has(id));
+    if (!need.length) return;
+    await Promise.all(need.map(async (id) => {
+      try {
+        const res = await fetch(`${base}/compare/data/${id}.json`);
+        const t = res.ok ? await res.json() : null;
+        if (t?.id !== id) throw new Error();
+        cache.set(id, t);
+      } catch {
+        failed.push(id);
+      }
+    }));
+    if (mine !== run) return; // 読み込み中に選び直された
+    tools = ids.map((id) => cache.get(id)).filter((t) => !!t);
+    render();
+  }
+  function fromUrl() {
+    const known = (id: string) => (index ? Object.hasOwn(index.tools, id) : /^[a-z0-9][a-z0-9-]*$/.test(id));
+    const r = parseIds(new URLSearchParams(location.search).get('ids'), known);
+    message([
+      r.unknown.length ? `見つからないツールを除きました: ${r.unknown.join('、')}。` : '',
+      r.over.length ? `比べられるのは ${MAX} 個までなので、${r.over.map(nameOf).join('、')} を除きました。` : '',
+    ].filter(Boolean));
+    apply(r.ids);
+  }
+
+  // --- 検索と候補 ---
+  const q = $<HTMLInputElement>('#cmp-q');
+  function pickItem(id: string) {
+    const t = index!.tools[id];
+    return el('li', '', button('hit', `${t.n} を追加`, () => add(id), tile(t.i), el('span', 'hit-n', t.n), el('span', 'hit-c', t.c)));
+  }
+  function renderPick() {
+    const full = ids.length >= MAX;
+    $('[data-pick]').classList.toggle('full', full);
+    $('[data-pick-label]').textContent = full ? `比べられるのは ${MAX} 個までです。入れ替えるときは、どれかを外してください。` : ids.length === 1 ? '比べる相手を追加' : '比べるツールを追加';
+    q.disabled = full;
+    const text = q.value.trim();
+    const hits = !text || full ? [] : index ? searchTools(index, text, new Set(ids)) : [];
+    $('[data-hits]').replaceChildren(...hits.map(pickItem),
+      ...(text && !full && !hits.length ? [el('li', 'hit-none', index ? '見つかりませんでした。別の名前でも試してください。' : 'ツールの一覧を取得できていません。')] : []));
+    const cands = text || full || !index ? [] : candidates(tools, tools.length > 1 ? 4 : 8).filter((id) => index!.tools[id]);
+    $('[data-cands]').hidden = !cands.length;
+    $('[data-cands] ul').replaceChildren(...cands.map((id) => {
+      const t = index!.tools[id];
+      return el('li', '', button('cand', `${t.n} を追加`, () => add(id), tile(t.i), t.n));
+    }));
+  }
+  q.addEventListener('input', renderPick);
+  $('[data-pick]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    $('[data-hits]').querySelector('button')?.click();
+  });
+
+  // --- 結果 ---
+  function head(id: string) {
+    const t = cache.get(id);
+    const box = el('article', 'head');
+    const x = button('x', `${nameOf(id)} を比較から外す`, () => remove(id), '×');
+    x.dataset.remove = '';
+    if (!t) {
+      const fail = failed.includes(id);
+      box.append(el('div', 'head-t', tile(''), el('strong', '', nameOf(id)), x), el('p', '', fail ? '読み込めませんでした。' : '読み込んでいます…'));
+      if (fail) box.append(button('btn', `${nameOf(id)} をもう一度読み込む`, () => apply(ids), 'もう一度読み込む'));
+      return box;
+    }
+    const a = Object.assign(el('a', '', t.n), { href: `${base}/entries/${t.id}/` });
+    box.append(el('div', 'head-t', tile(t.i), a, x), el('p', 'head-c', t.c));
+    if (t.caution) box.querySelector('.head-c')!.append(el('span', 'chip chip-warn', '要許可'));
+    box.append(el('p', 'head-s', t.sum));
+    const n = t.uses.filter((u) => fits.has(`${t.id}:${u}`)).length;
+    const f = el('p', 'head-f', n ? `当てはまる用途 ${n} 件` : '');
+    f.dataset.fit = t.id;
+    box.append(f);
+    return box;
+  }
+  const col = (t: CompareTool, ...kids: Node[]) => el('div', 'col', el('h3', '', tile(t.i), t.n), ...kids);
+  function uses(t: CompareTool) {
+    return col(t, t.uses.length ? el('ul', 'uses', ...t.uses.map((u) => {
+      const key = `${t.id}:${u}`;
+      const c = Object.assign(el('input'), { type: 'checkbox', checked: fits.has(key) });
+      c.addEventListener('change', () => {
+        if (c.checked) fits.add(key); else fits.delete(key);
+        const n = t.uses.filter((v) => fits.has(`${t.id}:${v}`)).length;
+        $(`[data-fit="${t.id}"]`).textContent = n ? `当てはまる用途 ${n} 件` : '';
+      });
+      return el('li', '', el('label', '', c, el('span', '', u)));
+    })) : el('p', 'none', '記載なし'));
+  }
+  function cell(c: Cell) {
+    const kids: Node[] = [];
+    if (c.text) kids.push(el('span', c.empty ? 'none' : 'val', c.text));
+    if (c.list) kids.push(el('ul', 'links', ...c.list.map((l) => el('li', '', l.href ? Object.assign(el('a', '', l.text), { href: l.href.startsWith('/entries/') ? base + l.href.replace(base, '') : l.href }) : l.text))));
+    if (c.sub) kids.push(el('span', 'sub', c.sub));
+    return kids;
+  }
+  function table(rows: Row[], caption: string) {
+    const t = el('table', 'tbl');
+    t.setAttribute('role', 'table'); // 狭い画面で display を変えても表として読めるようにする
+    t.style.setProperty('--n', String(tools.length));
+    const hr = el('tr', '', el('th', '', '項目'), ...tools.map((x) => el('th', '', x.n)));
+    hr.setAttribute('role', 'row');
+    hr.querySelectorAll('th').forEach((h) => { h.scope = 'col'; h.setAttribute('role', 'columnheader'); });
+    const body = el('tbody', '', ...rows.map((r) => {
+      const th = el('th', '', r.label);
+      th.scope = 'row';
+      th.setAttribute('role', 'rowheader');
+      if (r.note) th.append(el('span', 'sub', r.note));
+      const tr = el('tr', '', th, ...r.cells.map((c, n) => {
+        const td = el('td', '', el('span', 'who', tools[n].n), el('div', '', ...cell(c)));
+        td.querySelector('.who')!.setAttribute('aria-hidden', 'true');
+        td.setAttribute('role', 'cell');
+        return td;
+      }));
+      tr.setAttribute('role', 'row');
+      return tr;
+    }));
+    const cap = el('caption', '', caption);
+    t.append(cap, el('thead', '', hr), body);
+    t.querySelectorAll('thead, tbody').forEach((g) => g.setAttribute('role', 'rowgroup'));
+    return t;
+  }
+
+  let rows: Row[] = [];
+  let traits: string[][] = [];
+  function render() {
+    renderPick();
+    $('[data-start]').hidden = ids.length > 0;
+    $('[data-result]').hidden = ids.length === 0;
+    document.title = ids.length > 1 ? `${ids.map(nameOf).join(' と ')} の比較 | Stacklas` : 'Compare | Stacklas';
+    $('[data-heads]').style.setProperty('--n', String(ids.length));
+    $('[data-heads]').replaceChildren(...ids.map(head));
+    const ready = tools.length > 1;
+    $('[data-body]').hidden = !ready;
+    if (!ready) return;
+    root.style.setProperty('--n', String(tools.length));
+    root.dataset.n = String(tools.length);
+    const now = Date.now();
+    rows = buildRows(tools, now);
+    traits = uniqueTraits(tools, now);
+
+    const rel = relations(tools);
+    $('[data-rels]').hidden = !rel.length;
+    $('[data-rels]').replaceChildren(...rel.map((r) => el('li', '', r.text, ...(r.link ? [Object.assign(el('a', '', r.link.t), { href: r.link.u })] : []))));
+    $('[data-uses]').replaceChildren(...tools.map(uses));
+    const says = mentions(tools);
+    const has = traits.some((t) => t.length);
+    $('[data-traits-sec]').hidden = !has && !says.length;
+    $('[data-traits]').hidden = !has;
+    $('[data-traits-sec] .hint').hidden = !has;
+    $('[data-traits]').replaceChildren(...tools.map((t, n) => col(t, traits[n].length ? el('ul', 'traits', ...traits[n].map((x) => el('li', '', x))) : el('p', 'none', 'データからは見つかりませんでした'))));
+    $('[data-says]').hidden = !says.length;
+    $('[data-says] ul').replaceChildren(...says.map((s) => el('li', '', el('strong', '', `${s.from} の説明`), `「${s.text}」`)));
+
+    const pick = (k: Row['kind']) => rows.filter((r) => r.kind === k);
+    const parts: Node[] = [];
+    if (pick('diff').length) parts.push(table(pick('diff'), '違いのある項目'));
+    else parts.push(el('p', 'none', '対応環境・ライセンス・更新状況に違いはありません。用途の説明を見比べてください。'));
+    if (pick('info').length) parts.push(table(pick('info'), '参考（違いを判定しない項目）'));
+    if (pick('same').length) {
+      parts.push(el('details', 'same', el('summary', '', `同じ項目 ${pick('same').length} 件: ${pick('same').map((r) => r.label).join('、')}`),
+        el('dl', '', ...pick('same').flatMap((r) => [el('dt', '', r.label), el('dd', '', ...cell(r.key === 'activity' ? { text: r.cells[0].text } : r.cells[0]))]))));
+    }
+    $('[data-table]').replaceChildren(...parts);
+
+    if (!ids.includes(choice)) choice = '';
+    $('[data-choice]').replaceChildren(...[...tools.map((t) => [t.id, t.n]), ['', 'まだ決めていない']].map(([id, n]) => {
+      const r = Object.assign(el('input'), { type: 'radio', name: 'choice', value: id, checked: id === choice });
+      r.addEventListener('change', () => { choice = id; });
+      return el('label', '', r, n);
+    }));
+  }
+
+  // --- 書き出し ---
+  async function copy(text: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(done);
+    } catch {
+      toast('コピーできませんでした');
+    }
+  }
+  const url = () => new URL(urlOf(ids), location.origin).href;
+  $('[data-link]').addEventListener('click', () => copy(url(), 'リンクをコピーしました'));
+  $('[data-memo]').addEventListener('click', () => copy(memo(tools, {
+    rows, traits, fits, choice, reason: $<HTMLTextAreaElement>('#c-reason').value, url: url(),
+    date: new Date().toLocaleDateString('ja-JP'),
+    asOf: index?.generatedAt ? new Date(index.generatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '',
+  }), '選定メモをコピーしました'));
+
+  // --- はじめの画面 ---
+  function renderMine() {
+    const items = readStack().sort((a, b) => a.name.localeCompare(b.name, 'ja')).slice(0, 16);
+    $('[data-mine]').hidden = !items.length;
+    $('[data-mine] ul').replaceChildren(...items.map((i) => el('li', '', button('cand', `${i.name} を比較に追加`, () => add(i.id), tile(i.icon), i.name))));
+  }
+  root.querySelectorAll<HTMLAnchorElement>('[data-sample]').forEach((a) => a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault();
+    select(a.dataset.sample!.split(','));
+    scrollTo({ top: 0 });
+  }));
+  document.addEventListener(STACK_EVENT, renderMine);
+  window.addEventListener('popstate', fromUrl);
+  renderMine();
+  fromUrl();
+  fetchTools(root.dataset.tools!).then((d) => {
+    index = d;
+    if (d) fromUrl(); // 名前と、知らない ID の判定をそろえる
+    else renderPick();
+  });
+</script>
+
+<style is:global>
+  .cmp { padding-bottom: 24px; }
+  .cmp [hidden] { display: none !important; }
+  .cmp .page-head { padding: 48px 0 20px; }
+  .cmp h1 { margin: 0 0 10px; font-size: clamp(28px, 4.6vw, 46px); line-height: 1.15; letter-spacing: -0.02em; }
+  .cmp .page-head p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 64ch; }
+  .cmp h2 { margin: 0 0 6px; font-size: 20px; }
+  .cmp section { margin-top: 44px; }
+  .cmp .hint { margin: 0 0 16px; font-size: 13.5px; color: var(--muted); }
+  .cmp .none { color: var(--muted); font-size: 14px; }
+  .cmp .sub { display: block; font-size: 12.5px; font-weight: 400; color: var(--muted); line-height: 1.6; }
+  .cmp .tile { flex: none; width: 32px; height: 32px; display: inline-grid; place-items: center; border-radius: 8px; background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1); }
+  .cmp .tile img { width: 22px; height: 22px; object-fit: contain; }
+
+  .pick { max-width: 720px; }
+  .pick > label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
+  .pick-box { position: relative; }
+  .pick-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .pick-box input { width: 100%; padding: 11px 14px 11px 40px; font-size: 16px; border-radius: var(--r); }
+  .pick.full .pick-box { display: none; }
+  .cmp .hits { list-style: none; margin: 6px 0 0; padding: 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+  .cmp .hits:empty { display: none; }
+  .cmp .hit { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 8px; min-height: 44px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+  .cmp .hit:hover { background: var(--surface-2); }
+  .cmp .hit-n { font-weight: 500; }
+  .cmp .hit-c { margin-left: auto; font-size: 12.5px; color: var(--muted); text-align: right; }
+  .cmp .hit-none { padding: 8px; font-size: 13.5px; color: var(--muted); }
+  .cands { margin-top: 12px; }
+  .cands p { margin: 0 0 6px; font-size: 13px; color: var(--muted); }
+  .cands ul, .start .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cand { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 4px 14px 4px 6px; font: inherit; font-size: 14px; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; cursor: pointer; }
+  .cand:hover { border-color: var(--border-strong); background: var(--surface-2); }
+  .cand .tile { width: 28px; height: 28px; border: 0; }
+  .cand .tile img { width: 18px; height: 18px; }
+  .msg { margin: 14px 0 0; padding: 10px 14px; border-radius: 8px; background: var(--warn-bg); color: var(--warn-text); font-size: 14px; }
+
+  .start h2 { margin-bottom: 12px; font-size: 17px; }
+  .samples { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 12px; }
+  .samples a { display: grid; gap: 4px; height: 100%; padding: 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+  .samples a:hover { border-color: var(--border-strong); }
+  .s-icons { display: flex; gap: 6px; margin-bottom: 6px; }
+  .s-t { font-weight: 700; }
+  .s-n { font-size: 13px; color: var(--muted); }
+
+  .heads, .cols { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 12px; }
+  .heads { margin-top: 28px; }
+  .head { min-width: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  .head p { margin: 0; }
+  .head-t { display: flex; align-items: center; gap: 10px; font-size: 16.5px; font-weight: 700; line-height: 1.35; }
+  .head-t a { color: var(--text); text-decoration: none; overflow-wrap: anywhere; min-width: 0; }
+  .head-t a:hover { color: var(--accent-ink); text-decoration: underline; }
+  .head .x { margin: -6px -8px -6px auto; flex: none; width: 40px; height: 40px; font: inherit; font-size: 20px; line-height: 1; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+  .head .x:hover { background: var(--surface-2); color: var(--text); }
+  .cmp .head-c { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 6px; font-size: 12.5px; color: var(--muted); }
+  .cmp .head-s { margin-top: 6px; font-size: 13.5px; line-height: 1.7; }
+  .cmp .head-f:not(:empty) { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+  .cmp .rels { list-style: none; margin: 14px 0 0; padding: 12px 16px; border-radius: var(--r); background: var(--accent-soft); font-size: 14px; }
+
+  .col { min-width: 0; padding-top: 12px; border-top: 2px solid var(--border-strong); }
+  .col h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 15px; }
+  .col h3 .tile { width: 26px; height: 26px; }
+  .col h3 .tile img { width: 17px; height: 17px; }
+  .col ul, .says ul { list-style: none; margin: 0; padding: 0; }
+  .uses label { display: flex; gap: 10px; padding: 7px 8px; margin: 0 -8px; border-radius: 8px; font-size: 14.5px; line-height: 1.65; cursor: pointer; }
+  .uses label:hover { background: var(--surface-2); }
+  .uses label:has(:checked) { background: var(--accent-soft); }
+  .uses input { flex: none; width: 18px; height: 18px; margin: 3px 0 0; }
+  .traits li { padding: 6px 0; font-size: 14.5px; line-height: 1.65; }
+  .traits li + li { border-top: 1px solid var(--border); }
+  .says { margin-top: 24px; }
+  .says h3 { margin: 0 0 6px; font-size: 14.5px; }
+  .says li { padding: 6px 0; font-size: 14px; }
+  .says strong { margin-right: 6px; font-weight: 500; color: var(--muted); }
+
+  .tbl { width: 100%; table-layout: fixed; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+  .tbl caption { text-align: left; font-weight: 700; padding-bottom: 8px; font-size: 14.5px; }
+  .tbl th, .tbl td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  .tbl thead th { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .tbl thead th:first-child { width: 168px; }
+  .tbl tbody th { font-weight: 500; }
+  .tbl .val { display: block; }
+  .tbl .who { display: none; }
+  .links { list-style: none; margin: 0; padding: 0; }
+  .links a { color: var(--text); text-decoration-color: var(--border-strong); }
+  .links a:hover { color: var(--accent-ink); }
+  .same { margin-top: 18px; border-bottom: 1px solid var(--border); font-size: 14px; }
+  .same summary { padding: 10px 0; cursor: pointer; color: var(--muted); }
+  .same dl { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 6px 14px; margin: 0 0 14px; }
+  .same dt { font-weight: 500; }
+  .same dd { margin: 0; }
+  .foot-note { margin: 14px 0 0; font-size: 13px; color: var(--muted); }
+
+  .memo { padding: 22px 24px 24px; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+  .memo fieldset { border: 0; margin: 0 0 14px; padding: 0; }
+  .memo legend, .memo > label { padding: 0; margin-bottom: 4px; font-size: 13.5px; font-weight: 700; }
+  .memo > label { display: block; }
+  .memo [data-choice] { display: flex; flex-wrap: wrap; gap: 2px 20px; }
+  .memo [data-choice] label { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; cursor: pointer; }
+  .memo textarea { display: block; width: 100%; padding: 10px 12px; font: inherit; font-size: 16px; line-height: 1.6; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+  .cmp .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+
+  /* 本文の幅が列の数に足りないときは、項目ごとに縦へ積む */
+  @container main (max-width: 620px) {
+    .cmp .page-head { padding-top: 28px; }
+    .cmp .btn { min-height: 44px; }
+    .memo { padding: 18px 16px; }
+  }
+  @container main (max-width: 960px) { .cmp[data-n='4'] .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 28px; } .heads:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @container main (max-width: 760px) { .cmp[data-n='3'] .cols, .heads:has(> :nth-child(3):last-child) { grid-template-columns: 1fr; } .cmp[data-n='3'] .cols { row-gap: 24px; } }
+  @container main (max-width: 620px) {
+    .cmp .cols, .cmp .heads { grid-template-columns: 1fr !important; }
+    .cmp .cols { row-gap: 24px; }
+    .cmp .heads { gap: 8px; }
+    .head { padding: 10px 14px; }
+    .cmp .head-s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; color: var(--muted); }
+    .tbl, .tbl tbody, .tbl tr, .tbl th, .tbl td, .tbl caption { display: block; width: auto; }
+    .tbl thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .tbl tr { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .tbl tbody th { padding: 0 0 6px; border: 0; font-weight: 700; }
+    .tbl td { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 10px; padding: 4px 0; border: 0; }
+    .tbl .who { display: block; color: var(--muted); font-size: 13px; }
+    .same dl { grid-template-columns: 1fr; gap: 0; }
+    .same dd { margin-bottom: 8px; }
+  }
+</style>

@@ -35,6 +35,8 @@ const cat = categoryOf(d.category.main);
 const sub = subOf(d.category.main, d.category.sub);
 const rel = relationsOf(entry, all);
 const relKinds = (Object.keys(rel) as RelationKind[]).filter((k) => rel[k].length);
+// 「並べて比較」で最初に並べる代替（スター数の多い順に 3 つまで）
+const topAlternatives = [...rel.alternatives].sort((a, b) => (getMeta(b.id).stars?.value ?? -1) - (getMeta(a.id).stars?.value ?? -1)).slice(0, 3);
 const { own, featured } = await examplesFor(entry.id);
 
 type Stat = { label: string; value: string; field?: MetaField<any>; manual?: boolean };
@@ -91,6 +93,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
         <button type="button" class="btn stack-btn" data-stack-toggle={entry.id} data-name={displayName(entry)} data-icon={iconOf(entry).src} data-version={meta.version?.value ?? d.version} aria-pressed="false">
           <Icon name="bookmark" /><span data-stack-label>My Stack に追加</span>
         </button>
+        <a class="btn" href={href(`/compare/?ids=${entry.id}`)}><Icon name="columns-3" />比較する</a>
       </div>
     </header>
 
@@ -201,7 +204,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
           <h2>関係するツール</h2>
           {relKinds.map((k) => (
             <div class="rel-group">
-              <h3>{relationLabels[k]}</h3>
+              <h3>{relationLabels[k]}{k === 'alternatives' && <a class="rel-cmp" href={href(`/compare/?ids=${[entry, ...topAlternatives].map((e) => e.id).join(',')}`)}>並べて比較</a>}</h3>
               <ul class="rel-list">
                 {rel[k].map((r) => (
                   <li><a href={href(`/entries/${r.id}/`)}><EntryIcon entry={r} size={24} /><span>{displayName(r)}</span></a></li>
@@ -296,6 +299,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .lead-en { margin: 0 0 12px; font-size: 13.5px; color: var(--muted); max-width: 72ch; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
   .chips .chip-cat { white-space: normal; max-width: 100%; line-height: 1.35; }
+  .rel-cmp { float: right; font-weight: 500; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
   .actions :global(.ext) { opacity: .55; margin-left: -2px; }
 
