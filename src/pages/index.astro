@@ -6,11 +6,9 @@ import {
   getEntries, taxonomy, label, displayName, getMeta,
   metaGeneratedAt, formatDateTime, href, categoryColors,
 } from '../lib/data';
-import { getExamples } from '../lib/arch';
 import { buildFilterIndex } from '../lib/filter-index';
 
 const entries = await getEntries();
-const examples = await getExamples();
 
 const index = await buildFilterIndex();
 
@@ -41,12 +39,55 @@ const facets: Facet[] = [
 ];
 ---
 <Base>
+  <div class="sb-sec facets" id="facets" role="group" aria-labelledby="facets-title" tabindex="-1" slot="sidebar">
+    <div class="facets-head">
+      <h2 class="facets-title" id="facets-title">ツールを絞り込む</h2>
+      <button type="reset" class="linkbtn" form="controls">すべて解除</button>
+    </div>
+
+    <fieldset class="facet">
+      <legend>カテゴリ</legend>
+      <ul class="opts cat-opts">
+        <li><label><input form="controls" type="radio" name="cat" value="" checked /> <span class="opt-l">すべて</span><span class="num">{entries.length}</span></label></li>
+        {cats.map((c) => (
+          <li class="cat-opt" data-cat={c.id}>
+            <label><input form="controls" type="radio" name="cat" value={c.id} /> <span class="sw" aria-hidden="true"></span><span class="opt-l">{label(c.name)}</span><span class="num">{catCounts.get(c.id)}</span></label>
+            <ul class="subs" data-subs-of={c.id}>
+              {c.subs.filter((s) => subCounts.has(`${c.id}/${s.id}`)).map((s) => (
+                <li><label><input form="controls" type="radio" name="sub" value={`${c.id}/${s.id}`} /> <span class="opt-l">{label(s.name)}</span><span class="num">{subCounts.get(`${c.id}/${s.id}`)}</span></label></li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+
+    <fieldset class="facet">
+      <legend>表示</legend>
+      <ul class="opts">
+        <li><label><input form="controls" type="checkbox" name="caution" /> <span class="opt-l">要許可ツールのみ</span></label></li>
+      </ul>
+    </fieldset>
+
+    {facets.map((f) => (
+      <details class="facet" data-facet={f.name}>
+        <summary>{f.title}<span class="facet-val" data-facet-val={f.name}></span></summary>
+        <ul class="opts">
+          <li><label><input form="controls" type="radio" name={f.name} value="" checked /> <span class="opt-l">すべて</span><span class="num"></span></label></li>
+          {f.options.map((o) => (
+            <li><label><input form="controls" type="radio" name={f.name} value={o.value} /> <span class="opt-l">{o.label}</span><span class="num">{o.n}</span></label></li>
+          ))}
+        </ul>
+      </details>
+    ))}
+    <button type="button" class="btn btn-primary show-results" data-close-sidebar>結果を見る（<span data-count>{entries.length}</span>件）</button>
+  </div>
+
   <section class="hero container">
     <div class="hero-text">
-      <h1>技術スタックの地図</h1>
+      <h1>開発ツールを探す</h1>
       <p>
-        Web、モバイル、DB、機械学習、AI エージェント、セキュリティ、開発ツールまで。{entries.length} 件のツールを分野をまたいで引けて、
-        {examples.length} 件の構成例で「実際のシステムのどこに入るか」まで確認できます。
+        プログラミング言語、フレームワーク、DB、AI エージェント、セキュリティなど、開発で使う {entries.length} 件のツールを検索できます。カテゴリ・対応言語・OS・ライセンスで絞り込み、ツールを選ぶと、何に使うものか、使いどころ、構成例、チートシートを確認できます。
       </p>
     </div>
     <nav class="stackbar" aria-label="カテゴリ別の件数">
@@ -55,7 +96,7 @@ const facets: Facet[] = [
           <a class="seg" href={href(`/?cat=${c.id}`)} data-cat-link={c.id} style={`flex:${catCounts.get(c.id)};background:${categoryColors[c.id] ?? '#64748b'}`} tabindex="-1" title={`${label(c.name)} ${catCounts.get(c.id)} 件`}></a>
         ))}
       </div>
-      <ul class="legend">
+      <ul class="legend when-no-sidebar">
         {cats.map((c) => (
           <li>
             <a href={href(`/?cat=${c.id}`)} data-cat-link={c.id} data-cat={c.id}>
@@ -68,51 +109,6 @@ const facets: Facet[] = [
   </section>
 
   <form class="explorer container" id="controls" data-default-sort={defaultSort} role="search" onsubmit="return false" data-index={href('/filter-index.json')}>
-    <aside class="facets" id="facets" aria-labelledby="facets-title">
-      <div class="facets-head">
-        <p class="facets-title" id="facets-title">絞り込み</p>
-        <button type="reset" class="linkbtn">すべて解除</button>
-        <button type="button" class="linkbtn close-facets" data-close-facets>閉じる</button>
-      </div>
-
-      <fieldset class="facet">
-        <legend>カテゴリ</legend>
-        <ul class="opts cat-opts">
-          <li><label><input type="radio" name="cat" value="" checked /> <span class="opt-l">すべて</span><span class="num">{entries.length}</span></label></li>
-          {cats.map((c) => (
-            <li class="cat-opt" data-cat={c.id}>
-              <label><input type="radio" name="cat" value={c.id} /> <span class="sw" aria-hidden="true"></span><span class="opt-l">{label(c.name)}</span><span class="num">{catCounts.get(c.id)}</span></label>
-              <ul class="subs" data-subs-of={c.id}>
-                {c.subs.filter((s) => subCounts.has(`${c.id}/${s.id}`)).map((s) => (
-                  <li><label><input type="radio" name="sub" value={`${c.id}/${s.id}`} /> <span class="opt-l">{label(s.name)}</span><span class="num">{subCounts.get(`${c.id}/${s.id}`)}</span></label></li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
-      </fieldset>
-
-      <fieldset class="facet">
-        <legend>表示</legend>
-        <ul class="opts">
-          <li><label><input type="checkbox" name="caution" /> <span class="opt-l">要許可ツールのみ</span></label></li>
-        </ul>
-      </fieldset>
-
-      {facets.map((f) => (
-        <details class="facet" data-facet={f.name}>
-          <summary>{f.title}<span class="facet-val" data-facet-val={f.name}></span></summary>
-          <ul class="opts">
-            <li><label><input type="radio" name={f.name} value="" checked /> <span class="opt-l">すべて</span><span class="num"></span></label></li>
-            {f.options.map((o) => (
-              <li><label><input type="radio" name={f.name} value={o.value} /> <span class="opt-l">{o.label}</span><span class="num">{o.n}</span></label></li>
-            ))}
-          </ul>
-        </details>
-      ))}
-      <button type="button" class="btn btn-primary show-results" data-close-facets>結果を見る（<span data-count>{entries.length}</span>件）</button>
-    </aside>
-
     <div class="results">
       <div class="toolbar">
         <div class="q-wrap">
@@ -120,7 +116,7 @@ const facets: Facet[] = [
           <label class="visually-hidden" for="q">一覧を絞り込む</label>
           <input type="search" id="q" name="q" placeholder="名前・別名・概要・タグで絞り込む（例: k8s, 偵察, ORM）" autocomplete="off" />
         </div>
-        <button type="button" class="btn open-facets" data-open-facets aria-controls="facets" aria-expanded="false"><Icon name="sliders-horizontal" />絞り込み<span class="badge" data-active-count hidden></span></button>
+        <button type="button" class="btn open-facets when-no-sidebar" data-open-sidebar="facets"><Icon name="sliders-horizontal" />絞り込み<span class="badge" data-active-count hidden></span></button>
         <label class="visually-hidden" for="sort">並び替え</label>
         <select id="sort" name="sort">
           {hasStars && <option value="stars">人気順（スター数）</option>}
@@ -184,6 +180,7 @@ const facets: Facet[] = [
       .replace(/[\s・\-_.]+/g, ' ');
 
   const form = document.getElementById('controls') as HTMLFormElement;
+  const facetsEl = document.getElementById('facets')!; // 絞り込みの選択肢はサイドバーにあり、form 属性でつながっている
   let items: (Item & { hay: string; el: HTMLElement })[] = [];
   const grid = document.getElementById('grid')!;
   const emptyEl = document.getElementById('empty')!;
@@ -193,15 +190,15 @@ const facets: Facet[] = [
   const radios = ['cat', 'sub', 'tag', 'license', 'os', 'lang'] as const;
   const checks = ['caution'] as const;
   const labelOf = (name: string, value: string) => {
-    const inp = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    const inp = facetsEl.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
     return inp?.closest('label')?.querySelector('.opt-l')?.textContent ?? value;
   };
   const checkLabels: Record<string, string> = { caution: '要許可ツールのみ' };
 
   function setRadio(name: string, value: string) {
-    const el = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    const el = facetsEl.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
     if (el) el.checked = true;
-    else form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((r) => (r.checked = false));
+    else facetsEl.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((r) => (r.checked = false));
   }
 
   function apply(updateUrl = true) {
@@ -215,7 +212,7 @@ const facets: Facet[] = [
     const tag = get('tag'), lic = get('license'), os = get('os'), lang = get('lang');
     const caution = f.get('caution') === 'on', sort = get('sort');
 
-    form.querySelectorAll<HTMLElement>('[data-subs-of]').forEach((u) => (u.hidden = u.dataset.subsOf !== cat));
+    facetsEl.querySelectorAll<HTMLElement>('[data-subs-of]').forEach((u) => (u.hidden = u.dataset.subsOf !== cat));
 
     const tests: Record<string, (i: Item) => boolean> = {
       q: (i) => terms.every((t) => (i as Item & { hay: string }).hay.includes(t)),
@@ -242,7 +239,7 @@ const facets: Facet[] = [
         total++;
         for (const v of vals(i)) cnt.set(v, (cnt.get(v) ?? 0) + 1);
       }
-      form.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((inp) => {
+      facetsEl.querySelectorAll<HTMLInputElement>(`input[name="${k}"]`).forEach((inp) => {
         const n = inp.value ? cnt.get(inp.value) ?? 0 : total;
         const numEl = inp.closest('label')?.querySelector('.num');
         if (numEl) numEl.textContent = String(n);
@@ -294,7 +291,7 @@ const facets: Facet[] = [
     for (const k of ['tag', 'lang', 'os', 'license'] as const) {
       const v = get(k);
       if (v) act.push({ key: k, text: labelOf(k, v) });
-      const val = form.querySelector<HTMLElement>(`[data-facet-val="${k}"]`);
+      const val = facetsEl.querySelector<HTMLElement>(`[data-facet-val="${k}"]`);
       if (val) val.textContent = v ? labelOf(k, v) : '';
     }
     for (const k of checks) if (f.get(k) === 'on') act.push({ key: k, text: checkLabels[k] });
@@ -338,13 +335,14 @@ const facets: Facet[] = [
     (form.elements.namedItem('sort') as HTMLSelectElement).value = params.get('sort') ?? form.dataset.defaultSort!;
     radios.forEach((k) => setRadio(k, params.get(k) ?? ''));
     checks.forEach((k) => ((form.elements.namedItem(k) as HTMLInputElement).checked = !!params.get(k)));
-    form.querySelectorAll<HTMLDetailsElement>('details[data-facet]').forEach((d) => {
+    facetsEl.querySelectorAll<HTMLDetailsElement>('details[data-facet]').forEach((d) => {
       if (params.get(d.dataset.facet!)) d.open = true;
     });
   }
 
   form.addEventListener('input', () => apply());
   form.addEventListener('change', () => apply());
+  facetsEl.addEventListener('change', () => apply());
   form.addEventListener('reset', () => setTimeout(() => { setRadio('sub', ''); apply(); }, 0));
   document.querySelector('[data-reset]')?.addEventListener('click', () => form.reset());
   // まとまりの見出しの中カテゴリから絞り込む（もう一度押すと解除）／すべて表示
@@ -380,35 +378,6 @@ const facets: Facet[] = [
     }),
   );
 
-  // 狭い画面: 絞り込みパネルを開閉
-  const facetsEl = document.getElementById('facets')!;
-  const opener = document.querySelector<HTMLButtonElement>('[data-open-facets]')!;
-  const closeSheet = () => {
-    if (!facetsEl.classList.contains('is-open')) return;
-    facetsEl.classList.remove('is-open');
-    inertTargets().forEach((el) => (el.inert = false));
-    opener.setAttribute('aria-expanded', 'false');
-    facetsEl.removeAttribute('role');
-    facetsEl.removeAttribute('aria-modal');
-    document.body.style.overflow = '';
-    opener.focus();
-  };
-  const inertTargets = () => [
-    document.querySelector<HTMLElement>('.site-header'), document.querySelector<HTMLElement>('.hero'),
-    document.querySelector<HTMLElement>('.results'), document.querySelector<HTMLElement>('.site-footer'),
-  ].filter((x): x is HTMLElement => !!x);
-  opener.addEventListener('click', () => {
-    facetsEl.classList.add('is-open');
-    inertTargets().forEach((el) => (el.inert = true));
-    opener.setAttribute('aria-expanded', 'true');
-    facetsEl.setAttribute('role', 'dialog');
-    facetsEl.setAttribute('aria-modal', 'true');
-    document.body.style.overflow = 'hidden';
-    facetsEl.querySelector<HTMLInputElement>('input:checked, input')?.focus();
-  });
-  document.querySelectorAll('[data-close-facets]').forEach((b) => b.addEventListener('click', closeSheet));
-  facetsEl.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
-
   restore();
   // 一覧の HTML は最初から全件あるので、索引は後から読み込んで絞り込みに使う
   fetch(form.dataset.index!)
@@ -418,7 +387,7 @@ const facets: Facet[] = [
         .map((i) => ({ ...i, hay: norm(i.text), el: document.querySelector<HTMLElement>(`#grid li[data-id="${i.id}"]`)! }))
         .filter((i) => i.el);
       apply(false);
-      if (location.search && matchMedia('(max-width: 900px)').matches) document.querySelector('.status')?.scrollIntoView({ block: 'start' });
+      if (location.search && matchMedia('(max-width: 1099.98px)').matches) document.querySelector('.status')?.scrollIntoView({ block: 'start' });
     });
 </script>
 
@@ -442,18 +411,15 @@ const facets: Facet[] = [
   .legend .num { color: var(--faint); font-size: 12px; }
   .sw { width: 9px; height: 9px; border-radius: 2px; background: var(--cat); flex: none; }
 
-  .explorer { display: grid; grid-template-columns: 248px minmax(0, 1fr); gap: 40px; align-items: start; }
-  .facets {
-    position: sticky; top: calc(var(--header-h) + 16px);
-    max-height: calc(100vh - var(--header-h) - 32px); overflow-y: auto; scrollbar-width: thin;
-    padding: 4px 2px 24px 0;
-  }
+  .facets { padding: 0 8px; }
+  .facets:focus { outline: none; }
   .facets-head { display: flex; align-items: center; justify-content: space-between; margin: 0 0 8px; }
-  .facets-title { margin: 0; font-weight: 700; font-size: 14px; }
+  .facets .facets-title { margin: 0; padding: 0; font-weight: 700; font-size: 14px; color: var(--text); }
   .linkbtn { font: inherit; font-size: 12.5px; background: none; border: 0; padding: 2px 0; color: var(--accent); cursor: pointer; }
   .linkbtn:hover { text-decoration: underline; }
-  .close-facets, .show-results { display: none; }
+  .show-results { display: none; }
   .facet { border: 0; margin: 0; padding: 12px 0; border-top: 1px solid var(--border); min-width: 0; }
+  .facets-head + .facet { border-top: 0; padding-top: 0; }
   .facet legend, .facet summary { font-size: 12.5px; font-weight: 500; color: var(--muted); padding: 0; margin-bottom: 6px; }
   .facet summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 6px; margin: 0; }
   .facet summary::-webkit-details-marker { display: none; }
@@ -486,7 +452,6 @@ const facets: Facet[] = [
   .q-wrap :global(svg) { position: absolute; left: 14px; color: var(--faint); pointer-events: none; }
   .q-wrap input { width: 100%; padding: 11px 14px 11px 42px; font-size: 15px; border-radius: 10px; }
   .toolbar select { padding: 0 32px 0 12px; border-radius: 10px; font-size: 13.5px; }
-  .open-facets { display: none; }
   .badge { font-size: 11px; min-width: 18px; height: 18px; display: inline-grid; place-items: center; border-radius: 9px; background: var(--accent); color: #fff; padding: 0 5px; }
   .badge[hidden] { display: none; }
   .status { scroll-margin-top: calc(var(--header-h) + 12px); display: flex; align-items: center; gap: 8px 16px; flex-wrap: wrap; margin: 14px 0 16px; min-height: 28px; }
@@ -539,18 +504,9 @@ const facets: Facet[] = [
   .empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); }
   .empty p { margin: 0 0 8px; }
 
-  @media (max-width: 900px) {
-    .explorer { grid-template-columns: 1fr; }
-    .open-facets { display: inline-flex; }
-    .facets {
-      position: fixed; inset: 0; z-index: 40; max-height: none; display: none;
-      background: var(--paper); padding: 16px 20px 96px; overflow-y: auto;
-    }
-    .facets.is-open { display: block; }
-    .close-facets { display: inline; margin-left: 16px; }
-    .facets.is-open .facets-head { position: sticky; top: -16px; background: var(--paper); padding: 12px 0; margin: -12px 0 8px; z-index: 1; }
-    .facets-head .linkbtn[type='reset'] { margin-left: auto; }
-    .show-results { display: flex; justify-content: center; position: fixed; left: 20px; right: 20px; bottom: 20px; padding: 12px; }
+  @media (max-width: 1099.98px) {
+    .opts label { padding-block: 7px; }
+    .show-results { display: flex; justify-content: center; width: 100%; position: sticky; bottom: 12px; margin-top: 12px; padding: 12px; }
   }
   @media (max-width: 640px) {
     .hero { padding-top: 32px; padding-bottom: 28px; }

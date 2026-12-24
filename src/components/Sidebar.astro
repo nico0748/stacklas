@@ -1,0 +1,272 @@
+---
+// 左サイドバー: ピン留め / いまのページで使うリスト（既定はカテゴリ）/ 最近見たツール
+// ピン留めと履歴はブラウザの localStorage に保存する（src/lib/shelf.ts）
+import EntryIcon from './EntryIcon.astro';
+import Icon from './Icon.astro';
+import { getEntries, taxonomy, label, displayName, href } from '../lib/data';
+
+interface Props { current?: { cat: string; sub?: string; id?: string }; custom?: boolean }
+const { current, custom = false } = Astro.props;
+const entries = custom ? [] : await getEntries();
+const inCat = (main: string, sub?: string) =>
+  entries.filter((e) => e.data.category.main === main && (!sub || e.data.category.sub === sub));
+const curCat = taxonomy.categories.find((c) => c.id === current?.cat);
+const curSub = current?.id ? curCat?.subs.find((s) => s.id === current.sub) : undefined;
+const siblings = curCat && curSub ? inCat(curCat.id, curSub.id) : [];
+const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).filter((c) => c.n);
+---
+<aside class="sidebar" id="sidebar" aria-label="サイドバー" data-base={href('')}>
+  <div class="sb-head">
+    <span>メニュー</span>
+    <button type="button" class="sb-close" data-close-sidebar aria-label="サイドバーを閉じる"><Icon name="x" size={18} /></button>
+  </div>
+
+  <section class="sb-sec" aria-labelledby="sb-pins-h">
+    <h2 id="sb-pins-h"><Icon name="pin" size={14} />ピン留め</h2>
+    <ul class="sb-list" data-shelf="pins"></ul>
+    <p class="sb-hint" data-shelf-empty="pins">ツールのページで「ピン留め」を押すと、ここからすぐ開けます。</p>
+  </section>
+
+  {!custom && curSub && siblings.length > 1 && (
+    <nav class="sb-sec" aria-labelledby="sb-sib-h">
+      <h2 id="sb-sib-h">同じ分類のツール<span class="sb-h-sub">{label(curSub.name)}</span></h2>
+      <ul class="sb-list sb-tools" data-siblings>
+        {siblings.map((e) => (
+          <li><a class="sb-row" href={href(`/entries/${e.id}/`)} aria-current={e.id === current?.id ? 'page' : undefined}>
+            <EntryIcon entry={e} size={20} /><span class="sb-l">{displayName(e)}</span>
+          </a></li>
+        ))}
+      </ul>
+    </nav>
+  )}
+
+  {custom ? <slot /> : (
+    <nav class="sb-sec" aria-labelledby="sb-cats-h">
+      <h2 id="sb-cats-h">カテゴリからツールを見る</h2>
+      <ul class="sb-list">
+        {cats.map((c) => {
+          const open = current?.cat === c.id;
+          return (
+            <li data-cat={c.id}>
+              <a class="sb-row" href={href(`/c/${c.id}/`)} aria-current={open && !current?.sub ? 'page' : undefined} data-open={open ? '' : undefined}>
+                <span class="sb-sw" aria-hidden="true"></span><span class="sb-l">{label(c.name)}</span><span class="num">{c.n}</span>
+              </a>
+              {open && (
+                <ul class="sb-list sb-subs">
+                  {c.subs.map((s) => ({ s, items: inCat(c.id, s.id) })).filter((g) => g.items.length).map(({ s, items }) => (
+                    <li>
+                      <a class="sb-row" href={href(`/c/${c.id}/#${s.id}`)} data-open={current?.sub === s.id ? '' : undefined}>
+                        <span class="sb-l">{label(s.name)}</span><span class="num">{items.length}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  )}
+
+  <section class="sb-sec" aria-labelledby="sb-recent-h" data-shelf-section="recent" hidden>
+    <h2 id="sb-recent-h"><Icon name="history" size={14} />最近見たツール</h2>
+    <ul class="sb-list" data-shelf="recent"></ul>
+  </section>
+
+  <p class="sb-sec sb-foot">
+    <a class="sb-row" href={href('/search/')}><Icon name="text-search" size={16} /><span class="sb-l">チートシートまで全文検索</span></a>
+  </p>
+</aside>
+<div class="sb-backdrop" data-close-sidebar></div>
+
+<script>
+  import { readShelf, togglePin, SHELF_EVENT, type ShelfItem } from '../lib/shelf';
+
+  const root = document.documentElement;
+  const sidebar = document.getElementById('sidebar')!;
+  const wide = matchMedia('(min-width: 1100px)');
+
+  // --- ピン留めと履歴 ---
+  const here = document.querySelector<HTMLElement>('[data-pin-toggle]')?.dataset.id;
+  function row(item: ShelfItem, pinned: boolean) {
+    const li = document.createElement('li');
+    const a = document.createElement('a');
+    a.className = 'sb-row';
+    a.href = `${sidebar.dataset.base ?? ''}/entries/${encodeURIComponent(item.id)}/`;
+    if (item.id === here) a.setAttribute('aria-current', 'page');
+    const tile = document.createElement('span');
+    tile.className = 'sb-tile';
+    const img = document.createElement('img');
+    img.src = item.icon;
+    img.alt = '';
+    img.width = img.height = 14;
+    tile.append(img);
+    const name = document.createElement('span');
+    name.className = 'sb-l';
+    name.textContent = item.name;
+    a.append(tile, name);
+    li.append(a);
+    if (pinned) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'sb-unpin';
+      b.textContent = '×';
+      b.title = 'ピン留めを外す';
+      b.setAttribute('aria-label', `${item.name} のピン留めを外す`);
+      b.addEventListener('click', () => {
+        togglePin(item);
+        // 押したボタンは消えるので、キーボード操作の位置を残す
+        (sidebar.querySelector<HTMLElement>('[data-shelf="pins"] .sb-unpin') ?? sidebar.querySelector<HTMLElement>('.sb-row'))?.focus();
+      });
+      li.append(b);
+    }
+    return li;
+  }
+  function renderShelf() {
+    const pins = readShelf('pins');
+    const recent = readShelf('recent').filter((i) => i.id !== here).slice(0, 5);
+    sidebar.querySelector('[data-shelf="pins"]')!.replaceChildren(...pins.map((i) => row(i, true)));
+    sidebar.querySelector<HTMLElement>('[data-shelf-empty="pins"]')!.hidden = pins.length > 0;
+    sidebar.querySelector('[data-shelf="recent"]')!.replaceChildren(...recent.map((i) => row(i, false)));
+    sidebar.querySelector<HTMLElement>('[data-shelf-section="recent"]')!.hidden = recent.length === 0;
+  }
+  renderShelf();
+  document.addEventListener(SHELF_EVENT, renderShelf);
+  window.addEventListener('storage', renderShelf); // 別タブでの変更
+  window.addEventListener('pageshow', (e) => { if (e.persisted) renderShelf(); });
+
+  // 同じ分類のツールが多いときは、開いているツールが見える位置までその一覧だけスクロールする
+  function revealCurrent() {
+    const list = sidebar.querySelector<HTMLElement>('[data-siblings]');
+    const cur = list?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!list || !cur) return;
+    list.scrollTop += cur.getBoundingClientRect().top - list.getBoundingClientRect().top - (list.clientHeight - cur.offsetHeight) / 2;
+  }
+  revealCurrent();
+
+  // --- 開閉: 広い画面では折りたたみ（状態を記憶）、狭い画面では引き出し ---
+  const toggles = document.querySelectorAll<HTMLButtonElement>('[data-toggle-sidebar]');
+  const outside = () => document.querySelectorAll<HTMLElement>('.skip, .site-header, main, .site-footer');
+  let opener: HTMLElement | null = null;
+  const isOpen = () => (wide.matches ? root.dataset.sidebar !== 'closed' : root.hasAttribute('data-drawer'));
+  const sync = () => toggles.forEach((t) => t.setAttribute('aria-expanded', String(isOpen())));
+
+  function setDrawer(open: boolean) {
+    if (open === root.hasAttribute('data-drawer')) return;
+    root.toggleAttribute('data-drawer', open);
+    outside().forEach((el) => (el.inert = open));
+    if (open) {
+      sidebar.setAttribute('role', 'dialog');
+      sidebar.setAttribute('aria-modal', 'true');
+      sidebar.querySelector<HTMLElement>('.sb-close')!.focus();
+      revealCurrent();
+    } else {
+      sidebar.removeAttribute('role');
+      sidebar.removeAttribute('aria-modal');
+      opener?.focus();
+    }
+    sync();
+  }
+  function setOpen(open: boolean) {
+    if (!wide.matches) return setDrawer(open);
+    if (open) delete root.dataset.sidebar;
+    else root.dataset.sidebar = 'closed';
+    try { localStorage.setItem('sidebar', open ? 'open' : 'closed'); } catch { /* 保存できない環境では今のページだけ */ }
+    sync();
+  }
+  toggles.forEach((t) => t.addEventListener('click', () => { opener = t; setOpen(!isOpen()); }));
+  // 絞り込みボタンなど、特定の項目を見せたいとき
+  document.querySelectorAll<HTMLElement>('[data-open-sidebar]').forEach((b) =>
+    b.addEventListener('click', () => {
+      opener = b;
+      setOpen(true);
+      const target = document.getElementById(b.dataset.openSidebar!);
+      if (!target) return;
+      sidebar.scrollTop += target.getBoundingClientRect().top - sidebar.getBoundingClientRect().top - 56;
+      target.focus({ preventScroll: true });
+    }),
+  );
+  document.querySelectorAll('[data-close-sidebar]').forEach((b) => b.addEventListener('click', () => setDrawer(false)));
+  sidebar.addEventListener('click', (e) => {
+    // 同じページ内の見出しへ移動するリンクでは引き出しを閉じる
+    const a = (e.target as HTMLElement).closest('a');
+    if (a?.hash && a.pathname === location.pathname) setDrawer(false);
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setDrawer(false); });
+  wide.addEventListener('change', () => { setDrawer(false); sync(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) setDrawer(false); });
+  sync();
+</script>
+
+<style is:global>
+  .sidebar {
+    position: sticky; top: var(--header-h); height: calc(100vh - var(--header-h)); height: calc(100dvh - var(--header-h));
+    overflow-y: auto; scrollbar-width: thin; overscroll-behavior: contain;
+    padding: 18px 14px 28px; border-right: 1px solid var(--border);
+    font-size: 13.5px; view-transition-name: sidebar;
+  }
+  :root[data-sidebar='closed'] .sidebar { display: none; }
+  .sb-head, .sb-backdrop { display: none; }
+  .sb-sec { margin: 0; padding: 0; }
+  .sb-sec[hidden] { display: none; }
+  .sb-sec + .sb-sec { margin-top: 20px; }
+  .sidebar .sb-sec > h2 {
+    display: flex; align-items: center; gap: 6px; margin: 0 0 4px; padding: 0 8px; border: 0; white-space: nowrap;
+    font-size: 12.5px; font-weight: 500; color: var(--muted); letter-spacing: 0;
+  }
+  .sb-hint { margin: 0; padding: 0 8px; font-size: 12.5px; line-height: 1.65; color: var(--faint); }
+  .sb-list { list-style: none; margin: 0; padding: 0; }
+  .sb-list > li { position: relative; }
+  .sb-row {
+    display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 7px; line-height: 1.5;
+    color: var(--text); text-decoration: none;
+  }
+  .sb-row:hover { background: var(--surface-2); color: var(--text); }
+  .sb-row[data-open] { font-weight: 700; }
+  .sb-row[aria-current] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 500; }
+  .sb-row:focus-visible { outline-offset: -2px; }
+  .sb-row > svg { flex: none; color: var(--muted); }
+  .sb-row .num { color: var(--faint); font-size: 12px; font-weight: 400; }
+  .sb-l { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .sb-sw { width: 9px; height: 9px; border-radius: 2px; background: var(--cat); flex: none; }
+  .sb-subs { margin: 2px 0 6px 12px; padding-left: 8px; border-left: 1px solid var(--border); font-size: 13px; }
+  .sb-tools { max-height: min(340px, 40vh); overflow-y: auto; scrollbar-width: thin; }
+  .sb-h-sub { color: var(--faint); font-weight: 400; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sb-tile {
+    flex: none; width: 20px; height: 20px; display: grid; place-items: center; border-radius: 5px;
+    background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1);
+  }
+  .sb-tile img { width: 14px; height: 14px; object-fit: contain; }
+  [data-shelf='pins'] .sb-row { padding-right: 34px; }
+  .sb-unpin {
+    position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px;
+    font: inherit; font-size: 16px; line-height: 1; cursor: pointer; border: 0; border-radius: 6px; background: none; color: var(--faint);
+  }
+  .sb-unpin:hover { color: var(--text); background: var(--surface-3); }
+  .sb-foot { border-top: 1px solid var(--border); padding-top: 12px; }
+
+  @media (max-width: 1099.98px) {
+    .sidebar, :root[data-sidebar='closed'] .sidebar {
+      display: block; position: fixed; inset: 0 auto 0 0; z-index: 50; width: min(320px, 88vw); height: auto;
+      padding-top: 0; background: var(--paper); box-shadow: var(--shadow-lg); view-transition-name: none;
+      transform: translateX(-102%); visibility: hidden; transition: transform .18s ease-out, visibility 0s .18s;
+    }
+    :root[data-drawer] .sidebar { transform: none; visibility: visible; transition: transform .18s ease-out; }
+    :root[data-drawer] .sb-backdrop { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(11, 20, 36, 0.42); }
+    :root[data-drawer] body { overflow: hidden; }
+    .sb-head {
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 2;
+      margin: 0 -14px 10px; padding: 8px 10px 8px 22px; background: var(--paper); border-bottom: 1px solid var(--border); font-weight: 700;
+    }
+    .sb-close { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; }
+    .sb-close:hover { background: var(--surface-2); color: var(--text); }
+    .sidebar { font-size: 14.5px; }
+    .sb-row { padding-block: 7px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .sidebar { transition: none !important; } }
+  /* サイドバーが見えているあいだは不要な、同じ内容の目次やボタン */
+  @media (min-width: 1100px) {
+    :root:not([data-sidebar='closed']) .when-no-sidebar { display: none !important; }
+  }
+</style>

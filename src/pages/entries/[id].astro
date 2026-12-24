@@ -9,7 +9,7 @@ import Icon from '../../components/Icon.astro';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
   languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
-  formatDateTime, href, type MetaField,
+  formatDateTime, href, iconOf, type MetaField,
 } from '../../lib/data';
 import { examplesFor } from '../../lib/arch';
 
@@ -61,7 +61,7 @@ const toc = [
 ].filter(Boolean) as { id: string; text: string }[];
 const cheatHeadings = headings.filter((h) => h.depth <= 3);
 ---
-<Base title={displayName(entry)} description={d.summary.ja} pagefind>
+<Base title={displayName(entry)} description={d.summary.ja} current={{ cat: cat.id, sub: sub.id, id: entry.id }} pagefind>
   <div class="container">
     <nav class="crumbs" aria-label="パンくず" data-pagefind-ignore>
       <a href={href('/')}>ツール</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/`)}>{label(cat.name)}</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/#${sub.id}`)}>{label(sub.name)}</a>
@@ -82,15 +82,16 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
           </p>
         </div>
       </div>
-      {links.length > 0 && (
-        <div class="actions" data-pagefind-ignore>
-          {links.map((l, i) => (
-            <a class:list={['btn', { 'btn-primary': i === 0 }]} href={l.href} rel="noopener" target="_blank">
-              <Icon name={l.icon} />{l.label}<Icon name="arrow-up-right" size={14} class="ext" />
-            </a>
-          ))}
-        </div>
-      )}
+      <div class="actions" data-pagefind-ignore>
+        {links.map((l, i) => (
+          <a class:list={['btn', { 'btn-primary': i === 0 }]} href={l.href} rel="noopener" target="_blank">
+            <Icon name={l.icon} />{l.label}<Icon name="arrow-up-right" size={14} class="ext" />
+          </a>
+        ))}
+        <button type="button" class="btn pin" data-pin-toggle data-id={entry.id} data-name={displayName(entry)} data-icon={iconOf(entry).src} aria-pressed="false">
+          <Icon name="pin" /><span data-pin-label>ピン留め</span>
+        </button>
+      </div>
     </header>
 
     {stats.length > 0 && (
@@ -250,6 +251,19 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
 </Base>
 
 <script>
+  import { addRecent, isPinned, togglePin, SHELF_EVENT } from '../../lib/shelf';
+
+  // サイドバーのピン留めと「最近見たツール」
+  const pin = document.querySelector<HTMLButtonElement>('[data-pin-toggle]')!;
+  const self = { id: pin.dataset.id!, name: pin.dataset.name!, icon: pin.dataset.icon! };
+  const syncPin = () => pin.setAttribute('aria-pressed', String(isPinned(self.id)));
+  pin.addEventListener('click', () => togglePin(self));
+  document.addEventListener(SHELF_EVENT, syncPin);
+  window.addEventListener('storage', syncPin);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) syncPin(); });
+  syncPin();
+  addRecent(self);
+
   // チートシート・学習ガイドのコードブロックにコピーボタンを付ける
   document.querySelectorAll<HTMLPreElement>('.cheatsheet pre, .learn pre').forEach((pre) => {
     const btn = document.createElement('button');
@@ -290,12 +304,15 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
   .chips .chip-cat { white-space: normal; max-width: 100%; line-height: 1.35; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
+  .pin[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+  .pin[aria-pressed='true'] :global(svg) { fill: currentColor; }
   .actions :global(.ext) { opacity: .55; margin-left: -2px; }
 
   .stats {
     display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 260px));
     margin: 28px 0 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
   }
+  @container main (min-width: 780px) { .stats { grid-template-columns: repeat(4, minmax(0, 260px)); } }
   .stat { padding: 14px 20px 14px 0; min-width: 0; }
   .stat + .stat { padding-left: 20px; border-left: 1px solid var(--border); }
   .stat dt { font-size: 12.5px; color: var(--muted); }
@@ -390,7 +407,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .more-feat summary { cursor: pointer; color: var(--accent); font-size: 14px; padding: 12px 0; }
   .edit { margin-top: 48px; font-size: 12.5px; color: var(--faint); }
 
-  @media (max-width: 980px) {
+  @container main (max-width: 880px) {
     .body { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .body-aside { position: static; order: -1; }
     .toc { display: none; }

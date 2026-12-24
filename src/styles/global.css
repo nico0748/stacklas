@@ -34,6 +34,7 @@
   --font: 'IBM Plex Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --header-h: 60px;
+  --sidebar-w: 264px;
   color-scheme: light;
 }
 :root[data-theme='dark'] {
@@ -62,6 +63,8 @@
   --shadow-lg: 0 24px 60px -16px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.04);
   color-scheme: dark;
 }
+
+@media (max-width: 720px) { :root { --header-h: 92px; } }
 
 /* カテゴリごとの色（地図の凡例のように使う） */
 [data-cat='languages'] { --cat: #6366f1; }

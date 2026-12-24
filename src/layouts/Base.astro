@@ -2,20 +2,21 @@
 import '../styles/global.css';
 import fontsCss from '../styles/fonts.css?url';
 import Icon from '../components/Icon.astro';
+import Sidebar from '../components/Sidebar.astro';
 import CommandPalette from '../components/CommandPalette.astro';
 import { href, taxonomy, label } from '../lib/data';
 
-interface Props { title?: string; description?: string; pagefind?: boolean; wide?: boolean }
-const { title, description = '分野の垣根なく技術スタックを一覧・検索できる自分用リファレンス', pagefind = false } = Astro.props;
-const fullTitle = title ? `${title} | Stacklas` : 'Stacklas — 技術スタックの地図';
+interface Props { title?: string; description?: string; pagefind?: boolean; current?: { cat: string; sub?: string; id?: string } }
+const { title, description = '分野の垣根なく技術スタックを一覧・検索できる自分用リファレンス', pagefind = false, current } = Astro.props;
+const fullTitle = title ? `${title} | Stacklas` : 'Stacklas — 開発ツールの検索と構成例';
 const ogImage = new URL(href('/og.png'), Astro.site ?? Astro.url).href;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [
-  { href: '/', label: 'ツール', match: (p: string) => p === '/' || p.startsWith('/entries/') },
-  { href: '/architectures/', label: '構成例', match: (p: string) => p.startsWith('/architectures') },
-  { href: '/c/', label: 'カテゴリ', match: (p: string) => p.startsWith('/c/') },
-  { href: '/about/', label: 'このサイト', wideOnly: true, match: (p: string) => p.startsWith('/about') },
+  { href: '/about/', label: 'About', match: (p: string) => p.startsWith('/about') },
+  { href: '/', label: 'Tools', match: (p: string) => p === '/' || p.startsWith('/entries/') },
+  { href: '/architectures/', label: 'Architectures', match: (p: string) => p.startsWith('/architectures') },
+  { href: '/c/', label: 'Categories', match: (p: string) => p.startsWith('/c/') },
 ];
 ---
 <!doctype html>
@@ -48,20 +49,24 @@ const nav = [
         const saved = localStorage.getItem('theme');
         const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
         document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        if (localStorage.getItem('sidebar') === 'closed') document.documentElement.dataset.sidebar = 'closed';
       })();
     </script>
   </head>
   <body>
     <a class="skip" href="#main">本文へスキップ</a>
     <header class="site-header">
-      <div class="container bar">
+      <div class="bar">
+        <button class="sidebar-toggle" type="button" data-toggle-sidebar aria-controls="sidebar" aria-expanded="false" aria-label="サイドバー" title="サイドバーの表示を切り替える">
+          <Icon name="panel-left" size={18} />
+        </button>
         <a class="logo" href={href('/')} aria-label="Stacklas トップ">
           <img src={href('/logo.png')} width="30" height="30" alt="" decoding="async" />
           <span>Stacklas</span>
         </a>
         <nav class="nav" aria-label="メイン">
           {nav.map((n) => (
-            <a href={href(n.href)} class:list={[{ 'wide-only': n.wideOnly }]} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>
+            <a href={href(n.href)} aria-current={n.match(path) ? 'page' : undefined}>{n.label}</a>
           ))}
         </nav>
         <button class="search-trigger" type="button" data-open-palette aria-label="ツールを検索" aria-keyshortcuts="Control+K Meta+K">
@@ -75,6 +80,9 @@ const nav = [
       </div>
     </header>
 
+    <div class="shell">
+    <Sidebar current={current} custom={Astro.slots.has('sidebar')}><slot name="sidebar" /></Sidebar>
+    <div class="content">
     <main id="main" data-pagefind-body={pagefind ? '' : undefined}>
       <slot />
     </main>
@@ -93,6 +101,8 @@ const nav = [
         </ul>
       </div>
     </footer>
+    </div>
+    </div>
 
     <CommandPalette />
 
@@ -126,7 +136,11 @@ const nav = [
     -webkit-backdrop-filter: saturate(1.4) blur(12px);
     border-bottom: 1px solid var(--border);
   }
-  .bar { display: flex; align-items: center; gap: 24px; height: var(--header-h); }
+  .bar { display: flex; align-items: center; gap: 20px; height: var(--header-h); padding: 0 20px 0 14px; }
+  .shell { display: grid; grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+  :global([data-sidebar='closed']) .shell { grid-template-columns: minmax(0, 1fr); }
+  .content { min-width: 0; }
+  main { container: main / inline-size; }
   .logo {
     display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
     color: var(--text); font-weight: 700; font-size: 18px; letter-spacing: 0.01em;
@@ -152,11 +166,12 @@ const nav = [
   }
   .search-trigger:hover { border-color: var(--border-strong); color: var(--muted); }
   .st-kbd { margin-left: auto; }
-  .theme-toggle {
+  .theme-toggle, .sidebar-toggle {
     display: inline-grid; place-items: center; width: 36px; height: 36px; cursor: pointer;
     border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
   }
-  .theme-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+  .sidebar-toggle { flex: none; margin-right: -8px; border-color: transparent; background: none; }
+  .theme-toggle:hover, .sidebar-toggle:hover { color: var(--text); border-color: var(--border-strong); }
   :global([data-theme='dark']) .theme-toggle :global(.icon-sun),
   :global([data-theme='light']) .theme-toggle :global(.icon-moon) { display: none; }
   main { min-height: 70vh; }
@@ -165,17 +180,21 @@ const nav = [
   .foot-brand { color: var(--text); font-weight: 700; margin: 0 0 4px; }
   .foot-about p { margin: 0 0 8px; max-width: 46ch; }
   .foot-cats { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+  @media (max-width: 1099.98px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+  }
   @media (max-width: 900px) {
     .search-trigger { min-width: 0; }
     .st-label, .st-kbd { display: none; }
   }
   @media (max-width: 720px) {
-    .bar { gap: 8px; }
-    .logo span { display: none; }
-    .nav { overflow-x: auto; scrollbar-width: none; }
-    .nav .wide-only { display: none; }
+    /* 2 段組み: 上にロゴと操作、下にナビ */
+    .bar { flex-wrap: wrap; gap: 0 8px; padding: 0 12px; align-content: flex-start; }
+    .bar > * { margin-top: 8px; }
+    .sidebar-toggle { margin-right: 0; }
+    .nav { order: 1; flex-basis: 100%; margin: 4px -4px 0; overflow-x: auto; scrollbar-width: none; }
     .nav a { padding: 6px 9px; font-size: 13.5px; }
-    .nav a[aria-current='page']::after { left: 9px; right: 9px; }
+    .nav a[aria-current='page']::after { left: 9px; right: 9px; bottom: 0; }
     .foot { grid-template-columns: 1fr; gap: 20px; }
   }
 </style>
