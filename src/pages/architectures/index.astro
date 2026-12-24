@@ -19,13 +19,23 @@ const groups = taxonomy.categories
 const kinds = examples.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).map((n) => n.kind ?? 'service'));
 ---
 <Base title="構成例" description="各ツールが実際のシステムのどこに入るかを示す構成例（アーキテクチャ図）の一覧">
+  <nav class="sb-sec" aria-labelledby="sb-arch-h" slot="sidebar" data-spy>
+    <h2 id="sb-arch-h">分野で構成例を見る</h2>
+    <ul class="sb-list">
+      {groups.map((g) => (
+        <li data-cat={g.cat.id}>
+          <a class="sb-row" href={`#${g.cat.id}`}><span class="sb-sw" aria-hidden="true"></span><span class="sb-l">{label(g.cat.name)}</span><span class="num">{g.items.length}</span></a>
+        </li>
+      ))}
+    </ul>
+  </nav>
   <KindSprite kinds={kinds} />
   <div class="container">
     <header class="page-head">
       <h1>構成例</h1>
       <p>ツールが実際のシステムやワークフローのどこに入るかを図にしたものです。{examples.length} 件。各ツールのページでは、そのツールが登場するほかの構成例も一緒に見られます。</p>
     </header>
-    <nav class="jump" aria-label="分野へ移動">
+    <nav class="jump when-no-sidebar" aria-label="分野へ移動">
       {groups.map((g) => <a class="chip chip-cat" data-cat={g.cat.id} href={`#${g.cat.id}`}>{label(g.cat.name)}<span class="num">{g.items.length}</span></a>)}
     </nav>
 
@@ -39,6 +49,21 @@ const kinds = examples.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).m
     ))}
   </div>
 </Base>
+
+<script>
+  // スクロールに合わせて、いま見ている分野をサイドバーで示す
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-spy] a')];
+  const sections = links.map((a) => document.getElementById(a.hash.slice(1))!);
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = window.innerHeight * 0.35;
+    const i = sections.findLastIndex((s) => s.getBoundingClientRect().top <= line);
+    links.forEach((a, k) => (k === i ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+  };
+  addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+  update();
+</script>
 
 <style>
   .page-head { padding: 56px 0 24px; max-width: 760px; }

@@ -16,7 +16,7 @@ const groups = cat.subs
   .map((s) => ({ sub: s, items: entries.filter((e) => e.data.category.sub === s.id) }))
   .filter((g) => g.items.length);
 ---
-<Base title={label(cat.name)} description={`${label(cat.name)}の技術スタック一覧`}>
+<Base title={label(cat.name)} description={`${label(cat.name)}の技術スタック一覧`} current={{ cat: cat.id }}>
   <div class="container" data-cat={cat.id}>
     <nav class="crumbs" aria-label="パンくず"><a href={href('/c/')}>カテゴリ</a><Icon name="chevron-right" size={14} /></nav>
     <header class="page-head">
@@ -29,7 +29,7 @@ const groups = cat.subs
         詳細ページに、許可された環境・対象に対してのみ使うよう注意書きを出しています。
       </p>
     )}
-    <nav class="toc" aria-label="中カテゴリ">
+    <nav class="toc when-no-sidebar" aria-label="中カテゴリ">
       {groups.map((g) => <a class="chip" href={`#${g.sub.id}`}>{label(g.sub.name)}<span class="num">{g.items.length}</span></a>)}
     </nav>
     {groups.map((g) => (
