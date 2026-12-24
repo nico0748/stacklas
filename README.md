@@ -15,6 +15,7 @@ Web・モバイル・DB・機械学習・画像処理・AIエージェント・�
 | F-03 | 絞り込み・並び替え | カテゴリ・中カテゴリ（セキュリティ用途区分）・タグ・ライセンス・OS・言語・要許可フラグ／名前・スター数・更新日。状態は URL に保存 |
 | F-04 | 詳細ページ | 基本情報、メタ情報（取得元・取得日時つき）、双方向の関係、チートシート（コピーボタンつき）、セキュリティ注意書き |
 | F-05 | My Stack | `/my-stack/` 使っているツールを登録し、前回の確認後に出た新しいバージョンを一覧。登録は端末の localStorage のみ。ホーム画面に置いてオフラインでも使える（PWA）。要件は [docs/requirements/my-stack.md](docs/requirements/my-stack.md) |
+| F-06 | Compare | `/compare/?ids=a,b` 2〜4 個のツールを並べて、用途・対応環境・ライセンス・更新状況・使われ方の違いを確認し、選定メモを書き出す。要件は [docs/requirements/compare.md](docs/requirements/compare.md) |
 | F-09 | メタ情報の自動更新 | `.github/workflows/update-meta.yml`（毎日 03:00 JST）。失敗した項目は前回値を保持 |
 | F-10 | データの自動検証 | `.github/workflows/validate.yml`（PR ごと）。スキーマ・分類 ID・関係先 ID・重複・リンク切れ |
 
@@ -25,7 +26,7 @@ npm install
 npm run dev            # 開発サーバー（全文検索は build 後のみ動作）
 npm run build          # 静的ビルド + Pagefind インデックス生成 → dist/
 npm run preview        # ビルド結果を確認
-npm test               # 単体テスト（バージョン比較・My Stack の保存処理）
+npm test               # 単体テスト（バージョン比較・My Stack の保存処理・Compare の判定）
 npm run validate       # データ検証
 npm run validate:links # データ検証 + リンク切れチェック
 GITHUB_TOKEN=xxx npm run update-meta   # メタ情報を取得（ID を渡すとその分だけ）
@@ -107,6 +108,12 @@ nmap -sn 192.168.1.0/24
 - 登録内容は `localStorage` の `stacklas:stack` にだけあり、サーバーには送りません（`src/lib/stack.ts`）。
 - バージョンの比較と、自動取得した値を採用するかの判断は `src/lib/version.mjs` を画面と `scripts/update-meta.mjs` で共用します。プレリリースや旧系列への後退は採用せず、前回の値を残して警告します。
 - `scripts/build-sw.mjs` がビルド後に `dist/sw.js` を作ります。オフラインで開けるのは My Stack だけで、通信できるときは常に最新のページを表示します。開発サーバーでは Service Worker を登録しません。
+
+## Compare の判定
+
+- 違いの判定は `src/lib/compare.ts`、データの組み立ては `src/lib/compare-data.ts`（`/compare/data/<id>.json` を 1 ツール 1 ファイルで出力）にあります。
+- 片方でも未記入の項目は「違い」と扱いません。点数や順位は付けません。
+- `languages` には、ツールが対応する言語と、ツール自体が書かれている言語が混ざっています。違いの判定に使うのは、全員がライブラリ・フレームワーク、またはリンターやテストなど言語を対象にする分類のときだけです。
 
 ## 構成
 
