@@ -41,3 +41,30 @@ examples:
     points:
       - ナレッジの取り込み（分割・埋め込み・upsert）は別ワークフローにしておくと扱いやすい
       - 書き込み系のツールは対象を絞るか、承認ステップを挟む
+  - id: inbox-triage
+    title: メールを仕分けて返信の下書きまで作るエージェント
+    summary: 受信したメールを AI が分類し、問い合わせだけを AI Agent に渡して、よくある質問の資料をもとに返信案を作る。Slack で担当者が承認したものだけを送信する。
+    nodes:
+      - { id: gmail, label: Gmail, icon: si:gmail, note: 受信 }
+      - { id: cls, ref: n8n, label: 分類ノード, note: Text Classifier, group: wf }
+      - { id: agent, kind: agent, label: AI Agent ノード, note: 返信案を作成, group: wf }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: faq, ref: qdrant, note: よくある質問 }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: 送信して返答を待つ }
+      - { id: send, kind: email, label: 返信を送信, note: 承認後のみ }
+      - { id: other, kind: files, label: ラベル付けのみ, group: wf }
+    groups:
+      - { id: wf, label: n8n ワークフロー }
+    edges:
+      - { gmail -> cls: 新着 }
+      - { cls -> agent: 問い合わせ }
+      - { cls --> other: その他 }
+      - cls --> llm
+      - agent <-> llm
+      - { agent -> faq: 検索 }
+      - { agent -> slack: 返信案 }
+      - { slack -> send: 承認 }
+    points:
+      - "パターン: 分類して振り分け（ルーティング）。全部をエージェントに渡さず、必要なものだけに絞る。コードを書かずに試せる"
+      - 外部から届くメールには指示文が仕込まれうる。AI Agent には送信ツールを渡さず、承認後のノードだけが送る
+      - 承認待ちには期限を付け、返答がないときの流れ（上長へ通知など）も決めておく

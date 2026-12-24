@@ -39,3 +39,26 @@ examples:
       - router --> local
     points:
       - プロバイダごとにパラメータの対応差があるので、フォールバック先でも出力を検証する
+  - id: difficulty-routing
+    title: 質問の難しさでモデルを使い分ける節約エージェント
+    summary: 最初に小さなモデルが質問を分類し、簡単なものは安いモデルかローカルのモデルで、難しいものだけ高性能なモデルで答える。答えに自信がなければ上のモデルに引き継ぐ。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: app, ref: langgraph, label: エージェント }
+      - { id: router, ref: litellm, note: 共通の窓口 }
+      - { id: cls, kind: llm, label: 分類用の小型モデル }
+      - { id: cheap, ref: ollama, note: 簡単な質問 }
+      - { id: strong, kind: model, label: 高性能モデル, note: 難しい質問 }
+      - { id: log, ref: langfuse, note: 費用と品質 }
+    edges:
+      - { user -> app: 質問 }
+      - { app -> router: OpenAI 互換 }
+      - { router -> cls: まず分類 }
+      - { router -> cheap: 簡単 }
+      - { router -> strong: 難しい }
+      - { cheap --> strong: 引き継ぎ }
+      - { router --> log: 記録 }
+    points:
+      - "パターン: ルーティング + 段階的な引き上げ（カスケード）。同じ品質をより安く出すための構成"
+      - モデル名を「simple」「hard」のような別名で登録しておくと、アプリを変えずに中身を入れ替えられる
+      - 分類を間違えると安いモデルが的外れに答える。実際の質問を集めて、分類の正解率を測ってから広げる

@@ -25,3 +25,28 @@ examples:
       - タスクのコードは自社サーバーではなく Trigger.dev 側で動くため、環境変数はダッシュボードや同期設定で渡す
       - 待機中はチェックポイントされ、待ち時間の計算資源は消費しない
       - 自社のエンドポイントを呼ばせる Inngest と違い、実行環境ごと任せられるのが特徴
+  - id: daily-news-agent
+    title: 毎朝、関心のあるニュースを要約して届けるエージェント
+    summary: 決まった時刻にタスクが起動し、登録した情報源から新着を集めて並列に要約する。関心との近さで選別し、前日までに送った話題を除いて Slack に届ける。
+    nodes:
+      - { id: cron, ref: trigger-dev, label: 定期タスク, note: 毎朝 7 時, group: job }
+      - { id: src, kind: internet, label: RSS・公式ブログ }
+      - { id: sum, kind: worker, label: 要約タスク × N, note: 並列, group: job }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: pick, kind: agent, label: 選別エージェント, note: 重要度と重複, group: job }
+      - { id: db, ref: postgresql, note: 関心・配信履歴 }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: 朝のまとめ }
+    groups:
+      - { id: job, label: Trigger.dev のタスク }
+    edges:
+      - { src -> cron: 新着 }
+      - { cron -> sum: 記事ごと }
+      - sum <-> llm
+      - { sum -> pick: 要約 }
+      - pick <-> llm
+      - { pick <-> db: 照合・記録 }
+      - { pick -> slack: 上位 5 件 }
+    points:
+      - "パターン: 定期実行 + 並列要約（Map-Reduce）。最初に作る実用エージェントとして手頃な大きさ"
+      - cron の既定は UTC。timezone に Asia/Tokyo を指定しないと 9 時間ずれる
+      - 記事ごとにタスクを分けると、1 件の取得に失敗してもそこだけ再試行できる

@@ -22,3 +22,51 @@ examples:
     points:
       - ハンドオフは「会話ごと渡す」、agent.as_tool() は「結果だけ受け取る」。用途で使い分ける
       - トレースは既定で OpenAI に送られる。機密データを扱う場合は無効化か送り先を変える
+  - id: phone-voice-agent
+    title: 電話で予約を受ける音声エージェント
+    summary: 電話の着信を SIP で Realtime API につなぎ、音声のまま会話する。サーバーは着信の Webhook を受けて応答を許可し、空き枠の確認や予約登録をツールとして実行する。難しい用件は人に転送する。
+    direction: down
+    nodes:
+      - { id: caller, kind: mobile, label: 電話の相手 }
+      - { id: sip, kind: network, label: SIP トランク, note: 電話回線業者 }
+      - { id: rt, kind: llm, label: Realtime API, note: 音声モデル }
+      - { id: app, ref: fastapi, note: 着信 Webhook, group: be }
+      - { id: agent, ref: openai-agents-sdk, note: RealtimeAgent, group: be }
+      - { id: db, ref: postgresql, note: 予約台帳 }
+      - { id: human, kind: user, label: 店舗スタッフ }
+    groups:
+      - { id: be, label: 予約サーバー }
+    edges:
+      - { caller <-> sip: 通話 }
+      - { sip <-> rt: SIP }
+      - { rt -> app: 着信通知 }
+      - { app -> agent: call_id }
+      - { agent <-> rt: WebSocket }
+      - { agent -> db: 空き確認・登録 }
+      - { rt --> human: 転送 }
+    points:
+      - "パターン: リアルタイム音声。文字起こし→LLM→読み上げの 3 段をつながず、音声モデルが直接聞いて話すので間が短い"
+      - 予約日時や名前は、登録ツールを呼ぶ前に復唱させる。聞き間違いは音声特有の失敗
+      - Webhook の署名を検証し、録音や AI による応対であることを最初に伝える
+  - id: data-analyst-sandbox
+    title: CSV を渡すとグラフとレポートを返すデータ分析エージェント
+    summary: 利用者が CSV を渡して質問すると、エージェントが分析コードを書いてサンドボックスのコンテナで実行する。エラーや集計結果を見ながらコードを直し、グラフと説明文を返す。
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: agent, ref: openai-agents-sdk, note: SandboxAgent }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: box, ref: docker, label: サンドボックス, note: 使い捨て, group: sb }
+      - { id: py, ref: pandas, note: 集計・可視化, group: sb }
+      - { id: out, kind: chart, label: グラフ・レポート }
+    groups:
+      - { id: sb, label: 隔離環境 }
+    edges:
+      - { user -> agent: CSV + 質問 }
+      - agent <-> llm
+      - { agent <-> box: コード / 結果 }
+      - box -> py
+      - { py -> out: ファイル }
+    points:
+      - "パターン: コード実行エージェント。計算を LLM の暗算に任せず、コードに書かせて実行結果を読ませる"
+      - 生成コードは信用しない前提で、外向き通信を止め、CPU・メモリ・時間に上限を付ける
+      - 最初に列名・型・先頭数行だけを見せると、大きな CSV でもコンテキストを消費しない

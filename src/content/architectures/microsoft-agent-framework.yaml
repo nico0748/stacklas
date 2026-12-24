@@ -27,3 +27,30 @@ examples:
       - エージェント同士の受け渡しをグラフで明示するため、LLM 任せの会話型より実行経路を追いやすい
       - チェックポイントがあると、人の承認待ちや障害の後に途中から再開できる
       - Semantic Kernel・AutoGen からの移行ガイドがあり、新規開発はこちらが推奨されている
+  - id: magentic-team
+    title: 進み具合を見て計画を立て直す調査チーム
+    summary: 進行役のエージェントが計画を作り、Web 調査・コード実行・資料作成の担当に順に仕事を振る。行き詰まりを検知すると計画を作り直す。最初の計画は人が確認してから始める。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 依頼者, note: 計画を承認 }
+      - { id: mgr, ref: microsoft-agent-framework, label: 進行役, note: Magentic }
+      - { id: ledger, kind: log, label: 計画・進捗の台帳 }
+      - { id: web, kind: agent, label: Web 調査 担当, group: team }
+      - { id: code, kind: agent, label: コード実行 担当, group: team }
+      - { id: doc, kind: agent, label: 資料作成 担当, group: team }
+      - { id: box, ref: docker, note: 実行環境 }
+      - { id: out, kind: report, label: 調査資料 }
+    groups:
+      - { id: team, label: 担当エージェント }
+    edges:
+      - { user <-> mgr: 依頼・計画確認 }
+      - { mgr <-> ledger: 更新・見直し }
+      - mgr -> web
+      - mgr -> code
+      - mgr -> doc
+      - code -> box
+      - doc -> out
+    points:
+      - "パターン: 計画→実行→再計画（Magentic）。手順を先に決められない、答えの形が見えない依頼に向く"
+      - 自由度が高い分、費用も時間も読みにくい。max_round_count と max_stall_count を設定して打ち切る
+      - 手順が決まっている仕事なら、固定のワークフローの方が安くて安定する。まずそちらで足りないかを考える

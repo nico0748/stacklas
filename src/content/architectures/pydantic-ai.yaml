@@ -39,3 +39,23 @@ examples:
       - { agent -> tools: activity }
     points:
       - ワークフロー内は決定的である必要があるため、I/O はすべてアクティビティ側で行う
+  - id: text-to-sql
+    title: 日本語で聞くと SQL を書いて答えるデータ照会エージェント
+    summary: 質問に合わせてテーブル定義を調べ、SQL を生成して実行前に検証する。構文や列名の誤りはエラー文をモデルに戻して書き直させ、読み取り専用のデータベースで実行して答える。
+    nodes:
+      - { id: user, kind: user, label: 業務担当者 }
+      - { id: agent, ref: pydantic-ai, note: SQL を生成 }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: schema, kind: dataset, label: テーブル定義, note: 用語の説明つき }
+      - { id: guard, kind: test, label: SQL の検証, note: EXPLAIN・SELECT 限定 }
+      - { id: db, ref: postgresql, label: 参照用レプリカ, note: 読み取り専用 }
+    edges:
+      - { user <-> agent: 質問 / 答え + SQL }
+      - agent <-> llm
+      - { agent -> schema: 定義を取得 }
+      - { agent <-> guard: SQL / ModelRetry }
+      - { guard -> db: 実行 }
+    points:
+      - "パターン: 生成→検証→再試行。機械的に正誤を判定できる仕事は、エラー文を ModelRetry で返すだけでも精度が上がりやすい"
+      - 「SELECT だけ」はプロンプトで頼まず、DB の権限で守る。タイムアウトと行数の上限も DB 側に付ける
+      - 答えと一緒に実行した SQL を見せる。列の意味の取り違えは構文エラーにならず、人にしか気づけない

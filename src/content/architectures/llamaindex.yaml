@@ -18,3 +18,27 @@ examples:
     points:
       - Reader が豊富で、PDF の表やスライドなど取り込み部分に強い
       - 再ランキングやメタデータフィルタを足すと検索精度が上がりやすい
+  - id: invoice-agent
+    title: 請求書を読み取って照合するエージェント
+    summary: 届いた PDF を表の形を保ったまま解析し、金額や取引先を決まった項目で取り出す。発注データと照合し、一致すれば会計システムへ、食い違えば人の確認へ回す。
+    direction: down
+    nodes:
+      - { id: pdf, kind: document, label: 請求書 PDF }
+      - { id: parse, kind: service, label: LlamaParse, note: 表・画像を解析 }
+      - { id: wf, ref: llamaindex, note: Workflow }
+      - { id: llm, kind: llm, label: LLM API, note: 項目の抽出 }
+      - { id: po, ref: postgresql, label: 発注データ }
+      - { id: human, kind: user, label: 経理担当者 }
+      - { id: acc, kind: api, label: 会計システム }
+    edges:
+      - pdf -> parse
+      - { parse -> wf: Markdown }
+      - { wf <-> llm: 構造化抽出 }
+      - { wf -> po: 照合 }
+      - { wf --> human: 不一致 }
+      - { human --> wf: 修正・承認 }
+      - { wf -> acc: 一致 }
+    points:
+      - "パターン: 文書処理 + 例外だけ人へ。全件を確認するのではなく、食い違った分だけ人が見る"
+      - 合計金額の計算や照合は LLM に任せず、コードで行う。明細の合計と請求額が合うかも良い検査になる
+      - Workflow はイベントで次のステップが決まる。人の返答も HumanResponseEvent として同じ流れで受け取れる

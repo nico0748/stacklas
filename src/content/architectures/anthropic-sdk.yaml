@@ -39,3 +39,27 @@ examples:
     points:
       - 即時性が要らない処理は Batches で非同期にすると単価が下がる
       - 共通のシステムプロンプトはプロンプトキャッシュの対象にしてさらに節約する
+  - id: minimal-agent-loop
+    title: フレームワークなしで作る最小のエージェント
+    summary: LLM を呼び、要求されたツールを実行し、結果を会話に足してもう一度呼ぶ。この繰り返しだけで、コンテナの中でファイルを読み書きしてテストまで回すエージェントになる。
+    nodes:
+      - { id: user, kind: developer, label: 開発者, note: 指示 }
+      - { id: loop, ref: python, label: エージェントループ, note: while 文 }
+      - { id: sdk, ref: anthropic-sdk, note: Messages API }
+      - { id: api, label: Claude API, icon: si:anthropic }
+      - { id: hist, kind: log, label: 会話履歴, note: messages 配列 }
+      - { id: sh, ref: docker, label: シェル, note: 作業コンテナ, group: box }
+      - { id: files, kind: files, label: 作業フォルダ, group: box }
+    groups:
+      - { id: box, label: 隔離された実行環境 }
+    edges:
+      - { user -> loop: 依頼 }
+      - loop <-> sdk
+      - { sdk <-> api: tool_use }
+      - { loop <-> hist: 追記・再送 }
+      - { loop -> sh: ツール実行 }
+      - sh -> files
+    points:
+      - "パターン: ツール使用ループ。stop_reason が tool_use の間だけ繰り返し、それ以外なら終了する。ほかのフレームワークも中身はこのループ"
+      - ツールのエラーは例外で落とさず tool_result としてモデルに返すと、自分で直して続けられる
+      - 仕組みが分かったら、ループを肩代わりする SDK の tool_runner に置き換えられる。どちらでも回数と費用の上限は決めておく

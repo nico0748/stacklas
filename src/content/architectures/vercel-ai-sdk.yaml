@@ -22,3 +22,29 @@ examples:
     points:
       - モデル文字列の切り替えだけでプロバイダを変えられる。直接つなぐなら @ai-sdk/anthropic 等を使う
       - ツールの入力は zod スキーマで定義され、実行前に検証される
+  - id: shopping-assistant
+    title: 商品カードを出しながら提案する買い物アシスタント
+    summary: ToolLoopAgent が在庫検索や比較のツールを使い、結果を文章ではなく React の商品カードとしてチャットに表示する。購入のように取り消せない操作は、画面の承認ボタンを押すまで実行しない。
+    nodes:
+      - { id: ui, ref: react, label: チャット画面, note: 商品カード }
+      - { id: route, ref: nextjs, label: API ルート, group: srv }
+      - { id: agent, ref: vercel-ai-sdk, note: ToolLoopAgent, group: srv }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: search, ref: pgvector, note: 商品の意味検索 }
+      - { id: stock, kind: api, label: 在庫・価格 API }
+      - { id: order, kind: api, label: 注文 API, note: 承認が必要 }
+    groups:
+      - { id: srv, label: Next.js サーバー }
+    edges:
+      - { ui -> route: 相談 }
+      - route -> agent
+      - agent <-> llm
+      - { agent -> search: 候補 }
+      - { agent -> stock: 確認 }
+      - { agent --> ui: ツール結果 }
+      - { ui --> route: 承認 }
+      - { agent --> order: 承認後 }
+    points:
+      - "パターン: 生成 UI。ツールの結果に対応する部品を画面側で決めておき、モデルには HTML を書かせない"
+      - 注文ツールは toolApproval で承認必須にする。金額と在庫は、注文 API 側でもう一度確かめる
+      - ループの終了条件（既定はステップ数の上限）を用途に合わせて明示する

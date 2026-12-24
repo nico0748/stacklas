@@ -24,3 +24,62 @@ examples:
     points:
       - チェックポイントがあるので中断・再開や会話スレッドの継続ができる
       - 条件付きエッジで「ツールを呼ぶか終了か」を分岐させるのが基本形
+  - id: deep-research
+    title: 調べて引用つきレポートを書くリサーチエージェント
+    summary: 計画役がテーマを小さな問いに分け、問いの数だけ調査役を並列に起動する。集まったメモに抜けがあれば追加調査へ戻り、十分なら執筆役が出典つきのレポートにまとめる。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: plan, ref: langgraph, label: 計画役, note: 問いに分解, group: graph }
+      - { id: work, kind: agent, label: 調査役 × N, note: 並列, group: graph }
+      - { id: check, kind: agent, label: 抜けの確認, group: graph }
+      - { id: write, kind: agent, label: 執筆役, group: graph }
+      - { id: search, kind: search, label: Web 検索 API }
+      - { id: page, kind: internet, label: Web ページ }
+      - { id: out, kind: report, label: 引用つきレポート }
+    groups:
+      - { id: graph, label: LangGraph のグラフ }
+    edges:
+      - { user -> plan: テーマ }
+      - { plan -> work: Send }
+      - { work -> search: 検索 }
+      - { work -> page: 本文取得 }
+      - { work -> check: 要約 + URL }
+      - { check --> plan: 不足あり }
+      - { check -> write: 十分 }
+      - write -> out
+    points:
+      - "パターン: オーケストレーター＋ワーカー。何本に分けるかを実行時に決められるのが、固定の並列処理との違い"
+      - 調査役は本文を丸ごと返さず、要約と URL だけを返す。計画役のコンテキストがあふれない
+      - 追加調査の周回数と並列数に上限を付けないと、費用が読めなくなる
+  - id: self-correcting-rag
+    title: 検索結果を自分で採点してやり直す RAG
+    summary: 質問が来たら文書を検索し、答えに使えるかを LLM が採点する。使えなければ質問を書き換えて再検索し、それでも足りなければ Web 検索に切り替える。回答後も根拠があるかを確かめる。
+    direction: down
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: ret, ref: langgraph, label: 検索ノード, group: graph }
+      - { id: vdb, ref: qdrant, note: 社内文書 }
+      - { id: grade, kind: llm, label: 関連度の採点, group: graph }
+      - { id: rewrite, kind: llm, label: 質問の書き換え, group: graph }
+      - { id: web, kind: search, label: Web 検索 }
+      - { id: gen, kind: llm, label: 回答生成, group: graph }
+      - { id: verify, kind: test, label: 根拠チェック, group: graph }
+      - { id: ans, kind: document, label: 出典つきの回答 }
+    groups:
+      - { id: graph, label: LangGraph のグラフ }
+    edges:
+      - { user -> ret: 質問 }
+      - { ret -> vdb: ベクトル検索 }
+      - { ret -> grade: 候補 }
+      - { grade -> gen: 使える }
+      - { grade --> rewrite: 使えない }
+      - { rewrite --> ret: 再検索 }
+      - { grade --> web: 上限到達 }
+      - { web --> gen: 補足 }
+      - { gen -> verify: 下書き }
+      - { verify -> ans: 根拠あり }
+    points:
+      - "パターン: 自己修正つき RAG（Corrective RAG）。検索を 1 回で終わらせず、結果を見て次の手を選ぶ"
+      - 採点は「関連あり / なし」の 2 択を構造化出力で返させると、条件付きエッジで分岐しやすい
+      - 採点は小さいモデル、回答は大きいモデルと分けると、手数が増えても費用と待ち時間を抑えられる
