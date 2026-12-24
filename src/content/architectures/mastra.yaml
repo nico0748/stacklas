@@ -22,3 +22,29 @@ examples:
     points:
       - ワークフローは suspend / resume で人の承認待ちを挟める。状態はストレージに保存される
       - mastra dev の Studio でエージェントやワークフローを単体で試してから組み込む
+  - id: meeting-to-tasks
+    title: 議事録からタスクを起票するエージェント
+    summary: 会議の文字起こしから決定事項とタスクを取り出し、担当者と期限を付けた一覧にする。ワークフローをいったん止めて参加者に確認してもらい、承認された分だけ GitHub の Issue として起票する。
+    nodes:
+      - { id: rec, kind: document, label: 会議の文字起こし }
+      - { id: ext, ref: mastra, label: 抽出ステップ, note: 構造化出力, group: wf }
+      - { id: stop, kind: event, label: 承認待ち, note: suspend, group: wf }
+      - { id: make, kind: function, label: 起票ステップ, note: foreach, group: wf }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: human, kind: users, label: 会議の参加者 }
+      - { id: pg, ref: postgresql, note: 中断中の状態 }
+      - { id: gh, ref: github-mcp-server, note: Issue 作成 }
+    groups:
+      - { id: wf, label: Mastra Workflow }
+    edges:
+      - rec -> ext
+      - ext <-> llm
+      - { ext -> stop: タスク案 }
+      - { stop <-> human: 確認・修正 }
+      - { stop --> pg: 保存 }
+      - { stop -> make: resume }
+      - { make -> gh: 1 件ずつ }
+    points:
+      - "パターン: 承認つきワークフロー。手順はコードで固定し、LLM は抽出だけに使うので動きが読みやすい"
+      - 出力は zod のスキーマで受ける。担当者や期限が話に出ていなければ、推測で埋めずに空欄にさせる
+      - 中断中の状態は DB に残るので、承認が翌日になってもサーバーを再起動しても続きから動く

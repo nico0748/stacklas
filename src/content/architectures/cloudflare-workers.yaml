@@ -38,3 +38,29 @@ examples:
     points:
       - 同じ名前の Durable Object は世界で 1 インスタンスだけなので、ルーム内の状態を一貫して扱える
       - WebSocket Hibernation API を使うと、接続を保ったまま待機中の実行時間課金を抑えられる
+  - id: personal-assistant-agent
+    title: 利用者ごとに記憶を持つ個人アシスタント
+    summary: Agents SDK で利用者 1 人につき 1 つのエージェントを作り、会話と好みを自分専用の SQLite に覚えさせる。「金曜の朝に教えて」と頼むと自分で予定を登録し、時間になると起きて通知する。
+    direction: down
+    nodes:
+      - { id: user, kind: mobile, label: 利用者, note: チャット }
+      - { id: worker, ref: cloudflare-workers, note: 認証・振り分け, group: cf }
+      - { id: agent, kind: agent, label: 利用者別 Agent, note: Durable Object, group: cf }
+      - { id: sql, kind: database, label: 専用 SQLite, note: 会話・好み, group: cf }
+      - { id: cron, kind: scheduler, label: 予定, note: schedule(), group: cf }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: mcp, ref: mcp, note: カレンダー等 }
+    groups:
+      - { id: cf, label: Cloudflare }
+    edges:
+      - { user <-> worker: WebSocket }
+      - { worker <-> agent: 利用者 ID }
+      - { agent <-> sql: 記憶 }
+      - { agent -> cron: 登録 }
+      - { cron --> agent: 時間に起動 }
+      - agent <-> llm
+      - { agent -> mcp: ツール }
+    points:
+      - "パターン: 状態を持つ常駐エージェント。使っていない間は休止するので、利用者が増えても待機の費用がかさみにくい"
+      - 全会話を毎回渡すのではなく、直近のやり取りと要約した好みだけを渡す
+      - 記憶は利用者ごとに分かれているが、どの Agent につなぐかを決める Worker 側の認証が甘いと他人の記憶が見える

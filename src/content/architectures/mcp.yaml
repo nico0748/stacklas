@@ -22,3 +22,31 @@ examples:
     points:
       - サーバーを 1 つ作れば Claude Desktop・Cursor・VS Code など複数のクライアントから使える
       - ツール呼び出しはクライアント側で承認できる。信頼できないサーバーは入れない
+  - id: injection-resistant-agent
+    title: 外部の文章にだまされにくい 2 段構えのエージェント
+    summary: Web ページやメールなど信用できない文章は、ツールを持たない隔離役の LLM だけが読む。操作の権限を持つ実行役には決まった形式の値だけを渡し、外への送信はプロキシと人の承認で止める。
+    direction: right
+    nodes:
+      - { id: user, kind: user, label: 利用者 }
+      - { id: main, kind: agent, label: 実行役, note: 権限あり, group: trust }
+      - { id: mcp, ref: mcp, label: MCP サーバー, note: 社内ツール, group: trust }
+      - { id: db, kind: database, label: 社内データ, group: trust }
+      - { id: check, kind: test, label: 形式の検証, note: 値と型だけ通す }
+      - { id: iso, kind: llm, label: 隔離役 LLM, note: ツールなし, group: quarantine }
+      - { id: web, kind: internet, label: Web・メール, note: 信用しない, group: quarantine }
+      - { id: gate, kind: proxy, label: 外への送信, note: 許可先のみ・承認制 }
+    groups:
+      - { id: trust, label: 信頼する側 }
+      - { id: quarantine, label: 隔離する側 }
+    edges:
+      - { user -> main: 依頼 }
+      - { web -> iso: 文章 }
+      - { iso -> check: 抽出結果 }
+      - { check -> main: 検証済みの値 }
+      - { main -> mcp: tool call }
+      - mcp -> db
+      - main -> gate
+    points:
+      - "パターン: 権限の分離（Dual LLM）。プロンプトインジェクションを見抜こうとするより、だまされても被害が出ない構造にする"
+      - 危険なのは「社内データを読める」「信用できない文章を読む」「外に送れる」が 1 つのエージェントに揃うこと。どれか 1 つを外す
+      - 隔離役の出力も汚染されうる。自由文のまま実行役に渡さず、日付・金額・選択肢などの型に絞る

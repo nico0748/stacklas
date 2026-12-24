@@ -24,3 +24,55 @@ examples:
     points:
       - 既定のセッションはメモリ上なので、本番では DatabaseSessionService 等で永続化する
       - adk eval で評価セットを回してからデプロイすると挙動の劣化に気づける
+  - id: writer-critic-loop
+    title: 書き手と批評役が往復して仕上げる記事エージェント
+    summary: 書き手が下書きを作り、批評役が基準表に沿って採点する。合格点に届かなければ指摘を付けて書き手に戻し、合格したら人の確認に回す。ADK の Workflow で条件付きの戻りを書く。
+    nodes:
+      - { id: brief, kind: document, label: テーマ・読者 }
+      - { id: writer, ref: google-adk, label: 書き手, note: 下書き・改稿, group: wf }
+      - { id: critic, kind: agent, label: 批評役, note: 採点と指摘, group: wf }
+      - { id: rubric, kind: config, label: 評価基準表 }
+      - { id: gemini, label: Gemini, icon: si:googlegemini }
+      - { id: human, kind: user, label: 編集者, note: 最終確認 }
+    groups:
+      - { id: wf, label: Workflow }
+    edges:
+      - { brief -> writer: 依頼 }
+      - { writer <-> critic: 原稿 / 不合格の指摘 }
+      - rubric --> critic
+      - writer <-> gemini
+      - critic <-> gemini
+      - { critic -> human: 合格 }
+    points:
+      - "パターン: 評価者＋改善者（Evaluator-Optimizer）。良し悪しの基準を言葉にできる仕事で効く"
+      - 批評役には「良くなった?」ではなく、項目ごとの点数と直す箇所を出させる。基準が曖昧だと往復しても変わらない
+      - 往復の上限回数を自分で数えて止める。以前の LoopAgent は非推奨で、今は Workflow の route 付きエッジで書く
+  - id: parallel-contract-review
+    title: 複数の観点で同時に読む契約書チェックエージェント
+    summary: 契約書を法務・金額・情報管理の 3 つの観点のエージェントに同時に読ませ、結果を待ち合わせて 1 つのリスク一覧にまとめる。判断は担当者が行う。
+    direction: down
+    nodes:
+      - { id: doc, kind: document, label: 契約書 PDF }
+      - { id: wf, ref: google-adk, note: Workflow }
+      - { id: legal, kind: agent, label: 法務の観点, group: par }
+      - { id: money, kind: agent, label: 金額・支払いの観点, group: par }
+      - { id: sec, kind: agent, label: 情報管理の観点, group: par }
+      - { id: join, kind: pipeline, label: 待ち合わせ, note: JoinNode }
+      - { id: sum, kind: agent, label: まとめ役, note: 重複を統合 }
+      - { id: human, kind: user, label: 契約担当者 }
+    groups:
+      - { id: par, label: 並列に実行 }
+    edges:
+      - doc -> wf
+      - wf -> legal
+      - wf -> money
+      - wf -> sec
+      - legal -> join
+      - money -> join
+      - sec -> join
+      - join -> sum
+      - { sum -> human: リスク一覧 }
+    points:
+      - "パターン: 並列化（ファンアウト / ファンイン）。互いに依存しない作業に分けると、待ち時間は一番遅い 1 本分で済む"
+      - 1 つのプロンプトに全観点を詰めるより、観点ごとに分けた方が見落としを減らしやすい
+      - 指摘には条番号と原文の引用を付けさせ、担当者がすぐ元の文を確かめられるようにする

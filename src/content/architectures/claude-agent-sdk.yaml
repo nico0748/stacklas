@@ -42,3 +42,31 @@ examples:
     points:
       - API キーはリポジトリシークレットに置き、トークン権限は最小限にする
       - 生成された変更は人がレビューしてからマージする
+  - id: parallel-security-review
+    title: 観点別のサブエージェントで行うセキュリティレビュー
+    summary: 親エージェントが自社リポジトリの差分を読み、認証・入力検証・依存関係の担当サブエージェントに並列で調べさせる。静的解析の結果も材料にし、裏付けの取れた指摘だけをレポートに残す。
+    direction: down
+    nodes:
+      - { id: repo, ref: git, label: 自社リポジトリ, note: 差分 }
+      - { id: lead, ref: claude-agent-sdk, label: 親エージェント, note: 分担と統合 }
+      - { id: auth, kind: agent, label: 認証・認可 担当, group: subs }
+      - { id: input, kind: agent, label: 入力検証 担当, group: subs }
+      - { id: deps, kind: agent, label: 依存関係 担当, group: subs }
+      - { id: semgrep, ref: semgrep, note: 静的解析 }
+      - { id: trivy, ref: trivy, note: 既知の脆弱性 }
+      - { id: rep, kind: report, label: 指摘レポート, note: 人が確認 }
+    groups:
+      - { id: subs, label: サブエージェント（読み取り専用） }
+    edges:
+      - { repo -> lead: 差分 }
+      - lead -> auth
+      - lead -> input
+      - lead -> deps
+      - { auth -> semgrep: 実行 }
+      - { input -> semgrep: 実行 }
+      - { deps -> trivy: 実行 }
+      - { lead -> rep: 検証済みの指摘 }
+    points:
+      - "パターン: サブエージェント。担当ごとにコンテキストが分かれるので、読んだファイルで親の会話があふれない"
+      - サブエージェントには AgentDefinition で説明・プロンプト・使えるツールを個別に渡す。ここでは編集系を渡さない
+      - 各指摘に「該当行」と「悪用できる条件」を必ず書かせ、親が照合して誤検知を落とす

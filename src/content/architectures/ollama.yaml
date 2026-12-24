@@ -21,3 +21,26 @@ examples:
       - データが外部に出ないので機密データの試行に向く
       - OpenAI 互換エンドポイント（/v1）もあり既存の SDK をそのまま向けられる
       - 既定では localhost のみで待ち受ける。外部公開時は認証を前段に置く
+  - id: offline-agent
+    title: 外部に一切送らない手元のファイル整理エージェント
+    summary: モデルもツールもデータも自分の PC の中で完結させる。エージェントがローカルの LLM と相談しながら、許可したフォルダだけを読み、過去の文書を検索して要約や分類を行う。
+    nodes:
+      - { id: user, kind: user, label: 自分, group: pc }
+      - { id: agent, ref: langgraph, note: エージェント, group: pc }
+      - { id: ollama, ref: ollama, note: ツール対応モデル, group: pc }
+      - { id: fs, ref: mcp-reference-servers, label: Filesystem MCP, note: フォルダを限定, group: pc }
+      - { id: docs, kind: files, label: 書類フォルダ, group: pc }
+      - { id: vec, ref: sqlite-vec, note: 意味検索, group: pc }
+    groups:
+      - { id: pc, label: ローカル PC（通信なし） }
+    edges:
+      - { user -> agent: 依頼 }
+      - { agent <-> ollama: 推論 }
+      - { agent -> fs: MCP }
+      - fs -> docs
+      - { agent -> vec: 検索 }
+      - { ollama --> vec: 埋め込み }
+    points:
+      - "パターン: ローカル完結。API の費用がかからず、機密を含む文書でも試しやすい"
+      - モデルは tools に対応したものを選ぶ。小さいモデルほど、ツールの数を減らし説明を短くすると安定する
+      - 長い会話ではコンテキスト長（num_ctx）が足りず、最初の指示が抜け落ちやすい。設定を確認する

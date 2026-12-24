@@ -22,3 +22,32 @@ examples:
     points:
       - 実行ロールの IAM 権限がそのままエージェントにできることの上限になる。最小権限にする
       - ループの制御はモデル任せなので、ツールの説明文と戻り値の形を丁寧に書くのが品質の鍵
+  - id: incident-investigator
+    title: アラートから原因を調べる障害対応エージェント
+    summary: 監視のアラートを受けると、エージェントがメトリクスとログを読み取り専用で調べ、過去の手順書と突き合わせて原因の仮説を Slack に投稿する。復旧操作は人が承認したときだけ行う。
+    direction: down
+    nodes:
+      - { id: prom, ref: prometheus, note: アラート発火 }
+      - { id: agent, ref: strands-agents, note: 調査エージェント }
+      - { id: llm, kind: llm, label: LLM API }
+      - { id: gmcp, ref: grafana, label: Grafana MCP, note: 読み取り専用, group: tools }
+      - { id: loki, ref: loki, note: ログ, group: tools }
+      - { id: book, kind: document, label: 手順書, note: Runbook, group: tools }
+      - { id: slack, label: Slack, icon: devicon:slack/slack-original.svg, note: 仮説と根拠 }
+      - { id: oncall, kind: user, label: 当番の担当者 }
+      - { id: k8s, ref: kubernetes, note: 本番環境 }
+    groups:
+      - { id: tools, label: 調査ツール }
+    edges:
+      - { prom -> agent: Webhook }
+      - agent <-> llm
+      - { agent -> gmcp: MCP }
+      - { gmcp -> loki: LogQL }
+      - { agent -> book: 検索 }
+      - { agent -> slack: 投稿 }
+      - { slack <-> oncall: 承認 }
+      - { agent --> k8s: 承認後に復旧 }
+    points:
+      - "パターン: イベント起動 + 段階的な権限。調査は自動、変更は人の承認後に限る"
+      - Grafana の MCP サーバーは --disable-write で書き込みツールを外せる。復旧用の権限は別に分ける
+      - 結論だけでなく、使ったクエリと時間帯を一緒に投稿させると、担当者が裏を取れる
