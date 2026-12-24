@@ -67,7 +67,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
       <a href={href('/')}>ツール</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/`)}>{label(cat.name)}</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${cat.id}/#${sub.id}`)}>{label(sub.name)}</a>
     </nav>
 
-    <header class="head" data-cat={cat.id}>
+    <header class="head" data-cat={cat.id} data-entry={entry.id} data-name={displayName(entry)} data-icon={iconOf(entry).src}>
       <div class="head-main">
         <EntryIcon entry={entry} size={76} eager transitionName />
         <div class="head-text">
@@ -88,8 +88,8 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
             <Icon name={l.icon} />{l.label}<Icon name="arrow-up-right" size={14} class="ext" />
           </a>
         ))}
-        <button type="button" class="btn pin" data-pin-toggle data-id={entry.id} data-name={displayName(entry)} data-icon={iconOf(entry).src} aria-pressed="false">
-          <Icon name="pin" /><span data-pin-label>ピン留め</span>
+        <button type="button" class="btn stack-btn" data-stack-toggle={entry.id} data-name={displayName(entry)} data-icon={iconOf(entry).src} data-version={meta.version?.value ?? d.version} aria-pressed="false">
+          <Icon name="bookmark" /><span data-stack-label>My Stack に追加</span>
         </button>
       </div>
     </header>
@@ -251,18 +251,11 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
 </Base>
 
 <script>
-  import { addRecent, isPinned, togglePin, SHELF_EVENT } from '../../lib/shelf';
+  import { addRecent } from '../../lib/shelf';
 
-  // サイドバーのピン留めと「最近見たツール」
-  const pin = document.querySelector<HTMLButtonElement>('[data-pin-toggle]')!;
-  const self = { id: pin.dataset.id!, name: pin.dataset.name!, icon: pin.dataset.icon! };
-  const syncPin = () => pin.setAttribute('aria-pressed', String(isPinned(self.id)));
-  pin.addEventListener('click', () => togglePin(self));
-  document.addEventListener(SHELF_EVENT, syncPin);
-  window.addEventListener('storage', syncPin);
-  window.addEventListener('pageshow', (e) => { if (e.persisted) syncPin(); });
-  syncPin();
-  addRecent(self);
+  // サイドバーの「最近見たツール」
+  const self = document.querySelector<HTMLElement>('[data-entry]')!.dataset;
+  addRecent({ id: self.entry!, name: self.name!, icon: self.icon! });
 
   // チートシート・学習ガイドのコードブロックにコピーボタンを付ける
   document.querySelectorAll<HTMLPreElement>('.cheatsheet pre, .learn pre').forEach((pre) => {
@@ -304,8 +297,6 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
   .chips .chip-cat { white-space: normal; max-width: 100%; line-height: 1.35; }
   .actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 6px; }
-  .pin[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
-  .pin[aria-pressed='true'] :global(svg) { fill: currentColor; }
   .actions :global(.ext) { opacity: .55; margin-left: -2px; }
 
   .stats {

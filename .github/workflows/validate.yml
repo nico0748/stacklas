@@ -21,6 +21,8 @@ jobs:
       - run: npm ci
       - name: データ検証（スキーマ・分類・関係・重複）
         run: npm run validate
+      - name: 単体テスト
+        run: npm test
       - name: リンク切れチェック
         if: github.event_name == 'pull_request'
         run: npm run validate:links

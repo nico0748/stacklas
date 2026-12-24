@@ -25,6 +25,7 @@ links:
 sources:
   github: sanic-org/sanic
   pypi: sanic
+  versionScheme: calver
 platforms:
   - linux
   - macos

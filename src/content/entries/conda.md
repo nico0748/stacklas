@@ -25,6 +25,7 @@ links:
 sources:
   github: conda/conda
   versionFrom: github
+  versionScheme: calver
 platforms:
   - linux
   - macos

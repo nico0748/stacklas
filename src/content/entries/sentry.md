@@ -26,6 +26,7 @@ links:
   docs: https://docs.sentry.io/
 sources:
   github: getsentry/sentry
+  versionScheme: calver
 license: FSL-1.1-Apache-2.0
 platforms:
   - linux

@@ -21,6 +21,7 @@ links:
 sources:
   github: psf/black
   pypi: black
+  versionScheme: calver
 platforms:
   - linux
   - macos

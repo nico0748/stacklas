@@ -21,6 +21,7 @@ links:
   docs: https://git-scm.com/docs
 sources:
   github: git/git
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 license: GPL-2.0
 platforms:
   - linux

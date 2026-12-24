@@ -25,6 +25,7 @@ links:
   docs: https://www.gnu.org/software/emacs/manual/
 sources:
   github: emacs-mirror/emacs
+  tagPattern: '^emacs-(\d+\.\d+)$'
 license: GPL-3.0-or-later
 platforms:
   - linux

@@ -21,6 +21,7 @@ links:
 sources:
   github: ansible/ansible-lint
   pypi: ansible-lint
+  versionScheme: calver
 platforms:
   - linux
   - macos

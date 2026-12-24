@@ -25,6 +25,7 @@ links:
   docs: https://docs.opensearch.org/
 sources:
   github: opensearch-project/OpenSearch
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

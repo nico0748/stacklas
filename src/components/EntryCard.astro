@@ -22,6 +22,7 @@ const sub = subOf(d.category.main, d.category.sub);
       </p>
     </div>
     {meta.version?.value && <span class="ver num" title="最新バージョン">{meta.version.value}</span>}
+    <button type="button" class="mark" data-stack-toggle={entry.id} data-name={displayName(entry)} data-version={meta.version?.value} aria-pressed="false" aria-label={`${displayName(entry)} を My Stack に追加`} title="My Stack"></button>
   </div>
   <p class="summary">{d.summary.ja}</p>
   {(d.security?.caution || meta.stars?.value != null || lic) && <div class="foot">

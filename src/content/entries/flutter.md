@@ -21,6 +21,7 @@ links:
   docs: https://docs.flutter.dev/
 sources:
   github: flutter/flutter
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - ios
   - android

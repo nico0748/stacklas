@@ -19,6 +19,7 @@ links:
   docs: https://github.com/diffplug/spotless/tree/main/plugin-gradle
 sources:
   github: diffplug/spotless
+  tagPattern: '^gradle/(\d+\.\d+\.\d+)$' # Gradle プラグインの版（Maven 版・ライブラリ版のタグと分ける）
 platforms:
   - linux
   - macos

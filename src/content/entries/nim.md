@@ -22,6 +22,7 @@ links:
   docs: https://nim-lang.org/documentation.html
 sources:
   github: nim-lang/Nim
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 version: 2.4.2
 license: MIT
 platforms:

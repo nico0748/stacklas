@@ -21,6 +21,7 @@ links:
   docs: https://github.com/sidekiq/sidekiq/wiki
 sources:
   github: sidekiq/sidekiq
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

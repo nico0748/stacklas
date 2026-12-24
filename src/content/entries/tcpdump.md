@@ -19,6 +19,7 @@ links:
   repo: https://github.com/the-tcpdump-group/tcpdump
 sources:
   github: the-tcpdump-group/tcpdump
+  tagPattern: '^tcpdump-(\d+\.\d+\.\d+)$'
 license: BSD-3-Clause
 platforms:
   - linux

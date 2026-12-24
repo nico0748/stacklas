@@ -8,8 +8,9 @@
   },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && pagefind --site dist",
+    "build": "astro build && node scripts/build-sw.mjs && pagefind --site dist",
     "preview": "astro preview",
+    "test": "node --test \"tests/*.test.mjs\"",
     "validate": "node scripts/validate.mjs",
     "validate:links": "node scripts/validate.mjs --links",
     "update-meta": "node scripts/update-meta.mjs"

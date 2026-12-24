@@ -3,20 +3,28 @@
 // 各エントリの sources を見て GitHub / npm / PyPI / crates.io / endoflife.date から
 // 最新バージョン・リリース日・ライセンス・スター数・最終更新日を取得し src/data/meta.json に書き込む。
 // 取得に失敗した項目は前回の値を残す。値ごとに取得元と取得日時を記録する。
+// 取り違え（プレリリース・旧系列の保守版への後退）は採用せず、前回の版を残して警告する。
 //
 //   GITHUB_TOKEN=... npm run update-meta            … 全件
 //   npm run update-meta -- nmap uv                  … 指定IDのみ
+//   npm run update-meta -- nmap --allow-downgrade   … 番号が下がる版も採用（上流で番号が付け直されたとき）
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { loadEntries, metaPath } from './lib/load.mjs';
+import { normalizeVersion, shouldAdopt, latestTag } from '../src/lib/version.mjs';
 
 const token = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
 const only = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const now = new Date().toISOString();
+const run = promisify(execFile);
+const allowDowngrade = process.argv.includes('--allow-downgrade');
 const UA = 'stacklas-meta-updater (+https://github.com/nico0748/stacklas)';
 
 const prev = existsSync(metaPath) ? JSON.parse(readFileSync(metaPath, 'utf8')) : { entries: {} };
 const entries = loadEntries().filter((e) => !only.length || only.includes(e.id));
 const failures = [];
+const held = []; // 採用を見送った版
 let emptyEntries = 0; // 1件も取得できなかったエントリ数
 
 async function getJson(url, headers = {}) {
@@ -39,8 +47,18 @@ const gh = (path) => getJson(`https://api.github.com${path}`, {
 });
 
 const field = (value, source, url, date) => ({ value, ...(date ? { date } : {}), source, ...(url ? { url } : {}), fetchedAt: now });
-const cleanVersion = (v) => String(v).replace(/^(release-|rel\/|version-|go|v)(?=\d)/i, '').replace(/^v/i, '');
+const cleanVersion = (v) => normalizeVersion(String(v).replace(/^(release-|rel\/|version-|go|v)(?=\d)/i, ''));
 const okLicense = (l) => l && !/^(NOASSERTION|UNKNOWN|OTHER)$/i.test(l) && l.length <= 60;
+
+// Releases が無い、または別部品の Releases が混ざるリポジトリ向け。tagPattern に合うタグの最大を最新版とする
+// タグが数千件あるリポジトリでも 1 回で済み、API の回数制限にもかからないので git ls-remote で取る
+async function githubTag(repo, pattern) {
+  const { stdout } = await run('git', ['ls-remote', '--tags', '--refs', `https://github.com/${repo}`], { timeout: 60000, maxBuffer: 32 * 1024 * 1024 });
+  const tags = stdout.split('\n').map((l) => l.split('refs/tags/')[1]).filter(Boolean);
+  const best = latestTag(tags, pattern);
+  if (!best) throw new Error(`tagPattern に合うタグがありません（${tags.length} 件中）`);
+  return field(best.version, 'GitHub タグ', `https://github.com/${repo}/releases/tag/${encodeURIComponent(best.tag)}`);
+}
 
 const fetchers = {
   async github(repo) {
@@ -89,6 +107,8 @@ const fetchers = {
   },
 };
 
+const hasSource = (s) => ['github', 'npm', 'pypi', 'crates', 'endoflife'].some((k) => s?.[k]);
+
 async function update(e) {
   const s = e.data.sources ?? {};
   const old = prev.entries?.[e.id] ?? {};
@@ -101,12 +121,22 @@ async function update(e) {
       failures.push(`${e.id}: ${kind}(${s[kind]}) ${err.message}`);
     }
   }
-  if (Object.keys(s).some((k) => k !== 'versionFrom') && !Object.keys(got).length) emptyEntries++;
+  if (s.tagPattern && got.github) {
+    delete got.github.version;
+    try {
+      got.github.version = await githubTag(s.github, s.tagPattern);
+    } catch (err) {
+      failures.push(`${e.id}: タグ(${s.github}) ${err.message}`);
+    }
+  }
+  if (hasSource(s) && !Object.keys(got).length) emptyEntries++;
   const next = { ...old }; // 失敗した項目は前回の値を残す
   const order = s.versionFrom ? [s.versionFrom] : ['npm', 'pypi', 'crates', 'endoflife', 'github'];
   const vSrc = order.find((k) => got[k]?.version);
   if (s.versionFrom === 'none') delete next.version;
-  else if (vSrc) {
+  else if (vSrc && !allowDowngrade && !shouldAdopt(old.version?.value, got[vSrc].version.value)) {
+    held.push(`${e.id}: ${old.version.value} → ${got[vSrc].version.value}`);
+  } else if (vSrc) {
     next.version = got[vSrc].version;
     // npm はリリース日を返さないので、同じバージョンの GitHub Release があればその日付を使う
     if (!next.version.date && got.github?.version?.value === next.version.value) next.version.date = got.github.version.date;
@@ -134,9 +164,11 @@ const merged = Object.fromEntries(
 );
 writeFileSync(metaPath, JSON.stringify({ generatedAt: now, entries: merged }, null, 2) + '\n');
 
-const attempted = entries.filter((e) => Object.keys(e.data.sources ?? {}).some((k) => k !== 'versionFrom')).length;
+const attempted = entries.filter((e) => hasSource(e.data.sources)).length;
 console.log(`${entries.length} 件を処理（取得対象 ${attempted} 件）: 失敗 ${failures.length} 件`);
 failures.forEach((f) => console.log(`  ⚠ ${f}`));
+if (held.length) console.log(`プレリリースか後退のため採用を見送った版: ${held.length} 件`);
+held.forEach((h) => console.log(`  ⚠ ${h}`));
 if (!token) console.log('  ※ GITHUB_TOKEN 未設定のため GitHub API は 60回/時 に制限されます');
 // すべて失敗した場合のみ異常終了（ネットワーク障害など）
 if (attempted > 0 && emptyEntries >= attempted) process.exit(1);

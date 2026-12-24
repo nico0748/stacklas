@@ -1,6 +1,6 @@
 ---
-// 左サイドバー: ピン留め / いまのページで使うリスト（既定はカテゴリ）/ 最近見たツール
-// ピン留めと履歴はブラウザの localStorage に保存する（src/lib/shelf.ts）
+// 左サイドバー: My Stack / いまのページで使うリスト（既定はカテゴリ）/ 最近見たツール
+// 登録と履歴はブラウザの localStorage に保存する（src/lib/stack.ts、src/lib/shelf.ts）
 import EntryIcon from './EntryIcon.astro';
 import Icon from './Icon.astro';
 import { getEntries, taxonomy, label, displayName, href } from '../lib/data';
@@ -21,10 +21,11 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     <button type="button" class="sb-close" data-close-sidebar aria-label="サイドバーを閉じる"><Icon name="x" size={18} /></button>
   </div>
 
-  <section class="sb-sec" aria-labelledby="sb-pins-h">
-    <h2 id="sb-pins-h"><Icon name="pin" size={14} />ピン留め</h2>
-    <ul class="sb-list" data-shelf="pins"></ul>
-    <p class="sb-hint" data-shelf-empty="pins">ツールのページで「ピン留め」を押すと、ここからすぐ開けます。</p>
+  <section class="sb-sec" aria-labelledby="sb-stack-h">
+    <h2 id="sb-stack-h"><Icon name="bookmark" size={14} />My Stack</h2>
+    <ul class="sb-list sb-tools" data-shelf="stack"></ul>
+    <p class="sb-hint" data-shelf-empty>使っているツールのしおりを押すと、ここからすぐ開けて、更新も確認できます。</p>
+    <a class="sb-row sb-more" href={href('/my-stack/')} data-shelf-more hidden><span class="sb-l">更新を確認する</span><Icon name="chevron-right" size={14} /></a>
   </section>
 
   {!custom && curSub && siblings.length > 1 && (
@@ -81,15 +82,16 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
 <div class="sb-backdrop" data-close-sidebar></div>
 
 <script>
-  import { readShelf, togglePin, SHELF_EVENT, type ShelfItem } from '../lib/shelf';
+  import { readRecent, SHELF_EVENT, type ShelfItem } from '../lib/shelf';
+  import { readStack, STACK_EVENT } from '../lib/stack';
 
   const root = document.documentElement;
   const sidebar = document.getElementById('sidebar')!;
   const wide = matchMedia('(min-width: 1100px)');
 
-  // --- ピン留めと履歴 ---
-  const here = document.querySelector<HTMLElement>('[data-pin-toggle]')?.dataset.id;
-  function row(item: ShelfItem, pinned: boolean) {
+  // --- My Stack と履歴 ---
+  const here = document.querySelector<HTMLElement>('[data-entry]')?.dataset.entry;
+  function row(item: ShelfItem) {
     const li = document.createElement('li');
     const a = document.createElement('a');
     a.className = 'sb-row';
@@ -98,7 +100,7 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     const tile = document.createElement('span');
     tile.className = 'sb-tile';
     const img = document.createElement('img');
-    img.src = item.icon;
+    if (item.icon) img.src = item.icon;
     img.alt = '';
     img.width = img.height = 14;
     tile.append(img);
@@ -107,32 +109,20 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     name.textContent = item.name;
     a.append(tile, name);
     li.append(a);
-    if (pinned) {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'sb-unpin';
-      b.textContent = '×';
-      b.title = 'ピン留めを外す';
-      b.setAttribute('aria-label', `${item.name} のピン留めを外す`);
-      b.addEventListener('click', () => {
-        togglePin(item);
-        // 押したボタンは消えるので、キーボード操作の位置を残す
-        (sidebar.querySelector<HTMLElement>('[data-shelf="pins"] .sb-unpin') ?? sidebar.querySelector<HTMLElement>('.sb-row'))?.focus();
-      });
-      li.append(b);
-    }
     return li;
   }
   function renderShelf() {
-    const pins = readShelf('pins');
-    const recent = readShelf('recent').filter((i) => i.id !== here).slice(0, 5);
-    sidebar.querySelector('[data-shelf="pins"]')!.replaceChildren(...pins.map((i) => row(i, true)));
-    sidebar.querySelector<HTMLElement>('[data-shelf-empty="pins"]')!.hidden = pins.length > 0;
-    sidebar.querySelector('[data-shelf="recent"]')!.replaceChildren(...recent.map((i) => row(i, false)));
+    const stack = readStack().sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+    const recent = readRecent().filter((i) => i.id !== here).slice(0, 5);
+    sidebar.querySelector('[data-shelf="stack"]')!.replaceChildren(...stack.map(row));
+    sidebar.querySelector<HTMLElement>('[data-shelf-empty]')!.hidden = stack.length > 0;
+    sidebar.querySelector<HTMLElement>('[data-shelf-more]')!.hidden = stack.length === 0;
+    sidebar.querySelector('[data-shelf="recent"]')!.replaceChildren(...recent.map(row));
     sidebar.querySelector<HTMLElement>('[data-shelf-section="recent"]')!.hidden = recent.length === 0;
   }
   renderShelf();
   document.addEventListener(SHELF_EVENT, renderShelf);
+  document.addEventListener(STACK_EVENT, renderShelf);
   window.addEventListener('storage', renderShelf); // 別タブでの変更
   window.addEventListener('pageshow', (e) => { if (e.persisted) renderShelf(); });
 
@@ -238,12 +228,8 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1);
   }
   .sb-tile img { width: 14px; height: 14px; object-fit: contain; }
-  [data-shelf='pins'] .sb-row { padding-right: 34px; }
-  .sb-unpin {
-    position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px;
-    font: inherit; font-size: 16px; line-height: 1; cursor: pointer; border: 0; border-radius: 6px; background: none; color: var(--faint);
-  }
-  .sb-unpin:hover { color: var(--text); background: var(--surface-3); }
+  .sb-more { color: var(--accent-ink); font-size: 13px; }
+  .sb-more[hidden] { display: none; }
   .sb-foot { border-top: 1px solid var(--border); padding-top: 12px; }
 
   @media (max-width: 1099.98px) {

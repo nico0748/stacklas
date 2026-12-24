@@ -24,6 +24,7 @@ links:
   docs: https://nix.dev/
 sources:
   github: NixOS/nix
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

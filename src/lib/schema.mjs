@@ -40,7 +40,12 @@ export const entrySchema = z
         crates: z.string().optional(),
         endoflife: z.string().optional(),
         versionFrom: z.enum(versionSources).optional(),
+        // GitHub Releases から最新版を正しく取れないとき、版を表すタグの正規表現（丸括弧があればその部分が版）
+        tagPattern: z.string().refine((p) => { try { new RegExp(p); return true; } catch { return false; } }, '正規表現として読めません').optional(),
+        // 2桁年などで始まる日付版。4桁の年で始まる版は自動で判定する
+        versionScheme: z.enum(['calver']).optional(),
       })
+      .refine((s) => !s.tagPattern || s.github, 'tagPattern には github の指定が必要')
       .default({}),
     // アイコン（devicon:<dir>/<file>.svg / si:<slug> / file:<filename>）。
     // 省略時は public/icons/<id>.png|svg|webp を自動検出し、無ければ頭文字アイコン

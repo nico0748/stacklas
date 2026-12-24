@@ -27,6 +27,7 @@ links:
   docs: https://docs.docker.com/ai/mcp-catalog-and-toolkit/
 sources:
   github: docker/mcp-gateway
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

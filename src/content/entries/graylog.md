@@ -26,6 +26,7 @@ links:
   docs: https://go2docs.graylog.org/current/
 sources:
   github: Graylog2/graylog2-server
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 license: SSPL-1.0
 platforms:
   - linux

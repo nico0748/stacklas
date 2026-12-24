@@ -21,6 +21,7 @@ links:
   docs: https://www.librechat.ai/docs
 sources:
   github: danny-avila/LibreChat
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

@@ -23,6 +23,7 @@ links:
 sources:
   github: pypa/pip
   pypi: pip
+  versionScheme: calver
 platforms:
   - linux
   - macos
