@@ -42,7 +42,7 @@ const samples = [
       </section>
     </div>
 
-    <div data-result hidden>
+    <div data-result hidden tabindex="-1">
       <div class="heads" data-heads></div>
       <div data-body hidden>
         <ul class="rels" data-rels hidden></ul>
@@ -130,7 +130,9 @@ const samples = [
     q.value = '';
     select([...ids, id]);
     toast(`${nameOf(id)} を追加しました`);
+    // 4 個そろうと検索欄は使えなくなるので、結果へ移す
     if (ids.length < MAX) q.focus();
+    else $('[data-result]').focus({ preventScroll: true });
   }
   function remove(id: string) {
     const at = ids.indexOf(id);
@@ -305,7 +307,7 @@ const samples = [
     const pick = (k: Row['kind']) => rows.filter((r) => r.kind === k);
     const parts: Node[] = [];
     if (pick('diff').length) parts.push(table(pick('diff'), '違いのある項目'));
-    else parts.push(el('p', 'none', '対応環境・ライセンス・更新状況に違いはありません。用途の説明を見比べてください。'));
+    else parts.push(el('p', 'none', 'データがそろっている項目の中では、違いは見つかりませんでした。用途の説明を見比べてください。'));
     if (pick('info').length) parts.push(table(pick('info'), '参考（違いを判定しない項目）'));
     if (pick('same').length) {
       parts.push(el('details', 'same', el('summary', '', `同じ項目 ${pick('same').length} 件: ${pick('same').map((r) => r.label).join('、')}`),
@@ -333,7 +335,7 @@ const samples = [
   const url = () => new URL(urlOf(ids), location.origin).href;
   $('[data-link]').addEventListener('click', () => copy(url(), 'リンクをコピーしました'));
   $('[data-memo]').addEventListener('click', () => copy(memo(tools, {
-    rows, traits, fits, choice, reason: $<HTMLTextAreaElement>('#c-reason').value, url: url(),
+    rows, traits, fits, choice, missing: failed.map(nameOf), reason: $<HTMLTextAreaElement>('#c-reason').value, url: url(),
     date: new Date().toLocaleDateString('ja-JP'),
     asOf: index?.generatedAt ? new Date(index.generatedAt).toLocaleDateString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '',
   }), '選定メモをコピーしました'));
@@ -376,6 +378,7 @@ const samples = [
   .cmp .tile img { width: 22px; height: 22px; object-fit: contain; }
 
   .pick { max-width: 720px; }
+  [data-result]:focus { outline: none; }
   .pick > label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
   .pick-box { position: relative; }
   .pick-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); }

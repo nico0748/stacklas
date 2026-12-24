@@ -201,9 +201,14 @@ const nav = [
   @media (max-width: 1099.98px) {
     .shell { grid-template-columns: minmax(0, 1fr); }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1040px) {
     .search-trigger { min-width: 0; }
     .st-label, .st-kbd { display: none; }
+  }
+  @media (max-width: 840px) {
+    .bar { gap: 12px; }
+    .nav a { padding: 6px 8px; }
+    .nav a[aria-current='page']::after { left: 8px; right: 8px; }
   }
   @media (max-width: 720px) {
     /* 2 段組み: 上にロゴと操作、下にナビ */

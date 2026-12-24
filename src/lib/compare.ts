@@ -19,7 +19,7 @@ export type CompareTool = {
   with: (Ref & { c: number })[]; // 構成例で一緒に出てくるツール（多い順）
   exn: number; // 登場する構成例の数
   ex: { t: string; u: string }[];
-  both: Record<string, { t: string; u: string }>; // 相手の ID → 両方が出てくる構成例
+  both: { t: string; u: string; ids: string[] }[]; // 構成例と、そこに一緒に出てくる相手の ID
   says: Record<string, string[]>; // 相手の ID → 相手に触れている説明文
   cand: string[]; // 比較候補の ID（代替 → 同じ分類）
   v?: string;
@@ -66,6 +66,13 @@ const setKey = (v: string[]) => [...v].sort().join('\u0000');
 const judge = (keys: (string | null)[]): Row['kind'] =>
   keys.some((k) => k === null || k === '') ? 'info' : new Set(keys).size > 1 ? 'diff' : 'same';
 const day = (iso?: string) => (iso ? iso.slice(0, 10).replaceAll('-', '/') : '');
+
+// languages には、ツール自体が書かれている言語（Docker の Go、SWC の Rust、Pyright の TypeScript）も入っている。
+// 使う言語だけが入っていると確かめた分類に限って、対応言語として比べる
+const LANG_SUBS = new Set(['data/orm', 'devtools/testing', 'ai/sdk', 'ai/framework']);
+const LANG_MIXED = new Set(['baml']); // 分類は当てはまるが、作りの言語（Rust）も入っているもの
+export const comparableLang = (id: string, category: string, tags: string[]) =>
+  !LANG_MIXED.has(id) && (LANG_SUBS.has(category) || (category === 'web/backend' && tags.some((t) => t === 'framework' || t === 'library')));
 
 export function buildRows(tools: CompareTool[], now: number): Row[] {
   const target = tools.every((t) => t.target);
@@ -120,7 +127,7 @@ export function uniqueTraits(tools: CompareTool[], now: number): string[][] {
     const type = licenseType(t.lic);
     if (allLic && others(n).every((x) => licenseType(x.lic) !== type)) out.push(`ライセンスが${type}（${t.lic}）なのはこれだけ`);
     // 言語として挙げたものは、前提として繰り返さない
-    const need = t.dep.filter((d) => !lang.includes(d.n) && others(n).every((x) => x.id !== d.id && !x.dep.some((y) => y.id === d.id)));
+    const need = tools.some((x) => !x.dep.length) ? [] : t.dep.filter((d) => !lang.includes(d.n) && others(n).every((x) => x.id !== d.id && !x.dep.some((y) => y.id === d.id)));
     if (need.length) out.push(`${cut(need.map((d) => d.n))} を前提にしている`);
     if (activity(t.l, now) === '1年以上更新なし' && others(n).every((x) => ['30日以内に更新', '1年以内に更新'].includes(activity(x.l, now) ?? ''))) {
       out.push('リポジトリが 1 年以上更新されていないのはこれだけ');
@@ -145,7 +152,10 @@ export function relations(tools: CompareTool[]): Relation[] {
     const ab = a.dep.some((d) => d.id === b.id);
     const ba = b.dep.some((d) => d.id === a.id);
     if (ab || ba) out.push({ text: `${ab ? a.n : b.n} は ${ab ? b.n : a.n} を前提にしています。どちらかを選ぶのではなく、一緒に使う関係かもしれません。` });
-    else if (a.both[b.id]) out.push({ text: `${a.n} と ${b.n} は、同じ構成例に出てきます。`, link: a.both[b.id] });
+    else {
+      const x = a.both.find((y) => y.ids.includes(b.id));
+      if (x) out.push({ text: `${a.n} と ${b.n} は、同じ構成例に出てきます。`, link: { t: x.t, u: x.u } });
+    }
   }));
   return out;
 }
@@ -164,12 +174,13 @@ export function candidates(tools: CompareTool[], limit = 8): string[] {
 
 const cellMd = (c: Cell) => [c.text, c.list?.map((l) => l.text).join('、'), c.sub && `（${c.sub}）`].filter(Boolean).join(' ')
   .replaceAll('\\', '\\\\').replaceAll('|', '\\|').replace(/\s*\n\s*/g, ' ');
-export function memo(tools: CompareTool[], o: { rows: Row[]; traits: string[][]; fits: Set<string>; choice: string; reason: string; url: string; date: string; asOf: string }) {
+export function memo(tools: CompareTool[], o: { rows: Row[]; traits: string[][]; fits: Set<string>; choice: string; reason: string; url: string; date: string; asOf: string; missing?: string[] }) {
   const names = tools.map((t) => t.n);
   const chosen = tools.find((t) => t.id === o.choice);
   const fit = (t: CompareTool) => t.uses.filter((u) => o.fits.has(`${t.id}:${u}`));
   const lines = [
-    `# 技術選定メモ: ${names.join(' / ')}`, '', `- 作成日: ${o.date}`, `- 比較: ${o.url}`, '',
+    `# 技術選定メモ: ${names.join(' / ')}`, '', `- 作成日: ${o.date}`, `- 比較: ${o.url}`,
+    ...(o.missing?.length ? [`- 読み込めず、比べていないもの: ${o.missing.join('、')}`] : []), '',
     '## 結論', '', `- 選んだもの: ${chosen?.n ?? ''}`, `- 理由: ${o.reason.trim().replace(/\n/g, '\n  ')}`,
     `- 見送ったもの: ${chosen ? names.filter((n) => n !== chosen.n).join('、') : ''}`, '',
   ];

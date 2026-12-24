@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseIds, buildRows, uniqueTraits, mentions, relations, candidates, memo, licenseType, activity } from '../src/lib/compare.ts';
+import { parseIds, buildRows, uniqueTraits, mentions, relations, candidates, memo, licenseType, activity, comparableLang } from '../src/lib/compare.ts';
 
 const NOW = Date.parse('2026-12-24T00:00:00Z');
 const tool = (id, x = {}) => ({
   id, n: id, i: '', c: '分類', sum: '概要', uses: [`${id} を使いたいとき`], tags: ['OSS'], lang: ['Go'], target: false, os: ['Linux'], lic: 'MIT',
-  dep: [], with: [], exn: 0, ex: [], both: {}, says: {}, cand: [], l: '2026-12-20', ...x,
+  dep: [], with: [], exn: 0, ex: [], both: [], says: {}, cand: [], l: '2026-12-20', ...x,
 });
 const kind = (rows, key) => rows.find((r) => r.key === key)?.kind;
 
@@ -22,6 +22,20 @@ test('作りの言語は、違いにも特徴にも使わない', () => {
   const u = t.map((x) => ({ ...x, target: true }));
   assert.equal(kind(buildRows(u, NOW), 'lang'), 'diff');
   assert.deepEqual(uniqueTraits(u, NOW)[1], ['Rust の記載があるのはこれだけ']);
+});
+
+test('languages を対応言語と読めるのは、使う言語だけが入っている分類に限る', () => {
+  const yes = [['web/backend', ['framework'], 'fastapi'], ['data/orm', [], 'prisma'], ['devtools/testing', [], 'playwright'], ['ai/sdk', ['library'], 'openai-sdk'], ['ai/framework', ['framework'], 'langgraph']];
+  const no = [['web/build', ['library'], 'swc'], ['devtools/lint-format', ['cli'], 'pyright'], ['ml/data-processing', ['library'], 'polars'], ['web/backend', ['saas'], 'supabase'], ['web/frontend', ['framework'], 'hugo'], ['ai/framework', ['framework'], 'baml']];
+  for (const [c, tags, id] of yes) assert.equal(comparableLang(id, c, tags), true, id);
+  for (const [c, tags, id] of no) assert.equal(comparableLang(id, c, tags), false, id);
+});
+
+test('必要なものは、全員に記載があるときだけ特徴にする', () => {
+  const node = [{ id: 'nodejs', n: 'Node.js' }];
+  assert.deepEqual(uniqueTraits([tool('babel', { dep: node }), tool('swc')], NOW), [[], []]);
+  assert.deepEqual(uniqueTraits([tool('babel', { dep: node }), tool('x', { dep: [{ id: 'python', n: 'Python' }] })], NOW),
+    [['Node.js を前提にしている'], ['Python を前提にしている']]);
 });
 
 test('片方が未記入の項目は、違いとも特徴とも言わない', () => {
@@ -47,14 +61,22 @@ test('更新状況は区分で比べる', () => {
 
 test('依存関係と、同じ構成例に出てくる関係を知らせる', () => {
   const k = tool('kubernetes', { dep: [{ id: 'docker', n: 'docker' }] });
-  const r = relations([tool('docker'), k, tool('podman', { both: { x: {} } })]);
-  assert.equal(r.length, 1);
+  const r = relations([tool('docker', { both: [{ t: '例', u: '/x/', ids: ['x', 'podman'] }] }), k, tool('podman')]);
+  assert.equal(r.length, 2);
+  assert.deepEqual(r[1], { text: 'docker と podman は、同じ構成例に出てきます。', link: { t: '例', u: '/x/' } });
   assert.match(r[0].text, /^kubernetes は docker を前提/);
 });
 
 test('相手に触れた説明は 1 文につき 1 回だけ出す', () => {
   const s = 'a や b より速い';
   assert.deepEqual(mentions([tool('a'), tool('b'), tool('c', { says: { a: [s], b: [s], z: ['無関係'] } })]), [{ from: 'c', about: ['a', 'b'], text: s }]);
+});
+
+test('読み込めなかったツールがあることを、メモにも残す', () => {
+  const t = [tool('a'), tool('b')];
+  const o = { rows: [], traits: [[], []], fits: new Set(), choice: '', reason: '', url: 'u', date: 'd', asOf: '' };
+  assert.match(memo(t, { ...o, missing: ['c'] }), /- 読み込めず、比べていないもの: c\n/);
+  assert.doesNotMatch(memo(t, o), /比べていない/);
 });
 
 test('候補は、選んだツールの多くに共通するものを先にする', () => {
