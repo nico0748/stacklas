@@ -30,6 +30,7 @@ links:
   docs: https://docs.sonarsource.com/sonarqube-server/
 sources:
   github: SonarSource/sonarqube
+  versionScheme: calver
 platforms:
   - linux
   - macos

@@ -20,6 +20,7 @@ links:
   docs: https://nmap.org/book/man.html
 sources:
   github: nmap/nmap
+  tagPattern: '^v(\d+\.\d+)$'
 license: NPSL
 platforms:
   - linux

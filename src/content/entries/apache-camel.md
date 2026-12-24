@@ -24,6 +24,7 @@ links:
   docs: https://camel.apache.org/manual/
 sources:
   github: apache/camel
+  tagPattern: '^camel-(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

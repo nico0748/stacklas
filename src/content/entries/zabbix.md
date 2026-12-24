@@ -24,6 +24,7 @@ links:
   docs: https://www.zabbix.com/documentation/current/
 sources:
   github: zabbix/zabbix
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - windows

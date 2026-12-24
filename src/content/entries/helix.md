@@ -24,6 +24,7 @@ links:
   docs: https://docs.helix-editor.com/
 sources:
   github: helix-editor/helix
+  versionScheme: calver
 platforms:
   - linux
   - macos

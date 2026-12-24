@@ -18,6 +18,7 @@ links:
   repo: https://github.com/pgvector/pgvector
 sources:
   github: pgvector/pgvector
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

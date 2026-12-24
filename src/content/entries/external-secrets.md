@@ -23,6 +23,7 @@ links:
   docs: https://external-secrets.io/latest/
 sources:
   github: external-secrets/external-secrets
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
 languages:

@@ -14,6 +14,7 @@ Web・モバイル・DB・機械学習・画像処理・AIエージェント・�
 | F-02 | 全文検索 | 一覧の即時検索（名前・別名・概要・タグを日英で。表記ゆれを吸収）＋ `/search/` で Pagefind によるチートシート込みの全文検索 |
 | F-03 | 絞り込み・並び替え | カテゴリ・中カテゴリ（セキュリティ用途区分）・タグ・ライセンス・OS・言語・要許可フラグ／名前・スター数・更新日。状態は URL に保存 |
 | F-04 | 詳細ページ | 基本情報、メタ情報（取得元・取得日時つき）、双方向の関係、チートシート（コピーボタンつき）、セキュリティ注意書き |
+| F-05 | My Stack | `/my-stack/` 使っているツールを登録し、前回の確認後に出た新しいバージョンを一覧。登録は端末の localStorage のみ。ホーム画面に置いてオフラインでも使える（PWA）。要件は [docs/requirements/my-stack.md](docs/requirements/my-stack.md) |
 | F-09 | メタ情報の自動更新 | `.github/workflows/update-meta.yml`（毎日 03:00 JST）。失敗した項目は前回値を保持 |
 | F-10 | データの自動検証 | `.github/workflows/validate.yml`（PR ごと）。スキーマ・分類 ID・関係先 ID・重複・リンク切れ |
 
@@ -24,6 +25,7 @@ npm install
 npm run dev            # 開発サーバー（全文検索は build 後のみ動作）
 npm run build          # 静的ビルド + Pagefind インデックス生成 → dist/
 npm run preview        # ビルド結果を確認
+npm test               # 単体テスト（バージョン比較・My Stack の保存処理）
 npm run validate       # データ検証
 npm run validate:links # データ検証 + リンク切れチェック
 GITHUB_TOKEN=xxx npm run update-meta   # メタ情報を取得（ID を渡すとその分だけ）
@@ -58,6 +60,8 @@ sources:                       # 自動取得の取得元（あるものだけ�
   github: nmap/nmap            # スター数・最終更新・ライセンス・Releases
   # npm: パッケージ名 / pypi: パッケージ名 / crates: クレート名 / endoflife: 製品名
   # versionFrom: github | npm | pypi | crates | endoflife | none  （省略時 npm > pypi > crates > endoflife > github）
+  # tagPattern: '^v?(\d+\.\d+\.\d+)$'  … Releases が無い・別部品と混ざるとき、版を表すタグの正規表現
+  # versionScheme: calver                … 26.12.0 のような 2 桁年の日付版
 license: NPSL                  # 自動取得できない場合の手動値
 platforms: [linux, macos, windows]
 languages: [c, cpp, lua]
@@ -98,6 +102,12 @@ nmap -sn 192.168.1.0/24
 
 各ツールの詳細ページには、そのツールが実際のシステムのどこに入るかを示す構成例を載せています。`src/content/architectures/<エントリID>.yaml` にノードとエッジを書くだけで、ビルド時に [ELK](https://eclipse.dev/elk/) が自動でレイアウトし、SVG として埋め込みます。図に出てくるほかのツールのページにも「ほかの構成例での登場」として自動で表示されます。書き方は [docs/architecture.md](docs/architecture.md) を参照してください。
 
+## My Stack とオフライン対応
+
+- 登録内容は `localStorage` の `stacklas:stack` にだけあり、サーバーには送りません（`src/lib/stack.ts`）。
+- バージョンの比較と、自動取得した値を採用するかの判断は `src/lib/version.mjs` を画面と `scripts/update-meta.mjs` で共用します。プレリリースや旧系列への後退は採用せず、前回の値を残して警告します。
+- `scripts/build-sw.mjs` がビルド後に `dist/sw.js` を作ります。オフラインで開けるのは My Stack だけで、通信できるときは常に最新のページを表示します。開発サーバーでは Service Worker を登録しません。
+
 ## 構成
 
 ```
@@ -116,6 +126,8 @@ public/icons/            公式ロゴを加工したアイコン画像
 scripts/
   validate.mjs           データ検証（F-10）
   update-meta.mjs        メタ情報の取得（F-09）
+  build-sw.mjs           Service Worker の生成（F-05）
+tests/                   単体テスト
 ```
 
 ## 技術選定

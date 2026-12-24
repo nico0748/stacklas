@@ -23,6 +23,7 @@ links:
   repo: https://github.com/zx2c4/password-store
 sources:
   github: zx2c4/password-store
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

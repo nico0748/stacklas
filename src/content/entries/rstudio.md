@@ -26,6 +26,7 @@ links:
   docs: https://docs.posit.co/ide/user/
 sources:
   github: rstudio/rstudio
+  tagPattern: '^v(\d{4}\.\d+\.\d+)\+'
 license: AGPL-3.0
 platforms:
   - linux

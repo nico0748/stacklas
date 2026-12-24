@@ -22,6 +22,7 @@ links:
   docs: https://rust-lang.github.io/rustfmt/
 sources:
   github: rust-lang/rustfmt
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

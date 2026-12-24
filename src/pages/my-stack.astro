@@ -1,0 +1,467 @@
+---
+// My Stack: 使っているツールの登録と更新の確認。登録内容は端末の localStorage にだけある（src/lib/stack.ts）
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/data';
+---
+<Base title="My Stack" description="使っているツールを登録して、新しいバージョンを確認する。登録内容はこの端末にだけ保存する">
+  <script is:inline>
+    // インストールの案内は、ページの JS が動く前に届くことがあるので先に受け取っておく
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      window.__installPrompt = e;
+      window.dispatchEvent(new Event('stacklas:installable'));
+    });
+  </script>
+  <div class="container ms" id="ms" data-tools={href('/tools.json')} data-base={href('')}>
+    <header class="page-head">
+      <h1>My Stack</h1>
+      <p>使っているツールを登録しておくと、新しいバージョンが出たかをまとめて確認できます。登録内容はこの端末にだけ保存されます。</p>
+    </header>
+
+    <p class="ios-first" data-ios-first hidden><Icon name="smartphone" size={18} /><span><strong>アプリとして使う場合は、先にホーム画面へ追加してください。</strong>Safari とホーム画面のアプリでは登録内容が別々に保存されます。Safari の共有ボタンから「ホーム画面に追加」を選び、追加したアプリで登録します。</span></p>
+    <p class="notice" data-broken hidden><span>保存されていた登録内容を読めなかったため、空の状態から始めています。</span><button type="button" class="btn" data-copy-broken>読めなかったデータをコピー</button><button type="button" class="btn" data-drop-broken>閉じる</button></p>
+
+    <form class="add" role="search" data-add-form>
+      <label for="ms-q">ツールを追加</label>
+      <div class="add-box">
+        <Icon name="search" size={18} />
+        <input type="search" id="ms-q" placeholder="例: Docker, React" autocomplete="off" spellcheck="false" />
+      </div>
+      <ul class="hits" data-hits aria-label="追加できるツール"></ul>
+    </form>
+
+    <div data-filled hidden>
+      <p class="as-of" data-as-of role="status"></p>
+      <section class="block" aria-labelledby="ms-up-h">
+        <div class="block-head">
+          <h2 id="ms-up-h" tabindex="-1">新しいバージョン<span class="num" data-n="updates"></span></h2>
+          <button type="button" class="btn" data-seen-all hidden><Icon name="check" />すべて確認済みにする</button>
+        </div>
+        <p class="none" data-none hidden>前回確認したあとの新しいバージョンはありません。</p>
+        <ul class="rows" data-updates></ul>
+        <details class="patches" data-patches hidden>
+          <summary></summary>
+          <ul class="rows"></ul>
+        </details>
+      </section>
+      <section class="block" aria-labelledby="ms-all-h">
+        <div class="block-head"><h2 id="ms-all-h" tabindex="-1">登録中のツール<span class="num" data-n="all"></span></h2></div>
+        <ul class="rows tools" data-all></ul>
+      </section>
+    </div>
+    <div class="empty" data-empty hidden>
+      <p><strong>まだ登録したツールがありません。</strong></p>
+      <p>上の欄で探して追加するか、ツールの一覧やページにあるしおりを押してください。</p>
+      <p><a class="btn btn-primary" href={href('/')}>ツールの一覧から選ぶ</a></p>
+    </div>
+
+    <section class="block sub" aria-label="設定">
+      <details data-install>
+        <summary><Icon name="smartphone" size={16} />アプリとしてホーム画面に置く</summary>
+        <div class="d-body">
+          <button type="button" class="btn btn-primary" data-install-btn hidden><Icon name="download" />インストールする</button>
+          <dl>
+            <dt>iPhone・iPad</dt><dd>Safari でこのページを開き、共有ボタンから「ホーム画面に追加」を選びます。Safari とは保存場所が分かれるので、登録は追加したアプリで行ってください。</dd>
+            <dt>Android</dt><dd>Chrome のメニューから「ホーム画面に追加」または「アプリをインストール」を選びます。</dd>
+            <dt>パソコン</dt><dd>Chrome と Edge はアドレスバーのインストールボタン、Mac の Safari は「ファイル」の「Dock に追加」を使います。</dd>
+          </dl>
+          <p>一度開いておけば、通信できないときも最後に取得した内容を見られます。</p>
+        </div>
+      </details>
+      <details>
+        <summary><Icon name="upload" size={16} />登録内容を書き出す・読み込む</summary>
+        <div class="d-body">
+          <p>端末を替えるときや、パソコンとスマホで同じ登録にしたいときに使います。ブラウザのデータを消すと登録も消えるので、控えとしても使えます。</p>
+          <div class="btns">
+            <button type="button" class="btn" data-export="copy"><Icon name="copy" />書き出してコピー</button>
+            <button type="button" class="btn" data-export="file"><Icon name="download" />ファイルに保存</button>
+          </div>
+          <label for="ms-import">読み込む内容</label>
+          <textarea id="ms-import" rows="3" placeholder="書き出した内容を貼り付ける" spellcheck="false"></textarea>
+          <div class="btns">
+            <button type="button" class="btn" data-import>読み込んで追加</button>
+            <label class="btn file"><Icon name="file-text" />ファイルを選ぶ<input type="file" accept="application/json,.json,text/plain" data-import-file /></label>
+          </div>
+        </div>
+      </details>
+    </section>
+  </div>
+</Base>
+
+<script>
+  import {
+    addToStack, checkUpdates, exportStack, importStack, markSeen, readStack, removeFromStack, writeStack,
+    BROKEN_KEY, STACK_EVENT, STACK_KEY, type Level, type StackItem, type ToolData, type Update,
+  } from '../lib/stack';
+  import { fetchTools, searchTools } from '../lib/tools-data';
+  import { toast } from '../scripts/toast';
+
+  const root = document.getElementById('ms')!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => root.querySelector<T>(s)!;
+  const base = root.dataset.base ?? '';
+  const toolsUrl = root.dataset.tools!;
+  let data: ToolData | null = null;
+  let fetchedAt = 0;
+
+  const levelText: Record<Level, string> = { major: 'メジャー', minor: 'マイナー', patch: 'パッチ', date: '日付版', text: '表記の変更' };
+  const day = (iso?: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso ?? '');
+    return m ? `${m[1]}/${m[2]}/${m[3]}` : '';
+  };
+  function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text) e.textContent = text;
+    return e;
+  }
+  const button = (text: string, aria: string, run: () => void, cls = 'btn') => {
+    const b = el('button', cls, text);
+    b.type = 'button';
+    b.setAttribute('aria-label', aria);
+    b.addEventListener('click', run);
+    return b;
+  };
+  function tile(icon: string) {
+    const t = el('span', 'tile');
+    if (icon) {
+      const img = el('img');
+      Object.assign(img, { src: icon, alt: '', width: 24, height: 24, decoding: 'async' });
+      t.append(img);
+    }
+    return t;
+  }
+  const save = (items: StackItem[]) => {
+    const ok = writeStack(items);
+    if (!ok) toast('この端末に保存できませんでした');
+    return ok;
+  };
+  /** 行が消えたあと、同じ一覧の次の行（なければ見出し）へキーボードの位置を移す */
+  function keepFocus(list: string, index: number, heading: string) {
+    const btns = root.querySelectorAll<HTMLElement>(`${list} [data-act]`);
+    (btns[Math.min(index, btns.length - 1)] ?? $(heading)).focus();
+  }
+
+  function updateRow(u: Update, list: string, index: number) {
+    const li = el('li', 'row');
+    const main = el('div', 'row-main');
+    const name = el('a', 'name', u.tool.n);
+    name.href = `${base}/entries/${u.item.id}/`;
+    const ver = el('p', 'ver-line');
+    ver.append(el('span', 'num old', u.from), el('span', 'arrow', '→'), el('strong', 'num', u.to));
+    ver.querySelector('.arrow')!.setAttribute('aria-label', 'から');
+    const info = el('p', 'info');
+    info.append(el('span', `lv lv-${u.level}`, levelText[u.level]));
+    if (u.tool.d) info.append(`${day(u.tool.d)} 公開`);
+    main.append(name, ver, info);
+    const acts = el('div', 'acts');
+    if (u.tool.u) {
+      const a = el('a', 'btn', u.tool.r ? '変更点を見る' : '配布ページ');
+      a.href = u.tool.u;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      a.setAttribute('aria-label', `${u.tool.n} の${a.textContent}（別タブ）`);
+      acts.append(a);
+    }
+    const seen = button('確認済みにする', `${u.tool.n} を確認済みにする`, () => {
+      confirmSeen([u.item.id], `${u.tool.n} を確認済みにしました`);
+      keepFocus(list, index, '#ms-up-h');
+    });
+    seen.dataset.act = '';
+    acts.append(seen);
+    li.append(tile(u.tool.i), main, acts);
+    return li;
+  }
+  function confirmSeen(ids: string[], text: string) {
+    const before = new Map(readStack().map((i) => [i.id, i.seen]));
+    if (!data || !save(markSeen(readStack(), data, ids))) return;
+    toast(text, {
+      label: '元に戻す',
+      run: () => save(readStack().map((i) => (ids.includes(i.id) && before.has(i.id) ? { ...i, seen: before.get(i.id)! } : i))),
+    });
+  }
+  function toolRow(i: StackItem, index: number) {
+    const t = data?.tools[i.id];
+    const li = el('li', 'row');
+    const main = el('div', 'row-main');
+    const gone = data && !t;
+    const name = el(gone ? 'span' : 'a', 'name', t?.n ?? i.name) as HTMLAnchorElement;
+    if (!gone) name.href = `${base}/entries/${i.id}/`;
+    const info = el('p', 'info');
+    if (gone) info.textContent = 'このサイトでの掲載が終わったツールです';
+    else if (t?.v) info.append(el('span', 'num', t.v), t.d ? `${day(t.d)} 公開` : t.c);
+    else if (t) info.textContent = `バージョン情報がないため更新は追えません${t.l ? `（リポジトリの最終更新 ${day(t.l)}）` : ''}`;
+    main.append(name, info);
+    const b = button('外す', `${t?.n ?? i.name} を My Stack から外す`, () => {
+      const before = readStack();
+      if (!removeFromStack(i.id)) return toast('この端末に保存できませんでした');
+      toast(`${t?.n ?? i.name} を外しました`, { label: '元に戻す', run: () => save(before) });
+      keepFocus('[data-all]', index, '#ms-all-h');
+    }, 'btn quiet');
+    b.dataset.act = '';
+    li.append(tile(t?.i ?? i.icon), main, b);
+    return li;
+  }
+
+  function render() {
+    let items = readStack();
+    let updates: Update[] = [];
+    if (data) {
+      const r = checkUpdates(items, data);
+      updates = r.updates;
+      if (r.settled !== items) {
+        items = r.settled;
+        writeStack(items); // STACK_EVENT から、基準の入った内容で描き直される
+        return;
+      }
+    }
+    $('[data-empty]').hidden = items.length > 0;
+    $('[data-ios-first]').hidden = !(ios && !standalone && items.length === 0);
+    $('[data-filled]').hidden = items.length === 0;
+    $('[data-n="all"]').textContent = String(items.length);
+    $('[data-n="updates"]').textContent = data ? String(updates.length) : '';
+    const patches = updates.filter((u) => u.level === 'patch');
+    const major = updates.filter((u) => u.level !== 'patch');
+    $('[data-updates]').replaceChildren(...major.map((u, n) => updateRow(u, '[data-updates]', n)));
+    const box = $<HTMLDetailsElement>('[data-patches]');
+    box.hidden = patches.length === 0;
+    const [p1, p2, ...rest] = patches.map((u) => `${u.tool.n} ${u.to}`);
+    box.querySelector('summary')!.textContent = `パッチだけの更新 ${patches.length} 件: ${[p1, p2].filter(Boolean).join('、')}${rest.length ? `、ほか ${rest.length} 件` : ''}`;
+    box.querySelector('ul')!.replaceChildren(...patches.map((u, n) => updateRow(u, '[data-patches]', n)));
+    $('[data-none]').hidden = !data || updates.length > 0;
+    $('[data-seen-all]').hidden = updates.length === 0;
+    const sorted = [...items].sort((a, b) => a.name.localeCompare(b.name, 'ja'));
+    $('[data-all]').replaceChildren(...sorted.map(toolRow));
+    renderHits();
+  }
+  function renderAsOf(failed: boolean) {
+    const at = data?.generatedAt
+      ? new Date(data.generatedAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+    $('[data-as-of]').textContent = !data ? '最新バージョンを取得できませんでした。通信できるときに開き直してください。'
+      : failed || !navigator.onLine ? `オフラインです。${at} 時点の情報を表示しています。`
+      : `${at} 時点の情報です（毎日 3 時ごろに更新）。`;
+  }
+
+  // --- 版データの取得。オフライン用の控えは、中身を確かめてから Cache に入れる（src/sw.js が使う） ---
+  async function keepOffline() {
+    if (!('caches' in window) || !data) return;
+    try {
+      const cache = await caches.open('stacklas-data');
+      await cache.put(toolsUrl, new Response(JSON.stringify(data), { headers: { 'Content-Type': 'application/json' } }));
+      const icons = readStack().map((i) => data!.tools[i.id]?.i ?? i.icon).filter(Boolean);
+      for (const u of new Set(icons)) if (!(await cache.match(u))) await cache.add(u).catch(() => {});
+    } catch { /* 控えが作れなくても表示には影響しない */ }
+  }
+  async function load() {
+    const got = await fetchTools(toolsUrl);
+    if (got) {
+      data = got;
+      fetchedAt = Date.now();
+    }
+    render();
+    renderAsOf(!got);
+    if (got) keepOffline();
+  }
+
+  // --- 追加 ---
+  const q = $<HTMLInputElement>('#ms-q');
+  const hits = $('[data-hits]');
+  function renderHits() {
+    const have = new Set(readStack().map((i) => i.id));
+    const text = q.value.trim();
+    if (!text || !data) {
+      hits.replaceChildren(...(text ? [el('li', 'hit-none', 'ツールの一覧を取得できていません。')] : []));
+      return;
+    }
+    const ids = searchTools(data, text, new Set());
+    hits.replaceChildren(...ids.map((id) => {
+      const t = data!.tools[id];
+      const li = el('li');
+      const b = button('', have.has(id) ? `${t.n} は追加済み` : `${t.n} を追加`, () => {
+        if (!addToStack({ id, name: t.n, icon: t.i, version: t.v })) return toast('この端末に保存できませんでした');
+        toast(`${t.n} を追加しました`);
+        q.value = '';
+        renderHits();
+        q.focus();
+        keepOffline();
+        navigator.storage?.persist?.().catch(() => {}); // 端末の空きが減っても消されにくくする
+      }, 'hit');
+      b.disabled = have.has(id);
+      b.append(tile(t.i), el('span', 'hit-n', t.n), el('span', 'hit-c', have.has(id) ? '追加済み' : t.c));
+      li.append(b);
+      return li;
+    }), ...(ids.length ? [] : [el('li', 'hit-none', '見つかりませんでした。別の名前でも試してください。')]));
+  }
+  q.addEventListener('input', renderHits);
+  $('[data-add-form]').addEventListener('submit', (e) => {
+    e.preventDefault();
+    hits.querySelector<HTMLButtonElement>('button:not(:disabled)')?.click();
+  });
+
+  $('[data-seen-all]').addEventListener('click', () => {
+    if (!data) return;
+    const ids = checkUpdates(readStack(), data).updates.map((u) => u.item.id);
+    confirmSeen(ids, `${ids.length} 件を確認済みにしました`);
+    $('#ms-up-h').focus();
+  });
+
+  // --- 書き出し・読み込み ---
+  async function copy(text: string, done: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast(done);
+    } catch {
+      toast('コピーできませんでした');
+    }
+  }
+  $('[data-export="copy"]').addEventListener('click', () => copy(exportStack(readStack()), `${readStack().length} 件をコピーしました`));
+  $('[data-export="file"]').addEventListener('click', () => {
+    const a = el('a');
+    a.href = URL.createObjectURL(new Blob([exportStack(readStack())], { type: 'application/json' }));
+    a.download = 'my-stack.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  });
+  function runImport(text: string) {
+    if (!data) return toast('ツールの一覧を取得できていません。通信できるときに試してください');
+    const before = readStack();
+    const r = importStack(text, before, data);
+    if (!r) return toast('読み込めませんでした。書き出した内容をそのまま貼り付けてください');
+    if (r.added && !save(r.items)) return;
+    $<HTMLTextAreaElement>('#ms-import').value = '';
+    const extra = [r.dup && `${r.dup} 件は登録済み`, r.unknown && `${r.unknown} 件は見つかりませんでした`].filter(Boolean).join('、');
+    toast(`${r.added} 件を追加しました${extra ? `（${extra}）` : ''}`, r.added ? { label: '元に戻す', run: () => save(before) } : undefined);
+    keepOffline();
+  }
+  $('[data-import]').addEventListener('click', () => runImport($<HTMLTextAreaElement>('#ms-import').value));
+  $<HTMLInputElement>('[data-import-file]').addEventListener('change', async (e) => {
+    const input = e.currentTarget as HTMLInputElement;
+    const f = input.files?.[0];
+    if (f) runImport(await f.text());
+    input.value = '';
+  });
+
+  // --- 読めなかった保存データ ---
+  const readBroken = () => { try { return localStorage.getItem(BROKEN_KEY); } catch { return null; } };
+  $('[data-copy-broken]').addEventListener('click', () => copy(readBroken() ?? '', 'コピーしました'));
+  $('[data-drop-broken]').addEventListener('click', () => {
+    localStorage.removeItem(BROKEN_KEY);
+    $('[data-broken]').hidden = true;
+  });
+
+  // --- アプリとしての導入 ---
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+  $('[data-install]').hidden = standalone;
+  const w = window as any;
+  const showInstall = () => { $('[data-install-btn]').hidden = !w.__installPrompt; };
+  window.addEventListener('stacklas:installable', showInstall);
+  window.addEventListener('appinstalled', () => { w.__installPrompt = null; $('[data-install]').hidden = true; });
+  $('[data-install-btn]').addEventListener('click', async () => {
+    const p = w.__installPrompt;
+    w.__installPrompt = null; // 案内は 1 回しか使えない
+    showInstall();
+    await p?.prompt();
+  });
+  showInstall();
+
+  document.addEventListener(STACK_EVENT, render);
+  window.addEventListener('storage', (e) => { if (e.key === STACK_KEY || e.key === null) render(); });
+  window.addEventListener('online', load);
+  window.addEventListener('offline', () => renderAsOf(true));
+  // アプリを開いたままにしていたときは、戻ってきたところで取り直す
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && Date.now() - fetchedAt > 3600_000) load();
+  });
+  render();
+  $('[data-broken]').hidden = !readBroken();
+  load();
+</script>
+
+<style is:global>
+  .ms { max-width: 920px; }
+  .ms .page-head { padding: 48px 0 20px; }
+  .ms h1 { margin: 0 0 10px; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.1; letter-spacing: -0.02em; }
+  .ms .page-head p { margin: 0; color: var(--muted); font-size: 15.5px; max-width: 62ch; }
+  .ms [hidden] { display: none !important; }
+  .ms .tile { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: var(--tile-bg); border: 1px solid rgba(15, 30, 51, 0.1); }
+  .ms .tile img { width: 24px; height: 24px; object-fit: contain; }
+
+  .ios-first, .notice { display: flex; align-items: flex-start; gap: 12px; margin: 0 0 18px; padding: 14px 16px; border-radius: var(--r); background: var(--accent-soft); font-size: 14px; line-height: 1.75; }
+  .ios-first svg { flex: none; margin-top: 3px; color: var(--accent); }
+  .ios-first strong { display: block; }
+  .notice { flex-wrap: wrap; align-items: center; background: var(--warn-bg); color: var(--warn-text); }
+  .notice span { flex: 1 1 280px; }
+
+  .add { margin: 0 0 28px; }
+  .add > label { display: block; margin-bottom: 6px; font-size: 13.5px; font-weight: 700; }
+  .add-box { position: relative; }
+  .add-box svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--faint); }
+  .add-box input { width: 100%; padding: 11px 14px 11px 40px; font-size: 16px; border-radius: var(--r); }
+  .hits { list-style: none; margin: 6px 0 0; padding: 0; }
+  .hits:empty { display: none; }
+  .hits:not(:empty) { padding: 6px; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+  .hit { width: 100%; display: flex; align-items: center; gap: 12px; padding: 6px 8px; min-height: 44px; font: inherit; text-align: left; color: var(--text); background: none; border: 0; border-radius: 8px; cursor: pointer; }
+  .hit:hover:not(:disabled) { background: var(--surface-2); }
+  .hit:disabled { cursor: default; color: var(--muted); }
+  .hit .tile { width: 30px; height: 30px; border-radius: 8px; }
+  .hit .tile img { width: 18px; height: 18px; }
+  .hit-n { font-weight: 500; }
+  .hit-c { margin-left: auto; font-size: 12.5px; color: var(--muted); text-align: right; }
+  .hit-none { padding: 8px; font-size: 13.5px; color: var(--muted); }
+
+  .as-of { margin: 0 0 14px; font-size: 13px; color: var(--muted); }
+  .block + .block { margin-top: 40px; }
+  .block-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .block-head h2 { margin: 0; font-size: 19px; }
+  .block-head h2 .num { margin-left: 8px; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .none { margin: 16px 0 0; color: var(--muted); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--border); }
+  .row-main { flex: 1; min-width: 0; }
+  .row p { margin: 0; }
+  .row .name { font-weight: 700; color: var(--text); text-decoration: none; overflow-wrap: anywhere; }
+  .row a.name:hover { color: var(--accent-ink); text-decoration: underline; }
+  .ver-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 14.5px; overflow-wrap: anywhere; }
+  .ver-line .old, .ver-line .arrow { color: var(--muted); }
+  .info { display: flex; flex-wrap: wrap; gap: 2px 10px; font-size: 13px; color: var(--muted); }
+  .lv { font-weight: 700; color: var(--text); }
+  .lv-major { color: var(--warn-text); }
+  .acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+  .quiet { border-color: transparent; background: none; color: var(--muted); }
+  .patches > summary { padding: 14px 0; cursor: pointer; font-size: 14px; color: var(--muted); border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+  .patches > summary:hover { color: var(--text); }
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); column-gap: 32px; }
+  .tools .row { padding: 10px 0; }
+  .empty { padding: 32px 24px; border: 1px dashed var(--border-strong); border-radius: var(--r-lg); text-align: center; }
+  .empty p { margin: 0 0 8px; }
+  .empty p:last-child { margin: 18px 0 0; }
+
+  .sub { margin-top: 48px !important; border-top: 1px solid var(--border); }
+  .sub details { border-bottom: 1px solid var(--border); }
+  .sub summary { display: flex; align-items: center; gap: 10px; min-height: 48px; cursor: pointer; font-size: 14.5px; font-weight: 500; list-style: none; }
+  .sub summary::-webkit-details-marker { display: none; }
+  .sub summary::after { content: ''; width: 7px; height: 7px; margin: 0 6px 0 auto; border: solid var(--faint); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+  .sub details[open] > summary::after { transform: rotate(-135deg); }
+  .d-body { padding: 2px 0 20px 26px; font-size: 14px; color: var(--muted); }
+  .d-body p { margin: 0 0 12px; max-width: 64ch; }
+  .d-body dl { margin: 0 0 12px; }
+  .d-body dt { color: var(--text); font-weight: 700; }
+  .d-body dd { margin: 0 0 10px; max-width: 64ch; }
+  .d-body > label { display: block; margin-top: 18px; color: var(--text); font-weight: 700; }
+  .d-body [data-install-btn] { margin-bottom: 14px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  #ms-import { display: block; width: 100%; margin: 6px 0 8px; padding: 10px 12px; font: 13px/1.6 var(--mono); color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; resize: vertical; }
+  .file { position: relative; }
+  .file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; font-size: 0; }
+  .file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .ms .page-head { padding-top: 28px; }
+    .ms .btn, .ms .patches > summary { min-height: 44px; }
+    [data-updates] .row, .patches .row { flex-wrap: wrap; }
+    [data-updates] .acts, .patches .acts { flex-basis: 100%; }
+    .acts .btn { flex: 1; justify-content: center; }
+    .d-body { padding-left: 0; }
+  }
+</style>

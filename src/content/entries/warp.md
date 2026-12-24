@@ -25,6 +25,7 @@ links:
   docs: https://docs.warp.dev/
 sources:
   github: warpdotdev/warp
+  versionScheme: calver
 license: AGPL-3.0（UI フレームワークは MIT）
 platforms:
   - linux

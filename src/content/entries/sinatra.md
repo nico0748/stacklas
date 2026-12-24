@@ -22,6 +22,7 @@ links:
   docs: https://sinatrarb.com/intro.html
 sources:
   github: sinatra/sinatra
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

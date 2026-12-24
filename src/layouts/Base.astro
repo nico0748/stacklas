@@ -17,6 +17,7 @@ const nav = [
   { href: '/', label: 'Tools', match: (p: string) => p === '/' || p.startsWith('/entries/') },
   { href: '/architectures/', label: 'Architectures', match: (p: string) => p.startsWith('/architectures') },
   { href: '/c/', label: 'Categories', match: (p: string) => p.startsWith('/c/') },
+  { href: '/my-stack/', label: 'My Stack', match: (p: string) => p.startsWith('/my-stack') },
 ];
 ---
 <!doctype html>
@@ -29,6 +30,7 @@ const nav = [
     <link rel="icon" href={href('/favicon.ico')} sizes="48x48" />
     <link rel="icon" href={href('/icon-192.png')} type="image/png" sizes="192x192" />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <meta name="apple-mobile-web-app-title" content="Stacklas" />
     <link rel="manifest" href={href('/site.webmanifest')} />
     <link rel="stylesheet" href={fontsCss} media="print" onload="this.media='all'" />
     <noscript><link rel="stylesheet" href={fontsCss} /></noscript>
@@ -42,7 +44,7 @@ const nav = [
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Stacklas — 技術スタックの地図" />
+    <meta property="og:image:alt" content="Stacklas — 開発ツールの検索と更新確認" />
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       (() => {
@@ -74,6 +76,7 @@ const nav = [
           <span class="st-label">ツールを検索</span>
           <kbd class="st-kbd">⌘K</kbd>
         </button>
+        <a class="stack-link" href={href('/my-stack/')} aria-label="My Stack" title="My Stack" aria-current={path.startsWith('/my-stack') ? 'page' : undefined}><Icon name="bookmark" size={18} /></a>
         <button class="theme-toggle" type="button" aria-label="ダークモード" aria-pressed="false" title="ダークモード">
           <Icon name="sun" class="icon-sun" size={18} /><Icon name="moon" class="icon-moon" size={18} />
         </button>
@@ -105,8 +108,20 @@ const nav = [
     </div>
 
     <CommandPalette />
+    <div class="toast" id="toast" role="status"></div>
 
     <script>
+      import '../scripts/stack-buttons';
+
+      // オフライン対応（開発サーバーでは sw.js が無いので登録しない）
+      if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => { /* 登録できなくても表示には影響しない */ });
+      }
+      // ナビが横に収まらない幅では、現在のページの項目が見える位置まで送る
+      const nav = document.querySelector<HTMLElement>('.nav')!;
+      const cur = nav.querySelector<HTMLElement>('[aria-current]');
+      if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+
       const btn = document.querySelector<HTMLButtonElement>('.theme-toggle');
       const sync = () => btn?.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
       sync();
@@ -166,12 +181,14 @@ const nav = [
   }
   .search-trigger:hover { border-color: var(--border-strong); color: var(--muted); }
   .st-kbd { margin-left: auto; }
-  .theme-toggle, .sidebar-toggle {
+  .theme-toggle, .sidebar-toggle, .stack-link {
     display: inline-grid; place-items: center; width: 36px; height: 36px; cursor: pointer;
     border-radius: 9px; border: 1px solid var(--border); background: var(--surface); color: var(--muted);
   }
   .sidebar-toggle { flex: none; margin-right: -8px; border-color: transparent; background: none; }
-  .theme-toggle:hover, .sidebar-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+  .stack-link { display: none; }
+  .stack-link[aria-current] { color: var(--accent-ink); background: var(--accent-soft); border-color: var(--accent); }
+  .theme-toggle:hover, .sidebar-toggle:hover, .stack-link:hover { color: var(--text); border-color: var(--border-strong); }
   :global([data-theme='dark']) .theme-toggle :global(.icon-sun),
   :global([data-theme='light']) .theme-toggle :global(.icon-moon) { display: none; }
   main { min-height: 70vh; }
@@ -192,7 +209,8 @@ const nav = [
     .bar { flex-wrap: wrap; gap: 0 8px; padding: 0 12px; align-content: flex-start; }
     .bar > * { margin-top: 8px; }
     .sidebar-toggle { margin-right: 0; }
-    .nav { order: 1; flex-basis: 100%; margin: 4px -4px 0; overflow-x: auto; scrollbar-width: none; }
+    .stack-link { display: inline-grid; }
+    .nav { position: relative; order: 1; flex-basis: 100%; margin: 4px -4px 0; overflow-x: auto; scrollbar-width: none; }
     .nav a { padding: 6px 9px; font-size: 13.5px; }
     .nav a[aria-current='page']::after { left: 9px; right: 9px; bottom: 0; }
     .foot { grid-template-columns: 1fr; gap: 20px; }

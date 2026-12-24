@@ -21,6 +21,7 @@ links:
   docs: https://rust-lang.github.io/rustup/
 sources:
   github: rust-lang/rustup
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

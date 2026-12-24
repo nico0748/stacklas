@@ -23,6 +23,7 @@ links:
   docs: https://nodejs.org/docs/latest/api/
 sources:
   github: nodejs/node
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos

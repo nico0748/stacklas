@@ -24,6 +24,7 @@ links:
   docs: https://learn.microsoft.com/nuget/
 sources:
   github: NuGet/NuGet.Client
+  tagPattern: '^v?(\d+\.\d+\.\d+)$'
 platforms:
   - linux
   - macos
