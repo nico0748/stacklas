@@ -31,7 +31,7 @@
   --r-sm: 6px;
   --r: 10px;
   --r-lg: 16px;
-  --font: 'IBM Plex Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --font: 'Stacklas Sans', 'IBM Plex Sans JP', system-ui, -apple-system, 'Hiragino Sans', 'Noto Sans JP', sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --header-h: 60px;
   --sidebar-w: 264px;
@@ -172,6 +172,12 @@ a.chip:hover { color: var(--text); border-color: var(--border-strong); }
 /* 画面下の通知 */
 .toast { position: fixed; z-index: 60; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); }
 .toast:empty { visibility: hidden; }
+/* あとから読み込む一覧の「読み込み中」「失敗」の表示 */
+.part-status { margin: 0; font-size: 13.5px; color: var(--muted); }
+.part-status:not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 0; }
+.part-status:focus { outline: none; }
+.part-status button { font: inherit; font-weight: 500; cursor: pointer; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; padding: 6px 12px; }
+.part-status button:hover { border-color: var(--accent); color: var(--accent); }
 .toast:not(:empty) { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-radius: 10px; background: var(--text); color: var(--paper); font-size: 14px; line-height: 1.5; box-shadow: var(--shadow-lg); }
 .toast button { flex: none; font: inherit; font-weight: 700; color: inherit; background: none; border: 0; border-radius: 6px; padding: 4px 6px; margin: -4px -6px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
 

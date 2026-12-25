@@ -115,6 +115,12 @@ nmap -sn 192.168.1.0/24
 - 片方でも未記入の項目は「違い」と扱いません。点数や順位は付けません。
 - `languages` には、ツールが対応する言語と、ツール自体が書かれている言語が混ざっています。違いの判定に使うのは、全員がライブラリ・フレームワーク、またはリンターやテストなど言語を対象にする分類のときだけです。
 
+## 表示の速さ
+
+- トップ・構成例の一覧・詳細ページの「ほかの構成例での登場」は、先頭だけを HTML に入れ、残りは `src/pages/parts/` が `/parts/…` に書き出した断片を、使うときに読み込みます（`src/scripts/parts.ts`）。件数は `src/lib/parts.ts` で決めています。断片は検索エンジンにも Pagefind にも載せません。
+- 日本語フォントは、使っている文字をよく使う順にまとめたもの（`src/assets/fonts/`、書体名 `Stacklas Sans`）を先に使い、そこに無い文字だけ @fontsource の IBM Plex Sans JP を読み込みます。文章を足すたびに作り直す必要はありません。作り直すときは `scripts/fonts/measure.mjs`（文字を数える）と `scripts/fonts/build.py`（ファイルを作る）を順に実行します。
+- リンクにポインターを載せると、対応ブラウザは移動先の HTML を先読みします（`Base.astro` の Speculation Rules）。
+
 ## 構成
 
 ```
@@ -134,6 +140,7 @@ scripts/
   validate.mjs           データ検証（F-10）
   update-meta.mjs        メタ情報の取得（F-09）
   build-sw.mjs           Service Worker の生成（F-05）
+  fonts/                 日本語フォントのまとめ直し
 tests/                   単体テスト
 ```
 

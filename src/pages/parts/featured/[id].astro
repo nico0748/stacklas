@@ -1,0 +1,20 @@
+---
+// 詳細ページの「ほかの構成例での登場」の残り。/parts/featured/<ツール>/
+import ArchCard from '../../../components/ArchCard.astro';
+import { getEntries } from '../../../lib/data';
+import { examplesFor } from '../../../lib/arch';
+import { FEATURED_PREVIEW } from '../../../lib/parts';
+
+export const partial = true;
+export async function getStaticPaths() {
+  const all = await Promise.all((await getEntries()).map(async (e) => ({ params: { id: e.id }, props: { featured: (await examplesFor(e.id)).featured } })));
+  return all.filter((p) => p.props.featured.length > FEATURED_PREVIEW);
+}
+const { id } = Astro.params;
+const { featured } = Astro.props;
+const byId = new Map((await getEntries()).map((e) => [e.id, e]));
+---
+<meta charset="utf-8" /><meta name="robots" content="noindex" />
+<ul>
+  {featured.slice(FEATURED_PREVIEW).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} highlight={id} /></li>)}
+</ul>

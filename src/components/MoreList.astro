@@ -1,0 +1,63 @@
+---
+// 直前の一覧（ul）の続きを、押されたときに読み込んで足すボタン
+interface Props { part: string; label: string }
+const { part, label } = Astro.props;
+---
+<div class="more-list" data-part={part}>
+  <p class="part-status" role="status"></p>
+  <button type="button" class="more-btn" aria-expanded="false">{label}</button>
+  <noscript><a class="more-btn" href={part} rel="nofollow">{label}</a></noscript>
+</div>
+
+<script>
+  import { fetchPart, loadPart, onIntent, onRecover, partsAdded, partStatus } from '../scripts/parts';
+
+  document.querySelectorAll<HTMLElement>('.more-list').forEach((box) => {
+    const url = box.dataset.part!;
+    const btn = box.querySelector<HTMLButtonElement>('button.more-btn')!;
+    const status = box.querySelector<HTMLElement>('.part-status')!;
+    const list = box.previousElementSibling!;
+    const label = btn.textContent;
+    let rest: HTMLElement[] | null = null;
+    let loading = false;
+
+    const show = (open: boolean) => {
+      rest!.forEach((li) => (li.hidden = !open));
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '折りたたむ' : label;
+    };
+    const load = async () => {
+      if (loading) return;
+      loading = true;
+      partStatus(status, 'loading');
+      try {
+        rest = await loadPart(url);
+        list.append(...rest);
+        partsAdded();
+        show(true);
+        // 「もう一度読み込む」から開いたときは、消えるボタンの代わりに開閉ボタンへ
+        if (status.contains(document.activeElement)) btn.focus({ preventScroll: true });
+        partStatus(status, null);
+      } catch {
+        partStatus(status, 'failed', load);
+      }
+      loading = false;
+    };
+    btn.addEventListener('click', () => {
+      if (!rest) return void load();
+      const open = btn.getAttribute('aria-expanded') !== 'true';
+      show(open);
+      if (!open) (box.closest('section') ?? box).scrollIntoView({ block: 'start' });
+    });
+    onRecover(() => { if (status.dataset.state === 'failed') load(); });
+    onIntent(btn, () => { if (!rest && !loading) fetchPart(url).catch(() => { /* 押したときに取り直す */ }); });
+  });
+</script>
+
+<style>
+  .more-btn {
+    display: block; width: 100%; margin-top: 12px; padding: 10px; font: inherit; font-size: 13.5px; font-weight: 500; text-align: center; text-decoration: none; cursor: pointer;
+    border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--accent);
+  }
+  .more-btn:hover { background: var(--surface); border-style: solid; }
+</style>

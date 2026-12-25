@@ -2,20 +2,16 @@
 import Base from '../../layouts/Base.astro';
 import ArchCard from '../../components/ArchCard.astro';
 import KindSprite from '../../components/KindSprite.astro';
-import { getEntries, displayName, taxonomy, label } from '../../lib/data';
+import MoreList from '../../components/MoreList.astro';
+import { getEntries, taxonomy, label } from '../../lib/data';
 import { getExamples } from '../../lib/arch';
+import { archList, ARCH_PREVIEW, partUrl, sizeHint } from '../../lib/parts';
 
 const entries = await getEntries();
 const byId = new Map(entries.map((e) => [e.id, e]));
 const examples = (await getExamples()).filter((x) => byId.has(x.owner));
-const groups = taxonomy.categories
-  .map((c) => ({
-    cat: c,
-    items: examples
-      .filter((x) => byId.get(x.owner)!.data.category.main === c.id)
-      .sort((a, b) => displayName(byId.get(a.owner)!).localeCompare(displayName(byId.get(b.owner)!), 'ja')),
-  }))
-  .filter((g) => g.items.length);
+const groups = (await Promise.all(taxonomy.categories.map(async (cat) => ({ cat, items: await archList(cat.id) })))).filter((g) => g.items.length);
+// あとから読み込むカードのアイコンも、このページに置いた symbol を使う
 const kinds = examples.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).map((n) => n.kind ?? 'service'));
 ---
 <Base title="構成例" description="各ツールが実際のシステムのどこに入るかを示す構成例（アーキテクチャ図）の一覧">
@@ -40,11 +36,14 @@ const kinds = examples.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).m
     </nav>
 
     {groups.map((g) => (
-      <section class="group" id={g.cat.id} data-cat={g.cat.id} aria-labelledby={`${g.cat.id}-h`}>
+      <section class="group" id={g.cat.id} data-cat={g.cat.id} style={sizeHint(g.items.length, ARCH_PREVIEW)} aria-labelledby={`${g.cat.id}-h`}>
         <h2 id={`${g.cat.id}-h`}><span class="sw" aria-hidden="true"></span>{label(g.cat.name)}</h2>
         <ul class="list">
-          {g.items.map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} /></li>)}
+          {g.items.slice(0, ARCH_PREVIEW).map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} /></li>)}
         </ul>
+        {g.items.length > ARCH_PREVIEW && (
+          <MoreList part={partUrl('architectures', g.cat.id)} label={`${label(g.cat.name)}の構成例をすべて表示（${g.items.length} 件）`} />
+        )}
       </section>
     ))}
   </div>
@@ -71,10 +70,16 @@ const kinds = examples.flatMap((x) => x.nodes.filter((n) => !n.ref && !n.icon).m
   .page-head p { margin: 0; color: var(--muted); font-size: 16px; }
   .jump { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
   .jump .num { color: var(--faint); font-size: 11.5px; }
-  .group { margin-top: 40px; }
+  .group {
+    /* 画面の外のまとまりは、近づくまで描かない。左右の余白は、カードの背景がはみ出す分 */
+    content-visibility: auto; contain-intrinsic-height: auto calc(44px + var(--more) + var(--r1) * 162px);
+    margin: 40px -10px 0; padding: 0 10px 2px;
+  }
+  @container main (min-width: 641px) { .group { contain-intrinsic-height: auto calc(44px + var(--more) + var(--r1) * 120px); } }
+  @container main (min-width: 1160px) { .group { contain-intrinsic-height: auto calc(44px + var(--more) + var(--r2) * 126px); } }
   h2 { display: flex; align-items: center; gap: 10px; font-size: 19px; margin: 0 0 8px; padding-bottom: 10px; border-bottom: 1px solid var(--border); }
   .sw { width: 11px; height: 11px; border-radius: 3px; background: var(--cat); }
   .list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 540px), 1fr)); column-gap: 32px; }
-  .list > li { border-bottom: 1px solid var(--border); }
+  .list > :global(li) { border-bottom: 1px solid var(--border); }
   @media (max-width: 640px) { .page-head { padding-top: 32px; } }
 </style>
