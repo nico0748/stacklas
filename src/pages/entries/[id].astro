@@ -1,11 +1,17 @@
 ---
-import { render, getCollection } from 'astro:content';
+import '../../styles/md.css';
+import '../../styles/learn.css';
+import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import EntryIcon from '../../components/EntryIcon.astro';
 import ArchDiagram from '../../components/ArchDiagram.astro';
 import ArchCard from '../../components/ArchCard.astro';
 import KindSprite from '../../components/KindSprite.astro';
 import Icon from '../../components/Icon.astro';
+import LearnPart from '../../components/LearnPart.astro';
+import LearnCan from '../../components/LearnCan.astro';
+import { getLearnBasics, getLearnMore } from '../../lib/learn-guide';
+import { compactCode } from '../../lib/learn-html.mjs';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
   languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
@@ -22,13 +28,11 @@ const { entry } = Astro.props as { entry: Entry };
 const all = await getEntries();
 const byId = new Map(all.map((e) => [e.id, e]));
 const d = entry.data;
-const { Content, headings } = await render(entry);
+const { headings } = await render(entry);
 const hasCheatsheet = !!entry.body?.trim();
-// getEntry は見つからないときにビルドログへ警告を出すので、一覧から探す
-const learn = (await getCollection('learn')).find((l) => l.id === entry.id);
-const learnRendered = learn ? await render(learn) : null;
-const LearnContent = learnRendered?.Content;
-const learnHeadings = (learnRendered?.headings ?? []).filter((h) => h.depth <= 3);
+const learn = await getLearnBasics(entry.id);
+const more = learn && (await getLearnMore(entry.id));
+const moreHref = href(`/learn/${entry.id}/`);
 const hasMain = hasCheatsheet || !!learn;
 const meta = getMeta(entry.id);
 const cat = categoryOf(d.category.main);
@@ -61,6 +65,7 @@ const toc = [
   hasCheatsheet && { id: 'cheatsheet', text: 'チートシート' },
   featured.length > 0 && { id: 'featured', text: 'ほかの構成例での登場' },
 ].filter(Boolean) as { id: string; text: string }[];
+const learnToc = learn ? [{ id: learn.part.id, title: learn.part.title }, ...(more ? [{ id: 'learn-can-h', title: 'できること' }, ...more.parts] : [])] : [];
 const cheatHeadings = headings.filter((h) => h.depth <= 3);
 ---
 <Base title={displayName(entry)} description={d.summary.ja} current={{ cat: cat.id, sub: sub.id, id: entry.id }} pagefind>
@@ -149,7 +154,7 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
 
   <div class:list={['container body', { 'no-main': !hasMain }]}>
     <div class="body-main">
-      {learn && LearnContent && (
+      {learn && (
         <section class="learn" id="learn" aria-labelledby="learn-h">
           <div class="section-head">
             <h2 id="learn-h"><Icon name="graduation-cap" size={22} />学習ガイド</h2>
@@ -168,13 +173,21 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
               </div>
             </div>
           )}
-          <div class="md"><LearnContent /></div>
+          <LearnPart part={learn.part} level={3} openFirst />
+          {more && (
+            <div data-learn-src={moreHref} data-pagefind-ignore>
+              <LearnCan name={displayName(entry)} can={more.can} level={3} />
+              {more.note && <p class="learn-note"><Icon name="info" size={15} />{more.note}</p>}
+              {more.parts.map((p) => <LearnPart part={p} level={3} lazyFrom={moreHref} />)}
+              <p class="learn-checked">コードの確認: {more.checked}</p>
+            </div>
+          )}
         </section>
       )}
       {hasCheatsheet ? (
         <section class="cheatsheet" id="cheatsheet" aria-labelledby="cheatsheet-h">
           <div class="section-head"><h2 id="cheatsheet-h">チートシート</h2></div>
-          <div class="md"><Content /></div>
+          <div class="md" set:html={compactCode(entry.rendered!.html)} />
         </section>
       ) : null}
     </div>
@@ -190,8 +203,8 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
                 {t.id === 'cheatsheet' && cheatHeadings.length > 0 && (
                   <ul>{cheatHeadings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
                 )}
-                {t.id === 'learn' && learnHeadings.length > 0 && (
-                  <ul>{learnHeadings.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ul>
+                {t.id === 'learn' && more && (
+                  <ul>{learnToc.map((h) => <li><a href={`#${h.id}`} set:html={h.title} /></li>)}</ul>
                 )}
               </li>
             ))}
@@ -249,39 +262,21 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   )}
 
   <p class="container edit" data-pagefind-ignore>
-    データ: <code>src/content/entries/{entry.id}.md</code>{own.length > 0 && <>、<code>src/content/architectures/{entry.id}.yaml</code></>}{learn && <>、<code>src/content/learn/{entry.id}.md</code></>}。修正はリポジトリへの PR で受け付けています。
+    データ: <code>src/content/entries/{entry.id}.md</code>{own.length > 0 && <>、<code>src/content/architectures/{entry.id}.yaml</code></>}{learn && <>、<code>src/content/learn/{entry.id}.md</code></>}{more && <>、<code>src/content/learn-more/{entry.id}.md</code></>}。修正はリポジトリへの PR で受け付けています。
   </p>
 </Base>
 
 <script>
   import { addRecent } from '../../lib/shelf';
+  import { addCopyButtons } from '../../scripts/copy-code';
+  import '../../scripts/learn';
 
   // サイドバーの「最近見たツール」
   const self = document.querySelector<HTMLElement>('[data-entry]')!.dataset;
   addRecent({ id: self.entry!, name: self.name!, icon: self.icon! });
 
-  // チートシート・学習ガイドのコードブロックにコピーボタンを付ける
-  document.querySelectorAll<HTMLPreElement>('.cheatsheet pre, .learn pre').forEach((pre) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'copy';
-    btn.textContent = 'コピー';
-    btn.setAttribute('aria-label', 'コードをコピー');
-    btn.addEventListener('click', async () => {
-      const text = pre.querySelector('code')?.innerText ?? pre.innerText;
-      try {
-        await navigator.clipboard.writeText(text.replace(/\n$/, ''));
-        btn.textContent = 'コピーしました';
-      } catch {
-        btn.textContent = 'コピーできませんでした';
-      }
-      setTimeout(() => (btn.textContent = 'コピー'), 1500);
-    });
-    const wrap = document.createElement('div');
-    wrap.className = 'pre-wrap';
-    pre.replaceWith(wrap);
-    wrap.append(pre, btn);
-  });
+  // チートシートと、開いている学習ガイドのコードにコピーボタンを付ける
+  addCopyButtons(document.querySelector('.cheatsheet'));
 </script>
 
 <style>
@@ -367,35 +362,13 @@ const cheatHeadings = headings.filter((h) => h.depth <= 3);
   .learn + .cheatsheet { margin-top: 56px; }
   .learn .section-head h2 { display: flex; align-items: center; gap: 8px; }
   .learn .section-head h2 :global(svg) { color: var(--accent); }
-  .learn-meta { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 28px; }
-  .learn-req { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 13.5px; }
+  .learn-meta { display: flex; flex-direction: column; gap: 10px; margin: 14px 0 0; }
+  .learn :global(.lp:first-of-type) { margin-top: 24px; }
+  .learn-req { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--muted); font-size: 13.5px; }
+  .learn-req :global(svg) { flex: none; margin-top: 4px; }
   .learn-links { display: flex; flex-wrap: wrap; gap: 8px; }
-  .learn .md :global(h3) { padding-top: 14px; border-top: 1px dashed var(--border); }
-  .learn .md :global(h3:first-child) { padding-top: 0; border-top: 0; }
   .learn-links .btn-sm { padding: 6px 12px; font-size: 13px; }
   .chip-learn { display: inline-flex; align-items: center; gap: 4px; }
-  .md { max-width: 80ch; }
-  .md :global(h3) { font-size: 16px; margin: 32px 0 8px; }
-  .md :global(h3:first-child) { margin-top: 8px; }
-  .md :global(h4) { font-size: 14.5px; margin: 20px 0 6px; }
-  .md :global(p) { margin: 6px 0 8px; }
-  .md :global(:not(pre) > code) { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 0.9em; }
-  .md :global(.pre-wrap) { position: relative; margin: 6px 0 16px; }
-  .md :global(pre) {
-    margin: 0; padding: 14px 16px; padding-right: 96px; border-radius: var(--r); overflow-x: auto;
-    background: var(--code-bg) !important; color: var(--code-text); font-size: 13.5px; line-height: 1.65;
-    border: 1px solid color-mix(in srgb, var(--code-bg) 80%, #fff);
-  }
-  .md :global(.copy) {
-    position: absolute; top: 9px; right: 9px; font: inherit; font-size: 12px; cursor: pointer;
-    padding: 3px 9px; border-radius: 6px; border: 1px solid #33445f; background: #1b2b45; color: #e4eaf3;
-  }
-  .md :global(.copy:hover) { background: #263a5c; }
-  .md :global(table) { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 16px; display: block; overflow-x: auto; }
-  .md :global(th), .md :global(td) { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; }
-  .md :global(th) { background: var(--surface-2); font-weight: 500; }
-  .md :global(ul), .md :global(ol) { padding-left: 1.4em; }
-
   .featured { margin-top: 64px; }
   .featured-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); column-gap: 32px; }
   .featured-list > li { border-bottom: 1px solid var(--border); }

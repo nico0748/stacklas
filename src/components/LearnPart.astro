@@ -1,0 +1,24 @@
+---
+// 学習ガイドの 1 部分（見出しと、節ごとのトグル）。lazyFrom があるときは本文を出さず、開いたときにそのページから読み込む
+import type { LearnPart } from '../lib/learn-guide';
+
+interface Props { part: LearnPart; level: 2 | 3; openFirst?: boolean; lazyFrom?: string }
+const { part, level, openFirst = false, lazyFrom } = Astro.props;
+const H = `h${level}` as 'h2';
+const Item = `h${level + 1}` as 'h3';
+---
+<section class="lp" id={part.id} aria-labelledby={`${part.id}-h`}>
+  <div class="lp-head">
+    <H id={`${part.id}-h`} set:html={part.title} />
+    <span class="lp-n num">{part.items.length}</span>
+    <button type="button" class="lp-all" data-learn-all hidden data-pagefind-ignore aria-controls={part.id}>すべて開く</button>
+  </div>
+  <div class="lp-list">
+    {part.items.map((i, n) => (
+      <details class="lt" open={openFirst && n === 0} data-lazy={lazyFrom ? '' : undefined}>
+        <summary><Item id={i.id} set:html={i.title} />{i.lead && <span class="lt-lead" set:html={i.lead} />}</summary>
+        {lazyFrom ? <div class="lt-body md"><p><a href={`${lazyFrom}#${i.id}`}>この節を読む</a></p></div> : <div class="lt-body md" set:html={i.body} />}
+      </details>
+    ))}
+  </div>
+</section>

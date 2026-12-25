@@ -2,7 +2,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { entrySchema } from './lib/schema.mjs';
 import { architectureSchema } from './lib/architecture.mjs';
-import { learnSchema } from './lib/learn.mjs';
+import { learnSchema, learnMoreSchema } from './lib/learn.mjs';
 
 const entries = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/entries' }),
@@ -21,4 +21,10 @@ const learn = defineCollection({
   schema: learnSchema,
 });
 
-export const collections = { entries, architectures, learn };
+// 学習ガイドの続き（その言語ならではの書き方・実装例・ライブラリ）。書き方は docs/learn.md
+const learnMore = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/learn-more' }),
+  schema: learnMoreSchema,
+});
+
+export const collections = { entries, architectures, learn, learnMore };

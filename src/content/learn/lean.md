@@ -1,6 +1,6 @@
 ---
 intro: Lean 4 を「関数型プログラミング言語」と「定理証明支援系」の両面から、上から順に読めるようにまとめています。コードは .lean ファイルに貼り、VS Code の Lean 4 拡張機能で開くと、`#eval` や証明の結果が右側の Infoview にその場で表示されます。
-requires: Lean 4.33 以降（elan がプロジェクトの lean-toolchain に書かれた版を自動で入れる。最新の安定版は 4.36）
+requires: Lean 4.33 以降（elan がプロジェクトの lean-toolchain に書かれた版を自動で入れる。最新の安定版は 4.37）
 playground: https://live.lean-lang.org/
 resources:
   - { label: Lean 公式ドキュメント, url: https://lean-lang.org/documentation/ }
