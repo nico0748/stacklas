@@ -5,7 +5,7 @@ can:
   - { text: ポインターや並行処理のあるプログラムの性質を証明できる, see: Iris で並行プログラムを検証する }
   - { text: 終わりのない列のような無限のデータを定義し、全体の性質を示せる, see: CoInductive で終わらない列を扱う }
   - { text: 似た証明を 1 語で片付ける、自分用の証明手順を作れる, see: match goal で自分のタクティクを作る }
-checked: Rocq 9.3.1（標準ライブラリ 9.2.0、OCaml 4.14）と MathComp 2.6.0 で実行。Iris の例だけは Coq 8.18 と Iris 4.1.0 で実行し、最新の 4.5 では動かしていない
+checked: Rocq 9.3.1（標準ライブラリ 9.2.0、OCaml 4.14）、MathComp 2.6.0、Iris 4.5.0 で実行
 ---
 
 ## この言語ならではの書き方
@@ -84,7 +84,7 @@ Proof. intros x y H%Nat.leb_le. lia. Qed.    (* H : x <= y として受け取る
 
 ### タクティクで関数を作り Defined で閉じる
 
-> 証明付きの判定関数を手順で組み立てる。`Qed` で閉じると計算が止まる。
+> 判定の結果と「なぜそうなるか」の証明を一緒に返す関数を、証明の手順で書く。
 
 ```coq
 From Stdlib Require Import Arith String.
@@ -217,25 +217,30 @@ Compute proj1_sig (chunks 2 [1; 2; 3; 4; 5; 6; 7]).
 > 仮定とゴールの形を見て動く手順に名前を付け、似た証明を 1 語で済ませる。
 
 ```coq
-Ltac open_all :=
-  intros;
+From Stdlib Require Import Arith Lia.
+
+Definition fee (kg km : nat) : nat :=           (* 重さと距離で決まる送料 *)
+  if kg <=? 10 then (if km <=? 100 then 500 else 800)
+  else if km <=? 100 then 500 + 40 * kg else 900 + 40 * kg.
+
+Ltac split_ifs :=
   repeat match goal with
-  | H : _ /\ _ |- _ => destruct H          (* 「かつ」の仮定があれば分ける *)
-  | H : _ \/ _ |- _ => destruct H
-  | H : exists _, _ |- _ => destruct H
-  | |- _ /\ _ => split                     (* ゴールが「かつ」なら 2 つに分ける *)
+  | |- context [if ?c then _ else _] => destruct c eqn:?  (* if で場合を分ける *)
+  | H : (_ <=? _) = true |- _ => apply Nat.leb_le in H    (* H を x <= y に直す *)
+  | H : (_ <=? _) = false |- _ => apply Nat.leb_gt in H   (* H を y < x に直す *)
   end;
-  eauto.
+  lia.
 
-Goal forall P Q R : Prop, P /\ (Q \/ R) -> (P /\ Q) \/ (P /\ R).
-Proof. open_all. Qed.
+Goal forall kg km km', km <= km' -> fee kg km <= fee kg km'.  (* 遠いほど高い *)
+Proof. intros. unfold fee. split_ifs. Qed.
 
-Goal forall P Q : nat -> Prop,
-  (exists n, P n /\ Q n) -> (exists n, Q n) /\ (exists n, P n).
-Proof. open_all. Qed.
+Goal forall kg kg' km, kg <= kg' -> fee kg km <= fee kg' km.  (* 重いほど高い *)
+Proof. intros. unfold fee. split_ifs. Qed.
 ```
 
-`|-` の左が仮定、右がゴールの形です。分岐の中で失敗すると、次の候補を試しに戻ります。Ltac には型がなく、書き間違いは使ったときにしか分かりません。新しく書くなら、型のある Ltac2 も選べます（Rocq に同梱）。
+`|-` の左が仮定、右がゴールの形です。`context [ … ]` は「ゴールのどこかに含まれていれば」という意味で、見つけた条件に `?c` で名前を付けています。`repeat` は、どの分岐も当てはまらなくなるまで繰り返します。どちらの定理も `if` を含むので `lia` だけでは解けませんが、分けたあとはどの場合も大小比較だけになります。料金の段階を増やしても、証明は書き直さずに済みます。
+
+Ltac には型がなく、仮定の名前と中身の取り違えなどは、使うまで分かりません。新しく書くなら、型のある Ltac2 も選べます（Rocq に同梱）。
 
 ```coq
 From Ltac2 Require Import Ltac2.
@@ -261,7 +266,7 @@ Fail Ltac2 bad (h : ident) := destruct $h.
 
 > 「整理しても判定は変わらない」と証明した変換を、OCaml のコマンドにする。
 
-上から順に見て最初に当てはまった規則で決めるファイアウォールで、前の規則に隠れて一度も使われない行を消すプログラムです。`firewall.v` として保存します。
+ファイアウォールは、上から順に見て、最初に当てはまった規則で通すかどうかを決めます。前にある規則 1 つに範囲ごと隠れて、一度も使われない行を消すプログラムです。`firewall.v` として保存します。
 
 ```coq
 From Stdlib Require Import List Bool Arith Lia.
@@ -329,7 +334,8 @@ let () = read [] |> tidy [] |> List.iter (fun r ->
 ```sh
 rocq compile firewall.v        # 証明を検査して firewall.ml と firewall.mli を書き出す
 ocamlopt firewall.mli firewall.ml main.ml -o tidy
-printf '%s\n' 'allow 22 22' 'deny 0 1023' 'allow 80 80' 'allow 3000 3999' 'deny 3500 3500' | ./tidy
+printf '%s\n' 'allow 22 22' 'deny 0 1023' 'allow 80 80' \
+  'allow 3000 3999' 'deny 3500 3500' | ./tidy
 ```
 
 ```text
@@ -338,7 +344,7 @@ deny 0 1023
 allow 3000 3999
 ```
 
-`allow 80 80` が消えたことから、80 番を開けたつもりの行が効いていなかったと分かります。`tidy_ok` は、どんな規則の並びとどのポートでも判定が変わらないことを示しています。C コンパイラの CompCert も、「変換してもプログラムの動作は変わらない」という同じ形の定理を持っています。
+`allow 80 80` が消えたことから、80 番を開けたつもりの行が効いていなかったと分かります。3500 番を閉じる行も同じです。`tidy_ok` は、どんな規則の並びとどのポートでも判定が変わらないことを示しています。C コンパイラの CompCert も、「変換してもプログラムの動作は変わらない」という同じ形の定理を持っています。
 
 `tidy_seen` は「`seen` にある規則は、どれも `p` に当てはまらなかった」という条件付きで帰納法を回す補題です。証明したのは `tidy` だけで、行を読む `main.ml` は対象外です。`ExtrOcamlNatInt` は `nat` を OCaml の `int` に置き換えて速くする設定で、`int` に収まらない大きな数では証明どおりに動きません。
 
@@ -408,7 +414,8 @@ rocq compile lock.v            # Closed under the global context
 > 述語を `bool` の計算として書き、書き換えの連続で数学の証明を短く進める。
 
 ```sh
-opam install rocq-mathcomp-ssreflect
+opam repo add rocq-released https://rocq-prover.org/opam/released   # 配布元を加える
+opam install rocq-mathcomp-boot
 ```
 
 数学の定理を集めたライブラリ MathComp は、タクティクの書き方から違います。次は MathComp 2.6 と Rocq 9.3 の書き方です。
@@ -442,13 +449,16 @@ Lemma mem_both : forall (x : nat) s t, In x (s ++ t) -> ~ In x s -> In x t.
 Proof. intros x s t [H | H]%in_app_iff Hs; [contradiction | assumption]. Qed.
 ```
 
-`rw` は Rocq 9.3 からの名前で、9.2 までは MathComp でも `rewrite` と書きます（9.3 では警告が出ます）。`boot` は MathComp 2.5 からで、それより前は `all_ssreflect` を読み込みます。公開されているコードの多くは古い書き方です。`\sum` は証明用の式で、`Compute \sum_(i < 3) i` としても数にはなりません。
+`rw` は Rocq 9.3 からの名前で、9.2 までは MathComp でも `rewrite` と書きます（9.3 では警告が出ます）。読み込むファイルの名前も変わっていて、`boot` は MathComp 2.6 から、2.5 は `all_boot`、それより前は `all_ssreflect` です。公開されているコードの多くは古い書き方です。
+
+`boot` を読み込むと `notation-overridden` の警告が並びますが、記法を MathComp のものに置き換えたという知らせです。`\sum` は証明用の式で、`Compute \sum_(i < 3) i` としても数にはならず、長い式が出ます。
 
 ### Iris で並行プログラムを検証する
 
 > 変数を書き換えるスレッドが並んで動いても守られる性質を、証明で示す。
 
 ```sh
+opam repo add rocq-released https://rocq-prover.org/opam/released   # 配布元を加える
 opam install rocq-iris-heap-lang
 ```
 

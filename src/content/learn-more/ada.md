@@ -19,13 +19,13 @@ checked: GNAT 16.1 で実行。gnatprove 16.2、Alire 2.1.1、GNATCOLL 27.0、SQ
 with Ada.Text_IO; use Ada.Text_IO;
 
 procedure Main is
-   type Yen     is delta 0.01 digits 12;                 -- 小数 2 桁、全体で 12 桁
+   type Money   is delta 0.01 digits 12;                 -- 小数 2 桁、全体で 12 桁
    type Heading is mod 360;                              -- 0 .. 359 で一周する
    type Volt    is delta 2.0 ** (-10) range 0.0 .. 5.0;  -- 1/1024 刻み
    type Loose   is delta 0.1 range 0.0 .. 10.0;
    type Exact   is delta 0.1 range 0.0 .. 10.0 with Small => 0.1;
 
-   Total : Yen     := 0.0;
+   Total : Money   := 0.0;
    Rough : Float   := 0.0;
    Nose  : Heading := 350;
    Pin   : constant Volt := Volt'Small * 675;            -- センサーが返した目盛り 675
@@ -51,7 +51,7 @@ end Main;
 
 多くの言語では、数の型を 32 ビットや倍精度といった大きさで選びます。Ada では「何刻みで、どこからどこまで」を書き、収まる表現をコンパイラが選びます。`delta` の付いた固定小数点の中身は整数なので、浮動小数点の回路がないマイコンでも同じ精度で計算できます。`mod` の型は上限で 0 に戻り、2 の累乗でない 360 も指定できます。
 
-最後の行の `A` は、0.1 を 10 回足したのに 0.6 です。`digits` のない `delta 0.1` は「0.1 か、それより細かい刻み」という意味で、コンパイラは 2 の累乗の 1/16（0.0625）を選びます。0.1 はそこで 0.0625 に切り捨てられます。10 進の刻みがほしいときは、`digits` を付けるか、`Small` で刻みそのものを指定します。
+最後の行の `A` は、0.1 を 10 回足したのに 0.6 です。`digits` のない `delta 0.1` は「0.1 か、それより細かい刻み」という意味で、GNAT は 2 の累乗の 1/16（0.0625）を選びます。0.1 はそこで 0.0625 に切り捨てられます。10 進の刻みがほしいときは、`digits` を付けるか、`Small` で刻みそのものを指定します。
 
 ### 飛び飛びの値を型にして漏れを防ぐ
 
@@ -180,11 +180,11 @@ begin
 end Main;
 ```
 
-型の意味（`type Control`）と、メモリの上での並び（`for Control use`）を別々に書きます。回路の仕様書にある「ビット 4〜15 は分周比」という表を、そのまま写せます。`Divider` を `range 2 .. 13` と書き間違えると、`component "Divider" overlaps "Parity"` というコンパイルエラーになります。C のビットフィールドでは、並びの順番は処理系が決めます。
+型の意味（`type Control`）と、メモリの上での並び（`for Control use`）を別々に書きます。回路の仕様書にある「ビット 4〜15 は分周比」という表を、そのまま写せます。番号 0 がどちらの端になるかは CPU に合わせて決まり、x86 や Arm では最下位のビットです。`Divider` を `range 2 .. 13` と書き間違えると、`component "Divider" overlaps "Parity"` というコンパイルエラーになります。C のビットフィールドでは、並びの順番は処理系が決めます。
 
-外から来たビットは、型の範囲に収まるとは限りません。使われていない値 1 が入った `Parity` をそのまま使うと、結果は決まりません。先に `'Valid` で確かめます。
+外から来たビットは、型の範囲に収まるとは限りません。使われていない値 1 が入った `Parity` をそのまま使うと、どう動くかは決まっていません。先に `'Valid` で確かめます。
 
-マイコンでは、変数の宣言に `with Volatile_Full_Access, Import, Address => System'To_Address (16#4000_4400#)` のように番地を付けると、その変数がレジスタになります。
+マイコンでは、`Reg : Control with Volatile_Full_Access, Import, Address => System'To_Address (16#4000_4400#);` のように宣言に番地を付けると、その変数がレジスタになります（GNAT の書き方で、`with System;` も要ります）。
 
 ## 一歩進んだ記法
 
@@ -232,7 +232,7 @@ end Main;
 
 違う種類の項目を読むと、実行時に `Constraint_Error` になります。上のように読む前から分かる場合は、コンパイラも `component not present in subtype of "Message"` と警告します。
 
-判別子の値は代入で書き換えられません。`M : Message;` とだけ書くと、大きさが決まらないので `unconstrained subtype not allowed` というエラーになります。あとから種類を変えたい変数には、`type Message (Kind : Message_Kind := Ping)` のように既定値を付け、レコードごと代入します。
+判別子の値は代入で書き換えられません。`M : Message;` とだけ書くと、大きさが決まらないので `unconstrained subtype not allowed` というエラーになります。あとから種類を変えたい変数には、`(Kind : Message_Kind := Ping)` のように既定値を付け、レコードごと代入します。ただし `Length : Natural := 0` と長さにも既定値を付けると、GNAT は考えられる最大の長さで場所を取ろうとし、`Storage_Error` で止まりました。長さの型は `range 0 .. 80` のように上限を小さくします。
 
 ### 条件がそろうまで待たせるキュー
 
@@ -299,7 +299,7 @@ end Main;
 
 2 つのブロックは、つなげて 1 つの `main.adb` にします。`entry` の `when` は、その処理に入れる条件です。条件が偽なら呼んだタスクは列に並び、ほかのタスクが `Queue` の操作を終えるたびに条件が調べ直されます。Java や C++ の条件変数と違い、待つループも、起こすための通知も書きません。通知し忘れて止まったままになる間違いが起きません。
 
-`protected` の中は、変数を書き換えてすぐ抜ける処理だけにします。`delay` や別の `entry` の呼び出しのように待つ可能性のある処理を書くと、規格の上では誤りですが、GNAT は既定では知らせません。`pragma Detect_Blocking;` をファイルの先頭に書くと、`Program_Error` で止まります。
+`protected` の中は、変数を書き換えてすぐ抜ける処理だけにします。`delay` や別の `entry` の呼び出しのように、待つ可能性のある処理は、規格の上では誤りです。直接書けば GNAT が警告しますが、呼び出した手続きの中に隠れていると、何も言わずに動きます。`pragma Detect_Blocking;` をファイルの先頭に書くと、その場で `Program_Error` になります。
 
 ふつうのキューが必要なだけなら、標準の `Ada.Containers.Bounded_Synchronized_Queues` があります。
 
@@ -379,7 +379,7 @@ error: dimensions mismatch in object declaration
 error: expected dimension [L.T**(-1)], found [L**(-1).T]
 ```
 
-`type Meter is new Float` のように別の型を作る方法では、足し算の取り違えは防げますが、「メートル ÷ 秒」の型は自分で演算子を定義しないと決まりません。`Dimension` を付けた値は、掛け算と割り算のたびにコンパイラが長さや時間の指数を計算します。検査はコンパイル時だけで、実行時の中身は普通の浮動小数点数です。
+`type Meter is new Float` のように別の型を作る方法では、足し算の取り違えは防げますが、「メートル ÷ 秒」の型は自分で演算子を定義しないと決まりません。`Dimension` を付けた値は、掛け算と割り算のたびにコンパイラが長さや時間の指数を計算します。最後の `m**2.kg.s**(-2)` は、エネルギーの単位ジュールです。検査はコンパイル時だけで、実行時の中身は普通の浮動小数点数です。
 
 Ada は大文字と小文字を区別しません。時間のつもりで `2.0 * h` と書くと、`h` はインダクタンスの単位ヘンリー（H）と読まれます。この間違いも `both operands for operation "+" must have same dimensions` で見つかりました。
 
@@ -555,7 +555,7 @@ DOWN 2
 
 > 範囲外の読み出しや桁あふれが起きないこと、結果が仕様どおりなことを、実行せずに示す。
 
-SPARK は、証明ができるように機能を絞った Ada です。検査する道具の gnatprove は、Alire のプロジェクトなら `alr with gnatprove` で入り、`alr gnatprove` で動きます。仕様を `readings.ads` に、中身を `readings.adb` に書きます。
+SPARK は、証明ができるように機能を絞った Ada です。検査する道具の gnatprove は、Alire のプロジェクトなら `alr with gnatprove` で入り、`alr gnatprove --level=2` で動きます。仕様を `readings.ads` に、中身を `readings.adb` に書きます。
 
 ```ada
 package Readings with SPARK_Mode is
@@ -584,13 +584,15 @@ package body Readings with SPARK_Mode is
 end Readings;
 ```
 
-`for all` は「すべての要素で」、`for some` は「どれかの要素で」を表す式です。gnatprove は、成り立たないことがある条件に、失敗する入力の例を付けて返します（抜粋）。
+`for all` は「すべての要素で」、`for some` は「どれかの要素で」を表す式です。`--level=2` 以上なら、gnatprove は、成り立たないことがある条件に、失敗する入力の例を付けて返します（抜粋）。
 
 ```text
 high: overflow check might fail, cannot prove upper bound for Data'First + 1
       e.g. when Data = (Positive'Last => 0)
 high: postcondition might fail, cannot prove X <= Highest'Result
-      e.g. when Data = (1 => 1) and Highest'Result = 0 and X = 1
+      e.g. when Data = (1 => 1)
+      and Highest'Result = 0
+      and X = 1
 ```
 
 要素が 1 つだけの配列では、ループが 1 度も回りません。添字が `Integer` の最大値から始まる配列では、`+ 1` があふれます。どちらも、テストを書くときに思いつきにくい入力です。直した中身は次のとおりです。
@@ -612,7 +614,7 @@ package body Readings with SPARK_Mode is
 end Readings;
 ```
 
-これで `Unproved` が 0 件になりました。`Loop_Invariant` は「何回目の終わりでも成り立つこと」で、ループの先を調べるための手がかりです。1 行目を消すと、プログラムは正しいままでも `postcondition might fail` に戻ります。警告は「間違い」ではなく「まだ示せていない」という意味で、例（`e.g. when`）が付くかどうかが見分ける目安になります。
+これで `Unproved` が 0 件になりました。`Loop_Invariant` は「何回目の終わりでも成り立つこと」で、ループの先を調べるための手がかりです。2 行ある `Loop_Invariant` の 1 行目を消すと、プログラムは正しいままでも `medium: postcondition might fail` に戻ります。警告は「間違い」ではなく「まだ示せていない」という意味です。`high` と失敗する例（`e.g. when`）が付けば間違い、`medium` で例がなければ手がかり不足、が見分ける目安になります。
 
 普通の `-gnata` の検査は、実行した入力だけを調べます。SPARK は `Pre` を満たすすべての入力を調べるので、証明が済んだ部分は実行時の検査を外せます。代わりに、ポインターの使い方などに制限があります。安全に関わる計算だけに `SPARK_Mode` を付け、画面やファイルの処理は普通の Ada で書く分け方ができます。
 
@@ -666,11 +668,12 @@ procedure Main is
    Sql   : constant String := "SELECT name FROM stock WHERE qty < ? ORDER BY qty";
    Shop  : Db;
    Query : Stmt;
+   Sql_Error : exception;
 
    procedure Check (Result : Status) is
    begin
       if Result /= Ok then
-         raise Program_Error with "SQLite:" & Result'Image;
+         raise Sql_Error with "SQLite:" & Result'Image;
       end if;
    end Check;
 begin
@@ -691,7 +694,7 @@ sqlite3 shop.db "CREATE TABLE stock (name TEXT, qty INTEGER);
 gnatmake -gnat2022 -gnata main.adb -largs -lsqlite3 && ./main
 ```
 
-C の側ではどちらもただのポインターですが、`Db` と `Stmt` は別の型です。`Close (Query)` と書くと、`expected private type "Db"`、`found private type "Stmt"` とコンパイルエラーになります。`out` の引数は、C のポインター引数として渡されます。
+`Db` と `Stmt` は、中身はどちらも番地ですが、互いに代入できない別の型です。`Close (Query)` と書くと、`expected private type "Db"`、`found private type "Stmt"` とコンパイルエラーになります。`out` の引数は、C のポインター引数として渡されます。`Step` の途中で起きた失敗は、`Finalize` の戻り値で分かります。
 
 `Import` の宣言が C のヘッダーと合っているかは、誰も確かめません。引数の数や型を写し間違えると、コンパイルは通って実行時に壊れます。関数が多いときは `gcc -c -fdump-ada-spec /usr/include/sqlite3.h` でヘッダーから宣言を作り、それを上のような型で包みます。Ada の `String` は末尾に 0 を持たないので、渡すときは `To_C`、受け取るときは `Value` で変換します。
 
@@ -746,7 +749,7 @@ begin
 end Plant;
 ```
 
-`Doc.Get` は、受け取る型によって別の関数が選ばれます。Ada では戻り値の型だけが違う同名の関数を作れるので、`Float'(…)` や `Integer'(…)` と書いて、どれを呼ぶかを示しています。取り出した値を自分の型に変換した時点で範囲が調べられ、9 番のポンプも `turbo` も `Constraint_Error` になります。項目そのものがない場合も同じです。
+`Doc.Get` は、受け取る型によって別の関数が選ばれます。Ada では戻り値の型だけが違う同名の関数を作れるので、`Float'(…)` や `Integer'(…)` と書いて、どれを呼ぶかを示しています。取り出した値を自分の型に変換した時点で範囲が調べられ、9 番のポンプも `turbo` も `Constraint_Error` になります。項目そのものがない場合も同じです。`"limit": 80` と小数点なしで書いた場合も `NG` でした。GNATCOLL は整数と小数を別の種類として持ち、整数を `Float` の `Get` では読まないためです。
 
 `Try` の `S` を、内側の `declare` ではなく手続きの宣言部に置くと、`NG` と表示されずにプログラムが落ちます。宣言部で起きた例外は、同じ手続きの `exception` では受けられず、呼んだ側へ伝わるためです。
 

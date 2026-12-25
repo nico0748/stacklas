@@ -275,7 +275,8 @@ Publish-App production 1.4.0             # production に 1.4.0 を公開
 Publish-App staging v1.4
 # Publish-App: Cannot validate argument on parameter 'Version'. 'v1.4' は 1.2.3 の形で書いてください
 Publish-App prod
-# Publish-App: Cannot validate argument on parameter 'Env'. The argument "prod" does not belong to the set …
+# Publish-App: Cannot validate argument on parameter 'Env'.
+#   The argument "prod" does not belong to the set …
 ```
 
 `[ ]` で書く属性は、値が入る前に働きます。検査に落ちると、関数の本体は 1 行も動きません。`ValidateSet` に書いた値は、`-Env ` のあとで Tab を押すと候補に出ます。候補が毎回変わるなら `ArgumentCompleter` に `{ }` を渡し、その場のファイルやサーバーの一覧から作ります。こちらは候補を出すだけで、ほかの値も受け付けます。
@@ -285,7 +286,8 @@ Publish-App prod
 ```powershell
 [ValidateRange(1, 65535)][int]$port = 8080
 $port = 70000
-# The variable cannot be validated because the value 70000 is not a valid value for the port variable.
+# The variable cannot be validated because the value 70000 is not a valid value
+#   for the port variable.
 $port                                    # 8080
 ```
 
@@ -360,7 +362,8 @@ $process = Invoke-Command -HostName web1 { Get-Process -Id $PID }
 $process.PSObject.TypeNames[0]           # Deserialized.System.Diagnostics.Process
 $process.ProcessName                     # pwsh
 $process.Kill()
-# Method invocation failed because [Deserialized.System.Diagnostics.Process] does not contain a method named 'Kill'.
+# Method invocation failed because [Deserialized.System.Diagnostics.Process]
+#   does not contain a method named 'Kill'.
 ```
 
 止める、書き換えるといった操作は、ブロックの中で済ませます。続けて何度も使う相手には `New-PSSession -HostName web1` で接続を作っておくと、変数も次の `Invoke-Command` まで残ります。Windows どうしで WinRM を使う場合は、`-HostName` の代わりに `-ComputerName` です。
@@ -492,7 +495,8 @@ $Server | ForEach-Object -ThrottleLimit 20 -Parallel {
 試験用のサーバーを 4 つ立てて実行した結果です。
 
 ```powershell
-./Get-CertExpiry.ps1 (Get-Content servers.txt) | Sort-Object Days | Format-Table Server, Days, Problem
+./Get-CertExpiry.ps1 (Get-Content servers.txt) |
+    Sort-Object Days | Format-Table Server, Days, Problem
 # Server         Days Problem
 # ------         ---- -------
 # localhost:8444  -54 RemoteCertificateChainErrors
@@ -745,11 +749,13 @@ function Measure-WebTimeout {
 
     $calls = $ScriptBlockAst.FindAll({
         param($node)
-        $node -is [CommandAst] -and $node.GetCommandName() -in "Invoke-RestMethod", "Invoke-WebRequest"
+        $node -is [CommandAst] -and
+            $node.GetCommandName() -in "Invoke-RestMethod", "Invoke-WebRequest"
     }, $false)
 
     foreach ($call in $calls) {
-        $names = ($call.CommandElements | Where-Object { $_ -is [CommandParameterAst] }).ParameterName
+        $names = ($call.CommandElements |
+            Where-Object { $_ -is [CommandParameterAst] }).ParameterName
         if (-not ($names -like "*Timeout*")) {       # 配列に -like を使うと、一致した要素が返る
             [pscustomobject]@{
                 RuleName = "TimeoutRequired"; Severity = "Warning"

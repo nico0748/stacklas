@@ -71,7 +71,7 @@ List.map (fun w -> w.Length) words
 
 F# の型推論は、左から右、上から下へ進みます。`words |>` が先にあれば `w` は `string` だと分かっていますが、あとから `words` を渡す形では、`w.Length` を読む時点で `w` の型が決まっていません。`List.map` が関数を先に、データを最後に取るのも、`|>` で左から流せるようにするためです。自作の関数も、データを最後の引数にするとつなげられます。
 
-`_.Length` は `fun w -> w.Length` を縮めた書き方で、F# 8 から使えます。`let sizes = List.map List.length` のように引数を書かずに関数を作ると、`error FS0030: Value restriction` になることがあります。関数ではなく値とみなされ、値はどんな型にも使える形にできないためです。`let sizes xs = List.map List.length xs` と引数を書けば通ります。
+`_.Length` は `fun w -> w.Length` を縮めた書き方で、F# 8 から使えます。`let sizes = List.map List.length` のように引数を書かずに関数を作ると、後のコードから型が決まらなければ `error FS0030: Value restriction` になります。引数のない `let` は値の定義とみなされ、部分適用の結果である値は、どんな型にも使える形（ジェネリック）にできないためです。`let sizes xs = List.map List.length xs` と引数を書けば通ります。
 
 ### 検査を通った値だけの型を作る
 
@@ -151,7 +151,8 @@ printfn "%b" ([| 1; 2 |] = [| 1; 2 |])                      // true（配列も�
 type Rule = { Name: string; Check: int -> bool }
 let positive = { Name = "正の数"; Check = fun n -> n > 0 }
 printfn "%b" (positive = positive)
-// error FS0001: The type 'Rule' does not support the 'equality' constraint because it is a record, union or struct
+// error FS0001: The type 'Rule' does not support the 'equality' constraint because it is
+//   a record, union or struct
 //   with one or more structural element types which do not support the 'equality' constraint. …
 ```
 
@@ -230,7 +231,8 @@ printfn "%g %M" (lerp 10.0 20.0 0.25) (lerp 10m 20m 0.25m)            // 12.5 12
 let add a b = a + b
 printfn "%d" (add 1 2)       // ここで int に決まる
 printfn "%g" (add 1.5 2.5)
-// error FS0001: The type 'int' is not compatible with any of the types float,float32,System.Decimal, …
+// error FS0001: The type 'int' is not compatible with any of the types
+//   float,float32,System.Decimal, …
 ```
 
 型を 1 つに決めてよいなら `let add (a: float) b = …` と書けば済みます。`inline` は呼ぶたびに本体が複製されるので、短い関数に限ります。
@@ -265,13 +267,14 @@ let startStock initial =
 
 let stock = startStock 100
 let results =                                             // 複数のスレッドから 1,000 件
-    [| 1..1000 |] |> Array.Parallel.map (fun _ -> stock.PostAndReply(fun reply -> Reserve(3, reply)))
+    [| 1..1000 |]
+    |> Array.Parallel.map (fun _ -> stock.PostAndReply(fun reply -> Reserve(3, reply)))
 
 printfn "%d 件が成功、残り %d" (results |> Array.filter id).Length (stock.PostAndReply Left)
 // 33 件が成功、残り 1
 ```
 
-`MailboxProcessor` は、受信箱と、そこから 1 通ずつ取り出すループの組です。何本のスレッドから送っても処理は 1 通ずつ進むので、「残りを見て、減らす」の間に割り込まれません。できる操作は `Message` のケースに並んでいて、返事は `AsyncReplyChannel` で送り返します。待っている間、スレッドは占有しません。
+`MailboxProcessor` は、受信箱と、そこから 1 通ずつ取り出すループの組です。何本のスレッドから送っても処理は 1 通ずつ進むので、「残りを見て、減らす」の間に割り込まれません。できる操作は `Message` のケースに並んでいて、返事は `AsyncReplyChannel` で送り返します。メッセージを待つ間、受け取る側のループはスレッドを占有しません（送る側の `PostAndReply` は、返事が来るまで止まります）。
 
 ループの中で例外が出ると、受信箱は黙って止まり、`PostAndReply` は返事を待ち続けます。`stock.Error.Add(fun e -> …)` で気づけるようにし、`PostAndReply(…, timeout = 1000)` で待つ時間に上限を付けます（過ぎると `TimeoutException`）。数を 1 つ増やすだけなら、`Interlocked.Increment` で足ります。
 
@@ -314,7 +317,9 @@ let charge car charger (start: float) (distance: float<km>) =
 
 for charger in chargers do
     let time, energy, cost = charge car charger 21.0 200.0<km>
-    printfn "%s: %.1f kWh、%.1f 時間、%.0f 円（1 km あたり %.1f 円）" charger.Name energy time cost (cost / 200.0<km>)
+    let perKm = cost / 200.0<km>
+    printfn "%s: %.1f kWh、%.1f 時間、%.0f 円（1 km あたり %.1f 円）"
+        charger.Name energy time cost perKm
 ```
 
 ```sh
@@ -456,7 +461,7 @@ for r in Releases.GetSamples() do
 // v1.1 true 0 Some "修正"
 ```
 
-`CsvProvider` は型プロバイダーという F# の仕組みで、コンパイラが動いている間に見本を読み、型を作ります。標準ライブラリだけで書くと、`line.Split ','` の 4 番目を `int` に変えるコードになり、列の番号や名前の間違いは実行するまで分かりません。ここでは `Yen` が最初から `int` で、エディターの補完にも出ます。見本の片方にしかない `note` は `Option` になります。
+`CsvProvider` は型プロバイダーという F# の仕組みで、コンパイラが動いている間に見本を読み、型を作ります。標準ライブラリだけで書くと、`line.Split ','` の 4 番目を `int` に変えるコードになり、列の番号や名前の間違いは実行するまで分かりません。ここでは `Yen` が最初から `int` で、エディターの補完にも出ます。JSON の見本で片方にしかない `note` は `Option` になります。
 
 ```text
 _.Yenn
@@ -502,9 +507,10 @@ let requireTitle (body: NewNote) : HttpHandler =
         fun next ctx -> next ctx                       // 何もせず、次の関数へ進む
 
 let addNote (body: NewNote) : HttpHandler =
-    let note = { Id = Interlocked.Increment &lastId; Title = body.Title }
-    notes[note.Id] <- note
-    Successful.CREATED note
+    fun next ctx ->                                    // 保存は、ここまで進んだときだけ
+        let note = { Id = Interlocked.Increment &lastId; Title = body.Title }
+        notes[note.Id] <- note
+        Successful.CREATED note next ctx
 
 let app: HttpHandler =
     choose [
@@ -529,10 +535,12 @@ curl localhost:5010/notes -H 'Content-Type: application/json' -d '{}'           
 
 Giraffe は [ASP.NET Core](/entries/aspnet-core/) の上で動きます。`GET`、`route`、`json` はどれも `HttpHandler` という同じ型の関数で、「次へ進む」か「ここで打ち切る」かを返します。`>=>` は前が進んだときだけ後ろを動かし、`choose` は先頭から順に試します。ASP.NET Core では属性やミドルウェアで足す検査も、ここでは `requireTitle` のような関数を 1 つ間に挟むだけです。
 
+`addNote` の保存は `fun next ctx ->` の中に書きます。外に書くと、`requireTitle body >=> addNote body` と組み立てた時点で実行され、`"title is required"` と断ったメモも保存されます。
+
 `routef "/notes/%i"` の `%i` は書式指定で、コンパイラが `getNote` の引数の型と照らし合わせます。`%s` に変えると、次のエラーで止まります。
 
 ```text
 error FS0001: Type mismatch. … The type 'int' does not match the type 'string'
 ```
 
-`{}` を送ると、`Title` には `null` が入ります。F# のコードの中では `string` に `null` を入れることはまずありませんが、JSON から作られた値は別なので、受け取った直後に調べます。
+`{}` を送ると、`Title` には `null` が入ります。F# のコードの中では `string` に `null` を入れることはまずありませんが、JSON から作られた値は別なので、受け取った直後に調べます。応答の日本語は `\u725B\u4E73` のようなエスケープで返りますが、JSON としては同じ文字列です。

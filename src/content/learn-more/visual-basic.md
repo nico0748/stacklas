@@ -45,7 +45,7 @@ End Module
 
 `<` から始まる式は、文字列ではなく `XElement` というオブジェクトになります。`<%= 式 %>` には値もクエリの結果も書けて、`&` は `&amp;` に直されます。閉じタグを忘れると、実行する前にコンパイルエラーになります。
 
-読むときは、`.@id` が属性、`.<item>` がすぐ下の要素、`...<item>` が深さを問わない検索です。名前を打ち間違えてもエラーにはならず、`<memo>` のように `Nothing` が返ります。
+読むときは、`.@id` が属性、`.<item>` がすぐ下の要素、`...<item>` が深さを問わない検索です。名前を打ち間違えてもエラーにはならず、`<memo>` のようにない要素の `.Value` は `Nothing` です。
 
 名前空間のある XML では、同じ名前を書いても見つかりません。`Imports` で接頭辞を決めて付けます。
 
@@ -531,6 +531,7 @@ Public Class Form1
 
     Private Async Sub SaveCsv() Handles Save.Click
         Save.Enabled = False                             ' 二度押しを防ぐ
+        ' 値にカンマや改行がない前提の、簡単な CSV
         Dim lines = _all.Select(Function(c) $"{c.Name},{c.City}")
         Await IO.File.WriteAllLinesAsync("customers.csv", lines)
         Save.Enabled = True

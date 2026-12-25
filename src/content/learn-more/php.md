@@ -1,11 +1,11 @@
 ---
 can:
-  - { text: ファイルを 1 つ置くだけで、フォームとデータベースのある Web アプリを公開できる, see: 1 ファイルの短縮 URL サービス }
+  - { text: PHP ファイル 1 つで、フォームとデータベースのある Web アプリを作れる, see: 1 ファイルの短縮 URL サービス }
   - { text: 圧縮された Shift_JIS の CSV を、展開も変換もせずにそのまま集計できる, see: Shift_JIS の gzip CSV を集計する }
   - { text: 標準の機能だけで HTML を読み、リンクカードの情報を取り出せる, see: 記事の HTML からリンクカードを作る }
   - { text: クラスやメソッドに書いた目印をもとに、URL の振り分けや入力の検査を組み立てられる, see: アトリビュートで URL を割り当てる }
   - { text: 数行のモデルとルートだけで、データベースの中身を返す API を作れる, see: Laravel 13 で表を読む API を作る }
-checked: PHP 8.6.1 で実行。Laravel 13.49、Symfony 8.2、Twig 3.32、Pest 5.5（PHPUnit 13.4）
+checked: PHP 8.6.1 で実行。Laravel 13.49、Symfony 8.2、Twig 3.32、Pest 5.5（PHPUnit 13.4）。ワーカーモードは実行せず文書で確認
 ---
 
 ## この言語ならではの書き方
@@ -36,7 +36,7 @@ $staff = ["1001" => "Ann", "1002" => "Bob"];
 foreach ($staff as $id => $name) var_dump($id === "1001");     // bool(false) が 2 回
 
 echo json_encode(array_merge($staff, ["1003" => "Cy"])), "\n"; // ["Ann","Bob","Cy"]
-echo json_encode($staff + ["1003" => "Cy"]), "\n";             // {"1001":"Ann","1002":"Bob","1003":"Cy"}
+echo json_encode($staff + ["1003" => "Cy"]), "\n";   // {"1001":"Ann","1002":"Bob","1003":"Cy"}
 ```
 
 `array_merge` と `...` は整数のキーを 0 から振り直すので、社員番号が消えました。番号をキーにした表を合わせるときは `+` を使います。`"01"` のように先頭が 0 の文字列は変わりません。
@@ -101,9 +101,9 @@ curl localhost:8000/hits.php    # メモリ: 1 / ファイル: 2
 curl localhost:8000/hits.php    # メモリ: 1 / ファイル: 3
 ```
 
-PHP はリクエストのたびにファイルの先頭から実行し、返し終わると変数もクラスの静的プロパティも捨てます。サーバーのプロセスが生き続けていても同じです。メモリの解放忘れは次のリクエストに持ち越されず、ファイルを置き換えれば、再起動なしで新しいコードに切り替わります。続けて使う値は、データベース、Redis、セッションなど外に置きます。
+PHP はリクエストのたびにファイルの先頭から実行し、返し終わると変数もクラスの静的プロパティも捨てます。サーバーのプロセスが生き続けていても同じです。確保したままのメモリは次のリクエストに持ち越されません。通常の設定なら、ファイルを置き換えるだけで、再起動せずに新しいコードに切り替わります。続けて使う値は、データベース、Redis、セッションなど外に置きます。
 
-Laravel Octane や FrankenPHP のワーカーモードは、起動の手間を省くために 1 つのプロセスで何件も処理します。そこでは静的プロパティが次のリクエストまで残るので、ログイン中のユーザーなどを入れてはいけません。
+Laravel Octane や FrankenPHP のワーカーモードは、起動の手間を省くために 1 つのプロセスで何件も処理します。そこでは静的プロパティや関数内の `static` 変数が次のリクエストまで残るので、ログイン中のユーザーなどを入れてはいけません。上の `hits.txt` の書き方は説明用です。アクセスが同時に来ると数え漏れます。
 
 ### include の戻り値と出力バッファ
 
@@ -195,8 +195,12 @@ echo implode(" ", array_map([new Json, "run"], [[1], [2]])), "\n";  // [1] [2]
 
 ```php
 <?php
-final readonly class Member { public function __construct(public string $name, public ?string $email = null) {} }
-final readonly class Team { public function __construct(public string $name, public ?Member $lead = null) {} }
+final readonly class Member {
+    public function __construct(public string $name, public ?string $email = null) {}
+}
+final readonly class Team {
+    public function __construct(public string $name, public ?Member $lead = null) {}
+}
 
 $teams = ["web" => new Team("Web", new Member("Ann", "ann@example.com")), "ops" => new Team("Ops")];
 
@@ -231,7 +235,9 @@ $rates["tax"] ??= 0.1;                     // ないときだけ入れる
 ```php
 <?php
 #[Attribute(Attribute::TARGET_METHOD | Attribute::IS_REPEATABLE)]
-final class Route { public function __construct(public string $path, public string $method = "GET") {} }
+final class Route {
+    public function __construct(public string $path, public string $method = "GET") {}
+}
 
 final class NoteController
 {
@@ -289,7 +295,9 @@ final class Record implements ArrayAccess
 
     public function offsetGet(mixed $key): mixed { return $this->data[$key] ?? null; }
     public function offsetExists(mixed $key): bool { return isset($this->data[$key]); }
-    public function offsetSet(mixed $key, mixed $value): void { throw new LogicException("読み取り専用です"); }
+    public function offsetSet(mixed $key, mixed $value): void {
+        throw new LogicException("読み取り専用です");
+    }
     public function offsetUnset(mixed $key): void { throw new LogicException("読み取り専用です"); }
 }
 
@@ -301,7 +309,7 @@ echo $tool->license ?? "不明", "\n";                                    // 不
 
 `tool()` も `withStars()` も `$name` も、クラスのどこにも書かれていません。見つからないメソッドは `__call`（静的なら `__callStatic`）に、見つからないプロパティは `__get` に、名前の文字列付きで回ってきます。`$tool["stars"]` の形は `ArrayAccess` が受けます。[Laravel](/entries/laravel/) の `Book::where(...)` や `$book->title` はこの仕組みで動いています。
 
-`__isset` を書き忘れると、`$tool->name ?? "既定値"` が値のある項目でも `既定値` になります。`??` は `__get` の前に `__isset` に尋ねるからです。項目が決まっているなら、補完も型検査も効く普通のプロパティにします。
+`__isset` を書き忘れると、値のある項目でも `isset($tool->name)` が `false`、`empty($tool->name)` が `true` になります。`isset` と `empty` は、先に `__isset` に尋ねるからです。項目が決まっているなら、補完も型検査も効く普通のプロパティにします。
 
 ### ジェネレーターで巨大なファイルを読む
 
@@ -428,7 +436,7 @@ try { $cart->total = 0; } catch (Error $e) { echo $e->getMessage(), "\n"; }
 
 ### 1 ファイルの短縮 URL サービス
 
-> フォーム、データベース、転送を 1 つの PHP ファイルに収め、置くだけで動かす。
+> フォーム、データベース、転送を 1 つの PHP ファイルに収めて動かす。
 
 URL を登録すると短いアドレスを作り、開かれた回数を数える Web アプリです。`index.php` として保存します。
 
@@ -437,7 +445,8 @@ URL を登録すると短いアドレスを作り、開かれた回数を数え�
 declare(strict_types=1);
 
 $db = new PDO("sqlite:" . __DIR__ . "/links.db");
-$db->exec("CREATE TABLE IF NOT EXISTS links (code TEXT PRIMARY KEY, url TEXT, hits INTEGER DEFAULT 0)");
+$db->exec("CREATE TABLE IF NOT EXISTS links
+    (code TEXT PRIMARY KEY, url TEXT, hits INTEGER DEFAULT 0)");
 
 session_start(["cookie_samesite" => "Lax", "cookie_httponly" => true]);
 $_SESSION["token"] ??= bin2hex(random_bytes(16));
@@ -453,10 +462,14 @@ if ($code !== "") {                                   // /ab12cd を開いたら
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) { http_response_code(403); exit("やり直してください"); }
+    if (!hash_equals($_SESSION["token"], $_POST["token"] ?? "")) {
+        http_response_code(403);
+        exit("やり直してください");
+    }
     $url = filter_var($_POST["url"] ?? "", FILTER_VALIDATE_URL);
     if ($url && in_array(parse_url($url, PHP_URL_SCHEME), ["http", "https"], true)) {
-        $db->prepare("INSERT INTO links (code, url) VALUES (?, ?)")->execute([bin2hex(random_bytes(3)), $url]);
+        $db->prepare("INSERT INTO links (code, url) VALUES (?, ?)")
+           ->execute([bin2hex(random_bytes(3)), $url]);
     }
     header("Location: /", response_code: 303);        // 再読み込みで二重に登録しない
     exit;
@@ -491,6 +504,8 @@ php -S localhost:8000 index.php
 
 隠し項目の `token` は、別のサイトに置かれたフォームからの送信（CSRF）を断るための合い言葉です。`filter_var` だけでは `javascript://…` のような URL も通るため、`http` と `https` に絞っています。
 
+サーバーに公開するときは、`links.db` を URL で取れない場所に移し、`/ab12cd` のような URL を `index.php` に回す設定をします。
+
 ### Shift_JIS の gzip CSV を集計する
 
 > 100 万行の圧縮ファイルを、解凍も文字コードの変換も済ませずに読む。
@@ -503,7 +518,8 @@ declare(strict_types=1);
 
 function rows(string $source): Generator
 {
-    $f = fopen("php://filter/read=convert.iconv.CP932.UTF-8/resource=compress.zlib://{$source}", "r")
+    $filter = "php://filter/read=convert.iconv.CP932.UTF-8";
+    $f = fopen("{$filter}/resource=compress.zlib://{$source}", "r")
         ?: throw new RuntimeException("開けません: {$source}");
     $head = fgetcsv($f, escape: "");
     while ($row = fgetcsv($f, escape: "")) yield array_combine($head, $row);
@@ -520,7 +536,8 @@ sort($dates);
 $out = fopen("php://output", "w");
 fputcsv($out, ["店舗", ...$dates, "合計"], escape: "");
 foreach ($total as $store => $days) {
-    fputcsv($out, [$store, ...array_map(fn($d) => $days[$d] ?? 0, $dates), array_sum($days)], escape: "");
+    $cells = array_map(fn($d) => $days[$d] ?? 0, $dates);
+    fputcsv($out, [$store, ...$cells, array_sum($days)], escape: "");
 }
 fprintf(STDERR, "最大メモリ %.1f MB\n", memory_get_peak_usage() / 1e6);
 ```
@@ -546,7 +563,7 @@ php sales.php sales.csv.gz
 最大メモリ 0.6 MB
 ```
 
-`fopen` に渡しているのは、「gzip を解きながら読み、CP932 から UTF-8 に直して渡す」という指示です。PHP では `php://filter` や `compress.zlib://` を、`fopen` や `file_get_contents` のファイル名の場所に書けます。変換は読んだ分だけ進むので、100 万行（解凍後 26 MB）の CSV でも最大メモリは 0.6 MB のままでした。
+`fopen` に渡しているのは、「gzip を解きながら読み、CP932 から UTF-8 に直して渡す」という指示です。PHP では `php://filter` や `compress.zlib://` を、`fopen` や `file_get_contents` のファイル名の場所に書けます。変換は読んだ分だけ進むので、100 万行の CSV でも最大メモリは 0.6 MB のままでした。
 
 この仕組みがあるため、利用者が送った文字列をそのまま `fopen` や `include` に渡すと、パスの検査をすり抜けて別の読み方をされます。`fgetcsv` の `escape: ""` は、`\` を特別扱いする PHP 独自の動きを止める指定です。
 
@@ -571,9 +588,10 @@ function linkCard(string $html, Url $page): array
         ?->getAttribute("content");
 
     $image = $meta("image") ?? $doc->querySelector("article img[src]")?->getAttribute("src");
+    $text = $meta("description") ?? $doc->querySelector("p")?->textContent ?? "";
     return [
         "title" => $meta("title") ?? $doc->title,
-        "description" => mb_strimwidth($meta("description") ?? $doc->querySelector("p")?->textContent ?? "", 0, 40, "…"),
+        "description" => mb_strimwidth($text, 0, 40, "…"),
         "image" => $image === null ? null : $page->resolve($image)->toAsciiString(),
         "site" => $page->getUnicodeHost(),
     ];
@@ -581,7 +599,8 @@ function linkCard(string $html, Url $page): array
 
 $page = new Url($argv[1]);
 $html = file_get_contents($argv[2] ?? $page->toAsciiString());     // 第 2 引数があれば手元のファイル
-echo json_encode(linkCard($html, $page), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), "\n";
+$flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
+echo json_encode(linkCard($html, $page), $flags), "\n";
 ```
 
 手元の `page.html` を、`https://例え.jp/blog/2026/` にある記事として読ませます。
@@ -725,7 +744,8 @@ final class ReservationController
     #[Route('/reservations', methods: ['POST'], format: 'json')]
     public function create(#[MapRequestPayload] Reservation $r): JsonResponse
     {
-        return new JsonResponse(['ok' => "{$r->date->format('n/j')} {$r->room->name} x{$r->people}"], 201);
+        $summary = "{$r->date->format('n/j')} {$r->room->name} x{$r->people}";
+        return new JsonResponse(['ok' => $summary], 201);
     }
 }
 ```
@@ -783,7 +803,9 @@ require __DIR__ . "/vendor/autoload.php";
 use Twig\{Environment, TwigFilter};
 use Twig\Loader\FilesystemLoader;
 
-final readonly class Order { public function __construct(public string $customer, public int $total) {} }
+final readonly class Order {
+    public function __construct(public string $customer, public int $total) {}
+}
 
 $twig = new Environment(new FilesystemLoader(__DIR__ . "/templates"), ["strict_variables" => true]);
 $twig->addFilter(new TwigFilter("yen", fn(int $n) => number_format($n) . " 円"));   // 自作のフィルター

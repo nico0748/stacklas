@@ -1,12 +1,12 @@
 ---
 can:
   - { text: 文字列をそのまま受け渡せる約 11 KB の Wasm を作り、Web ページから呼べる, see: 文字列をそのまま渡せる WasmGC }
-  - { text: 状態と更新の関数だけを書いて、ブラウザの画面を組み立てられる, see: Rabbita 0.20 で画面を作る }
+  - { text: 状態、更新、表示の 3 つを書いて、ブラウザの画面を組み立てられる, see: Rabbita 0.20 で画面を作る }
   - { text: 通信のヘッダーのようなバイト列を、位置の計算なしでビット単位に読み取れる, see: ビット単位で分解するパターン }
   - { text: 検索式や設定ファイルのような、自分用の小さな書式を読むプログラムを書ける, see: 検索欄の書式を読むフィルター }
   - { text: 並べて動かした仕事が 1 つ失敗したら、残りも片付けてから止められる, see: await を書かない async 関数 }
-note: 1 ファイルの例は `demo.mbtx` に保存し、`moon run --target js demo.mbtx` で動かします。`---` の間は使うパッケージの指定、`debug` は値を構造ごと表示する標準の関数です。
-checked: 公式コンパイラ（npm の @moonbit/moonc-worker 0.1.202611201）で、標準ライブラリの 2026-12-25 時点のソースと一緒にビルドし、Node.js 22.24 と Chromium 159 で実行。Rabbita は 0.20.0。moon と warren のコマンドはこの環境に入れられず、動かしていない（公式文書で確認）
+note: 1 ファイルの例は `demo.mbtx` に保存し、`moon run --target js demo.mbtx` で動かします（要 Node.js）。`---` の間は使うパッケージ、`debug` は値を構造ごと表示する関数です。
+checked: 公式コンパイラ（npm の @moonbit/moonc-worker 0.1.202611201）で、標準ライブラリの 2026-12-25 時点のソースと一緒にビルドし、Node.js 22.24 と Chromium 159 で実行。Rabbita は 0.20.0。moon と warren のコマンド、mooncakes.io からの取得、`pkgtype` の判定はこの環境では動かせず、公式文書とソースで確認。ブラウザの対応版は MDN のデータによる
 ---
 
 ## この言語ならではの書き方
@@ -210,6 +210,7 @@ fn labels(rows : Array[String]) -> Array[String] {      // raise がないので
 
 fn prices(rows : Array[String]) -> Array[Int] raise {   // 失敗するかもしれない
   each_row(rows, (n, row) => {
+    // 「名前,値段」に分かれなければ、行番号を持たせて失敗する
     guard row.split(",").to_array() is [_, price] else { raise Missing(n) }
     @string.parse_int(price)
   })
@@ -287,7 +288,7 @@ async fn main {
 None
 ```
 
-`async` 関数を普通に呼ぶと、終わるまで待って結果が返ります。どこで待つかはコンパイラが型から知っているので、印を付けません。`async` でない関数から呼ぶと `cannot call async function in non-async function` で止まるため、`await` の書き忘れという間違いが起きません。
+`async` 関数を普通に呼ぶと、終わるまで待って結果が返ります。どこで待つかはコンパイラが型から知っているので、印を付けません。`async` の付いていない普通の関数から呼ぶと `cannot call async function in non-async function` で止まるため、`await` の書き忘れという間違いが起きません。
 
 並べて動かす仕事は、`all` や `with_task_group` のような囲いの中で始めます。囲いは、中の仕事がすべて終わるまで次へ進みません。`在庫` が失敗すると、500 ミリ秒かかるはずの `画像` は途中で取り消されます。そのときも `defer` に書いた後始末は動くので、閉じ忘れたまま裏で動き続ける仕事は残りません。時間切れの `with_timeout_opt` も同じ仕組みで、間に合わなければ `None` です。
 
@@ -321,6 +322,7 @@ fn Item::encode(self : Item) -> String {
 }
 
 fn Item::decode(text : String) -> Item raise {
+  // 「名前:個数」に分かれなければ失敗する
   guard text.split(":").to_array() is [name, count] else { raise BadShape }
   { name: name.to_owned(), count: @string.parse_int(count) }
 }
@@ -523,7 +525,7 @@ import {
 pkgtype(kind: "foreign_library")
 
 options(
-  link: { "wasm-gc": { "exports": [ "text_color" ], "use-js-builtin-string": true } },
+  link: { "wasm-gc": { "use-js-builtin-string": true } },
 )
 ```
 
@@ -537,6 +539,7 @@ fn channel(hex : StringView) -> Double {
   if c <= 0.04045 { c / 12.92 } else { @math.pow((c + 0.055) / 1.055, 2.4) }
 }
 
+#export_name("text_color")
 pub fn text_color(background : String) -> String {
   lexmatch background {
     re"^#" + (HEX as r) + (HEX as g) + (HEX as b) + re"$" => {
@@ -552,7 +555,7 @@ pub fn text_color(background : String) -> String {
 moon build --target wasm-gc --release contrast
 ```
 
-`_build` フォルダーの中にできた `.wasm` を、`contrast.wasm` という名前で次の `index.html` と同じ場所に置き、`python3 -m http.server` などで配信して開きます。
+`foreign_library` は「外から呼ばれる部品」として作る指定で、`#export_name` を付けた関数だけが JavaScript から見えます。ビルドが終わると、できた `.wasm` の場所が表示されます。それを `contrast.wasm` という名前で次の `index.html` と同じ場所に写し、`python3 -m http.server` などで配信して開きます。
 
 ```html
 <!doctype html>
@@ -578,7 +581,7 @@ moon build --target wasm-gc --release contrast
 
 多くの言語の Wasm では、文字列を渡すために「メモリの場所と長さ」に直す JavaScript が必要です。たとえば Rust では、wasm-bindgen というツールがそのファイルを作ります。MoonBit の `wasm-gc` はブラウザのメモリ管理（GC）と文字列をそのまま使うので、`instantiateStreaming` を 1 回呼ぶだけで済みます。メモリ管理の部品も入らず、`contrast.wasm` は約 11 KB でした。
 
-使えるのは Chrome 130、Firefox 134、Safari 26.2 からです。それより前のブラウザも対象にするなら、同じソースを `--target js` で JavaScript に変換します。`use-js-builtin-string` を付け忘れると、MoonBit の文字列は独自の配列になり、呼んだときに `TypeError: type incompatibility when transforming from/to JS` が出ます。
+文字列を渡す仕組み（JS String Builtins）は新しく、使えるのは Chrome 130、Firefox 134、Safari 26.2 からです。それより前のブラウザも対象にするなら、同じソースを `--target js` で JavaScript に変換します。`use-js-builtin-string` を付け忘れると、MoonBit の文字列は独自の配列になり、呼んだときに `TypeError: type incompatibility when transforming from/to JS` が出ます。
 
 ### Rabbita 0.20 で画面を作る
 
@@ -588,7 +591,7 @@ moon build --target wasm-gc --release contrast
 
 ```sh
 moon install moonbit-community/warren   # Rabbita 用の開発サーバー
-warren dev page.mbtx
+warren dev page.mbtx                    # http://127.0.0.1:4300 で開く
 ```
 
 ```moonbit
@@ -648,7 +651,9 @@ fn main {
 // "vi" と入力して vite を押す → ★ vite / ☆ vitest / 1 件を選択中
 ```
 
-画面はタグの文字列ではなく、`div` や `button` という普通の関数で書きます。`f <| x` は `f(x)` と同じ意味で、入れ子の閉じかっこを減らすための書き方です。ボタンは状態を直接書き換えず、`Toggle(name)` という値を `emit` で送ります。`Msg` に種類を足すと、`update` の `match` で扱い忘れた場所をコンパイラが知らせます。
+画面はタグの文字列ではなく、`div` や `button` という普通の関数で書きます。`f <| x` は `f(x)` と同じ意味で、入れ子の閉じかっこを減らすための書き方です。`Val[Html]` は「状態が変わると作り直される画面」を表す型です。`update~` は `update=update` の省略形です。
+
+ボタンは状態を直接書き換えず、`Toggle(name)` という値を `emit` で送ります。それを受けて `update` が次の状態を返すと、`view` に渡した関数が画面を作り直します。`Msg` に種類を足すと、`update` の `match` で扱い忘れた場所をコンパイラが知らせます。
 
 Rabbita を使わないときは、触りたいブラウザの機能を 1 つずつ JavaScript で書いて取り込み、いつ書き換えるかも自分で決めます。
 

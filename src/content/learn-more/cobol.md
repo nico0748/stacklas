@@ -62,11 +62,11 @@ WORKING-STORAGE SECTION.
 01 AMOUNT       PIC S9(5).
 01 RATE         PIC V999 VALUE 0.125.
 01 RESULTS.
-   05 CUT       PIC -(5)9.
-   05 HALF-UP   PIC -(5)9.
-   05 CEIL-UP   PIC -(5)9.
-   05 TO-EVEN   PIC -(5)9.
-   05 EXACT     PIC -(5)9.999.
+   05 CUT       PIC -(5)9.                *> 切り捨て
+   05 HALF-UP   PIC -(5)9.                *> 四捨五入
+   05 CEIL-UP   PIC -(5)9.                *> 切り上げ
+   05 TO-EVEN   PIC -(5)9.                *> ちょうど半分なら偶数へ
+   05 EXACT     PIC -(5)9.999.            *> 小数 3 桁まで
 01 SHARE        PIC 9(3)V99.
 PROCEDURE DIVISION.
 MAIN-PARA.
@@ -88,7 +88,7 @@ CALC.
     DISPLAY RESULTS.
 ```
 
-`COMPUTE` の左辺には項目をいくつでも並べられます。式は 1 回だけ計算され、結果は項目ごとの桁に合わせて別々に丸められます。何も書かなければ切り捨てです。税額は切り捨て、統計用は四捨五入、検算用は小数 3 桁まで、という決まりをそのまま式の横に書けます。`MODE IS` は COBOL 2014 の書き方で、IBM の Enterprise COBOL 6.5 の対応機能の一覧には載っていません。`ROUNDED` だけなら、どちらでも四捨五入です。
+`COMPUTE` の左辺には項目をいくつでも並べられます。式は 1 回だけ計算され、結果は項目ごとの桁に合わせて別々に丸められます。何も書かなければ切り捨てです。税額は切り捨て、明細の表示は四捨五入、検算用は小数 3 桁まで、という決まりをそのまま式の横に書けます。`MODE IS` は COBOL 2014 で入った指定で、IBM の Enterprise COBOL 6.5 が挙げる対応機能の一覧には載っていません。`ROUNDED` だけなら、GnuCOBOL でも IBM でも四捨五入です。
 
 10 進数で正確なのは、足し算、引き算、掛け算です。割り算は途中で桁が打ち切られ、`100 / 3 * 3` は 100 に戻りません。途中で何桁残すかは処理系によって違うので、割り算は式の最後に置きます。
 
@@ -212,7 +212,7 @@ PROCEDURE DIVISION.
     STOP RUN.
 ```
 
-同じ `PIC S9(5)` でも、後ろに書く `USAGE` で長さが変わります。`COMP-3`（パック 10 進数）は 1 バイトに 2 桁を詰め、最後の 4 ビットを符号に使います。`C` が正、`D` が負です。何も書かない形では符号が最後の 1 桁に重なるため、`-12345` をテキストとして開くと `1234u` に見えます（メインフレームの文字コードでは `1234N`）。`HEX-OF` は GnuCOBOL 3.2 の関数で、中身を 16 進数で返します。
+同じ `PIC S9(5)` でも、後ろに書く `USAGE` で長さが変わります。`COMP-3`（パック 10 進数）は 1 バイトに 2 桁を詰め、最後の 4 ビットを符号に使います。`C` が正、`D` が負です。何も書かない形では符号が最後の 1 桁に重なるため、`-12345` をテキストとして開くと `1234u` に見えます（メインフレームの文字コードでは `1234N`）。`HEX-OF` は中身を 16 進数で返す関数で、GnuCOBOL 3.2 と、IBM の Enterprise COBOL 6.3 以降にあります。
 
 集団項目への `MOVE SPACES` は、中の型を見ずに全体を空白で埋めます。空白はパック 10 進数として正しくないので、続く計算は意味のない値になります。IBM のメインフレームでは、異常終了コード S0C7 で止まる典型的な原因です。GnuCOBOL でも `-debug` を付けると `'REC-YEN' (Type: PACKED-DECIMAL) not numeric` と出て止まります。初期化には `INITIALIZE` を使います。
 
@@ -250,7 +250,7 @@ FIND-D04.
     END-SEARCH.
 ```
 
-`SEARCH` が先頭から順に見るのに対し、`SEARCH ALL` は真ん中から半分ずつ絞り込みます。どの項目の順に並んでいるかは、表の定義に `ASCENDING KEY` として書いておきます。これは約束を書いただけで、並べ替えも確認もしません。最初の結果のように、並んでいない表では、ある行が「なし」になります。エラーは出ません。
+`SEARCH` が先頭から順に見るのに対し、`SEARCH ALL` は真ん中から半分ずつ絞り込みます。どの項目の順に並んでいるかは、表の定義に `ASCENDING KEY` として書いておきます。これは約束を書いただけで、並べ替えも確認もしません。並んでいない表では、最初の結果のように、ある行が「なし」になることがあります。エラーは出ません。
 
 `DEPENDING ON N` を付けた表は、`N` の値に合わせて長さが変わります。`MOVE 2 TO N` のあとは、表示も検索も 2 件分です。メモリは最大の 50 件分が最初に確保されているので、増やすときも `N` を変えてから書き込みます。件数の上限が読めないデータは、表ではなくファイルに置きます。
 
@@ -311,7 +311,7 @@ TOKYO 002000
 
 `SORT` は関数ではなく文で、`PICK-VALID` を実行し、渡された分を並べ、`SHOW-BEST` を実行するところまでを 1 文で進めます。`RELEASE` と `RETURN` は、ファイルの `WRITE` と `READ` にあたります。並べ替えに入る前に不要な行を落とすので、作業用のファイルも小さくなります。メモリに収まらない件数でも、一時ファイルに書き出しながら並べます。
 
-選別も集計も要らなければ、`SORT WORK ON ASCENDING KEY STORE USING SALES GIVING RESULT` のように、ファイルからファイルへ直接並べ替えられます。
+選別も集計も要らなければ、`SORT WORK ON ASCENDING KEY STORE USING SALES GIVING RESULT` のように、ファイルからファイルへ直接並べ替えられます（`RESULT` は、別に `SELECT` と `FD` を書いた出力用のファイル）。
 
 ### 索引ファイルをキーで読み書きする
 
@@ -436,7 +436,7 @@ PRINT-ALL.
 cobc -x salesrep.cob && ./salesrep && cat report.txt
 ```
 
-`sales.txt` と、できた `report.txt` です。
+`sales.txt` と、できた `report.txt` です（1 ページの行数まで足される空行は省いています）。
 
 ```text
 TOKYO ANN   A100120000
@@ -551,7 +551,7 @@ old.txt         trans.txt        new.txt
 口座なし 1004 00001000
 ```
 
-2 つのファイルが口座番号の順に並んでいれば、メモリに置くのはそれぞれ 1 件ずつで足ります。`HIGH-VALUES` は、どんな文字より大きい値です。読み終わった側のキーに入れておくと、残った側がいつも小さくなり、「片方だけ終わった場合」の分岐が要りません。元の台帳は書き換えないので、失敗しても同じ入力でやり直せます。
+2 つのファイルが口座番号の順に並んでいれば、メモリに置くのはそれぞれ 1 件ずつで足ります。`HIGH-VALUES` は、どんな文字より大きい値です。読み終わった側のキーに入れておくと、残った側がいつも小さくなり、「片方だけ終わった場合」の分岐が要りません。残高が足りない 1002 の出金は、表示だけして台帳には反映しません。元の台帳は書き換えないので、失敗しても同じ入力でやり直せます。
 
 並び順は確かめていません。`trans.txt` で 1005 の行を先頭に置くと、続く 1001 と 1002 の取引が「口座なし」と表示され、反映されません。実際の処理では、直前に取引を並べ替えます。
 
@@ -561,7 +561,7 @@ old.txt         trans.txt        new.txt
 
 > メインフレームの Db2 と同じ `EXEC SQL` の形で、SELECT の結果を 1 行ずつ受け取る。
 
-COBOL の中に SQL を書くには、コンパイルの前に SQL を `CALL` に置き換えるプリコンパイラを使います。[PostgreSQL](/entries/postgresql/) には、オープンソースの [Open COBOL ESQL](https://github.com/opensourcecobol/Open-COBOL-ESQL)（ocesql）があり、ソースから入れます。次の `lowstock.cbl` は、在庫が 10 個より少ない商品を表示します。ocesql が読めるのは固定形式だけなので、文は 12 桁目から書きます。
+COBOL の中に SQL を書くには、コンパイルの前に SQL を `CALL` に置き換えるプリコンパイラを使います。[PostgreSQL](/entries/postgresql/) には、オープンソースの [Open COBOL ESQL](https://github.com/opensourcecobol/Open-COBOL-ESQL)（ocesql）があり、ソースから入れます。次の `lowstock.cbl` は、`stock` 表（PEN が 15 個、NOTE が 8 個、ERASER が 3 個）から、10 個より少ない商品を表示します。ここでは固定形式で書くので、文は 12 桁目から始まります。
 
 ```cobol
        IDENTIFICATION DIVISION.
@@ -570,8 +570,8 @@ COBOL の中に SQL を書くには、コンパイルの前に SQL を `CALL` �
        WORKING-STORAGE SECTION.
            EXEC SQL BEGIN DECLARE SECTION END-EXEC.
        01 DB-NAME       PIC X(40).
-       01 DB-USER       PIC X(20).
-       01 DB-PASS       PIC X(20).
+       01 DB-USER       PIC X(40).
+       01 DB-PASS       PIC X(40).
        01 LIMIT-QTY     PIC S9(5) VALUE 10.
        01 ITEM-NAME     PIC X(10).
        01 QTY           PIC S9(5).
@@ -582,41 +582,45 @@ COBOL の中に SQL を書くには、コンパイルの前に SQL を `CALL` �
            ACCEPT DB-NAME FROM ENVIRONMENT "DB_NAME".
            ACCEPT DB-USER FROM ENVIRONMENT "DB_USER".
            ACCEPT DB-PASS FROM ENVIRONMENT "DB_PASS".
-           EXEC SQL
-               CONNECT :DB-USER IDENTIFIED BY :DB-PASS USING :DB-NAME
-           END-EXEC.
-           EXEC SQL
-               DECLARE LOW CURSOR FOR SELECT name, qty FROM stock
-               WHERE qty < :LIMIT-QTY ORDER BY qty
+           EXEC SQL CONNECT :DB-USER IDENTIFIED BY :DB-PASS
+               USING :DB-NAME END-EXEC.
+           PERFORM CHECK-SQL.
+           EXEC SQL DECLARE LOW CURSOR FOR SELECT name, qty
+               FROM stock WHERE qty < :LIMIT-QTY ORDER BY qty
            END-EXEC.
            EXEC SQL OPEN LOW END-EXEC.
            EXEC SQL FETCH LOW INTO :ITEM-NAME, :QTY END-EXEC.
-           PERFORM UNTIL SQLCODE NOT = 0
+           PERFORM UNTIL SQLCODE = 100
+               PERFORM CHECK-SQL
                MOVE QTY TO QTY-OUT
                DISPLAY ITEM-NAME QTY-OUT
                EXEC SQL FETCH LOW INTO :ITEM-NAME, :QTY END-EXEC
            END-PERFORM.
-           IF SQLCODE NOT = 100
-               DISPLAY "SQL エラー " SQLCODE " " SQLSTATE
-           END-IF.
            EXEC SQL DISCONNECT ALL END-EXEC.
            STOP RUN.
+       CHECK-SQL.
+           IF SQLCODE < 0
+               DISPLAY "SQL エラー " SQLCODE " " SQLSTATE
+               MOVE 1 TO RETURN-CODE
+               STOP RUN
+           END-IF.
 ```
 
 ```sh
 ocesql lowstock.cbl lowstock.cob      # EXEC SQL を CALL に置き換える
 cobc -x -I /usr/local/share/open-cobol-esql/copy lowstock.cob \
      -Q "-Wl,--no-as-needed" -L /usr/local/lib -locesql
+export OCDB_DB_CHAR=UTF8               # 文字コード。指定しないと Shift_JIS で届く
 DB_NAME=shop@localhost:5432 DB_USER=shop DB_PASS=... ./lowstock
 # ERASER      3
 # NOTE        8
 ```
 
-SQL に渡す変数（ホスト変数）は、`:` を付けた COBOL の項目です。値は SQL の文字列に混ぜず、別のパラメーターとして送られます。カーソルは、まとめて返る SQL の結果を、ファイルの `READ` のように 1 件ずつ読むための仕組みです。
+SQL に渡す変数（ホスト変数）は、`:` を付けた COBOL の項目です。値は SQL の文字列に混ぜず、別のパラメーターとして送られます。`CONNECT … IDENTIFIED BY … USING` は ocesql の書き方で、Db2 では形が違います。カーソルは、まとめて返る SQL の結果を、ファイルの `READ` のように 1 件ずつ読むための仕組みです。
 
-SQL が失敗しても例外は起きず、次の文へ進みます。文のたびに `SQLCODE` を見て、`0` は成功、`100` は「もう行がない」、負の値はエラーと判断します。上のコードでパスワードを間違えると、最後の `IF` で `SQL エラー` が表示されました。
+SQL が失敗しても例外は起きず、次の文へ進みます。`SQLCODE` が `0` なら成功、`100` は「もう行がない」、負の値はエラーです。`CONNECT` の直後の確認を省くと、パスワードの間違いが、後ろの `FETCH` で「カーソルがない」という別のエラーになって出ます。
 
-ocesql 1.4 と Ubuntu 24.04 の組み合わせでは、注意が 2 つあります。`--no-as-needed` を付けずにコンパイルすると、実行時に `module 'OCESQLConnect' not found` で止まります。`FETCH` で受け取る項目を `COMP-3` にすると `*** buffer overflow detected ***` で落ちます。いったん普通の `PIC S9(n)` で受け取り、`MOVE` で移します。
+ocesql 1.4 と Ubuntu 24.04 の組み合わせでは、ほかに注意が 2 つあります。`--no-as-needed` を付けずにコンパイルすると、実行時に `module 'OCESQLConnect' not found` で止まります。`FETCH` で受け取る項目を `COMP-3` にすると `*** buffer overflow detected ***` で落ちます。いったん普通の `PIC S9(n)` で受け取り、`MOVE` で移します。
 
 ### COBOL の計算を Python から呼ぶ
 
@@ -743,4 +747,4 @@ DD_SALESIN=sales.dat ./salessum ; echo "RC=$?"
 # RC=4
 ```
 
-普通のスクリプトならファイル名を引数で渡しますが、JCL では「どのファイルを、どの手順で、前の結果がどうなら」をまとめて外に書きます。プログラムは `RETURN-CODE` で結果を返し、次の手順へ進むかどうかは JCL が決めます。慣習として `0` は正常、`4` は警告、`8` 以上はエラーです。文字コードは同じではありません。メインフレームの EBCDIC では数字が英字より後ろに来るので、`SORT` の並びが手元と変わります。
+シェルスクリプトならファイル名を引数で渡しますが、JCL では、使うファイル、動かす順番、前の手順が失敗したときの扱いをまとめてプログラムの外に書きます。プログラムは `RETURN-CODE` で結果を返し、次の手順へ進むかどうかは JCL が決めます。慣習として `0` は正常、`4` は警告、`8` 以上はエラーです。文字コードは同じではありません。メインフレームの EBCDIC では数字が英字より後ろに来るので、`SORT` の並びが手元と変わります。

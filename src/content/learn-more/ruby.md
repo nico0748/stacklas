@@ -25,7 +25,9 @@ class Plan
   def self.once(name)                        # 結果を覚えておく、自作の「宣言」
     original = instance_method(name)
     ivar = :"@#{name}"
-    define_method(name) { instance_variable_get(ivar) || instance_variable_set(ivar, original.bind_call(self)) }
+    define_method(name) do
+      instance_variable_get(ivar) || instance_variable_set(ivar, original.bind_call(self))
+    end
   end
 
   def initialize(kind) = @kind = kind
@@ -416,9 +418,9 @@ rescue ArgumentError => e
 end
 ```
 
-標準の Ruby（CRuby）には、Ruby のコードを同時に 1 スレッドしか進めないロック（GVL）があります。`Thread` は通信やファイルの待ち時間を重ねるのには使えますが、計算は速くなりません。Ractor は 1 つずつ別のロックを持つので、計算を複数のコアに分けられます。上の時間は、ほかの処理も動いている 4 コアの機械で測った 1 回分です。5 回測って毎回変わりましたが、最も短いのはいつも Ractor でした。
+標準の Ruby（CRuby）には、Ruby のコードを同時に 1 スレッドしか進めないロック（GVL）があります。`Thread` は通信やファイルの待ち時間を重ねるのには使えますが、計算は速くなりません。Ractor は 1 つずつ別のロックを持つので、計算を複数のコアに分けられます。上の時間は、ほかの処理も動いている 4 コアの機械で測った 1 回分です。時間は毎回変わり、機械が混んでいるときは Ractor がいちばん遅い回もありました。
 
-その代わり、書き換えられるデータを共有できません。外側の変数は読めず、必要な値は引数で渡します。渡した値は、数値や凍結された値を除いてコピーされます。Ractor に対応していない gem もあるため、待ち時間が中心なら `Thread`、計算が中心で安定した方法がほしいなら複数のプロセスに分けます。
+その代わり、書き換えられるデータを共有できません。外側の変数は読めず、必要な値は引数で渡します。渡した値はコピーされます。数値や、中身まで凍結された値はコピーされません。Ractor に対応していない gem もあるため、待ち時間が中心なら `Thread`、計算が中心で安定した方法がほしいなら複数のプロセスに分けます。
 
 ## 小さな実装例
 
@@ -463,7 +465,8 @@ end
 rows.group_by { rules.find(it) }.sort_by { |_, list| -list.sum { it[:yen] } }.each do |rule, list|
   total = list.sum { it[:yen] }
   over = rule&.dig(:budget)&.then { total - it }
-  puts "#{rule ? rule[:name] : "未分類"}: #{total} 円（#{list.size} 件）#{" 予算を #{over} 円超過" if over&.positive?}"
+  note = " 予算を #{over} 円超過" if over&.positive?
+  puts "#{rule ? rule[:name] : "未分類"}: #{total} 円（#{list.size} 件）#{note}"
 end
 ```
 
@@ -715,7 +718,7 @@ curl localhost:3000/loans --json '{"loan":{"member":""}}'
 
 [Rails](/entries/rails/) のモデルには列が書いてありません。クラス名 `Loan` から表 `loans` を決め、その表の列を調べて `member` などのメソッドを用意します。`has_many` や `scope` は、クラスの本体で呼ばれてメソッドを増やす側です。素の Ruby なら、SQL の文字列、値の埋め込み、結果からオブジェクトへの詰め替え、検査を自分で書きます。始まりのない範囲 `...today` は、`"due_on" < '2026-04-10'` のような SQL になります。
 
-`includes(:book)` を忘れてもエラーは出ません。代わりに、貸出が 100 件あれば本を探す SQL が 100 回走ります（N+1 問題）。開発中は `log/development.log` に同じ形の `SELECT` が並んでいないかを見ます。
+`includes(:book)` を忘れてもエラーは出ません。代わりに、貸出を 1 件たどるたびに、本を探す SQL が走ります（N+1 問題）。開発中は `log/development.log` に同じ形の `SELECT` が並んでいないかを見ます。
 
 ### Sinatra 4 で URL と処理を並べる
 
@@ -732,7 +735,9 @@ require "json"
 
 set :notes, {"1" => "牛乳を買う"}
 set :show_exceptions, :after_handler      # 開発中も、下の error を先に使う
-helpers { def json(value, code = 200) = [code, {"content-type" => "application/json"}, value.to_json] }
+helpers do
+  def json(value, code = 200) = [code, {"content-type" => "application/json"}, value.to_json]
+end
 
 before { @body = JSON.parse(request.body.read) if request.post? }
 error(JSON::ParserError) { json({error: "JSON ではありません"}, 400) }

@@ -301,7 +301,7 @@ raku search.raku 'stars >'                            # 読めない式: stars >
 フォルダーの中のファイルが保存されるたびに、引数のコマンドを実行し直すプログラムです。前回の実行が続いていれば止めます。`watch.raku` として保存します。
 
 ```raku
-sub MAIN(*@command, IO() :$dir = ".", Str :$ext = "raku") {
+sub MAIN(*@command where *.elems, IO() :$dir = ".", Str :$ext = "raku") {
     react {
         my $current;
         sub run-it {
@@ -389,7 +389,7 @@ subset Celsius of Real where -50 .. 60;
 monitor Readings {                       # 同時に 1 つのスレッドしか入れない class
     has %!temps;
     method add($room, $temp)    { %!temps{$room}.push: $temp }
-    method latest($room, $last) { (%!temps{$room} // ()).tail($last) }
+    method latest($room, $last) { (%!temps{$room} // ()).tail($last).eager }
 }
 my $readings = Readings.new;
 

@@ -182,7 +182,7 @@ end
 println(by_column(A))                 # 102.0
 ```
 
-C の配列や NumPy の既定は 1 行目を端から並べますが、Julia の行列は 1 列目を上から並べます。隣り合うメモリを順に読むほうが速いので、内側のループでは行の番号 `i` を動かします。5000×5000 の行列では、`i` と `j` の順を逆にすると、手元では 4 倍以上の時間がかかりました。
+C の配列や NumPy の既定は 1 行目を端から並べますが、Julia の行列は 1 列目を上から並べます。隣り合うメモリを順に読むほうが速いので、内側のループでは行の番号 `i` を動かします。5000×5000 の行列では、`i` と `j` の順を逆にすると、手元では数倍の時間がかかりました。
 
 `[1 2 3]` のように空白で区切ると横に、`;` か改行で区切ると縦につながります。`[1 2 3]` は 1×3 の行列で、`[1, 2, 3]` というベクトルとは等しくありません。`A[1, :]` のように番号 1 つで取り出すと、その向きは消えてベクトルになります。行列のまま残したいときは `A[1:1, :]` と範囲で書きます。
 
@@ -258,8 +258,9 @@ struct Countdown
 end
 Base.iterate(c::Countdown, n = c.from) = n < 1 ? nothing : (n, n - 1)   # 値と、次の状態
 Base.length(c::Countdown) = c.from
+Base.eltype(::Type{Countdown}) = Int                    # 要素の型を知らせる
 
-println(collect(Countdown(3)), " ", sum(Countdown(4)))   # Any[3, 2, 1] 10
+println(collect(Countdown(3)), " ", sum(Countdown(4)))   # [3, 2, 1] 10
 ```
 
 ### 型パラメーターで単位を区別する
@@ -294,7 +295,8 @@ walk + hours(1)
 
 ```julia
 total(xs::Vector{Real}) = sum(xs)
-total([1, 2, 3])                      # ERROR: MethodError: no method matching total(::Vector{Int64})
+total([1, 2, 3])
+# ERROR: MethodError: no method matching total(::Vector{Int64})
 
 total(xs::AbstractVector{<:Real}) = sum(xs)
 println(total([1, 2, 3]), " ", total(1:3))   # 6 6
@@ -595,7 +597,7 @@ k = 0.0470 ± 0.0006
 50 度になるのは 20.0 分後
 ```
 
-`J \ r` は、`J` が正方行列なら連立方程式を解き、縦に長ければ最小二乗法の答えを返します。逆行列や転置の式を書かなくても、`\` が行列の形を見て解き方を選びます。`J'J` は転置との積で、`'` のあとの掛け算の記号は省けます。
+`J \ r` は、`J` が正方行列なら連立方程式を解き、縦に長ければ最小二乗法の答えを返します。逆行列や転置の式を書かなくても、`\` が行列の形を見て解き方を選びます。`J'J` は転置との積で、`'` のあとの掛け算の記号は省けます。出力の `±` は標準誤差です。
 
 `model(t, (room, gap, k))` のように、引数の場所で組をほどけます。`model.(t, Ref(p))` の `Ref` は、`p` の 3 つの数を `t` と組にせず、まとめて 1 つの値として渡す印です。初期値が答えから遠すぎると収束しません。式の形が複雑なときや範囲の制限を付けたいときは、LsqFit.jl や Optimization.jl を使います。
 
@@ -696,13 +698,16 @@ end
 式の中身は普通の Julia の関数なので、渡す数の型を替えると、その精度のまま解きます。
 
 ```julia
-fine = solve(ODEProblem(dose!, big.([100, 0]), (big(0.0), big(24.0)), (absorb = 1, remove = 1 // 5));
+exact = ODEProblem(dose!, big.([100, 0]), (big(0.0), big(24.0)),
+                   (absorb = 1, remove = 1 // 5))
+fine = solve(exact;
              abstol = 1e-25, reltol = 1e-25)
 println(first(string(last(fine.u)[2]), 24))                          # 1.0287183764085854248213
-println(first(string(125 * (exp(-big(24) / 5) - exp(-big(24)))), 24))  # 1.0287183764085854248213（手で解いた式）
+byhand = 125 * (exp(-big(24) / 5) - exp(-big(24)))                  # 手で解いた式
+println(first(string(byhand), 24))                                  # 1.0287183764085854248213
 ```
 
-既定では、相対誤差の目安が 0.001 です。桁が必要なときは `reltol` と `abstol` を小さくします。版 8 が扱うのは常微分方程式で、乱数の入った確率微分方程式には StochasticDiffEq.jl を追加します。
+既定では、相対誤差の目安が 0.001 です。桁が必要なときは `reltol` と `abstol` を小さくします。版 8 に入っている解き方は常微分方程式のものが中心です。乱数の入った確率微分方程式には StochasticDiffEq.jl を追加します。
 
 ### JuMP でシフト表を組む
 
@@ -810,4 +815,4 @@ record(fig, "wave.mp4", range(0, 2π; length = 48); framerate = 24) do t
 end
 ```
 
-`CairoMakie` は画像ファイルや動画を作るときに使います。`using GLMakie` に替えると、同じコードのまま、マウスで動かせるウィンドウに表示できます。グラフを 1 枚手早く出すだけなら、`plot(xs, ys)` で済む Plots.jl もあります。
+`CairoMakie` は画像ファイルや動画を作るときに使います。`using GLMakie` に替えて REPL で `display(fig)` すると、図はマウスで拡大や移動のできるウィンドウに出ます。グラフを 1 枚手早く出すだけなら、`plot(xs, ys)` で済む Plots.jl もあります。

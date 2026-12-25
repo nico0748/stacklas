@@ -26,35 +26,30 @@ type
   TDay = (Mon, Tue, Wed, Thu, Fri, Sat, Sun);
   TWeekday = Mon..Fri;                      // 列挙型の一部だけの型
   THour = 9..17;                            // 9 から 17 しか入らない整数
-  TRoom = 'A'..'C';
 
 const
   DayName: array[TWeekday] of string = ('月', '火', '水', '木', '金');
 
 var
-  Used: array[TWeekday, THour] of set of TRoom;   // 曜日と時刻で引く表
+  Guest: array[TWeekday, THour] of string;  // 曜日と時刻で引く予約表
   D: TWeekday;
   H: THour;
 begin
-  Used[Tue, 10] := ['A', 'C'];
-  Used[Fri, 17] := ['B'];
-
+  Guest[Tue, 10] := '佐藤';
+  Guest[Fri, 17] := '森';
   for D := Low(D) to High(D) do
     for H := Low(H) to High(H) do
-      if Used[D, H] <> [] then
-        WriteLn(DayName[D], ' ', H, '時 A は使用中: ', 'A' in Used[D, H]);
-  // 火 10時 A は使用中: TRUE
-  // 金 17時 A は使用中: FALSE
-
+      if Guest[D, H] <> '' then
+        WriteLn(DayName[D], ' ', H, '時 ', Guest[D, H]);   // 火 10時 佐藤 / 金 17時 森
   try
     H := StrToInt('18');
   except
-    on E: ERangeError do WriteLn(E.Message);      // Range check error
+    on E: ERangeError do WriteLn(E.Message);               // Range check error
   end;
 end.
 ```
 
-`..` で区切った型を部分範囲型と呼びます。配列の添字には整数だけでなく、列挙型、文字、部分範囲型を置けるので、「時刻から 9 を引く」のようなずらす計算が要りません。`Used[Sat, 17]` と書くと、`range check error while evaluating constants (5 must be between 0 and 4)` というエラーでコンパイルが止まります。
+`..` で区切った型を部分範囲型と呼びます。配列の添字には整数だけでなく、列挙型、文字、部分範囲型を置けるので、「時刻から 9 を引く」のようなずらす計算が要りません。`Guest[Sat, 17]` と書くと、`range check error while evaluating constants (5 must be between 0 and 4)` というエラーでコンパイルが止まります。
 
 実行時の値を調べるのは `{$R+}` を付けたときだけです。この行を消すと例外は起きず、`H` に 18 が入ったまま先へ進みます。画面やファイルから来た値を扱うプログラムでは `{$R+}` を付けておきます。
 
@@ -71,11 +66,9 @@ uses SysUtils;
 type
   TSlot = (slText, slLink);
   TPalette = class
-  private
     FRGB: array[TSlot] of Integer;
     function GetHex(Slot: TSlot): string;
     procedure SetHex(Slot: TSlot; const Value: string);
-  public
     property Hex[Slot: TSlot]: string read GetHex write SetHex; default;
   end;
 
@@ -86,23 +79,20 @@ end;
 
 procedure TPalette.SetHex(Slot: TSlot; const Value: string);
 begin
-  FRGB[Slot] := StrToInt('$' + Value);         // 16 進数でなければ例外
+  FRGB[Slot] := StrToInt('$' + Value);         // 先頭の $ は 16 進数の印
 end;
 
 var
   P: TPalette;
 begin
   P := TPalette.Create;
-  try
-    P[slLink] := '3366cc';                     // SetHex(slLink, '3366cc') が動く
-    WriteLn(P[slLink], ' ', P[slText]);        // 3366CC 000000
-    P[slText] := 'blue';                       // "$blue" is an invalid integer
-  except
-    on E: EConvertError do WriteLn(E.Message);
-  end;
+  P[slLink] := '3366cc';                       // SetHex(slLink, '3366cc') が動く
+  WriteLn(P[slLink], ' ', P[slText]);          // 3366CC 000000
   P.Free;
 end.
 ```
+
+`P[slText] := 'blue'` と書くと、`SetHex` の中の `StrToInt` が `"$blue" is an invalid integer` という例外を投げ、色は変わりません。
 
 `read` と `write` のあとには、フィールドの名前もメソッドの名前も書けます。最初はフィールドにつないでおき、検査が必要になったらメソッドに替えても、使う側の `P.X := 1` は変わりません。引数を持つ配列プロパティに `default` を付けると、`P.Hex[slLink]` の `.Hex` を省けます。`TStringList` の `Lines[0]` もこの書き方です。
 
@@ -211,10 +201,6 @@ type
     procedure DefaultHandler(var P); override;   // どの番号にも合わないとき
   end;
 
-  TMutedClient = class(TClient)
-    procedure Mask(var P: TPacket); message PT_CHAT;   // 番号が同じなら差し替わる
-  end;
-
 procedure TClient.OnChat(var P: TPacket);
 begin
   WriteLn('発言: ', P.Text);
@@ -225,25 +211,33 @@ begin
   WriteLn('未対応: ', TPacket(P).ID);
 end;
 
-procedure TMutedClient.Mask(var P: TPacket);
-begin
-  P.Text := '***';
-  inherited;                                     // 同じ番号を持つ親のメソッドへ
-end;
-
 var
   C: TClient;
   P: TPacket;
 begin
-  C := TMutedClient.Create;
+  C := TClient.Create;
   P.Text := 'こんにちは';
-  P.ID := PT_CHAT; C.Dispatch(P);                // 発言: ***
+  P.ID := PT_CHAT; C.Dispatch(P);                // 発言: こんにちは
   P.ID := 7;       C.Dispatch(P);                // 未対応: 7
   C.Free;
 end.
 ```
 
-`Dispatch` は `TObject` が持つメソッドで、レコードの先頭にある番号を読み、`message` にその番号を書いたメソッドを探して呼びます。子のクラスは、メソッド名が違っても番号が同じなら上書きでき、`virtual` も `override` も書きません。Windows の `WM_SIZE` のような通知を、VCL や LCL の部品が受け取る仕組みがこれです。
+`Dispatch` は `TObject` が持つメソッドで、レコードの先頭にある番号を読み、`message` にその番号を書いたメソッドを探して呼びます。Windows の `WM_SIZE` のような通知を、VCL や LCL の部品が受け取る仕組みがこれです。
+
+子のクラスは、同じ番号を書くだけで差し替えられます。メソッドの名前は違ってよく、`virtual` も `override` も書きません。上の `TClient` の下に宣言を、`var` の前に中身を足し、`C := TMutedClient.Create` に変えると、1 行目が `発言: ***` になります。
+
+```pascal
+  TMutedClient = class(TClient)
+    procedure Mask(var P: TPacket); message PT_CHAT;
+  end;
+
+procedure TMutedClient.Mask(var P: TPacket);
+begin
+  P.Text := '***';
+  inherited;                                     // 同じ番号を持つ親のメソッドへ
+end;
+```
 
 番号の付け忘れや打ち間違いはコンパイラには分からず、`DefaultHandler` に落ちます。呼ぶ相手がコードを書く時点で決まっているなら、普通の `virtual` メソッドを使います。
 
@@ -261,37 +255,27 @@ uses SysUtils;
 
 type
   TStep = class(TInterfacedObject)
-    FName: string;
-    constructor Create(const Name: string);
     destructor Destroy; override;
   end;
 
-constructor TStep.Create(const Name: string);
-begin
-  FName := Name;
-  WriteLn('開始 ', FName);
-end;
-
 destructor TStep.Destroy;
 begin
-  WriteLn('終了 ', FName);
+  WriteLn('後始末');
   inherited;
 end;
 
 procedure Import(const Text: string);
 var
   Guard: IInterface;                   // 呼び出しには使わない
-  N: Integer;
 begin
-  Guard := TStep.Create(Text);
-  N := StrToInt(Text);
-  WriteLn('2 倍は ', N * 2);
+  Guard := TStep.Create;
+  WriteLn(StrToInt(Text) * 2);
 end;                                   // Guard が消え、参照が 0 になって Destroy
 
 begin
-  Import('21');                        // 開始 21 / 2 倍は 42 / 終了 21
+  Import('21');                        // 42 / 後始末
   try
-    Import('abc');                     // 開始 abc / 終了 abc（例外でも片付く）
+    Import('abc');                     // 後始末（例外でも片付く）
   except
     on E: Exception do WriteLn(E.Message);   // "abc" is an invalid integer
   end;
@@ -374,7 +358,7 @@ begin
 end.
 ```
 
-`published` に置いたプロパティは、名前の文字列から型を調べたり、値を読み書きしたりできます。`SetPropValue` は文字列の `8080` を整数に、`lvDebug` を列挙型の値に直して代入します。Free Pascal では `Variants` を `uses` に入れないと、`No variant support for properties` という例外になります。
+`published` に置いたプロパティは、名前の文字列から型を調べたり、値を読み書きしたりできます。`SetPropValue` は文字列の `8080` を整数に、`lvDebug` を列挙型の値に直して代入します。Free Pascal では、`Variants` を `uses` に入れ忘れてもコンパイルは通り、`SetPropValue` の行が `Access violation` で止まります。
 
 同じ情報から、オブジェクトをまるごとテキストに書き出せます。`Conf.Free` の前に次の行を足します（`var` に `Bin: TMemoryStream; Txt: TStringStream;` が要ります）。
 
@@ -395,57 +379,63 @@ end.
 
 ### レコードをそのままファイルに置く
 
-> メモリ上の並びのまま読み書きし、3 件目だけを直接書き換えるファイルを作る。
+> メモリ上の並びのまま読み書きし、2 件目だけを直接書き換えるファイルを作る。
 
 ```pascal
 program Ledger;
 {$IFDEF FPC}{$MODE DELPHI}{$ENDIF}
 
-uses SysUtils;
-
 type
-  TKind = (kSale, kLogin);
-  TEntry = packed record                    // すき間なく並べる
-    Shop: string[8];                        // 8 バイトまで。中身を直接持つ文字列
-    case Kind: TKind of                     // Kind によって、この先の意味が変わる
-      kSale:  (Amount: Currency);
-      kLogin: (UserID: Integer; Failed: Boolean);
+  TItem = packed record                     // すき間なく並べる
+    Name: string[8];                        // 8 バイトまで。中身を直接持つ文字列
+    Qty: Integer;
   end;
 
 var
-  F: file of TEntry;
-  E: TEntry;
+  F: file of TItem;
+  R: TItem;
 begin
-  AssignFile(F, 'ledger.dat');
+  AssignFile(F, 'stock.dat');
   Rewrite(F);                               // 新しく作る（あれば空にする）
-  E.Shop := 'TOKYO'; E.Kind := kSale; E.Amount := 1200.5;
-  Write(F, E);
-  E.Shop := 'OSAKA'; E.Kind := kLogin; E.UserID := 42; E.Failed := True;
-  Write(F, E);
+  R.Name := 'PEN';  R.Qty := 10; Write(F, R);
+  R.Name := 'BOOK'; R.Qty := 3;  Write(F, R);
+  R.Name := 'CUP';  R.Qty := 7;  Write(F, R);
 
   Seek(F, 1);                               // 先頭を 0 と数えて 1 番へ
-  Read(F, E);
-  E.Failed := False;
+  Read(F, R);
+  R.Qty := R.Qty - 1;
   Seek(F, 1);                               // Read で進んだ分を戻す
-  Write(F, E);                              // この 1 件だけを上書き
+  Write(F, R);                              // この 1 件だけを上書き
 
   Seek(F, 0);
   while not Eof(F) do
   begin
-    Read(F, E);
-    case E.Kind of
-      kSale:  WriteLn(E.Shop, ' ', CurrToStr(E.Amount));      // TOKYO 1200.5
-      kLogin: WriteLn(E.Shop, ' ', E.UserID, ' ', E.Failed);  // OSAKA 42 FALSE
-    end;
+    Read(F, R);
+    Write(R.Name, ' ', R.Qty, ' / ');       // PEN 10 / BOOK 2 / CUP 7 /
   end;
-  WriteLn(FileSize(F), ' 件 x ', SizeOf(TEntry), ' バイト');   // 2 件 x 18 バイト
+  WriteLn(FileSize(F), ' 件 x ', SizeOf(R), ' バイト');   // 3 件 x 13 バイト
   CloseFile(F);
 end.
 ```
 
-`file of 型` は、その型の値が同じ大きさで並んだファイルです。`Seek` の単位もバイトではなく件数なので、何万件あっても 1 件だけを読み書きできます。`record` の中の `case` は可変部と呼び、`Amount` と `UserID` が同じ場所を共有します。`Kind` と違う側を読んでもエラーにならず、でたらめな値が返るので、必ず `case E.Kind of` で分けて読みます。
+`file of 型` は、その型の値が同じ大きさで並んだファイルです。`Seek` の単位もバイトではなく件数なので、何万件あっても 1 件だけを読み書きできます。項目を足すと 1 件の大きさが変わり、前に作ったファイルは正しく読めなくなります。
 
 普通の `string` は中身への参照なので、ここには置けません。`string[8]` を `string` に替えると `Typed files cannot contain reference-counted types.` でコンパイルが止まります。`string[8]` の 8 は文字数ではなくバイト数で、UTF-8 の日本語なら 3 文字目の途中で切れます。
+
+種類によって項目が違うデータは、`record` の中の `case` で 1 つの型にまとめます。
+
+```pascal
+type
+  TKind = (kSale, kLogin);
+  TEntry = packed record                    // SizeOf(TEntry) は 18
+    Shop: string[8];
+    case Kind: TKind of                     // Kind によって、この先の意味が変わる
+      kSale:  (Amount: Currency);
+      kLogin: (UserID: Integer; Failed: Boolean);
+  end;
+```
+
+`Amount` と `UserID` は同じ場所を共有します。`Kind` と違う側を読んでもエラーにならず、でたらめな値が返るので、`case E.Kind of` で分けて読みます。
 
 ## 小さな実装例
 
@@ -483,7 +473,7 @@ begin
 end;
 
 var
-  Net: array[TRate] of Currency;                // 税率ごとの税抜き合計
+  Net: array[TRate] of Currency = (0, 0);       // 税率ごとの税抜き合計
   Line: string;
   Cells: TArray<string>;
   R: TRate;
@@ -538,13 +528,13 @@ fpc invoice.pas
 合計 8,259 円
 ```
 
-`Currency` は、金額を 1 万倍した 64 ビット整数で持つ型です。0.1 を 10 回足した結果は、`Double` では 1 と等しくなりませんが、`Currency` では等しくなります。代わりに、小数 5 桁目からは丸められます。税率を列挙型にしてあるので、税率が増えたときは `TRate` と `Percent` に 1 つずつ足します。片方だけ直すと、配列の要素数が合わずコンパイルエラーになります。
+`Currency` は、金額を 1 万倍した 64 ビット整数で持つ型です。0.1 を 10 回足した結果は、`Double` では 1 と等しくなりませんが、`Currency` では等しくなります。代わりに、小数 5 桁目からは丸められます。税率を列挙型にしてあるので、税率が増えたときは `TRate`、`Percent`、`Net` に 1 つずつ足します。足し忘れると、配列の要素数が合わずコンパイルエラーになります。
 
 ### 希望休を守って当番表を組む
 
 > 「入れる人」から「休みたい人」を引き算するように、条件を集合の式で書く。
 
-4 人から毎日 2 人を選び、1 週間の当番表を作るプログラムです。希望休、週 4 日まで、3 日続けて出ない、鍵を持つ人が必ず 1 人、という条件をすべて満たす組み方を探します。`shift.pas` として保存します。
+4 人から毎日 2 人を選び、1 週間の当番表を作るプログラムです。希望休、週 4 日まで、3 日続けて出ない、鍵を持つ人が 1 人以上いる、という条件をすべて満たす組み方を探します。`shift.pas` として保存します。
 
 ```pascal
 program Shift;
@@ -640,7 +630,7 @@ object Form1: TForm1
 end
 ```
 
-自分で書くのは、`unit1.pas` の `Tools` と 2 つの手続きの中身です。残りは Lazarus が作ります。
+自分で書くのは、`unit1.pas` の `StrUtils`、`Tools`、2 つの手続きの中身です。残りは Lazarus が作ります。
 
 ```pascal
 unit Unit1;
@@ -648,8 +638,7 @@ unit Unit1;
 
 interface
 
-uses
-  SysUtils, Classes, Forms, Controls, StdCtrls;
+uses SysUtils, StrUtils, Classes, Forms, Controls, StdCtrls;
 
 type
   TForm1 = class(TForm)
@@ -676,20 +665,18 @@ end;
 
 procedure TForm1.SearchChange(Sender: TObject);
 var
-  Tool, Key: string;
+  Tool: string;
 begin
-  Key := LowerCase(Search.Text);
   List.Items.Clear;
   for Tool in Tools do
-    if (Key = '') or (Pos(Key, LowerCase(Tool)) > 0) then
+    if (Search.Text = '') or ContainsText(Tool, Search.Text) then
       List.Items.Add(Tool);
-  Caption := Format('%d 件', [List.Items.Count]);
 end;
 
 end.
 ```
 
-実行して `la` と打つと、一覧は Lazarus の 1 行だけになります。コンソールのプログラムは上から順に進みますが、フォームでは入力のたびに `SearchChange` が呼ばれ、終わると待ち状態に戻ります。`OnChange` は「どのオブジェクトの、どのメソッドか」を組で持つ型（`procedure(Sender: TObject) of object`）のプロパティなので、実行中に別のメソッドへ差し替えることもできます。
+実行して `la` と打つと、一覧は Lazarus の 1 行だけになります。`ContainsText` は大文字と小文字を区別しません。コンソールのプログラムは上から順に進みますが、フォームでは入力のたびに `SearchChange` が呼ばれ、終わると待ち状態に戻ります。`OnChange` は「どのオブジェクトの、どのメソッドか」を組で持つ型（`procedure(Sender: TObject) of object`）のプロパティなので、実行中に別のメソッドへ差し替えることもできます。
 
 画面とコードは、メソッドの名前だけでつながっています。`unit1.pas` の側だけで名前を変えるとコンパイルは通り、起動したときに `Error reading Search.OnChange: Invalid value for property` というダイアログが出ます。名前はオブジェクトインスペクターの側で変えます。Delphi の VCL も同じ作りで、見た目のファイルは `.dfm` になります。
 
@@ -707,10 +694,9 @@ uses {$IFDEF UNIX}cwstring,{$ENDIF} SysUtils, SQLDB, SQLite3Conn;
 
 var
   Conn: TSQLite3Connection;
-  Tran: TSQLTransaction;
   Q: TSQLQuery;
 
-procedure Move(const Item: string; Diff: Integer);
+procedure Change(const Item: string; Diff: Integer);
 begin
   Q.SQL.Text := 'UPDATE stock SET qty = qty + :diff WHERE item = :item';
   Q.ParamByName('diff').AsInteger := Diff;
@@ -722,41 +708,32 @@ end;
 
 begin
   Conn := TSQLite3Connection.Create(nil);
-  Tran := TSQLTransaction.Create(Conn);        // Conn を持ち主にする
+  Conn.DatabaseName := ':memory:';                    // ファイル名を書けば保存される
+  Conn.Transaction := TSQLTransaction.Create(Conn);   // Conn を持ち主にする
   Q := TSQLQuery.Create(Conn);
+  Q.DataBase := Conn;
+  Conn.ExecuteDirect('CREATE TABLE stock(item TEXT PRIMARY KEY, qty INTEGER)');
+  Conn.ExecuteDirect('INSERT INTO stock VALUES (''ペン'', 10), (''本'', 3)');
+  Conn.Transaction.Commit;
   try
-    Conn.DatabaseName := ':memory:';           // ファイル名を書けば保存される
-    Conn.Transaction := Tran;
-    Q.DataBase := Conn;
-    Conn.ExecuteDirect('CREATE TABLE stock(item TEXT PRIMARY KEY, qty INTEGER)');
-    Conn.ExecuteDirect('INSERT INTO stock VALUES (''ペン'', 10), (''本'', 3)');
-    Tran.Commit;
-
-    try
-      Move('ペン', -4);
-      Move('ノート', 4);
-      Tran.Commit;
-    except
-      on E: Exception do
-      begin
-        Tran.Rollback;                         // ペンの -4 も取り消される
-        WriteLn(E.Message);                    // 商品がありません: ノート
-      end;
-    end;
-
-    Q.SQL.Text := 'SELECT item, qty FROM stock ORDER BY qty DESC';
-    Q.Open;
-    while not Q.EOF do
+    Change('ペン', -4);
+    Change('ノート', 4);
+    Conn.Transaction.Commit;
+  except
+    on E: Exception do
     begin
-      WriteLn(Q.FieldByName('item').AsString, ' ', Q.FieldByName('qty').AsInteger);
-      Q.Next;
-    end;                                       // ペン 10 / 本 3
-  finally
-    Conn.Free;                                 // Tran と Q も一緒に解放される
+      Conn.Transaction.Rollback;                      // ペンの -4 も取り消される
+      WriteLn(E.Message);                             // 商品がありません: ノート
+    end;
   end;
+
+  Q.SQL.Text := 'SELECT qty FROM stock WHERE item = ''ペン''';
+  Q.Open;
+  WriteLn('ペン ', Q.FieldByName('qty').AsInteger);   // ペン 10
+  Conn.Free;                                          // 持ち物の Q なども解放される
 end.
 ```
 
 値は `:item` の場所に別に渡すので、文字列をつないで SQL を作る必要がなく、`'` を含む商品名でも壊れません。`TSQLTransaction.Create(Conn)` の引数は「持ち主」です。`TComponent` の子孫は、持ち主が解放されるときに一緒に解放されるので、部品が増えても `Free` は 1 回で済みます。
 
-`cwstring` は、Linux などの Unix 系で日本語の文字コード変換を受け持つユニットで、`uses` の先頭に置きます。外すと、`AsString` で渡した日本語が検索に一致しなくなり、上の例は 1 件目の `ペン` で「商品がありません」になりました。Lazarus のフォームでは、`Q` を TDataSource と TDBGrid につなぐと、同じ問い合わせの結果が編集できる表になります。
+`cwstring` は、Linux などの Unix 系で日本語の文字コード変換を受け持つユニットで、`uses` の先頭に置きます。外すと、`AsString` で渡した日本語が検索に一致しなくなり、上の例は 1 件目の `ペン` で「商品がありません」になりました。Lazarus のフォームでは、`Q` を TDataSource と TDBGrid につなぐと、同じ問い合わせの結果を表で見せられます。

@@ -3,7 +3,7 @@ can:
   - { text: ラムダの引数と戻り値に型を書くだけで、入力の検査まで付いた Web API を作れる, see: ASP.NET Core 11 で型から API を作る }
   - { text: データベースの検索条件を、SQL ではなく C# のラムダで書いて型の検査を受けられる, see: EF Core 11 でラムダを SQL にする }
   - { text: .NET を入れていない PC でも動く、1.5 MB ほどの実行ファイルを作れる, see: 大きいフォルダーを探す 1 ファイルのコマンド }
-  - { text: 1 GB を超えるログを、300 MB ほどのメモリーのまま、全部のコアを使って集計できる, see: 1 GB のログを流れ作業で集計する }
+  - { text: 1 GB を超えるログを、300 MB ほどのメモリーのまま、読みながら集計できる, see: 1 GB のログを流れ作業で集計する }
   - { text: ゲームの敵の動きを、状態を表す変数なしで、上から順に台本のように書ける, see: コルーチンで見張りの動きを台本にする }
 checked: .NET SDK 11.0.101（C# 15、Linux）で実行。ASP.NET Core 11.0、EF Core 11.0（SQLite）、Blazor 11.0（Chromium で操作）、xUnit v3 4.0。Unity では動かしていない
 note: コードは app.cs のような 1 つのファイルに保存し、dotnet run app.cs で実行します。別の手順が要る節には、その方法を書いています。
@@ -16,7 +16,10 @@ note: コードは app.cs のような 1 つのファイルに保存し、dotnet
 > 結合や並べ替えを `from` から `select` までの 1 つの文で書き、同じ構文を自作の型にも使う。
 
 ```csharp
-Tool[] tools = [new("Vite", "js", 70), new("SWC", "rust", 31), new("esbuild", "go", 38), new("Rolldown", "rust", 11)];
+Tool[] tools = [
+    new("Vite", "js", 70), new("SWC", "rust", 31),
+    new("esbuild", "go", 38), new("Rolldown", "rust", 11),
+];
 (string Code, string Name)[] langs = [("js", "JavaScript"), ("rust", "Rust"), ("go", "Go")];
 var min = 20;
 
@@ -57,7 +60,8 @@ foreach (var (outer, inner) in new[] { ("8080", "80"), ("8080", "http"), ("99999
 
 record Result<T>(T Value, string? Error)
 {
-    public Result<R> Select<R>(Func<T, R> f) => Error is null ? new(f(Value), null) : new(default!, Error);
+    public Result<R> Select<R>(Func<T, R> f) =>
+        Error is null ? new(f(Value), null) : new(default!, Error);
     public Result<R> SelectMany<M, R>(Func<T, Result<M>> next, Func<T, M, R> join) =>
         Error is null ? next(Value).Select(m => join(Value, m)) : new(default!, Error);
 }
@@ -114,7 +118,9 @@ record Job
     public int Retries
     {
         get;
-        set => field = value is >= 0 and <= 10 ? value : throw new ArgumentOutOfRangeException(null, "0〜10 で指定");
+        set => field = value is >= 0 and <= 10
+            ? value
+            : throw new ArgumentOutOfRangeException(null, "0〜10 で指定");
     } = 1;
     public string Slug => field ??= Name.ToLower().Replace(' ', '-');    // 最初に読まれたとき 1 回だけ計算
 }
@@ -219,7 +225,8 @@ static class Patterns
     }
     extension(Uri uri)
     {
-        public void Deconstruct(out string host, out string path) => (host, path) = (uri.Host, uri.AbsolutePath);
+        public void Deconstruct(out string host, out string path) =>
+            (host, path) = (uri.Host, uri.AbsolutePath);
     }
     static async Task<(A, B)> Both<A, B>(Task<A> a, Task<B> b)
     {
@@ -269,7 +276,7 @@ warning CS8509: The switch expression does not handle all possible values of its
 (it is not exhaustive). For example, the pattern 'System.TimeSpan' is not covered.
 ```
 
-共通のプロパティやメソッドを持つ仲間なら、`closed record Shape;` と書いて継承させます。`closed` の型から派生できるのは同じアセンブリの中だけなので、こちらも `_ =>` なしで網羅を調べられます。
+共通のプロパティやメソッドを持つ仲間なら、`closed record Shape;` と書いて継承させます。`closed` の型から直接派生できるのは同じアセンブリ（1 回のビルドでできる DLL や実行ファイル）の中だけなので、こちらも `_ =>` なしで網羅を調べられます。
 
 `union` は構造体なので、`default` や `new FindResult[3]` の要素は、どの型も入っていない状態になります。`switch` に渡すとコンパイルは通り、実行時に `SwitchExpressionException` が出ます。
 
@@ -386,7 +393,8 @@ void Query(FormattableString sql)
 > 1 万行のログを、途中の文字列を 1 つも作らずに読む。
 
 ```csharp
-var log = string.Join('\n', Enumerable.Range(0, 10_000).Select(i => $"2026-03-01,GET,/items/{i},200,{i % 50}"));
+var lines = Enumerable.Range(0, 10_000).Select(i => $"2026-03-01,GET,/items/{i},200,{i % 50}");
+var log = string.Join('\n', lines);
 
 Console.WriteLine(WithSplit() == WithSpan());         // True
 Console.WriteLine($"{Allocated(WithSplit):N0}");      // 3,503,176
@@ -475,7 +483,10 @@ using System.Text.RegularExpressions;
 
 var line = "2026-03-01 09:00 ERROR [db] timeout after 30s";
 if (Log.Line.Match(line) is { Success: true } m)
-    Console.WriteLine($"{m.Groups["level"].Value} / {m.Groups["area"].Value} / {m.Groups["text"].Value}");
+{
+    string G(string name) => m.Groups[name].Value;
+    Console.WriteLine($"{G("level")} / {G("area")} / {G("text")}");
+}
 // ERROR / db / timeout after 30s
 
 Span<double> loads = stackalloc double[3];
@@ -525,19 +536,23 @@ await Read(args[0]);
 
 var totals = (await Task.WhenAll(workers)).SelectMany(stats => stats)
     .GroupBy(p => p.Key, p => p.Value)
-    .Select(g => (Path: g.Key, Count: g.Sum(s => s.Count), Ms: g.Sum(s => s.Ms), Errors: g.Sum(s => s.Errors)))
+    .Select(g => (Path: g.Key, Count: g.Sum(s => s.Count),
+                  Ms: g.Sum(s => s.Ms), Errors: g.Sum(s => s.Errors)))
     .ToList();
 foreach (var t in totals.OrderByDescending(t => t.Ms / t.Count).Take(3))
-    Console.WriteLine($"{t.Path,-12} 平均 {t.Ms / t.Count,3} ms  {t.Count:N0} 件  5xx {t.Errors:N0} 件");
+    Console.WriteLine(
+        $"{t.Path,-12} 平均 {t.Ms / t.Count,3} ms  {t.Count:N0} 件  5xx {t.Errors:N0} 件");
 var peak = Process.GetCurrentProcess().PeakWorkingSet64 >> 20;
-Console.WriteLine($"{totals.Sum(t => t.Count):N0} 行（壊れた行 {broken}）{clock.Elapsed.TotalSeconds:F1} 秒、最大 {peak} MB");
+var seconds = clock.Elapsed.TotalSeconds;
+Console.WriteLine($"{totals.Sum(t => t.Count):N0} 行（壊れた行 {broken}）{seconds:F1} 秒、最大 {peak} MB");
 
 async Task Read(string path)
 {
     Exception? error = null;
     try
     {
-        foreach (var lines in File.ReadLines(path).Chunk(2000)) await queue.Writer.WriteAsync(lines);
+        foreach (var lines in File.ReadLines(path).Chunk(2000))
+            await queue.Writer.WriteAsync(lines);
     }
     catch (Exception e) { error = e; }
     queue.Writer.Complete(error);                       // 終わり（または失敗）を全員に知らせる
@@ -552,11 +567,12 @@ async Task<Dictionary<string, Stat>> Work()
             {
                 using var json = JsonDocument.Parse(line);
                 var row = json.RootElement;
-                ref var s = ref CollectionsMarshal.GetValueRefOrAddDefault(stats, row.GetProperty("path").GetString()!, out _);
+                var url = row.GetProperty("path").GetString()!;
+                ref var s = ref CollectionsMarshal.GetValueRefOrAddDefault(stats, url, out _);
                 var error = row.GetProperty("status").GetInt32() >= 500 ? 1 : 0;
                 s = new(s.Count + 1, s.Ms + row.GetProperty("ms").GetInt32(), s.Errors + error);
             }
-            catch (JsonException) { Interlocked.Increment(ref broken); }
+            catch (Exception) { Interlocked.Increment(ref broken); }   // 形の違う行は数えて飛ばす
     return stats;
 }
 
@@ -580,9 +596,9 @@ dotnet run -c Release slow-api.cs access.jsonl
 14,999,985 行（壊れた行 15）8.1 秒、最大 308 MB
 ```
 
-`Channel` は、`await` で待てる行列です。上限を 16 束にしたので、数える側が遅ければ `WriteAsync` のところで読む側が待ち、読んだ行は溜まり続けません。218 MB のファイルで試しても最大は同じ 300 MB ほどで、大半は、使い終わった文字列をまとめて片付けるまでの分です。
+`Channel` は、`await` で待てる行列です。上限を 16 束にしたので、数える側が遅ければ `WriteAsync` のところで読む側が待ち、読んだ行は溜まり続けません。218 MB のファイルで試しても最大は同じ 300 MB ほどで、大半は、GC（ガベージコレクション）がまだ片付けていない使用済みの文字列です。
 
-コアの数だけ動く `Work` は、それぞれ自分の `stats` に数え、最後に 1 つにまとめます。4 コアの環境で `Work` を 1 つに減らすと、8 秒ほどの処理が 9〜12 秒に延びました。読む係は 1 人なので、それより先は読む速さで決まります。1 つの `Dictionary` を全員で書き換えると、中身が壊れるか例外になります。`queue.Writer.Complete` を呼び忘れると、`ReadAllAsync` は次の行を待ち続け、プログラムが終わりません。
+コアの数だけ動く `Work` は、それぞれ自分の `stats` に数え、最後に 1 つにまとめます。1 つの `Dictionary` を全員で書き換えると、中身が壊れるか例外になります。ただし読む係は 1 人なので、`Work` を増やしても速さは読む速さで頭打ちになります。4 コアの環境で 218 MB のファイルを試すと、`Work` が 1 つでも時間はほぼ同じでした。`queue.Writer.Complete` を呼び忘れると、`ReadAllAsync` は次の行を待ち続け、プログラムが終わりません。
 
 ### 大きいフォルダーを探す 1 ファイルのコマンド
 
@@ -603,7 +619,8 @@ var options = new EnumerationOptions
 };
 
 var folders = root.EnumerateFiles("*", options)
-    .GroupBy(f => Path.GetRelativePath(root.FullName, f.FullName).Split(Path.DirectorySeparatorChar) switch
+    .GroupBy(f => Path.GetRelativePath(root.FullName, f.FullName)
+        .Split(Path.DirectorySeparatorChar) switch
     {
         [var top, var sub, _, ..] => $"{top}/{sub}",  // src/lib/a.txt
         [var top, _] => top,                          // src/a.txt
@@ -646,7 +663,7 @@ dotnet publish big-dirs.cs -o out      # out/big-dirs（1.5 MB）ができる
 合計 580.3 MB
 ```
 
-`#:` で始まる行は、`.csproj` に書いていた設定をファイルの中に書くためのものです（.NET 10 以降）。1 ファイルのプログラムを発行すると、既定で Native AOT という方式になり、機械語に変換した実行ファイルができます。上の実行ファイルは 1.5 MB で、ランタイムの入っていない環境でも動き、小さなフォルダーなら起動から終了まで 0.02 秒ほどでした。同じものを `dotnet run` で動かすと、ビルド済みでも 0.7 秒かかります。
+`#:` で始まる行は、`.csproj` に書いていた設定をファイルの中に書くためのものです（.NET 10 以降）。1 ファイルのプログラムを発行すると、既定で Native AOT という方式になり、機械語に変換した実行ファイルができます。上の実行ファイルは 1.5 MB で、ランタイムの入っていない環境でも動き、小さなフォルダーなら起動から終了まで 0.01 秒ほどでした。同じものを `dotnet run` で動かすと、ビルド済みでも 0.3〜0.8 秒かかりました。
 
 機械語なので、OS と CPU ごとに発行し直します。Windows 用は Windows で発行します。また、コンパイル時に使うと分からなかった型は取り除かれるので、文字列の名前からクラスを探すような処理は動きません。その必要があるなら `#:property PublishAot=false` を書き、`--self-contained` を付けて発行します。ランタイムごと入るので、フォルダー全体で約 80 MB になります。
 
@@ -791,14 +808,15 @@ class NoteStore
 
 ```sh
 dotnet run notes.cs
-curl localhost:5000/notes -H 'Content-Type: application/json' -d '{"title":"買い物"}'  # {"id":1,"title":"買い物"}
+curl localhost:5000/notes -H 'Content-Type: application/json' -d '{"title":"買い物"}'
+# {"id":1,"title":"買い物"}
 curl 'localhost:5000/notes?limit=5'     # [{"id":1,"title":"買い物"}]
 curl localhost:5000/notes -H 'Content-Type: application/json' -d '{"title":""}'
 # {"title":"One or more validation errors occurred.","status":400,"errors":{"Title":["The Title field is required."]}}
 curl -o /dev/null -w '%{http_code}' localhost:5000/notes/9   # 404
 ```
 
-標準の `HttpListener` では、URL の振り分けも、本文の読み取りも、ステータスコードも自分で書きます。[ASP.NET Core](/entries/aspnet-core/) は、ラムダの引数を見て値の出どころを決めます。URL の `{id}` と同じ名前なら URL から、登録したクラスなら用意したオブジェクトから、その他の `int` や `string` はクエリから、レコードなら本文の JSON からです。戻り値を `Results<Ok<Note>, NotFound>` と書いておくと、それ以外の応答を返すコードはコンパイルできず、OpenAPI の文書にも両方が載ります。
+標準の `HttpListener` では、URL の振り分けも、本文の読み取りも、ステータスコードも自分で書きます。[ASP.NET Core](/entries/aspnet-core/) は、ラムダの引数を見て値の出どころを決めます。URL の `{id}` と同じ名前なら URL から、登録したクラスなら用意したオブジェクトから、その他の `int` や `string` はクエリから、レコードなら本文の JSON からです。戻り値を `Results<Ok<Note>, NotFound>` と書いておくと、それ以外の応答を返すコードはコンパイルできず、OpenAPI の文書を出す設定にすると両方が載ります。
 
 `AddSingleton` の行を忘れると、`NoteStore` は本文の JSON だとみなされ、リクエストが来たときに 500 になります。
 
@@ -830,7 +848,8 @@ using (var db = new AppDb())
     db.Database.EnsureDeleted();
     db.Database.EnsureCreated();                        // クラスの形からテーブルを作る
     db.AddRange(
-        new Tool { Name = "Vite", Stars = 70_000, Tags = [new() { Name = "js" }, new() { Name = "build" }] },
+        new Tool { Name = "Vite", Stars = 70_000,
+                   Tags = [new() { Name = "js" }, new() { Name = "build" }] },
         new Tool { Name = "SWC", Stars = 31_000, Tags = [new() { Name = "build" }] },
         new Tool { Name = "nvm", Stars = 80_000 });
     db.SaveChanges();
@@ -842,7 +861,9 @@ using (var db = new AppDb())
     var query = db.Tools.Where(t => t.Tags.Any(x => x.Name == tag))
         .OrderByDescending(t => t.Stars).Select(t => new { t.Name, Count = t.Tags.Count });
     Console.WriteLine(query.ToQueryString());           // 送られる SQL
-    foreach (var t in query) Console.WriteLine(t);      // { Name = Vite, Count = 2 } / { Name = SWC, Count = 1 }
+    foreach (var t in query) Console.WriteLine(t);
+    // { Name = Vite, Count = 2 }
+    // { Name = SWC, Count = 1 }
 
     var swc = db.Tools.Single(t => t.Name == "SWC");
     swc.Stars += 500;                                   // 代入だけしておけば…
@@ -863,7 +884,8 @@ class Tag { public int Id { get; set; } public required string Name { get; set; 
 class AppDb : DbContext
 {
     public DbSet<Tool> Tools => Set<Tool>();
-    protected override void OnConfiguring(DbContextOptionsBuilder o) => o.UseSqlite("Data Source=tools.db");
+    protected override void OnConfiguring(DbContextOptionsBuilder o) =>
+        o.UseSqlite("Data Source=tools.db");
 }
 ```
 
@@ -905,7 +927,9 @@ cd Picker && dotnet watch
     @foreach (var tool in Found)
     {
         <li @key="tool.Name">
-            <button @onclick="() => Toggle(tool)">@(picked.Contains(tool) ? "★" : "☆") @tool.Name</button>
+            <button @onclick="() => Toggle(tool)">
+                @(picked.Contains(tool) ? "★" : "☆") @tool.Name
+            </button>
             @tool.Stars.ToString("N0")
         </li>
     }
@@ -923,7 +947,8 @@ cd Picker && dotnet watch
     string query = "";
 
     IEnumerable<Tool> Found =>
-        tools.Where(t => t.Name.Contains(query, StringComparison.OrdinalIgnoreCase)).OrderBy(t => t.Name);
+        tools.Where(t => t.Name.Contains(query, StringComparison.OrdinalIgnoreCase))
+             .OrderBy(t => t.Name);
 
     void Toggle(Tool tool)
     {

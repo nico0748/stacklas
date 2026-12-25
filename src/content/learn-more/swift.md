@@ -184,7 +184,11 @@ let tools = [
 ]
 print(tools.map(\.name))                     // { $0.name } と同じ
 print(tools.sorted(by: \.license.id).map(\.name))   // 入れ子の項目でも並べ替えられる
+```
 
+キーパスを引数にして、名前の解決そのものを作ることもできます。`Tool` は上のコードのものです。
+
+```swift
 @dynamicMemberLookup
 struct Draft<Value> {                        // 元の値を残したまま編集する入れ物
     let original: Value
@@ -207,7 +211,7 @@ print(draft.changed(\.stars), draft.changed(\.name))   // stars だけが true
 
 `\Tool.name` は「`Tool` の `name` という場所」を表す値で、キーパスと呼びます。型が文脈から決まれば `\.name` と略せます。存在しない項目を書くとコンパイルエラーになり、Xcode で名前を変えればキーパスも一緒に変わります。読むだけなら `KeyPath`、書き換えるなら `WritableKeyPath` で受け取ります。
 
-`@dynamicMemberLookup` を付けた型は、自分にない名前を呼ばれると、それをキーパスにして `subscript(dynamicMember:)` に渡します。SwiftUI で `$user.address.city` と深くたどれるのは、`Binding` がこの形で作られているからです。クロージャの代わりになるのは項目を 1 つ読む処理だけで、計算や比較が入るなら `{ }` で書きます。
+`@dynamicMemberLookup` を付けた型は、自分にない名前を呼ばれると、それをキーパスにして `subscript(dynamicMember:)` に渡します。SwiftUI で `$user.address.city` と深くたどれるのは、`Binding` がこの形で作られているからです。クロージャの代わりにできるのは、項目をたどって読む処理だけです。計算や比較が入るなら `{ }` で書きます。
 
 ### 文字列補間を SQL の組み立てに変える
 
@@ -241,7 +245,10 @@ struct SQL: ExpressibleByStringInterpolation {
 }
 
 let input = "' OR 1=1 --"
-let query: SQL = "SELECT * FROM users WHERE name = \(input) AND age > \(20) ORDER BY \(column: "age")"
+let query: SQL = """
+    SELECT * FROM users WHERE name = \(input) AND age > \(20) \
+    ORDER BY \(column: "age")
+    """
 print(query.text)      // 値の場所は $1 と $2 になり、列名は "age" と引用符で囲まれる
 print(query.values)    // input と 20 は、SQL とは別の配列に入っている
 ```
@@ -290,7 +297,7 @@ show { $0.startLeaking() }    // deinit は最後まで動かない
 
 Swift はクラスのインスタンスごとに「何か所から使われているか」を数え、0 になった瞬間に解放します（ARC）。あとから回収する仕組みはないので、`Screen` → `Downloader` → クロージャ → `Screen` と輪になると、誰も使っていなくても 0 になりません。`[weak self]` は、数に入れずに `self` を参照します。相手が解放されれば `nil` になるので、中身は Optional です。
 
-クロージャの中で `self` を省くと `reference to property 'title' in closure requires explicit use of 'self' to make capture semantics explicit` と止められるのは、この握り合いに気づかせるためです。`map` のようにその場で終わるクロージャや、構造体の `self` では、輪ができないので `[weak self]` は要りません。
+クロージャの中で `self` を省くと `reference to property 'title' in closure requires explicit use of 'self' to make capture semantics explicit` と止められるのは、この握り合いに気づかせるためです。`map` に渡すような、その場で終わって保存されないクロージャには `[weak self]` は要りません。
 
 ### プロトコル拡張が上書きされないとき
 
@@ -322,18 +329,16 @@ print(exporter.footer())     // 拡張の「既定の末尾」が呼ばれる
 拡張には `where` で条件を付けられます。
 
 ```swift
-protocol SQLValue { var sql: String { get } }
-extension Int: SQLValue { var sql: String { String(self) } }
-extension String: SQLValue {
-    var sql: String { "'" + replacing("'", with: "''") + "'" }
-}
-extension Array: SQLValue where Element: SQLValue {      // 中身が SQLValue の配列だけ
-    var sql: String { "(" + map(\.sql).joined(separator: ", ") + ")" }
+protocol Pretty { var pretty: String { get } }
+extension Int: Pretty { var pretty: String { "\(self) 件" } }
+extension String: Pretty { var pretty: String { "「\(self)」" } }
+extension Array: Pretty where Element: Pretty {      // 中身が Pretty の配列だけ
+    var pretty: String { map(\.pretty).joined(separator: "、") }
 }
 
-print([1, 2].sql)                      // 要素の sql をかっこでまとめる
-print([["Ann"], ["O'Brien"]].sql)      // 配列の配列にも、同じ規則が内側から当てはまる
-// [1.5].sql                           // Double は SQLValue ではないのでコンパイルエラー
+print([1, 2].pretty)                   // 1 件、2 件
+print([["Ann"], ["Bob"]].pretty)       // 配列の配列にも、同じ規則が内側から当てはまる
+// [1.5].pretty                        // Double は Pretty ではないのでコンパイルエラー
 ```
 
 標準ライブラリの配列も、要素が `Equatable` のときだけ `==` で比べられ、`Codable` のときだけ JSON にできます。同じ書き方で定義されています。
@@ -380,7 +385,7 @@ try? register("")         // BEGIN、INSERT、ROLLBACK の順
 
 ### アクターに await の間だけ割り込まれる
 
-> 同じ画像を同時に頼まれても、取りに行く通信を 1 回で済ませる。
+> 同じ名前を同時に頼まれても、取りに行く通信を 1 回で済ませる。
 
 ```swift
 actor UserNames {
@@ -459,7 +464,7 @@ func countAll() async -> Int {
 print(await countAll())
 ```
 
-`Sendable` は、同時に動く処理の間で受け渡しても安全だという印です。中身がすべて `Sendable` の構造体や enum には自動で付き、アクターにも付いています。クラスは参照が共有されるので、`final` で、書き換えられるプロパティがないときだけ名乗れます。`Mutex` は中の値にロックを通してしか触らせないため、`let` で持てば条件を満たします。`Mutex` は Swift 6.0 以降の標準ライブラリにあり、Apple の OS では macOS 15 と iOS 18 以降が要ります。
+`Sendable` は、同時に動く処理の間で受け渡しても安全だという印です。中身がすべて `Sendable` の、公開していない構造体や enum には自動で付きます。アクターにも付いています。クラスは参照が共有されるので、`final` で、書き換えられるプロパティがないときに名乗れます（`@MainActor` などを付けたクラスは別です）。`Mutex` は中の値にロックを通してしか触らせないため、`let` で持てば条件を満たします。`Mutex` は Swift 6.0 以降の標準ライブラリにあり、Apple の OS では macOS 15 と iOS 18 以降が要ります。
 
 一瞬で終わる読み書きには `Mutex`、途中で `await` する処理にはアクターを使います。`withLock` の中では `await` できません。画面のコードのように並行処理がほとんどないモジュールでは、Swift 6.2 以降の `swiftSettings: [.defaultIsolation(MainActor.self)]` を `Package.swift` に書くと、印のない宣言がすべてメインスレッドで動く扱いになり、注釈を減らせます。
 
@@ -502,7 +507,8 @@ while let line = readLine() {
 
 for (url, stat) in stats.sorted(by: { $0.value.total > $1.value.total }).prefix(5) {
     print(url)
-    print("  \(stat.count) 件  平均 \(stat.total / stat.count) ms  最大 \(stat.slowest) ms  失敗 \(stat.errors) 件")
+    print("  \(stat.count) 件  平均 \(stat.total / stat.count) ms", terminator: "")
+    print("  最大 \(stat.slowest) ms  失敗 \(stat.errors) 件")
 }
 if skipped > 0 { print("形の違う行: \(skipped)") }
 ```
@@ -553,7 +559,8 @@ final class Database {
     @discardableResult
     func run(_ sql: String, _ values: String...) throws -> [[String]] {
         var statement: OpaquePointer?
-        guard sqlite3_prepare_v2(handle, sql, -1, &statement, nil) == SQLITE_OK else { throw lastError }
+        let code = sqlite3_prepare_v2(handle, sql, -1, &statement, nil)
+        guard code == SQLITE_OK else { throw lastError }
         defer { sqlite3_finalize(statement) }          // どこで抜けても片づける
 
         for (i, value) in values.enumerated() {
@@ -593,7 +600,7 @@ default:
 ```sh
 swiftc memo.swift -o memo
 ./memo add 牛乳を買う
-./memo find 牛乳          # 保存した日時と本文が、新しい順に並ぶ
+./memo find 牛乳          # 保存した日時（UTC）と本文が、新しい順に並ぶ
 ```
 
 C の関数は、ヘッダーの宣言からそのまま Swift の関数になります。`const char *` の引数には `String` を、`sqlite3 **` のような書き込み先には `&handle` を渡せます。中身が公開されていない C の構造体は `OpaquePointer` になります。C 側の後始末は `deinit` と `defer` に任せると、エラーで抜けても漏れません。
@@ -604,7 +611,7 @@ C の関数は、ヘッダーの宣言からそのまま Swift の関数にな�
 
 > 保存の形、入力欄、一覧、グラフを、設計ファイルも SQL もなしで 1 つのファイルに書く。
 
-分類と金額を記録し、分類ごとの合計を棒グラフで見るアプリです。[Xcode](/entries/xcode/) で iOS の App プロジェクトを作り、最初からある Swift ファイルを消して、次の 1 つを置きます。iOS 17 以降で動く書き方です。
+分類と金額を記録し、分類ごとの合計を棒グラフで見るアプリです。[Xcode](/entries/xcode/) で iOS の App プロジェクトを作り、最初からある Swift ファイルをすべて消して、次の 1 つを置きます。iOS 17 以降で動く書き方です。
 
 ```swift
 import Charts
@@ -616,7 +623,6 @@ final class Expense {
     var category: String
     var yen: Int
     var date: Date
-
     init(category: String, yen: Int) {
         self.category = category
         self.yen = yen
@@ -637,7 +643,8 @@ struct ContentView: View {
     @Environment(\.modelContext) private var context
     @Query(sort: \Expense.date, order: .reverse) private var expenses: [Expense]
     @State private var category = "食費"
-    @State private var yen = 0
+    @State private var input = ""                     // 入力中の金額
+    private var total: Int { expenses.reduce(0) { $0 + $1.yen } }
 
     var body: some View {
         NavigationStack {
@@ -646,35 +653,33 @@ struct ContentView: View {
                     BarMark(x: .value("金額", expense.yen), y: .value("分類", expense.category))
                 }
                 .frame(height: 160)
-
                 Section("追加") {
                     Picker("分類", selection: $category) {
                         ForEach(["食費", "交通", "趣味"], id: \.self) { Text($0) }
                     }
-                    TextField("金額", value: $yen, format: .number)
-                        .keyboardType(.numberPad)
+                    TextField("金額", text: $input).keyboardType(.numberPad)
                     Button("記録する") {
-                        context.insert(Expense(category: category, yen: yen))
-                        yen = 0
+                        context.insert(Expense(category: category, yen: Int(input) ?? 0))
+                        input = ""
                     }
-                    .disabled(yen <= 0)
+                    .disabled((Int(input) ?? 0) <= 0)
                 }
                 Section("記録") {
                     ForEach(expenses) { expense in
                         LabeledContent(expense.category, value: "\(expense.yen) 円")
                     }
-                    .onDelete { offsets in
-                        for i in offsets { context.delete(expenses[i]) }
-                    }
+                    .onDelete { rows in for i in rows { context.delete(expenses[i]) } }
                 }
             }
-            .navigationTitle("合計 \(expenses.reduce(0) { $0 + $1.yen }) 円")
+            .navigationTitle("合計 \(total) 円")
         }
     }
 }
 ```
 
 「記録する」を押すと、一覧、グラフ、見出しの合計がそろって変わり、アプリを閉じても記録は残ります。書いたのは `context.insert` の 1 行だけで、保存も画面の更新も指示していません。`@Query` は保存された `Expense` の並びで、増えたり減ったりすると、それを読んでいる `body` がもう一度評価されます。同じ分類の `BarMark` は、1 本の棒に積み重なります。
+
+金額の欄は文字列で受けています。数値に直接つなぐ書き方（`value:format:`）は、値が反映されるのが入力の確定後で、数字キーボードには確定キーがありません。
 
 `@Model` と `@main` は同じ `@` でも別のものです。`@Model` はマクロで、コンパイル時にクラスへコードを書き足し、保存と変更の追跡をできるようにします。Xcode で `@Model` を右クリックして Expand Macro を選ぶと、足されたコードを読めます。`@main` は、プログラムの始まりを示すだけの印です。`final class` を `struct` に変えると `@Model` は使えません。同じ 1 件を複数の画面から指すため、参照型である必要があります。
 
@@ -707,11 +712,11 @@ final class RepoStore {
 
     func load() async {
         struct Page: Decodable { let items: [Repo] }
-        let url = URL(string: "https://api.github.com/search/repositories?q=language:swift&sort=stars")!
+        let address = "https://api.github.com/search/repositories?q=language:swift&sort=stars"
         let decoder = JSONDecoder()
-        decoder.keyDecodingStrategy = .convertFromSnakeCase     // stargazers_count → stargazersCount
+        decoder.keyDecodingStrategy = .convertFromSnakeCase   // stargazers_count に対応
         do {
-            let (data, _) = try await URLSession.shared.data(from: url)
+            let (data, _) = try await URLSession.shared.data(from: URL(string: address)!)
             repos = try decoder.decode(Page.self, from: data).items
             message = nil
         } catch {
@@ -730,26 +735,21 @@ struct RepoList: View {
             }
             .overlay {
                 if let message = store.message {
-                    ContentUnavailableView("読み込めません", systemImage: "wifi.slash", description: Text(message))
+                    ContentUnavailableView(
+                        "読み込めません", systemImage: "wifi.slash", description: Text(message))
                 }
             }
             .navigationTitle("Swift のリポジトリ")
             .searchable(text: $store.query)
             .task { await store.load() }             // 表示されたら始まり、消えたら取り消される
-            .refreshable { await store.load() }      // 引っ張って更新
         }
     }
 }
 ```
 
-UIKit では、値が変わるたびに `label.text = …` や `tableView.reloadData()` を自分で呼びます。[SwiftUI](/entries/swiftui/) では、`body` が `@Observable` のどのプロパティを読んだかが記録され、それが変わったときだけ `body` をもう一度評価します。検索欄に文字を入れると `query` が変わり、それを使う `results` が計算し直され、一覧が絞り込まれます。`load` はただの非同期メソッドなので、画面を作らずにテストできます。iOS 16 以前も対象にするなら、`ObservableObject` と `@Published` を使います。
+UIKit の以前からの書き方では、値が変わるたびに `label.text = …` や `tableView.reloadData()` を自分で呼びます。[SwiftUI](/entries/swiftui/) では、`body` が `@Observable` のどのプロパティを読んだかが記録され、それが変わったときだけ `body` をもう一度評価します。検索欄に文字を入れると `query` が変わり、それを使う `results` が計算し直され、一覧が絞り込まれます。iOS 16 以前も対象にするなら、`ObservableObject` と `@Published` を使います。
 
-`.frame` や `.border` のような修飾は設定ではなく、今の画面を包んだ新しい画面を返すメソッドです。そのため、書く順番で見た目が変わります。
-
-```swift
-Text("Title").frame(width: 100).border(Color.gray)    // 幅 100 の枠に線が付く
-Text("Title").border(Color.gray).frame(width: 100)    // 文字の周りだけに線が付く
-```
+`RepoStore` から `@Observable` を外しても、`@State` のまま書けてコンパイルは通ります。ただし、読み込みが終わっても一覧は更新されません。
 
 ### Hummingbird 2 で API を作る
 
@@ -819,7 +819,7 @@ curl 127.0.0.1:8080/notes -d '{"title":"掃除"}'    # 201 と、追加した 1 
 
 ハンドラーは同時に何件も動くので、最上位の `var titles` をその中で書き換えるコードは、Swift 6 の言語モードではコンパイルエラーになります。`actor` に入れると、`await store.add(…)` の形で 1 件ずつ触れます。`request.decode` は、JSON の項目が足りないときや型が違うときに `HTTPError(.badRequest)` を投げるため、入力の検査をハンドラーに書かずに 400 が返ります。
 
-ミドルウェアは、足した行より後に登録したルートにだけ働きます。`router.add(middleware:)` を最後に書くと、記録は 1 件も出ません。テストでは同梱の `HummingbirdTesting` を使い、`app.test(.router) { client in … }` でサーバーを立てずにルートを直接呼びます。
+ミドルウェアは、足した行より後に登録したルートにだけ働きます。`router.add(middleware:)` を最後に書くと、登録済みのルートへのリクエストは記録されません。テストでは同梱の `HummingbirdTesting` を使い、`app.test(.router) { client in … }` でサーバーを立てずにルートを直接呼びます。
 
 ### ArgumentParser でコマンドを作る
 
@@ -838,13 +838,6 @@ swift package add-target-dependency ArgumentParser biggest --package swift-argum
 import ArgumentParser
 import Foundation
 
-enum OutputFormat: String, ExpressibleByArgument, CaseIterable { case text, json }
-
-struct FoundFile: Encodable {
-    let path: String
-    let bytes: Int
-}
-
 @main
 struct Biggest: ParsableCommand {
     static let configuration = CommandConfiguration(abstract: "大きいファイルを順に並べる。")
@@ -855,9 +848,6 @@ struct Biggest: ParsableCommand {
     @Option(name: .shortAndLong, help: "表示する件数")
     var count = 10
 
-    @Option(help: "出力の形")
-    var format: OutputFormat = .text
-
     @Flag(help: "隠しファイルも調べる")
     var all = false
 
@@ -866,23 +856,20 @@ struct Biggest: ParsableCommand {
     }
 
     func run() throws {
-        let keys: Set<URLResourceKey> = [.fileSizeKey, .isRegularFileKey]
         let files = FileManager.default.enumerator(
             at: URL(fileURLWithPath: folder),
-            includingPropertiesForKeys: Array(keys),
+            includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey],
             options: all ? [] : [.skipsHiddenFiles]
         )
-        var found: [FoundFile] = []
+        var found: [(path: String, bytes: Int)] = []
         while let url = files?.nextObject() as? URL {
-            let values = try url.resourceValues(forKeys: keys)
-            guard values.isRegularFile == true, let bytes = values.fileSize else { continue }
-            found.append(FoundFile(path: url.path, bytes: bytes))
+            let values = try url.resourceValues(forKeys: [.fileSizeKey, .isRegularFileKey])
+            if values.isRegularFile == true, let bytes = values.fileSize {
+                found.append((url.path, bytes))
+            }
         }
-        let top = found.sorted { $0.bytes > $1.bytes }.prefix(count)
-
-        switch format {
-        case .text: for file in top { print(file.bytes, file.path) }
-        case .json: print(String(decoding: try JSONEncoder().encode(Array(top)), as: UTF8.self))
+        for file in found.sorted(by: { $0.bytes > $1.bytes }).prefix(count) {
+            print(file.bytes, file.path)
         }
     }
 }
@@ -890,10 +877,10 @@ struct Biggest: ParsableCommand {
 
 ```sh
 swift run biggest --help
-swift run biggest ~/Downloads --count 3 --format json
+swift run biggest ~/Downloads --count 3 --all
 ```
 
-素の書き方では、`CommandLine.arguments` の配列から `--count` を探し、次の文字列を `Int` に変え、失敗したら使い方を表示するところまで自分で書きます。ここでは、変数名が `--count` に、型が変換の規則に、初期値が「省略できる」という印になります。`var folder: String` と初期値を消せば、必須の引数に変わります。`enum` に `ExpressibleByArgument` を付けると、`text` と `json` 以外の値は受け付けません。
+素の書き方では、`CommandLine.arguments` の配列から `--count` を探し、次の文字列を `Int` に変え、失敗したら使い方を表示するところまで自分で書きます。ここでは、変数名が `--count` に、型が変換の規則に、初期値が「省略できる」という印になります。`var folder: String` と初期値を消せば、必須の引数に変わります。値を決まった候補に絞るには、`String` の `enum` に `ExpressibleByArgument` を付けて、`@Option` の型にします。
 
 `run` を `async` にするときは、`ParsableCommand` を `AsyncParsableCommand` に替えます。替え忘れると、`run` は呼ばれず使い方だけが表示されます。ファイル名を `main.swift` にすると、`'main' attribute cannot be used in a module that contains top-level code` になります。`main.swift` は、上から順に実行するファイルとして扱われるためです。
 

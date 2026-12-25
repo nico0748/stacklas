@@ -5,7 +5,7 @@ can:
   - { text: Dart を入れていない相手にも、実行ファイル 1 つでコマンドを配れる, see: 重複ファイルを探す単体のコマンド }
   - { text: 重い計算の間も、画面やタイマーを止めずに動かせる, see: Isolate で計算を別のメモリへ出す }
   - { text: 比較、複製、JSON の変換を、型の宣言から生成できる, see: freezed 4 でデータ用のクラスを生成する }
-checked: Dart 3.14.4 と Flutter 3.50.4 で実行。crypto 3.0.8、web 1.1.2、freezed 4.0.3、json_serializable 6.15.2、shelf 1.4.3、test 1.34.0、fake_async 1.3.3、material_ui 1.14.0。Flutter の例はウィジェットテストと Chromium で確かめ、iOS と Android では動かしていない
+checked: Dart 3.14.5（Flutter の例は Flutter 3.50.4 と Dart 3.14.4）で実行。crypto 3.0.8、web 1.1.2、freezed 4.0.3、json_serializable 6.15.2、shelf 1.4.3、test 1.34.0、fake_async 1.3.3、material_ui 1.14.0。Flutter の例はウィジェットテストと Chromium で確かめ、iOS と Android では動かしていない
 ---
 
 ## この言語ならではの書き方
@@ -45,7 +45,7 @@ void main() {
 
 enum の値だけでなく、static な変数、名前付きコンストラクタ、`.new`（名前なしのコンストラクタ）も書けます。コンパイラは、引数や変数の宣言から「ここに来る型」を先に決め、その型の中で名前を探します。`==` では右側だけが対象です。`var a = .info;` のように型の手がかりがないと、`No type was provided to find the dot shorthand 'info'.` で止まります。
 
-Flutter の `mainAxisAlignment: .center` や `padding: .all(8)` もこの書き方です。ただし `color: .red` は `Instance member 'red' can't be accessed using static access` になります。引数の型は `Color` で、赤の定数は別のクラス `Colors` にあるためです。
+Flutter の `mainAxisAlignment: .center` や `padding: .all(8)` もこの書き方です。ただし `color: .red` はエラーで、エディタには `Instance member 'red' can't be accessed using static access` と出ます。引数の型は `Color` で、赤の定数は別のクラス `Colors` にあるためです。
 
 ### const で同じオブジェクトを使い回す
 
@@ -262,7 +262,7 @@ final class     … どちらもできない
 sealed class    … どちらもできず、switch で網羅を調べられる
 ```
 
-同じファイルの中では、どの修飾子の制限も働きません。
+同じファイルの中では、`interface` や `final` が付いていても `extends` や `implements` ができます。ただし `base` と `final` の子には、ここでも `base`、`final`、`sealed` のどれかが要ります。
 
 ## 一歩進んだ記法
 
@@ -446,7 +446,7 @@ Future<void> main() async {
 }
 ```
 
-`StreamController` は、値を入れる口（`add`）と出す口（`stream`）を持つ部品です。`onListen` は誰かが聞き始めたとき、`onCancel` はやめたときに呼ばれるので、聞く人がいない間は元の Stream も動かしません。`extension` で `Stream` に足したため、標準の `map` や `where` と並べてつなげられます。値を 1 つずつ順に処理するだけなら、`async*` と `await for` のほうが短く書けます。時間切れのように複数の出来事を扱うときに `StreamController` を使います。
+`StreamController` は、値を入れる口（`add`）と出す口（`stream`）を持つ部品です。`onListen` は誰かが聞き始めたとき、`onCancel` はやめたときに呼ばれるので、聞く人がいない間は元の Stream も動かしません。`extension` で `Stream` に足したため、標準の `map` や `where` と並べてつなげられます。値を 1 つずつ順に処理するだけなら、`async*` と `await for` のほうが短く書けます。時間切れのように複数の出来事を扱うときに `StreamController` を使います。この短い版は、元の Stream の終了やエラーを後ろに伝えません。実際に使うなら、`listen` の `onDone` と `onError` も中継します。
 
 普通の Stream を聞けるのは 1 度きりです。最後のように、聞くのをやめた後でも 2 回目は失敗します。複数の画面で同じ通知を受けるときは `StreamController.broadcast()` で作ります。こちらは、誰も聞いていない間の値を捨てます。
 
@@ -664,6 +664,8 @@ curl 127.0.0.1:8080 -d 'name=ann&guests=20'   # 1〜8 名で入れてくださ�
 curl 127.0.0.1:8080 -d 'name=ann&guests=3'    # 予約を受け付けました
 ```
 
+このサーバーは `await for` の中で待つので、リクエストを 1 件ずつ順に処理します。
+
 共有できるのは、`dart:io` も `package:web` も使っていない `lib/booking.dart` です。`main.js` は 72 KB で、使わなかったコードはコンパイラが取り除きます。
 
 ### 指で描いた線を再生するお絵描きアプリ
@@ -681,7 +683,6 @@ flutter run
 import 'package:material_ui/material_ui.dart';
 
 typedef Stroke = ({Color color, List<Offset> points});
-
 void main() => runApp(const MaterialApp(home: Board()));
 
 class Board extends StatefulWidget {
@@ -694,13 +695,11 @@ class _BoardState extends State<Board> with SingleTickerProviderStateMixin {
   final strokes = <Stroke>[];
   Color color = Colors.indigo;
   late final replay = AnimationController(vsync: this, duration: const .new(seconds: 2), value: 1);
-
   @override
   void dispose() {
     replay.dispose();
     super.dispose();
   }
-
   @override
   Widget build(BuildContext context) => Scaffold(
     body: GestureDetector(
@@ -723,7 +722,6 @@ class BoardPainter extends CustomPainter {
   final List<Stroke> strokes;
   final Animation<double> progress;
   BoardPainter(this.strokes, this.progress) : super(repaint: progress);
-
   @override
   void paint(Canvas canvas, Size size) {
     final total = strokes.fold(0, (sum, s) => sum + s.points.length);
@@ -739,7 +737,6 @@ class BoardPainter extends CustomPainter {
       rest -= points.length;
     }
   }
-
   @override
   bool shouldRepaint(BoardPainter old) => true;
 }
@@ -747,7 +744,9 @@ class BoardPainter extends CustomPainter {
 
 Flutter は OS のボタンや Web の HTML 要素を並べるのではなく、`Canvas` に自分で描きます。標準の部品も `BoardPainter` と同じ `paint` で描かれているため、同じコードがどの端末でも同じ見た目になります。`replay` は 2 秒かけて 0 から 1 へ進む値で、進むたびに `paint` だけが呼ばれます。
 
-`late final` にしているのは、`vsync: this` で完成した `this` を渡すためです。`late` を取ると `this` を参照できないというエラーになります。`Color` を付けずに `var color = Colors.indigo;` と書くと、型は `MaterialColor` に決まり、`Color(0xff336699)` のような普通の色を代入できなくなります。
+`late final` にしているのは、`vsync: this` で完成した `this` を渡すためです。`late` を取ると `this` を参照できないというエラーになります。Flutter 3.47 以降の `flutter create` は、`material_ui` を依存に入れます。古い解説にある `package:flutter/material.dart` は、非推奨になりました。
+
+`Color` を付けずに `var color = Colors.indigo;` と書くと、型は `MaterialColor` に決まり、`Color(0xff336699)` のような普通の色を代入できなくなります。
 
 ## ライブラリと組み合わせる
 
@@ -755,7 +754,7 @@ Flutter は OS のボタンや Web の HTML 要素を並べるのではなく、
 
 > 読み込み中、失敗、成功の 3 つの画面を `switch` で並べ、書き忘れをなくす。
 
-`flutter create` で作ったプロジェクトの `lib/main.dart` に書きます。Material の部品は、Flutter 3.47 から `package:flutter/material.dart` ではなく `material_ui` パッケージのものを使います。
+`flutter create` で作ったプロジェクトの `lib/main.dart` に書きます。Material の部品は `material_ui` パッケージから読み込みます。古い解説にある `package:flutter/material.dart` は、Flutter 3.47 で非推奨になりました。前から使っているプロジェクトには `flutter pub add material_ui` で足します。
 
 ```dart
 import 'package:material_ui/material_ui.dart';
@@ -933,7 +932,7 @@ Handler buildApp() {
     });
   return const Pipeline()
       .addMiddleware(logRequests())
-      .addMiddleware(requireToken('secret'))
+      .addMiddleware(requireToken('secret'))   // 試すための値。本物は環境変数から読む
       .addHandler(router.call);
 }
 
@@ -941,10 +940,12 @@ Future<void> main() => serve(buildApp(), '127.0.0.1', 8081);
 ```
 
 ```sh
-curl 127.0.0.1:8081/notes/1                                    # {"error":"認証が必要です"}
-curl 127.0.0.1:8081/notes/1 -H 'Authorization: Bearer secret'  # {"id":"1","title":"買い物"}
-curl 127.0.0.1:8081/notes -H 'Authorization: Bearer secret' -d '{"title":"掃除"}'  # {"id":"2"}
-curl 127.0.0.1:8081/notes -H 'Authorization: Bearer secret' -d '{"title":3}'  # {"error":"title が要ります"}
+url=127.0.0.1:8081/notes
+auth='Authorization: Bearer secret'
+curl $url/1                                  # {"error":"認証が必要です"}
+curl $url/1 -H "$auth"                       # {"id":"1","title":"買い物"}
+curl $url -H "$auth" -d '{"title":"掃除"}'   # {"id":"2"}
+curl $url -H "$auth" -d '{"title":3}'        # {"error":"title が要ります"}
 ```
 
 shelf の `Handler` は `Request` を受けて `Response` を返す関数、`Middleware` は `Handler` を受けて `Handler` を返す関数の別名です。`requireToken` の `=>` が 3 つ続くのは、設定、内側の処理、リクエストを順に受け取るからです。標準の `HttpServer` では、届いたリクエストの `response` に書き込んで `close` を呼びます。shelf では値を返すだけなので、サーバーを立てずに `await buildApp()(Request('GET', uri))` と呼んでテストできます。
