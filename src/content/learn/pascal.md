@@ -39,7 +39,7 @@ fpc -O2 hello.pas    # 最適化してコンパイル
 変数は `begin` の前の `var` セクションでまとめて宣言します（Delphi 10.3 以降は `begin` の中で `var X := 1;` とも書けます）。整数の割り算は `div`、余りは `mod`、`/` は常に小数の結果を返します。
 
 ```pascal
-program Types;
+program TypeSamples;
 {$IFDEF FPC}{$MODE DELPHI}{$ENDIF}
 
 uses SysUtils;
@@ -82,7 +82,7 @@ Pascal は型に厳しく、`Integer` の変数に小数を代入するとコン
 `string` の添字は 1 から始まります。連結は `+`、書式付きの文字列は `Format` で作ります。`SysUtils` を使うと、`S.ToUpper` のようにメソッド形式でも操作できます（型ヘルパー）。
 
 ```pascal
-program Strings;
+program StringSamples;
 {$IFDEF FPC}{$MODE DELPHI}{$ENDIF}
 
 uses SysUtils, StrUtils;
