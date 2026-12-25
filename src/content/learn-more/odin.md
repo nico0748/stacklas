@@ -334,7 +334,7 @@ package main
 import "base:intrinsics"
 import "core:fmt"
 
-Ring :: struct($T: typeid, $N: int) where N & (N - 1) == 0 { // 2 の累乗だけ
+Ring :: struct($T: typeid, $N: int) where N > 0 && N & (N - 1) == 0 { // 2 の累乗だけ
 	items: [N]T,
 	count: int,
 }
@@ -370,7 +370,7 @@ main :: proc() {
 
 ```text
 Error: 'where' clause evaluated to false:
-	N & (N - 1) == 0
+	N > 0 && N & (N - 1) == 0
 	With the following definitions:
 		N : int : 6;
 		T :: f32;
@@ -429,8 +429,15 @@ Game :: struct {
 load :: proc(game: ^Game, version: int) -> bool {
 	copy := fmt.tprintf("./%d_%s", version, SOURCE) // 使用中のファイルを上書きしないため
 	if os.copy_file(copy, SOURCE) != nil { return false }
-	_, ok := dynlib.initialize_symbols(game, copy, "game_", "lib")
-	return ok
+	next: Game
+	_, ok := dynlib.initialize_symbols(&next, copy, "game_", "lib")
+	if !ok || next.init == nil || next.update == nil { // ok でも、片方が nil のことがある
+		if next.lib != nil { dynlib.unload_library(next.lib) }
+		return false
+	}
+	if game.lib != nil { dynlib.unload_library(game.lib) }
+	game^ = next
+	return true
 }
 
 main :: proc() {
@@ -468,7 +475,7 @@ odin build game -build-mode:shared -out:game.so    # 書き換えたあと、別
 9 回目 x = -13
 ```
 
-回数も `x` も続きから進みます。状態は `host` が持つメモリにあり、入れ替わるのは処理だけだからです。`initialize_symbols` は、構造体のフィールド名に `game_` を付けた名前を探し、見つけた処理をそのフィールドへ入れます。新しい部品の読み込みに失敗したときは、前のものを残します。
+回数も `x` も続きから進みます。状態は `host` が持つメモリにあり、入れ替わるのは処理だけだからです。`initialize_symbols` は、構造体のフィールド名に `game_` を付けた名前を探し、見つけた処理をそのフィールドへ入れます。`ok` は 1 つでも見つかれば `true` で、見つからなかったフィールドは `nil` になりえます。そのまま呼ぶと落ちるので、いったん `next` に読み込み、`init` と `update` がそろったときだけ差し替えます。そろわなければ前のものを使い続けます。
 
 `State` のフィールドを足したり並べ替えたりすると、古いメモリを新しい形で読むことになります。その場合は `host` を起動し直します。
 

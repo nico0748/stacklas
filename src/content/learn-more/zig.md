@@ -613,7 +613,7 @@ const Options = struct { // 使える引数は、ここに並べるだけ
 
 fn parse(comptime F: type, text: []const u8) !F {
     return switch (@typeInfo(F)) {
-        .bool => std.mem.eql(u8, text, "true"),
+        .bool => try parse(enum { false, true }, text) == .true,
         .int => try std.fmt.parseInt(F, text, 10),
         .@"enum" => std.meta.stringToEnum(F, text) orelse error.UnknownChoice,
         else => @compileError("引数にできない型です: " ++ @typeName(F)),
@@ -710,6 +710,8 @@ fn encode(out: *Io.Writer, pixels: []const Pixel) !void {
         const b: i8 = @bitCast(px.b -% prev.b);
         if (seen[slot] == px) {
             try out.writeByte(slot);
+        } else if (px.a != prev.a) { // 透明度が変わるときは、4 つとも書く
+            try out.writeAll(&.{ 0xFF, px.r, px.g, px.b, px.a });
         } else if (@min(r, g, b) >= -2 and @max(r, g, b) <= 1) {
             const diff: Diff = .{ .r = @intCast(r + 2), .g = @intCast(g + 2), .b = @intCast(b + 2) };
             try out.writeByte(@bitCast(diff));
@@ -722,11 +724,9 @@ fn encode(out: *Io.Writer, pixels: []const Pixel) !void {
     if (run > 0) try out.writeByte(0xC0 | (run - 1));
     try out.writeAll(&.{ 0, 0, 0, 0, 0, 0, 0, 1 });
 }
-
 const width = 640;
 const height = 360;
 var sky: [width * height]Pixel = undefined;
-
 pub fn main(init: std.process.Init) !void {
     for (&sky, 0..) |*px, i| {
         const x = @as(i32, @intCast(i % width)) - 460;
@@ -1079,7 +1079,7 @@ no such column: cost
 
 > 562 バイトの部品で、57,600 画素の水面を毎コマ計算して描く。
 
-追加の導入は要りません。Zig のコンパイラが WebAssembly を直接書き出します。`ripple.zig` として保存します。
+追加の導入は要りません。Zig のコンパイラが WebAssembly を直接書き出します。`ripple.zig` として保存し、あとに載せる HTML は同じフォルダーに `index.html` として保存します。
 
 ```zig
 const std = @import("std");

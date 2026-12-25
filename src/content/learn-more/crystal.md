@@ -422,7 +422,7 @@ end
 sales = Hash(String, Int32).new(0)
 STDIN.each_line.with_index(1) do |line, number|
   event = Event.from_json(line)              # type を見て Order か Refund になる
-  sales[event.at.to_s("%m/%d")] += event.change
+  sales[event.at.to_s("%Y-%m-%d")] += event.change
 rescue ex : JSON::ParseException
   STDERR.puts "#{number} 行目: #{ex.message}"
 end
@@ -446,8 +446,8 @@ crystal run sales.cr < events.jsonl
   parsing Order#yen at line 1, column 50
 5 行目: Unknown 'type' discriminator value: "cancel"
   parsing Event at line 1, column 1
-04/01 1,200 円
-04/02 4,200 円
+2026-04-01 1,200 円
+2026-04-02 4,200 円
 ```
 
 読み取りの処理は、`getter` に書いた型からコンパイル時に作られます。`yen` が文字列の行は 0 円として足されずに、どの項目の何文字目かまで付いたエラーになります。`String?` と書いた項目だけが省略できます。

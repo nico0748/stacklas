@@ -416,6 +416,8 @@ args.each { project.run(it) }
 ```
 
 ```sh
+mkdir -p src            # 空のフォルダーで試すときは、コンパイルするファイルを先に作る
+echo 'public class Hello { public static void main(String[] args) {} }' > src/Hello.java
 groovy build.groovy jar
 # compile: 実行
 # jar: 実行

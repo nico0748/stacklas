@@ -559,7 +559,7 @@ fun main() {
         .mapNotNull(::parse)
         .groupBy { it.user }
         .mapValues { (_, hits) ->
-            hits.sortedBy { it.at }.splitWhen { a, b -> b.at - a.at > 30.minutes }
+            hits.sortedBy { it.at }.splitWhen { a, b -> b.at - a.at >= 30.minutes }
         }
         .forEach { (user, visits) ->
             println("$user: ${visits.size} 回")

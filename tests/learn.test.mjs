@@ -26,5 +26,6 @@ test('書き方の間違いを見つける', () => {
   has(/\/entries\/nope\//, doc((s) => s.replace('本文', '[x](/entries/nope/)')));
   has(/閉じていない/, `${doc()}\n\`\`\`sh\n`);
   has(/see「ない」/, doc(), { can: [{ text: 'x', see: 'ない' }] });
+  has(/重複しています/, doc((s) => s.replace('### unique1', '### `unique0`!')));
   has(/チートシートの見出し/, doc(), { otherHeadings: new Set(['unique1']) });
 });

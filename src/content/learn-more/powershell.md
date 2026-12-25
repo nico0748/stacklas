@@ -480,6 +480,7 @@ $Server | ForEach-Object -ThrottleLimit 20 -Parallel {
             $true                              # 期限切れでも証明書は読めるように通す
         }
         $tls = [System.Net.Security.SslStream]::new($client.GetStream(), $false, $check)
+        $tls.ReadTimeout = $using:TimeoutSec * 1000    # 返事をしない相手は、握手の途中で打ち切る
         $tls.AuthenticateAsClient($name)
         $result.Expires = $tls.RemoteCertificate.NotAfter.Date
         $result.Days = ($result.Expires - (Get-Date).Date).Days

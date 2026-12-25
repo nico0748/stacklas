@@ -104,10 +104,11 @@ print(age >= 20 and plan == "pro")     # {'plan': 'pro'}
 ```python
 from contextlib import contextmanager
 from pathlib import Path
+from uuid import uuid4
 
 @contextmanager
 def atomic_write(path):
-    tmp = Path(f"{path}.tmp")
+    tmp = Path(f"{path}.{uuid4().hex}.tmp")   # 呼び出しごとに別の作業ファイル
     try:
         with tmp.open("w", encoding="utf-8") as f:
             yield f                       # ここで with の中身が動く
@@ -129,7 +130,7 @@ print(Path("config.ini").read_text().strip())   # port=8000
 print(list(Path(".").glob("*.tmp")))            # []
 ```
 
-`yield` より前が入るときの処理、後ろが抜けるときの処理です。`with` の中で起きた例外は `yield` の行で発生し直すので、`tmp.replace` は飛ばされ、`finally` は実行されます。`try` / `finally` を書かないと、失敗したときに `config.ini.tmp` が残ります。
+`yield` より前が入るときの処理、後ろが抜けるときの処理です。`with` の中で起きた例外は `yield` の行で発生し直すので、`tmp.replace` は飛ばされ、`finally` は実行されます。`try` / `finally` を書かないと、失敗したときに作業用の `.tmp` ファイルが残ります。
 
 クラスで作るなら `__enter__` と `__exit__` の 2 つのメソッドを書きます。状態を持って何度も使うものはクラス、1 回きりの前後処理は `@contextmanager` が向いています。よくあるものは標準にもあり、`contextlib.chdir`（作業フォルダーを一時的に移す）や `tempfile.TemporaryDirectory` がそのまま使えます。
 
@@ -492,7 +493,8 @@ def group(keys, paths) -> list[list[Path]]:
     return [found for found in groups.values() if len(found) > 1]
 
 def find_duplicates(root: Path, pattern: str) -> list[list[Path]]:
-    files = sorted(p for p in root.rglob(pattern) if p.is_file())
+    files = sorted(p for p in root.rglob(pattern)
+                   if p.is_file() and not p.is_symlink())   # リンクは数えない
     same_size = group((p.stat().st_size for p in files), files)    # 大きさが違えば中身も違う
     suspects = [p for paths in same_size for p in paths]
     with ThreadPoolExecutor() as pool:

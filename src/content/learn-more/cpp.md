@@ -524,16 +524,18 @@ C++23 までは、列挙型の名前や JSON への変換のために、マク�
 #include <filesystem>
 #include <fstream>
 #include <map>
+#include <optional>
 #include <print>
 #include <thread>
 #include <utility>
 #include <vector>
 
 namespace fs = std::filesystem;
-struct File { fs::path path; std::uintmax_t size; std::uint64_t hash = 0; };
+struct File { fs::path path; std::uintmax_t size; std::optional<std::uint64_t> hash{}; };
 
-std::uint64_t hash_file(const fs::path& path) {            // FNV-1a
+std::optional<std::uint64_t> hash_file(const fs::path& path) { // FNV-1a
     std::ifstream in{path, std::ios::binary};
+    if (!in) return std::nullopt;                          // 開けないファイル
     std::vector<char> buf(1 << 16);
     std::uint64_t hash = 14695981039346656037u;
     while (in.read(buf.data(), std::ssize(buf)), in.gcount() > 0)
@@ -563,7 +565,10 @@ int main(int argc, char* argv[]) {
     }                                                      // ここで全スレッドの終わりを待つ
 
     std::map<std::pair<std::uintmax_t, std::uint64_t>, std::vector<fs::path>> groups;
-    for (const File& f : files) groups[{f.size, f.hash}].push_back(f.path);
+    for (const File& f : files) {
+        if (f.hash) groups[{f.size, *f.hash}].push_back(f.path);
+        else std::println(stderr, "開けません: {}", f.path.string());
+    }
     for (auto& [key, paths] : groups) {
         if (paths.size() < 2) continue;
         std::ranges::sort(paths);
@@ -595,7 +600,7 @@ g++ -std=c++23 -O2 -Wall -Wextra dupes.cpp -o dupes
 
 > 型の並びを渡すだけで、列ごとの変換と検査を済ませた行が返る。
 
-CSV を読み、列ごとに指定した型へ変換して集計するプログラムです。`sales.cpp` として保存します。
+CSV を読み、列ごとに指定した型へ変換して集計するプログラムです。例を短くするため、`"Osaka, Japan"` のような引用符で囲んだ欄には対応せず、カンマの位置でそのまま区切ります。`sales.cpp` として保存します。
 
 ```cpp
 #include <charconv>
@@ -627,6 +632,7 @@ T parse(std::string_view cell) {
 template <typename... Cols>
 std::vector<std::tuple<Cols...>> read_csv(const std::string& path) {
     std::ifstream in{path};
+    if (!in) throw std::runtime_error{std::format("開けません: {}", path)};
     std::vector<std::tuple<Cols...>> rows;
     std::string line;
     std::getline(in, line);                                // 見出しを読み飛ばす
@@ -707,6 +713,8 @@ public:
     explicit LruCache(std::size_t capacity) : capacity_{capacity} {
         if (capacity == 0) throw std::invalid_argument{"容量は 1 以上"};
     }
+    LruCache(const LruCache&) = delete;                    // コピーの index_ は元の items_ を指す
+    LruCache& operator=(const LruCache&) = delete;
 
     template <std::invocable<const K&> F>                  // K を渡して呼べるものなら何でも
         requires std::convertible_to<std::invoke_result_t<F, const K&>, V>

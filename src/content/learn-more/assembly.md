@@ -21,7 +21,7 @@ checked: Linux x86-64 で実行。NASM 2.16.01、GCC 13.3、gdb 15.1、QEMU 8.2�
 ; bignum.asm: 64 ビット × n 語の整数どうしを足す
         global  big_add
         section .text
-big_add:                            ; int big_add(u64 *a, const u64 *b, long n)
+big_add:                            ; int big_add(u64 *a, const u64 *b, long n)、n は 1 以上
         xor     eax, eax            ; 戻り値を 0 に。CF（繰り上がり）も 0 になる
 .next:
         mov     rcx, [rsi]
@@ -177,7 +177,7 @@ make_adder:                         ; long (*make_adder(int n))(long)
         xor     r9d, r9d
         syscall
         test    rax, rax
-        js      .done               ; 失敗なら負の値をそのまま返す
+        js      .fail
 
         mov     dword [rax], 0x00878D48   ; 48 8D 87 = lea rax, [rdi + 32 ビットの数]
         mov     [rax + 3], ebx            ; その数の 4 バイトに n を書く
@@ -188,8 +188,13 @@ make_adder:                         ; long (*make_adder(int n))(long)
         mov     eax, 10             ; mprotect: 書き込みをやめ、実行できるようにする
         mov     edx, 5              ; PROT_READ | PROT_EXEC
         syscall
+        test    rax, rax
+        js      .fail
         mov     rax, rbx            ; できた関数の番地を返す
-.done:  pop     rbx
+        pop     rbx
+        ret
+.fail:  xor     eax, eax            ; mmap か mprotect が失敗したら 0 を返す
+        pop     rbx
         ret
 
         section .note.GNU-stack noalloc noexec nowrite progbits
@@ -203,6 +208,7 @@ fn make_adder(int n);
 
 int main(void) {
     fn plus3 = make_adder(3), minus100 = make_adder(-100);
+    if (!plus3 || !minus100) return 1;            // 作れなかった関数は呼ばない
     printf("%ld %ld\n", plus3(4), minus100(4));   // 7 -96
 }
 ```
@@ -333,7 +339,7 @@ nasm -f elf64 warm.asm && gcc main.c warm.o -o warm && ./warm
 
 ばらばらな値 65,536 個で比べると、`if` を使った C のループ（GCC 13 の `-O2`）の数十倍の速さでした。小数の足し算は順番で誤差が変わるので、コンパイラは許可なしに 8 本の合計へ分けません。`-O3 -mavx2 -ffast-math` で許可すると、GCC も同じ種類の命令を出し、差はほぼなくなりました。手で書くのは、そうして出た命令を読んでも足りないときです。
 
-`n` が 8 の倍数でないと配列の外まで読むので、余りは呼ぶ側で処理します。
+`n` が 0 や 8 の倍数でない数だと配列の外まで読むので、空の配列と余りは呼ぶ側で処理します。
 
 ### C の中に書く拡張 asm
 
@@ -606,8 +612,8 @@ def with_numpy(a, b):
     return int(np.abs(a.astype(np.int16) - b).sum())
 
 def with_asm(a, b):
-    if a.shape != b.shape or a.size % 32:
-        raise ValueError("同じ大きさで、要素数が 32 の倍数の配列に限ります")
+    if a.shape != b.shape or a.size == 0 or a.size % 32:
+        raise ValueError("同じ大きさで、要素数が 0 でない 32 の倍数の配列に限ります")
     return lib.sad(a, b, a.size)
 
 for f in (with_numpy, with_asm):

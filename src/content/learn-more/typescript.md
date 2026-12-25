@@ -542,15 +542,16 @@ const api = {
 };
 
 function distance(a: string, b: string): number {            // 何文字直せば同じになるか
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
-  for (const [i, x] of [...a].entries()) {
+  const s = [...a], t = [...b];                              // 絵文字なども 1 文字にする
+  let row = Array.from({ length: t.length + 1 }, (_, i) => i);
+  for (const [i, x] of s.entries()) {
     const next = [i + 1];
-    for (const [j, y] of [...b].entries()) {
+    for (const [j, y] of t.entries()) {
       next.push(Math.min(row[j]! + (x === y ? 0 : 1), row[j + 1]! + 1, next[j]! + 1));
     }
     row = next;
   }
-  return row[b.length]!;
+  return row[t.length]!;
 }
 
 type Remote<T> = {

@@ -516,7 +516,8 @@ console.log(json);  // {"user":"Ann","bio":"\u003c/script>\u003cb>太字\u003c/b
   function update() {
     let sum = 0;
     for (const { cells: [, count, price, amount] } of body.rows) {
-      const value = Number(count.textContent) * Number(price.textContent) || 0;
+      const num = (cell) => Number(cell.textContent.normalize("NFKC").replaceAll(",", ""));
+      const value = num(count) * num(price);
       amount.textContent = yen(value);
       sum += value;
     }
@@ -536,7 +537,7 @@ console.log(json);  // {"user":"Ann","bio":"\u003c/script>\u003cb>太字\u003c/b
 数量を 20 にする    消費税（10%） ￥35,000 / 合計 ￥385,000
 ```
 
-`contenteditable` を付けた要素は、その場で文字を編集できます。`plaintext-only` にすると、貼り付けた文字の色や太字は捨てられます（2025 年 3 月から主要ブラウザで対応）。表は `rows` と `cells` で行と列をたどれるので、`class` や `id` を付けずに計算できます。`<td>` や `<tr>` の終了タグは省略できる場所なので省きました。
+`contenteditable` を付けた要素は、その場で文字を編集できます。`plaintext-only` にすると、貼り付けた文字の色や太字は捨てられます（2025 年 3 月から主要ブラウザで対応）。表は `rows` と `cells` で行と列をたどれるので、`class` や `id` を付けずに計算できます。`2,500` のような桁区切りは取り除いて読みます。数値にできない文字があると金額が `￥NaN` になるので、印刷前に気づけます。`<td>` や `<tr>` の終了タグは省略できる場所なので省きました。
 
 書き換えた内容はどこにも保存されず、読み込み直すと元に戻ります。残すには PDF にするか、`localStorage` やサーバーへ書き出す処理を足します。
 

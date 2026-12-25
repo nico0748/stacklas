@@ -515,10 +515,10 @@ import 'package:crypto/crypto.dart';
 
 typedef Content = (int size, String hash);
 
-List<(Content, String)> hashAll(List<String> paths) => [
+// openRead で少しずつ読むので、大きなファイルも丸ごとはメモリに載せない
+Future<List<(Content, String)>> hashAll(List<String> paths) async => [
   for (final path in paths)
-    if (File(path).readAsBytesSync() case final bytes)
-      ((bytes.length, '${sha256.convert(bytes)}'), path),
+    ((await File(path).length(), '${await sha256.bind(File(path).openRead()).first}'), path),
 ];
 
 Future<void> main(List<String> args) async {
@@ -970,17 +970,25 @@ class AutoSave {
   final Duration _wait;
   final _status = StreamController<String>();
   Timer? _timer;
+  Future<void> _last = Future.value();
 
   Stream<String> get status => _status.stream;
 
   void edit(String text) {
     _timer?.cancel();
     _status.add('未保存');
-    _timer = Timer(_wait, () async {
-      _status.add('保存中');
+    // 前の保存の後ろにつなぎ、古い内容が後から書かれないようにする
+    _timer = Timer(_wait, () => _last = _last.then((_) => _write(text)));
+  }
+
+  Future<void> _write(String text) async {
+    _status.add('保存中');
+    try {
       await _save(text);
       _status.add('保存済み');
-    });
+    } catch (_) {
+      _status.add('保存に失敗');                      // 次の保存は続けて動く
+    }
   }
 }
 ```

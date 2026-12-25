@@ -552,10 +552,14 @@ static int run(char *line) {
     for (char *cmd = strtok_r(line, "|", &save), *next; cmd; cmd = next) {
         next = strtok_r(nullptr, "|", &save);
         int fd[2] = {-1, -1};
-        if (next && pipe(fd) == -1) { perror("pipe"); break; }
+        if (next && pipe(fd) == -1) { perror("pipe"); status = 1; last = -1; break; }
 
         last = fork();                   // ここから 2 つのプロセスが続きを実行する
-        if (last == -1) { perror("fork"); break; }
+        if (last == -1) {
+            perror("fork"); status = 1;
+            if (next) { close(fd[0]); close(fd[1]); }
+            break;
+        }
         if (last == 0) {                 // 子
             if (input != STDIN_FILENO) { dup2(input, STDIN_FILENO); close(input); }
             if (next) { dup2(fd[1], STDOUT_FILENO); close(fd[0]); close(fd[1]); }
@@ -565,6 +569,7 @@ static int run(char *line) {
         if (next) close(fd[1]);          // 閉じないと、次のコマンドが終わりを検出できない
         input = fd[0];
     }
+    if (input > STDIN_FILENO) close(input);  // 途中でやめたとき。閉じないと wait が終わらない
     int st;
     for (pid_t pid; (pid = wait(&st)) > 0;)
         if (pid == last) status = WIFEXITED(st) ? WEXITSTATUS(st) : 128 + WTERMSIG(st);

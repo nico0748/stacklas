@@ -397,7 +397,7 @@ class Account {
     }
     my method record ($yen) { push @log, "+$yen" }
     method deposit ($yen) {
-        die "上限は $limit 円です\n" if $balance + $yen > $limit;
+        die "1 円以上、残高は $limit 円までです\n" if $yen <= 0 || $balance + $yen > $limit;
         $balance += $yen;
         $self->&record($yen);
         return $self;
@@ -507,9 +507,10 @@ for my $path (@ARGV) {
     while (<$in>) {
         my ($time, $message) = /^(\S+ \S+) (?:ERROR|FATAL) (.+)/ or next;
         for my $rule (@mask) { $message =~ s/$rule->[0]/$rule->[1]/g }
-        my $entry = $seen{$message} //= { first => $time };
+        my $entry = $seen{$message} //= { first => $time, last => $time };
         $entry->{count}++;
-        $entry->{last} = $time;
+        $entry->{first} = $time if $time lt $entry->{first};   # ファイルを渡す順は問わない
+        $entry->{last}  = $time if $time gt $entry->{last};
     }
     close $in or die "$path を最後まで読めません\n";
 }
@@ -562,7 +563,7 @@ use File::Find;
 my ($dir, $workers) = (shift // ".", shift // 4);
 
 my %by_size;                                     # 同じ大きさのファイルだけを候補にする
-my $sort_out = sub { push $by_size{-s _}->@*, $_ if -f && -s _ };
+my $sort_out = sub { push $by_size{-s _ || 0}->@*, $_ if !-l && -f };   # 空も含め、リンクは除く
 find({ no_chdir => 1, wanted => $sort_out }, $dir);
 my @files = map { @$_ } grep { @$_ > 1 } values %by_size;
 
@@ -606,7 +607,7 @@ pics/c.txt
 
 `open` の `-|` にコマンドを書かないと、`fork` で自分自身が複製され、子の標準出力が親の `$pipe` につながります。子は `@files` を含むメモリーを写しとして持っているので、仕事の内容を渡す必要はなく、番号で分け合えます。結果はパイプで受け取ります。変数は共有されず、子が `%same` に書いても親からは見えません。
 
-`-s _` の `_` は、直前に調べたファイルの情報を使い回す印です。`-f` と `-s` で 2 回問い合わせずに済みます。
+`-s _` の `_` は、直前に調べたファイルの情報を使い回す印です。`-f` と `-s` で 2 回問い合わせずに済みます。`-s` は空のファイルだと偽の値を返すので、`|| 0` で受けます。
 
 ## ライブラリと組み合わせる
 

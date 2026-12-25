@@ -593,7 +593,7 @@ Expr unary() {
     var token = tokens.pop();
     if (token.equals("-")) return new Not(unary());
     if (token.equals("(")) { var inner = or(); tokens.pop(); return inner; }
-    var m = Pattern.compile("(name|lang|stars)([:<>])(.+)").matcher(token);   // 列名はこの 3 つだけ
+    var m = Pattern.compile("(name(?=:)|lang(?=:)|stars)([:<>])(.+)").matcher(token); // <>は数値だけ
     if (!m.matches()) throw new IllegalArgumentException("読めない条件: " + token);
     return new Match(m.group(1), m.group(2).replace(":", "="), m.group(3));
 }
@@ -615,11 +615,11 @@ boolean test(Expr expr, Map<String, String> row) {
         case Not(var inner) -> !test(inner, row);
         case And(var l, var r) -> test(l, row) && test(r, row);
         case Or(var l, var r) -> test(l, row) || test(r, row);
-        case Match(var key, var op, var value) when op.equals("=") -> row.get(key).equals(value);
-        case Match(var key, var op, var value) -> {
-            int diff = Integer.parseInt(row.get(key)) - Integer.parseInt(value);
-            yield op.equals(">") ? diff > 0 : diff < 0;
+        case Match(var key, var op, var value) when key.equals("stars") -> {   // 数値で比べる
+            int diff = Integer.compare(Integer.parseInt(row.get(key)), Integer.parseInt(value));
+            yield op.equals("=") ? diff == 0 : op.equals(">") ? diff > 0 : diff < 0;
         }
+        case Match(var key, var op, var value) -> row.get(key).equals(value);
     };
 }
 void main(String[] args) {

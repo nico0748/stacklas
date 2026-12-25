@@ -468,8 +468,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     }
     $url = filter_var($_POST["url"] ?? "", FILTER_VALIDATE_URL);
     if ($url && in_array(parse_url($url, PHP_URL_SCHEME), ["http", "https"], true)) {
-        $db->prepare("INSERT INTO links (code, url) VALUES (?, ?)")
-           ->execute([bin2hex(random_bytes(3)), $url]);
+        $add = $db->prepare("INSERT INTO links (code, url) VALUES (?, ?)
+            ON CONFLICT(code) DO NOTHING");
+        do {                                          // コードがかぶったら作り直す
+            $add->execute([bin2hex(random_bytes(3)), $url]);
+        } while ($add->rowCount() === 0);
     }
     header("Location: /", response_code: 303);        // 再読み込みで二重に登録しない
     exit;

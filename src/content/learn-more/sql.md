@@ -261,6 +261,7 @@ ORDER BY ordered_at;
 PostgreSQL では `WITH` の中に `DELETE`・`UPDATE`・`INSERT` を書けます。`RETURNING` で返した行が、次の段の入力になります。
 
 ```sql
+BEGIN;
 CREATE TABLE orders_archive (LIKE orders);
 
 WITH moved AS (
@@ -277,6 +278,7 @@ FROM saved;
 
 SELECT COUNT(*) FROM orders;
 -- 2
+ROLLBACK;   -- 例なので元に戻す（orders は 5 件のまま）
 ```
 
 3 件を消したのに、同じ文の中で数えた `orders` は 5 件のままです。1 つの文に含まれる問い合わせは、すべて文の開始時点のデータを見ます。書き換えの結果は `RETURNING` で受け取り、テーブルから読み直す必要があるときはトランザクションの中で文を分けます。
@@ -342,6 +344,7 @@ ORDER BY u.id;
 逆向きもできます。`jsonb_to_recordset` は JSON の配列を、列名と型を付けた表に変えます。
 
 ```sql
+BEGIN;
 INSERT INTO orders (id, user_id, item, price, ordered_at)
 SELECT 10 + x.no, 4, x.item, x.price, DATE '2026-12-20'
 FROM jsonb_to_recordset(
@@ -350,6 +353,7 @@ FROM jsonb_to_recordset(
 WHERE x.price IS NOT NULL
 RETURNING id, item, price;
 -- 11 | Desk | 21000（Lamp は price がないので NULL になり、除かれた）
+ROLLBACK;   -- 例なので元に戻す
 ```
 
 ここで使った関数は PostgreSQL のものです。SQLite では `json_group_array` と `json_each` が同じ役をします。JSON に畳むのは最後の出力だけにします。途中で畳むと、結合や集計のために表へ戻す手間がかかります。
@@ -411,6 +415,7 @@ CREATE TEMP TABLE bom (parent TEXT, child TEXT, qty INTEGER NOT NULL);
 CREATE TEMP TABLE stock (part TEXT PRIMARY KEY, on_hand INTEGER NOT NULL);
 INSERT INTO bom VALUES
   ('自転車', '車輪', 2), ('自転車', 'フレーム', 1), ('自転車', 'ねじ', 6),
+  ('自転車', 'サドル', 1),
   ('車輪', 'スポーク', 32), ('車輪', 'ねじ', 4);
 INSERT INTO stock VALUES ('フレーム', 12), ('スポーク', 100), ('ねじ', 50);
 
@@ -421,15 +426,17 @@ WITH RECURSIVE needed (part, qty) AS (
   FROM needed AS n
   JOIN bom AS b ON b.parent = n.part
 ) CYCLE part SET is_cycle USING path
-SELECT s.part, SUM(n.qty) AS need, s.on_hand,
-       GREATEST(SUM(n.qty) - s.on_hand, 0) AS buy
+SELECT n.part, SUM(n.qty) AS need, COALESCE(s.on_hand, 0) AS on_hand,
+       GREATEST(SUM(n.qty) - COALESCE(s.on_hand, 0), 0) AS buy
 FROM needed AS n
-JOIN stock AS s ON s.part = n.part      -- 在庫表には末端の部品だけがある
+LEFT JOIN stock AS s ON s.part = n.part   -- 在庫の行がない部品も残す
 WHERE NOT n.is_cycle
-GROUP BY s.part, s.on_hand
+  AND NOT EXISTS (SELECT 1 FROM bom WHERE parent = n.part)   -- 末端の部品だけ
+GROUP BY n.part, s.on_hand
 ORDER BY buy DESC;
 -- スポーク | 640 | 100 | 540
 -- ねじ     | 140 |  50 |  90
+-- サドル   |  10 |   0 |  10（在庫の行がない）
 -- フレーム |  10 |  12 |   0
 ```
 
@@ -463,7 +470,8 @@ SELECT to_char(lower(gap), 'HH24:MI') AS from_time,
        to_char(upper(gap), 'HH24:MI') AS to_time
 FROM (
   SELECT unnest(
-           tsmultirange(tsrange('2026-12-01 09:00', '2026-12-01 18:00')) - range_agg(during)
+           tsmultirange(tsrange('2026-12-01 09:00', '2026-12-01 18:00'))
+             - COALESCE(range_agg(during), '{}')   -- 予約 0 件でも引けるようにする
          ) AS gap
   FROM bookings
   WHERE room = 'A'

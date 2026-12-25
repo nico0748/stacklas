@@ -63,6 +63,9 @@ export function parseLearnMore(body) {
   return { parts, stray, open: !!fence };
 }
 
+/** 見出しの照合用。記号は Markdown の変換で変わる（引用符、…）ので、文字と数字だけを見る */
+export const headingKey = (s) => s.normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '') || s;
+
 /** 書き方の決まり（docs/learn.md）に合っているかを調べ、問題の一覧を返す */
 export function checkLearnMore(body, { can = [], entryIds, knownLang, otherHeadings = new Set() }) {
   const out = [];
@@ -77,8 +80,11 @@ export function checkLearnMore(body, { can = [], entryIds, knownLang, otherHeadi
     if (parts[n]?.title === p.title && (c < p.min || c > p.max)) out.push(`「${p.title}」の節は ${p.min}〜${p.max} 個にしてください（今は ${c} 個）`);
   });
   const seen = new Set();
+  const keys = new Set();
   for (const i of items) {
-    if (seen.has(i.title)) out.push(`見出し「${i.title}」が重複しています`);
+    // 記号だけが違う見出しも、can の see から見分けられないので重複とみなす
+    if (keys.has(headingKey(i.title))) out.push(`見出し「${i.title}」が重複しています（記号だけの違いも不可）`);
+    keys.add(headingKey(i.title));
     seen.add(i.title);
     if ([...i.title.replace(/`/g, '')].length > 28) out.push(`見出し「${i.title}」が 28 字を超えています`);
     if (otherHeadings.has(i.title)) out.push(`見出し「${i.title}」が、学習ガイドかチートシートの見出しと同じです`);

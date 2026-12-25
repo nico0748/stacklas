@@ -89,7 +89,7 @@ console.log(sql`SELECT * FROM users WHERE name = ${"' OR 1=1 --"} AND age > ${20
 // }
 ```
 
-バッククォートの直前に関数を置くと、固定の部分の配列と `${}` の値が、つながる前に別々に渡されます。自分で書いた部分と外から来た値を区別できるので、値だけをエスケープしたり、SQL の `$1` に置き換えたりできます。[Lit](/entries/lit/) の `html` もこの形です。この `escape` で守れるのは、タグの間の文字と、引用符で囲んだ属性値です。`href` に入れる URL は、`javascript:` で始まらないかを別に調べます。
+バッククォートの直前に関数を置くと、固定の部分の配列と `${}` の値が、つながる前に別々に渡されます。自分で書いた部分と外から来た値を区別できるので、値だけをエスケープしたり、SQL の `$1` に置き換えたりできます。[Lit](/entries/lit/) の `html` もこの形です。この `escape` で守れるのは、タグの間の文字と、引用符で囲んだ属性値です。`onclick` などのイベント属性と `<script>` の中は JavaScript として実行されるので、外から来た値を入れません。`href` に入れる URL は、`javascript:` で始まらないかを別に調べます。
 
 ``sql(`… ${id}`)`` と丸かっこを付けると、値がつながったあとの 1 本の文字列が渡されます。上の `sql` なら `strings.reduce is not a function` で止まりますが、文字列も受け付ける関数だと気づけません。
 
@@ -402,7 +402,7 @@ CSV の列を 2 つ選ぶと、項目ごとの合計を棒グラフで表示す�
 
   $("file").addEventListener("change", async (event) => {
     rows = parseCsv(await event.target.files[0].text());
-    const columns = Object.keys(rows[0]);
+    const columns = Object.keys(rows[0] ?? {});   // データ行がなければ列もグラフも空
     for (const id of ["group", "value"]) {
       $(id).replaceChildren(...columns.map((name) => new Option(name)));
     }

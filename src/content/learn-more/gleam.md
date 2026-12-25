@@ -393,6 +393,10 @@ pub type Message {
 fn handle(stock: Int, message: Message) -> actor.Next(Int, Message) {
   case message {
     Restock(count) -> actor.continue(stock + count)          // 次の状態を返す
+    Reserve(count, reply) if count <= 0 -> {                 // 負の数は在庫を増やしてしまう
+      process.send(reply, Error("数は 1 以上"))
+      actor.continue(stock)
+    }
     Reserve(count, reply) if count <= stock -> {
       process.send(reply, Ok(stock - count))
       actor.continue(stock - count)

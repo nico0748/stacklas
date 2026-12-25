@@ -253,7 +253,7 @@ let startStock initial =
         let rec loop left =                               // left は引数で渡し、書き換えない
             async {
                 match! inbox.Receive() with
-                | Reserve(n, reply) when n <= left ->
+                | Reserve(n, reply) when n > 0 && n <= left ->
                     reply.Reply true
                     return! loop (left - n)
                 | Reserve(_, reply) ->

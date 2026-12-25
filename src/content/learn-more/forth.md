@@ -335,7 +335,7 @@ create crcs  fill-crcs                     \ 256 個の表を、読み込み中�
   chunk 4 + 4 type  size 8 .r
   chunk 4 +  size 4 +  crc32   chunk 8 + size + be32@
   = if ."   ok" else ."   CRC 不一致" then
-  chunk 4 + 4 s" IHDR" compare 0= if
+  chunk 4 + 4 s" IHDR" compare 0=  size 13 = and if
     space  chunk 8 + be32@ .  ." x "  chunk 12 + be32@ .
   then cr ;
 
@@ -349,6 +349,7 @@ create crcs  fill-crcs                     \ 256 個の表を、読み込み中�
 
 : main ( -- )
   next-arg slurp-file                      \ ファイルの中身を addr と長さで受け取る
+  2dup 8 min  s\" \x89PNG\r\n\x1a\n" compare abort" PNG ではありません"
   over + swap 8 +  swap chunks ;           \ 先頭の 8 バイトは PNG の目印
 main bye
 ```
@@ -368,7 +369,7 @@ gforth pnginfo.fs broken.png
 
 `create crcs fill-crcs` は、名前を作った直後に、その後ろへ 256 個の計算結果を並べます。読み込みの途中でも、定義したばかりのワードをすぐ実行できるからです。別のプログラムで表を作って貼り付ける必要も、起動のたびに計算する必要もありません。
 
-途中で切れたファイルを渡すと `途中で切れています` と表示し、Gforth は対話モードに残るので `bye` で抜けます。
+途中で切れたファイルには `途中で切れています`、先頭の 8 バイトが違うか足りないファイルには `PNG ではありません` と表示し、Gforth は対話モードに残るので `bye` で抜けます。
 
 アドレスの範囲は誰も調べてくれません。`chunks` の 2 つの `abort"` がないと、長さの欄が壊れたファイルで、読み込んだ範囲の外まで読みに行きます。
 

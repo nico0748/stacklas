@@ -98,8 +98,10 @@ document.querySelectorAll('.lt[open]').forEach((d) => addCopyButtons(d));
 
 // --- #見出し（目次、できること、検索結果から）。閉じた節を開いてから、その位置へ移る ---
 let moved = false;
+let latest = 0; // 本文を待つ間に別の場所へ移ったら、前の移動の続きはしない
 for (const e of ['wheel', 'touchmove', 'keydown']) addEventListener(e, () => (moved = true), { passive: true });
 async function reveal(hash: string, focus = false) {
+  const mine = ++latest;
   let target: HTMLElement | null = null;
   try { target = document.getElementById(decodeURIComponent(hash.slice(1))); } catch { /* 壊れた % 表記 */ }
   const d = target?.closest<HTMLDetailsElement>('.lt');
@@ -109,7 +111,7 @@ async function reveal(hash: string, focus = false) {
   if (focus) d.querySelector('summary')!.focus({ preventScroll: true });
   moved = false;
   await ready(d);
-  if (!moved) d.scrollIntoView({ block: 'start' }); // 本文が入って、ページの下端で止まっていた分を送る
+  if (!moved && mine === latest) d.scrollIntoView({ block: 'start' }); // 本文が入って、ページの下端で止まっていた分を送る
 }
 addEventListener('hashchange', () => reveal(location.hash));
 document.addEventListener('click', (e) => {

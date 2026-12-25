@@ -799,9 +799,16 @@ nginx を通さずに待つと、この仕組みが効きません。2 か所の
 
 ```lua
 -- KEYS に在庫のキー、ARGV にそれぞれの個数が入る
+local want = {}                          -- 同じキーの個数は足し合わせる
 for i, key in ipairs(KEYS) do
+  if not string.match(ARGV[i] or "", "^[1-9]%d*$") then   -- 何か減らす前に全部調べる
+    return redis.error_reply("ERR 個数は 1 以上の整数で指定します")
+  end
+  want[key] = (want[key] or 0) + tonumber(ARGV[i])
+end
+for _, key in ipairs(KEYS) do
   local left = tonumber(redis.call("GET", key) or 0)
-  if left < tonumber(ARGV[i]) then
+  if left < want[key] then
     return { 0, key, left }              -- 1 つでも足りなければ、何も減らさずに終わる
   end
 end

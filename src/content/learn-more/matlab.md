@@ -288,7 +288,7 @@ classdef Measured
         end
         function r = mtimes(a, b)               % a * b
             v = a.Value * b.Value;
-            r = Measured(v, abs(v) * hypot(a.Err / a.Value, b.Err / b.Value));
+            r = Measured(v, hypot(b.Value * a.Err, a.Value * b.Err));   % 値が 0 でも割らない
         end
         function r = lt(a, b)                   % a < b（誤差の 2 倍を見込んでも小さいか）
             r = a.Value + 2 * a.Err < b.Value - 2 * b.Err;

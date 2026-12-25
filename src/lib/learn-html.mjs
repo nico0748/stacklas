@@ -1,10 +1,9 @@
 // 学習ガイドの HTML を、画面で使う形（部分 → 節）に分ける。ビルド時に使う
-import { LEARN_PARTS } from './learn.mjs';
+import { LEARN_PARTS, headingKey } from './learn.mjs';
 
 const decode = (s) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
   .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16))).replace(/&amp;/g, '&');
-/** 見出しの照合用。記号は Markdown の変換で変わる（引用符、…）ので、文字と数字だけを見る */
-const key = (s) => decode(s.replace(/<[^>]+>/g, '')).normalize('NFKC').replace(/[^\p{L}\p{N}]/gu, '') || s;
+const key = (s) => headingKey(decode(s.replace(/<[^>]+>/g, '')));
 
 // コードの色（github-dark）。1 文字ずつの style を短いクラスに置き換えて HTML を軽くする。色は styles/md.css
 const COLORS = { F97583: 'k', '79B8FF': 'n', '9ECBFF': 's', B392F0: 'f', '6A737D': 'c', FFAB70: 'v', '85E89D': 't', DBEDFF: 'r' };
@@ -43,6 +42,6 @@ export function moreParts(html) {
 
 /** 「できること」の see（見出しの文言）から、その節を探す */
 export function findItem(parts, see) {
-  const want = key(see.replace(/`/g, ''));
+  const want = headingKey(see);
   return parts.flatMap((p) => p.items).find((i) => key(i.title) === want);
 }

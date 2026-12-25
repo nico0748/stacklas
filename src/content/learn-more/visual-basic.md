@@ -284,6 +284,7 @@ Module Program
                        For Each line In File.ReadLines(path)
                            Try
                                Dim c = line.Split(","c)
+                               If c.Length < 2 Then Throw New FormatException("列が足りない")
                                Yield (c(0), Integer.Parse(c(1)))   ' 渡して止まる
                            Catch ex As FormatException
                                Console.WriteLine($"飛ばす行: {line}")

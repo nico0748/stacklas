@@ -331,6 +331,9 @@ ENDCLASS.
 ```abap
 CLASS zcl_pick_lots IMPLEMENTATION.
   METHOD pick.
+    IF order-qty <= 0.                          " 負の数は在庫を増やしてしまう
+      RETURN.
+    ENDIF.
     DATA(rest) = order-qty.
     LOOP AT lots ASSIGNING FIELD-SYMBOL(<lot>)
          WHERE item = order-item AND expiry > order-ship AND qty > 0.

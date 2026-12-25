@@ -568,9 +568,10 @@ async Task<Dictionary<string, Stat>> Work()
                 using var json = JsonDocument.Parse(line);
                 var row = json.RootElement;
                 var url = row.GetProperty("path").GetString()!;
-                ref var s = ref CollectionsMarshal.GetValueRefOrAddDefault(stats, url, out _);
                 var error = row.GetProperty("status").GetInt32() >= 500 ? 1 : 0;
-                s = new(s.Count + 1, s.Ms + row.GetProperty("ms").GetInt32(), s.Errors + error);
+                var ms = row.GetProperty("ms").GetInt32();      // 値を全部読んでから、表に足す
+                ref var s = ref CollectionsMarshal.GetValueRefOrAddDefault(stats, url, out _);
+                s = new(s.Count + 1, s.Ms + ms, s.Errors + error);
             }
             catch (Exception) { Interlocked.Increment(ref broken); }   // 形の違う行は数えて飛ばす
     return stats;
@@ -845,7 +846,7 @@ using Microsoft.EntityFrameworkCore;
 
 using (var db = new AppDb())
 {
-    db.Database.EnsureDeleted();
+    db.Database.EnsureDeleted();                        // 接続先の DB を丸ごと消す（試し用）
     db.Database.EnsureCreated();                        // クラスの形からテーブルを作る
     db.AddRange(
         new Tool { Name = "Vite", Stars = 70_000,
@@ -885,7 +886,7 @@ class AppDb : DbContext
 {
     public DbSet<Tool> Tools => Set<Tool>();
     protected override void OnConfiguring(DbContextOptionsBuilder o) =>
-        o.UseSqlite("Data Source=tools.db");
+        o.UseSqlite("Data Source=ef-demo.db");
 }
 ```
 

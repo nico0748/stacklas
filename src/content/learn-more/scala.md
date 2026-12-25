@@ -516,7 +516,9 @@ def parse(line: String): Option[Sample] = line match
   case s"$host,$time,$ms" => ms.toIntOption.map(Sample(host, time, _))
   case _                  => None
 
-def median(xs: Seq[Int]): Int = xs.sorted.apply(xs.size / 2)
+def median(xs: Seq[Int]): Int =                    // 偶数個なら中央の 2 つの平均（端数は捨てる）
+  val s = xs.sorted
+  (s((s.size - 1) / 2) + s(s.size / 2)) / 2
 
 /** 条件が続く間を 1 つの塊にして、塊の列を返す */
 def runs[A](xs: List[A])(p: A => Boolean): List[List[A]] =
@@ -590,7 +592,7 @@ def evolve(stock: Stock, event: Event): Stock = event match
 
 def ship(stock: Stock, sku: String, qty: Int, to: String): Either[String, Event] =
   val left = stock.getOrElse(sku, 0)
-  Either.cond(qty <= left, Event.Shipped(sku, qty, to), s"$sku は残り $left（注文 $qty）")
+  Either.cond(qty > 0 && qty <= left, Event.Shipped(sku, qty, to), s"$sku は残り $left（注文 $qty）")
 
 @main def ledger(): Unit =
   import Event.*

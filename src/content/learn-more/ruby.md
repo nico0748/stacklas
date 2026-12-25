@@ -851,7 +851,9 @@ class ReportJob
     path = "report-#{user_id}-#{month}.csv"
     return if File.exist?(path)                        # 2 度動いても困らないようにする
     raise "集計がまだ終わっていません" unless File.exist?("ready.txt")
-    File.write(path, "month,total\n#{month},12000\n")
+    tmp = "#{path}.#{jid}.tmp"
+    File.write(tmp, "month,total\n#{month},12000\n")
+    File.rename(tmp, path)                             # 書き終えてから本来の名前にする
     logger.info "作成: #{path}"
   end
 end

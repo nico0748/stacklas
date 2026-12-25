@@ -575,7 +575,7 @@ impl Line {
 pub fn diff(before: &str, after: &str) -> Vec<Line> {
     TextDiff::from_lines(before, after)
         .iter_all_changes()
-        .map(|c| Line { tag: c.tag(), text: c.value().trim_end().to_string() })
+        .map(|c| Line { tag: c.tag(), text: c.value().trim_end_matches(['\r', '\n']).to_string() })
         .collect()
 }
 ```

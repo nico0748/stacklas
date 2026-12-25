@@ -642,6 +642,7 @@ func main() {
 	total := flag.Int("n", 10_000, "リクエストの総数")
 	workers := flag.Int("c", 1_000, "同時に送る数")
 	flag.Parse()
+	*total, *workers = max(*total, 1), max(*workers, 1) // 0 以下は 1 にする（停止や panic を防ぐ）
 	client := &http.Client{
 		Timeout:   10 * time.Second,
 		Transport: &http.Transport{MaxIdleConnsPerHost: *workers}, // 接続を使い回す
@@ -669,7 +670,6 @@ func main() {
 		wg.Wait()
 		close(results)
 	}()
-
 	start, codes, times := time.Now(), map[int]int{}, []time.Duration{}
 	for r := range results { // 集計するのはこの 1 か所だけ
 		codes[r.status]++
@@ -733,8 +733,9 @@ type balancer struct {
 }
 
 func (b *balancer) RoundTrip(req *http.Request) (res *http.Response, err error) {
-	for range b.targets {
-		t := b.targets[b.next.Add(1)%uint64(len(b.targets))]
+	first := b.next.Add(1) // この 1 件の開始位置。再試行では、ここから順に次を選ぶ
+	for i := range b.targets {
+		t := b.targets[(first+uint64(i))%uint64(len(b.targets))]
 		out := req.Clone(req.Context()) // 受け取った req は書き換えない約束
 		out.URL.Scheme, out.URL.Host = t.Scheme, t.Host
 		if res, err = http.DefaultTransport.RoundTrip(out); err == nil {
@@ -758,8 +759,7 @@ func main() {
 		}
 		b.targets = append(b.targets, u)
 	}
-	addClientIP := func(r *httputil.ProxyRequest) { r.SetXForwarded() }
-	proxy := &httputil.ReverseProxy{Rewrite: addClientIP, Transport: b}
+	proxy := &httputil.ReverseProxy{Rewrite: (*httputil.ProxyRequest).SetXForwarded, Transport: b}
 	srv := &http.Server{Addr: "127.0.0.1:8000", Handler: proxy}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -784,9 +784,8 @@ go run main.go http://127.0.0.1:9001 http://127.0.0.1:9002 http://127.0.0.1:9003
 ```text
 2026/12/25 01:52:46 127.0.0.1:9002 へつながらない
 2026/12/25 01:52:46 127.0.0.1:9003 GET /a 200
-2026/12/25 01:52:46 127.0.0.1:9001 GET /a 200
-2026/12/25 01:52:46 127.0.0.1:9002 へつながらない
 2026/12/25 01:52:46 127.0.0.1:9003 GET /a 200
+2026/12/25 01:52:46 127.0.0.1:9001 GET /a 200
 ```
 
 `httputil.ReverseProxy` は、本文の受け渡しやヘッダーの書き換えを受け持つ標準の部品です。実際に送る部分は `http.RoundTripper` という、メソッドが 1 つのインターフェースに分かれています。`RoundTrip` を持つ `balancer` を差し込むだけで、送り先の決め方を替えられます。

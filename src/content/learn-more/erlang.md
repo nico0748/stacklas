@@ -27,7 +27,8 @@ main(_) ->
     Hidden = << <<(Byte bxor 42)>> || <<Byte>> <= <<"secret">> >>,
     io:format("~p~n", [Hidden]).                        % <<"YOIXO^">>
 
-encode(#{id := Id, alarm := Alarm, temp := Temp, name := Name}) ->
+encode(#{id := Id, alarm := Alarm, temp := Temp, name := Name})
+  when Id >= 0, Id < 4096, byte_size(Name) < 256 ->     % 欄に入らない値は断る
     <<1:3, Alarm:1, Id:12, (round(Temp * 10)):16/signed, (byte_size(Name)):8, Name/binary>>.
 
 decode(<<1:3, Alarm:1, Id:12, Temp:16/signed, Len:8, Name:Len/binary, Rest/binary>>) ->
@@ -36,7 +37,7 @@ decode(<<Version:3, _/bitstring>>) ->
     {error, {unsupported, Version}}.
 ```
 
-`値:ビット数/型` を並べるだけで、バイトの境目をまたぐ項目も扱えます。シフトやマスクの計算は書きません。`Name:Len/binary` は、直前に読んだ `Len` の長さだけを切り出します。版が 1 でない電文は最初の節に合わないので、次の節へ進みます。`<=` は内包表記でバイナリを端から読む矢印で、`<< … >>` で囲めば結果もバイナリになります。
+`値:ビット数/型` を並べるだけで、バイトの境目をまたぐ項目も扱えます。シフトやマスクの計算は書きません。`Name:Len/binary` は、直前に読んだ `Len` の長さだけを切り出します。版が 1 でない電文は最初の節に合わないので、次の節へ進みます。組み立てでは、欄に入らない上位ビットが黙って捨てられます（`<<300:8>>` は 44）。`encode` の `when` はその確認です。`<=` は内包表記でバイナリを端から読む矢印で、`<< … >>` で囲めば結果もバイナリになります。
 
 変数に入れるときは、`=` と `<<` の間を空けます。
 
@@ -543,9 +544,11 @@ Shrinking .....(5 time(s))
 `44` はカンマの文字コードです。PropEr は、見つけた大きな入力を、失敗したまま小さくしていきます（入力は毎回変わります）。区切り文字をやめ、長さを先に書く形に直すと、100 件の入力がすべて通ります。
 
 ```erlang
-encode(Tags) -> << <<(byte_size(T)):16, T/binary>> || T <- Tags >>.
-decode(Text) -> [T || <<Len:16, T:Len/binary>> <= Text].
+encode(Tags) -> << <<(byte_size(T)):32, T/binary>> || T <- Tags >>.
+decode(Text) -> [T || <<Len:32, T:Len/binary>> <= Text].
 % OK: Passed 100 test(s).
 ```
+
+長さの欄は 32 ビットです。16 ビットでは、65,536 バイトのタグの長さが 0 として書かれます。
 
 EUnit だけなら、思いついた入力を 1 つずつ書くことになります。性質が言葉にできる変換や並べ替えには PropEr、決まった値を確かめたい計算には EUnit の例を使います。

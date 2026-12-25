@@ -389,6 +389,7 @@ type Stock = Map String Int
 
 ship :: (MonadState Stock m, MonadError String m) => String -> Int -> m Int
 ship item n = do
+  when (n <= 0) $ throwError "数は 1 以上"        -- 負の数は在庫を増やしてしまう
   left <- gets (Map.findWithDefault 0 item)
   when (left < n) $ throwError (item ++ ": 残り " ++ show left)
   modify (Map.insert item (left - n))
@@ -422,10 +423,10 @@ GHC に付いてくる `stm` パッケージの機能です。
 ```haskell
 import Control.Concurrent (forkIO)
 import Control.Concurrent.STM
-import Control.Monad (forM_, replicateM_)
+import Control.Monad (forM_, replicateM_, when)
 
 move :: Int -> TVar Int -> TVar Int -> STM ()
-move yen from to = do
+move yen from to = when (yen > 0) $ do  -- 負の額は逆向きの送金になる
   balance <- readTVar from
   check (balance >= yen)               -- 足りなければ、from が変わるまで待ってやり直す
   modifyTVar' from (subtract yen)
