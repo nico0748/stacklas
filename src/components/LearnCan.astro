@@ -1,0 +1,13 @@
+---
+// 「この言語でできること」。それを見せている節へつなぐ
+import type { LearnMore } from '../lib/learn-guide';
+interface Props { name: string; can: LearnMore['can']; level: 2 | 3 }
+const { name, can, level } = Astro.props;
+const H = `h${level}` as 'h2';
+---
+<section class="can" aria-labelledby="learn-can-h">
+  <H id="learn-can-h">{name} でできること</H>
+  <ul>
+    {can.map((c) => <li><span>{c.text}</span><a href={c.href}><span class="visually-hidden">例: </span><Fragment set:html={c.title} /></a></li>)}
+  </ul>
+</section>

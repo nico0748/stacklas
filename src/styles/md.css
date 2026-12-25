@@ -1,0 +1,33 @@
+/* 学習ガイドとチートシートの本文 */
+.md { max-width: 80ch; }
+.md h3 { font-size: 16px; margin: 32px 0 8px; }
+.md h3:first-child { margin-top: 8px; }
+.md h4 { font-size: 14.5px; margin: 20px 0 6px; }
+.md p { margin: 6px 0 8px; }
+.md :not(pre) > code { background: var(--surface-2); padding: 1px 6px; border-radius: 5px; font-size: 0.9em; }
+.md .pre-wrap { position: relative; margin: 6px 0 16px; }
+.md pre {
+  margin: 0; padding: 14px 16px; padding-right: 96px; border-radius: var(--r); overflow-x: auto;
+  background: var(--code-bg) !important; color: var(--code-text); font-size: 13.5px; line-height: 1.65;
+  border: 1px solid color-mix(in srgb, var(--code-bg) 80%, #fff);
+}
+.md .copy {
+  position: absolute; top: 9px; right: 9px; font: inherit; font-size: 12px; cursor: pointer;
+  padding: 3px 9px; border-radius: 6px; border: 1px solid #33445f; background: #1b2b45; color: #e4eaf3;
+}
+.md .copy:hover { background: #263a5c; }
+.md table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 8px 0 16px; display: block; overflow-x: auto; }
+.md th, .md td { border: 1px solid var(--border); padding: 7px 12px; text-align: left; vertical-align: top; }
+.md th { background: var(--surface-2); font-weight: 500; }
+.md ul, .md ol { padding-left: 1.4em; }
+
+/* コードの色（github-dark）。クラス名は src/lib/learn-html.mjs の COLORS */
+.hl i { font-style: normal; }
+.hl .k { color: #f97583; }
+.hl .n { color: #79b8ff; }
+.hl .s { color: #9ecbff; }
+.hl .f { color: #b392f0; }
+.hl .c { color: #8b949e; }
+.hl .v { color: #ffab70; }
+.hl .t { color: #85e89d; }
+.hl .r { color: #dbedff; }

@@ -1,0 +1,58 @@
+/* 学習ガイドのトグル。言語のページと /learn/<id>/ で使う */
+.lp { margin-top: 36px; }
+.lp-head { display: flex; align-items: baseline; gap: 10px; margin: 0 0 10px; }
+.lp-head h2, .lp-head h3 { margin: 0; font-size: 17px; }
+.lp-n { font-size: 12.5px; color: var(--faint); }
+.lp-all {
+  margin: -6px -8px -6px auto; padding: 6px 8px; border: 0; border-radius: 6px; background: none;
+  font: inherit; font-size: 13px; color: var(--accent); cursor: pointer; white-space: nowrap;
+}
+.lp-all:hover { background: var(--accent-soft); color: var(--accent-ink); }
+.lp-list { border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); }
+.lt + .lt { border-top: 1px solid var(--border); }
+.lt > summary {
+  position: relative; display: block; padding: 11px 18px 11px 44px; cursor: pointer; list-style: none; border-radius: var(--r);
+}
+.lt > summary::-webkit-details-marker { display: none; }
+.lt > summary::before {
+  content: ''; position: absolute; left: 16px; top: 15px; width: 16px; height: 16px; background: var(--faint); transition: transform 0.15s;
+  --m: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 18 6-6-6-6'/%3E%3C/svg%3E");
+  -webkit-mask: var(--m) center / contain no-repeat; mask: var(--m) center / contain no-repeat;
+}
+.lt[open] > summary::before { transform: rotate(90deg); background: var(--accent); }
+.lt > summary:hover { background: var(--surface-2); }
+.lt > summary:focus-visible { outline-offset: -2px; border-radius: var(--r); }
+.lt > summary :is(h3, h4) { margin: 0; font-size: 15px; font-weight: 600; line-height: 1.6; overflow-wrap: anywhere; }
+.lt-lead { display: block; font-size: 13.5px; line-height: 1.65; color: var(--muted); }
+.lt > summary code { font-size: 0.92em; background: var(--surface-2); padding: 0 5px; border-radius: 4px; }
+.lt > summary:hover code { background: var(--surface-3); }
+.lt-body { padding: 4px 18px 14px 44px; max-width: calc(80ch + 62px); }
+.lt-body > :last-child, .lt-body > .pre-wrap:last-child { margin-bottom: 4px; }
+
+.lt-wait { color: var(--muted); font-size: 14px; animation: lt-wait 0.2s 0.25s both; } /* すぐ読めたときは見せない */
+@keyframes lt-wait { from { opacity: 0; } }
+.lt-fail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; font-size: 14px; }
+.lt-fail .btn { padding: 5px 12px; font-size: 13px; }
+
+.can { margin-top: 36px; }
+.can h2, .can h3 { margin: 0 0 4px; font-size: 17px; }
+.can ul { list-style: none; margin: 0; padding: 0; }
+.can li { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 2px 28px; align-items: baseline; padding: 11px 0; border-top: 1px solid var(--border); }
+.can li:first-child { border-top: 0; }
+.can li > span { line-height: 1.65; }
+.can a { font-size: 13.5px; line-height: 1.6; text-wrap: balance; }
+.can a code { font-size: 0.95em; }
+.learn-note { display: flex; gap: 8px; margin: 20px 0 0; font-size: 13.5px; color: var(--muted); max-width: 80ch; }
+.learn-note svg { flex: none; margin-top: 4px; }
+.learn-checked { margin: 16px 0 0; font-size: 12.5px; color: var(--faint); max-width: 90ch; }
+
+@media (max-width: 640px) {
+  .can li { grid-template-columns: minmax(0, 1fr); }
+  .lt > summary { padding: 11px 14px 11px 36px; }
+  .lt > summary::before { left: 11px; }
+  .lt-body { padding: 4px 14px 14px; } /* コードに幅を使う */
+}
+@media print {
+  .lp-all, .md .copy { display: none; }
+  .md pre { white-space: pre-wrap; padding-right: 16px; }
+}

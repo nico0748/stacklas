@@ -1,0 +1,58 @@
+---
+// 学習ガイドの続き。言語のページのトグルも、開いたときにここから本文を読み込む
+import '../../styles/md.css';
+import '../../styles/learn.css';
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import EntryIcon from '../../components/EntryIcon.astro';
+import Icon from '../../components/Icon.astro';
+import LearnPart from '../../components/LearnPart.astro';
+import LearnCan from '../../components/LearnCan.astro';
+import { getEntries, displayName, categoryOf, label, href, type Entry } from '../../lib/data';
+import { getLearnMore } from '../../lib/learn-guide';
+
+export async function getStaticPaths() {
+  const byId = new Map((await getEntries()).map((e) => [e.id, e]));
+  return (await getCollection('learnMore')).filter((m) => byId.has(m.id)).map((m) => ({ params: { id: m.id }, props: { entry: byId.get(m.id)! } }));
+}
+const { entry } = Astro.props as { entry: Entry };
+const more = (await getLearnMore(entry.id))!;
+const name = displayName(entry);
+const { main, sub } = entry.data.category;
+const back = href(`/entries/${entry.id}/`);
+---
+<Base title={`${name} の書き方と実装例`} description={`${name} ならではの書き方、一歩進んだ記法、小さな実装例、ライブラリとの組み合わせ`} current={{ cat: main, sub, id: entry.id }} pagefind>
+  <div class="container learn-page">
+    <nav class="crumbs" aria-label="パンくず" data-pagefind-ignore>
+      <a href={href('/')}>ツール</a><Icon name="chevron-right" size={14} /><a href={href(`/c/${main}/`)}>{label(categoryOf(main).name)}</a><Icon name="chevron-right" size={14} /><a href={back}>{name}</a>
+    </nav>
+    <header class="learn-head">
+      <EntryIcon entry={entry} size={56} eager />
+      <div>
+        <h1 data-pagefind-meta="title">{name} の書き方と実装例</h1>
+        <p data-pagefind-ignore>基礎文法のあとに読む内容です。基礎文法とチートシートは<a href={back}>{name} のページ</a>にあります。</p>
+      </div>
+    </header>
+    <LearnCan name={name} can={more.can} level={2} />
+    {more.note && <p class="learn-note"><Icon name="info" size={15} />{more.note}</p>}
+    {more.parts.map((p, n) => <LearnPart part={p} level={2} openFirst={n === 0} />)}
+    <p class="learn-checked" data-pagefind-ignore>コードの確認: {more.checked}</p>
+    <p class="learn-src" data-pagefind-ignore>データ: <code>src/content/learn-more/{entry.id}.md</code>。修正はリポジトリへの PR で受け付けています。</p>
+  </div>
+</Base>
+
+<script>
+  import '../../scripts/learn';
+</script>
+
+<style>
+  .learn-page { max-width: 900px; margin-left: 0; }
+  .crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 13px; color: var(--faint); margin: 28px 0 20px; }
+  .crumbs a { color: var(--muted); text-decoration: none; white-space: nowrap; }
+  .crumbs a:hover { color: var(--text); text-decoration: underline; }
+  .learn-head { display: flex; gap: 18px; align-items: flex-start; }
+  .learn-head h1 { margin: 0 0 4px; font-size: clamp(24px, 3.4vw, 34px); line-height: 1.25; }
+  .learn-head p { margin: 0; color: var(--muted); font-size: 14.5px; }
+  .learn-src { margin-top: 40px; font-size: 12.5px; color: var(--faint); }
+  @media (max-width: 640px) { .learn-head { flex-direction: column; gap: 12px; } }
+</style>

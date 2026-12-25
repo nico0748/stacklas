@@ -14,7 +14,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
 const nav = [
   { href: '/about/', label: 'About', match: (p: string) => p.startsWith('/about') },
-  { href: '/', label: 'Tools', match: (p: string) => p === '/' || p.startsWith('/entries/') },
+  { href: '/', label: 'Tools', match: (p: string) => p === '/' || p.startsWith('/entries/') || p.startsWith('/learn/') },
   { href: '/architectures/', label: 'Architectures', match: (p: string) => p.startsWith('/architectures') },
   { href: '/c/', label: 'Categories', match: (p: string) => p.startsWith('/c/') },
   { href: '/my-stack/', label: 'My Stack', match: (p: string) => p.startsWith('/my-stack') },
