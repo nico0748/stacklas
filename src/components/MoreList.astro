@@ -10,7 +10,7 @@ const { part, label } = Astro.props;
 </div>
 
 <script>
-  import { fetchPart, loadPart, onIntent, partsAdded, partStatus } from '../scripts/parts';
+  import { fetchPart, loadPart, onIntent, onRecover, partsAdded, partStatus } from '../scripts/parts';
 
   document.querySelectorAll<HTMLElement>('.more-list').forEach((box) => {
     const url = box.dataset.part!;
@@ -49,6 +49,7 @@ const { part, label } = Astro.props;
       show(open);
       if (!open) (box.closest('section') ?? box).scrollIntoView({ block: 'start' });
     });
+    onRecover(() => { if (status.dataset.state === 'failed') load(); });
     onIntent(btn, () => { if (!rest && !loading) fetchPart(url).catch(() => { /* 押したときに取り直す */ }); });
   });
 </script>

@@ -100,6 +100,7 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     const tile = document.createElement('span');
     tile.className = 'sb-tile';
     const img = document.createElement('img');
+    img.loading = 'lazy'; // 閉じた引き出しの中では読み込まない（src より先に指定する）
     if (item.icon) img.src = item.icon;
     img.alt = '';
     img.width = img.height = 14;
@@ -240,7 +241,7 @@ const cats = taxonomy.categories.map((c) => ({ ...c, n: inCat(c.id).length })).f
     }
     :root[data-drawer] .sidebar { transform: none; visibility: visible; transition: transform .18s ease-out; }
     /* 引き出しを開くまで、中の一覧のアイコンを読み込まない（閉じる動きが終わってから隠す） */
-    :root:not([data-drawer]) .sb-tools { content-visibility: hidden; transition: content-visibility 0s .18s allow-discrete; }
+    :root:not([data-drawer]) :is(.sb-tools, [data-shelf='recent']) { content-visibility: hidden; transition: content-visibility 0s .18s allow-discrete; }
     :root[data-drawer] .sb-backdrop { display: block; position: fixed; inset: 0; z-index: 49; background: rgba(11, 20, 36, 0.42); }
     :root[data-drawer] body { overflow: hidden; }
     .sb-head {

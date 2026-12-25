@@ -18,11 +18,15 @@ export function fetchPart(url: string) {
   return p;
 }
 
+/** 取っておいた通信を捨てる。中身が壊れていたときに、同じものを使い回さず取り直せるようにする */
+export const forgetPart = (url: string) => { pending.delete(url); };
+
 /** 断片の中の項目（li）。追加したあとに partsAdded を呼ぶ */
 export async function loadPart(url: string) {
-  const items = [...new DOMParser().parseFromString(await fetchPart(url), 'text/html').querySelectorAll<HTMLLIElement>('body > ul > li')];
+  const html = await fetchPart(url);
+  forgetPart(url);
+  const items = [...new DOMParser().parseFromString(html, 'text/html').querySelectorAll<HTMLLIElement>('body > ul > li')];
   if (!items.length) throw new Error(`空の断片: ${url}`);
-  pending.delete(url);
   return items.map((li) => document.importNode(li, true));
 }
 
@@ -32,6 +36,12 @@ export const partsAdded = () => document.dispatchEvent(new CustomEvent(STACK_EVE
 /** 押しそうな動き（ポインターを載せる・フォーカスする）で先に取っておく */
 export function onIntent(el: Element, run: () => void) {
   for (const type of ['pointerenter', 'focusin', 'touchstart']) el.addEventListener(type, run, { once: true, passive: true });
+}
+
+/** 通信が戻ったとき・別のページから戻ったときに実行する（失敗していた分の取り直しに使う） */
+export function onRecover(run: () => void) {
+  window.addEventListener('online', run);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) run(); });
 }
 
 /** 読み込み中・失敗の表示（role="status" の要素に出す） */

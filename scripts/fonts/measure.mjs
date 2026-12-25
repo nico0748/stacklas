@@ -2,24 +2,28 @@
 //   npm run build && node scripts/fonts/measure.mjs   （Playwright が必要。5 分ほどかかる）
 // 数えた結果から字形ファイルを作るのは build.py。文字が足りなくても @fontsource の分割ファイルで表示できるので、
 // 新しい文章を足すたびに実行する必要はない（読み込みが遅くなったと感じたら作り直す）。
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { readFileSync, readdirSync, writeFileSync, existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve, sep } from 'node:path';
 
 const root = join(import.meta.dirname, '../..');
-const dist = process.argv[2] ?? join(root, 'dist');
+const dist = resolve(process.argv[2] ?? join(root, 'dist'));
 const { chromium } = createRequire(import.meta.url)('playwright');
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 
 const server = createServer((req, res) => {
-  let file = join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+  let file;
+  try { file = join(dist, decodeURIComponent(new URL(req.url, 'http://x').pathname)); } catch { return res.writeHead(400).end(); }
+  if (file !== dist && !file.startsWith(dist + sep)) return res.writeHead(403).end(); // dist の外は返さない
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
   if (!existsSync(file)) return res.writeHead(404).end();
   const type = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript' }[file.split('.').pop()] ?? 'application/octet-stream';
   res.writeHead(200, { 'content-type': type }).end(readFileSync(file));
-}).listen(0);
-const base = `http://localhost:${server.address().port}`;
+}).listen(0, '127.0.0.1');
+await once(server, 'listening');
+const base = `http://127.0.0.1:${server.address().port}`;
 const pages = walk(dist).filter((f) => f.endsWith('/index.html') && !f.startsWith(join(dist, 'parts/'))).map((f) => f.slice(dist.length, -'index.html'.length));
 
 const count = { 400: new Map(), 500: new Map(), 700: new Map() };

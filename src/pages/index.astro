@@ -172,7 +172,7 @@ const facets: Facet[] = [
 </Base>
 
 <script>
-  import { fetchPart, loadPart, onIntent, partsAdded, partStatus } from '../scripts/parts';
+  import { fetchPart, forgetPart, loadPart, onIntent, onRecover, partsAdded, partStatus } from '../scripts/parts';
 
   type Item = {
     id: string; name: string; text: string; cat: string; sub: string; tags: string[];
@@ -214,7 +214,7 @@ const facets: Facet[] = [
   function loadIndex() {
     return (indexLoad ??= fetchPart(form.dataset.index!).then(
       (text) => { items = (JSON.parse(text) as Item[]).map((i) => ({ ...i, hay: norm(i.text) })); },
-    ).catch((e) => { indexLoad = null; throw e; }));
+    ).catch((e) => { indexLoad = null; forgetPart(form.dataset.index!); throw e; }));
   }
   const prefetchIndex = () => { loadIndex().catch(() => { /* 実際に使うときに取り直して、だめならそこで知らせる */ }); };
 
@@ -272,7 +272,10 @@ const facets: Facet[] = [
     if (items) return renderFiltered(items);
     if (!isDefault()) {
       partStatus(indexStatus, 'loading');
-      loadIndex().then(renderSoon, () => partStatus(indexStatus, 'failed', render, '絞り込みに使うデータを読み込めませんでした。通信状況を確認してください。'));
+      loadIndex().then(renderSoon, () => {
+        // 待っている間に条件を外していたら、もう要らないので知らせない
+        if (!isDefault()) partStatus(indexStatus, 'failed', render, '絞り込みに使うデータを読み込めませんでした。通信状況を確認してください。');
+      });
       return;
     }
     partStatus(indexStatus, null);
@@ -472,9 +475,7 @@ const facets: Facet[] = [
     if (!partState.has(g.dataset.group!)) fetchPart(g.dataset.part!).catch(() => { /* 押したときに取り直す */ });
   }));
   // 通信が戻ったとき・別のページから戻ったときは、失敗していた分を取り直す
-  const recover = () => { if (indexStatus.querySelector('button') || [...partState.values()].includes('failed')) retryCards(); };
-  window.addEventListener('online', recover);
-  window.addEventListener('pageshow', (e) => { if (e.persisted) recover(); });
+  onRecover(() => { if (indexStatus.dataset.state === 'failed' || [...partState.values()].includes('failed')) retryCards(); });
 
   restore();
   apply(false);
@@ -587,8 +588,9 @@ const facets: Facet[] = [
     list-style: none; padding: 0; margin: 0;
     display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   }
-  .grid > li { display: grid; min-width: 0; }
-  .grid > li[hidden] { display: none; }
+  /* あとから読み込んだカードには、このページの目印（scoped CSS の属性）が付かないので、li は :global で指定する */
+  .grid > :global(li) { display: grid; min-width: 0; }
+  .grid > :global(li[hidden]) { display: none; }
   .cg-more {
     font: inherit; font-size: 13.5px; font-weight: 500; cursor: pointer; margin-top: 12px; width: 100%;
     padding: 10px; border-radius: 10px; border: 1px dashed var(--border-strong); background: transparent; color: var(--accent);
