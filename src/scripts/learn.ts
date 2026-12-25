@@ -43,7 +43,11 @@ function ready(d: Element): Promise<void> {
   wait.setAttribute('role', 'status');
   body.replaceChildren(wait);
   const p = load()
-    .then((doc) => { if (d.matches(LAZY) && !fill(d, doc)) throw new Error('no section'); })
+    .then((doc) => {
+      if (!d.matches(LAZY) || fill(d, doc)) return;
+      page = null; // 中身が違うページだった。使い回さず、次は取り直す
+      throw new Error('no section');
+    })
     .catch(() => {
       const again = el('button', 'btn btn-sm', 'もう一度読み込む') as HTMLButtonElement;
       again.type = 'button';
@@ -58,6 +62,10 @@ function ready(d: Element): Promise<void> {
   busy.set(d, p);
   return p;
 }
+// 通信が戻ったら、開いたまま失敗していた節を取り直す
+addEventListener('online', () => document.querySelectorAll('.lt[open]').forEach((d) => {
+  if (d.querySelector('.lt-fail')) ready(d).then(() => addCopyButtons(d));
+}));
 // 開く気配があったら先に取りに行く
 const more = document.querySelector('[data-learn-src]');
 const early = () => { load().catch(() => {}); };
