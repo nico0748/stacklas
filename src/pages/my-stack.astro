@@ -199,6 +199,12 @@ import { href } from '../lib/data';
       keepFocus('[data-all]', index, '#ms-all-h');
     }, 'btn quiet');
     b.dataset.act = '';
+    if (t) {
+      const c = el('a', 'cmp-link', '比較');
+      c.href = `${base}/compare/?ids=${i.id}`;
+      c.setAttribute('aria-label', `${t.n} をほかのツールと比較する`);
+      info.append(c);
+    }
     li.append(tile(t?.i ?? i.icon), main, b);
     return li;
   }
