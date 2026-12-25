@@ -1,12 +1,12 @@
 ---
-note: '例は package.json に "type": "module" を書いたフォルダーで動かします。「エラー:」の行は、// を外して tsc にかけるとその内容で止まります。'
+note: '例は "type": "module" の package.json と、@types/node を types に指定した tsconfig.json で試します。「エラー:」の行は // を外すと tsc が止まります。'
 can:
   - { text: 文字列の中身まで読み取って、キーや引数の書き間違いを実行前に見つけられる, see: 翻訳文のキーと差し込みを検査する }
   - { text: 今の状態で許されない操作を、書いた時点でエラーにできる, see: 許された操作だけ書ける記事の状態管理 }
   - { text: サーバーの関数の型を、生成ツールなしで画面側へそのまま届けられる, see: Hono 5 で API の型を画面側と共有する }
   - { text: 別スレッドの処理を、引数と戻り値の型を保ったまま普通の関数のように呼べる, see: 別スレッドの関数を型付きで呼ぶ }
   - { text: SQL の結合や列の選び方に合わせて、結果の型を自動で変えられる, see: Drizzle ORM で問い合わせ結果に型を付ける }
-checked: TypeScript 7.1.2 と Node.js 22.24 で型検査と実行。React 19.3、Hono 5.0、Zod 4.6、Drizzle ORM 0.45
+checked: TypeScript 7.1.2 と Node.js 22.24 で型検査と実行。React 19.3、Hono 5.0、Zod 4.6、Drizzle ORM 0.45（1.0.0-rc.6 でも実行）
 ---
 
 ## この言語ならではの書き方
@@ -28,12 +28,12 @@ const options = { retries: 3, timeuot: 500 };
 console.log(send(options));                                // 3 回, 時間は既定値
 
 for (const key of Object.keys(options)) {
-  // options[key];                       // エラー: No index signature with a parameter of type 'string'
+  // options[key];   // エラー: No index signature with a parameter of type 'string'
   console.log(key);                      // retries と timeuot
 }
 ```
 
-Java や C# では `implements HasLength` と名乗ったクラスだけが通ります。TypeScript が見るのは名前ではなく形で、`length` という数値を持つものは、文字列でも配列でも `HasLength` です。すでにある JavaScript のコードに、あとから型を付けられるのはこの性質のおかげです。
+Java や C# で通るのは、`HasLength` を実装すると宣言した型だけです。TypeScript が見るのは名前ではなく形で、`length` という数値を持つものは、文字列でも配列でも `HasLength` です。すでにある JavaScript のコードに、あとから型を付けられるのはこの性質のおかげです。
 
 型にある項目がそろっていれば、余分な項目があっても合格です。ただし `{ … }` をその場で渡したときだけは、打ち間違いの可能性が高いので余分な項目もエラーになります。いったん変数に入れるとこの検査は働かず、`timeuot` は見逃されます。変数にも `: Options` と書けば見つかります。
 
@@ -69,7 +69,7 @@ function open(Format: typeof Csv, text: string): Csv {     // クラス自体を
   return new Format();
 }
 console.log(open(Tsv, "a\tb").parse("a\tb"));              // .tsv [ 'a', 'b' ]
-// const isPoint = {} instanceof Point;   // エラー: 'Point' only refers to a type, but is being used as a value here.
+// const isPoint = {} instanceof Point;   // エラー: 'Point' only refers to a type
 ```
 
 `interface` と `type` は型しか作らないので、`instanceof` には使えません。実行時に見分けたいときは、クラスにするか、`kind` のような目印の項目を持たせます。
@@ -97,7 +97,7 @@ function watch<T extends object>(state: T, handlers: NoInfer<Handlers<T>>): T {
 const form = watch({ name: "", age: 0 }, {
   onNameChange: (v) => console.log(v.toUpperCase()),       // v は string
   onAgeChange: (v) => console.log(v.toFixed(1)),           // v は number
-  // onEmailChange: () => {},   // エラー: 'onEmailChange' does not exist in type 'Handlers<{ name: string; age: number; }>'
+  // onEmailChange: () => {},   // エラー: 'onEmailChange' does not exist in type
 });
 form.name = "ann";   // ANN
 form.age = 20;       // 20.0
@@ -133,9 +133,10 @@ function link<P extends string>(path: P, params: Record<Params<P>, string | numb
   return path.replace(/:(\w+)/g, (_, name: Params<P>) => encodeURIComponent(params[name]));
 }
 
-console.log(link("/users/:userId/posts/:postId", { userId: 7, postId: "a/b" }));  // /users/7/posts/a%2Fb
+const url = link("/users/:userId/posts/:postId", { userId: 7, postId: "a/b" });
+console.log(url);                        // /users/7/posts/a%2Fb
 // link("/users/:userId", {});           // エラー: Property 'userId' is missing in type '{}'
-// link("/users/:userId", { id: 7 });    // エラー: 'id' does not exist in type 'Record<"userId", string | number>'
+// link("/users/:userId", { id: 7 });   // エラー: 'id' does not exist in type
 
 const path: string = "/users/:userId";
 console.log(link(path, {}));             // /users/undefined
@@ -160,7 +161,7 @@ console.log(parse("a\nb", "lines").length);               // 2
 // parse("{}", "json").length;                            // エラー: Object is of type 'unknown'.
 
 const as = process.argv.includes("--json") ? "json" : "lines";   // "json" | "lines"
-// parse("a", as);                                               // エラー: No overload matches this call.
+// parse("a", as);   // エラー: No overload matches this call.
 ```
 
 JavaScript に同名の関数を複数書く機能はないので、本体は 1 つだけです。その上に、呼び方の一覧を型だけで並べます。上から順に調べ、最初に合ったものが使われます。配列の `filter` が、型述語を渡したときだけ絞り込まれた型の配列を返すのも、このように呼び方を分けてあるからです。
@@ -199,7 +200,8 @@ console.log(["dev", "prod"].last()?.toUpperCase());         // PROD
 try {
   console.log(process.env.API_URL.startsWith("https"));     // 型の上では string
 } catch (e) {
-  console.log((e as Error).message);       // Cannot read properties of undefined (reading 'startsWith')
+  console.log((e as Error).message);
+  // Cannot read properties of undefined (reading 'startsWith')
 }
 export {};                                  // このファイルをモジュールにする
 ```
@@ -208,7 +210,7 @@ export {};                                  // このファイルをモジュー
 
 足したのは型だけで、値は増えません。`API_URL` を設定せずに動かすと、上のように型と実際がずれて止まります。環境変数は起動時に中身を確かめ、確かめ終わった値のほうに型を付けるのが確実です。`Array.prototype` のような組み込みへの追加は、ほかのコードにも影響するので、仕組みを知るための例にとどめてください。
 
-`import` も `export` もないファイルで `declare global` を書くと、`Augmentations for the global scope can only be directly nested in external modules` というエラーになります。最後の `export {}` はそれを避けるためのものです。
+`declare global` は、モジュール（`import` か `export` を持つファイル）でだけ書けます。そうでないファイルでは `Augmentations for the global scope can only be directly nested in external modules` というエラーになります。このページの設定ではどのファイルもモジュール扱いですが、設定の違うプロジェクトへ写せるように `export {}` を付けています。
 
 ## 一歩進んだ記法
 
@@ -242,7 +244,7 @@ type NewBlock = OmitEach<Block, "id">;
 
 const add = (block: NewBlock): Block => ({ ...block, id: crypto.randomUUID() });
 console.log(add({ type: "image", src: "/a.png" }).type);   // image
-// const lost: Omit<Block, "id"> = { type: "image", src: "/a.png" };   // エラー: 'src' does not exist in type 'Omit<Block, "id">'
+// const lost: Omit<Block, "id"> = { type: "image", src: "/a.png" };   // エラー: 'src' does not exist in type
 ```
 
 組み込みの `Omit` は、ユニオン全体に共通するキーだけを残します。`body` も `src` も片方にしかないので消えてしまいます。`T extends unknown ? … : never` は条件としては必ず真ですが、1 つずつ分けるために書いています。逆に、分けずに全体で判定したいときは `[T] extends [U]` と角かっこで包みます。
@@ -298,8 +300,8 @@ function tabs<const T extends readonly string[]>(names: T, initial: NoInfer<T[nu
 const nav = tabs(["home", "settings"], "home");
 const first: "home" = nav.first;             // 並び順まで型に残っている
 console.log(first, nav.open("settings"));    // home settings
-// tabs(["home", "settings"], "setings");    // エラー: '"setings"' is not assignable to parameter of type '"home" | "settings"'
-// nav.open("about");                        // エラー: '"about"' is not assignable to parameter of type '"home" | "settings"'
+// tabs(["home", "settings"], "setings");   // エラー: '"setings"' is not assignable
+// nav.open("about");   // エラー: '"about"' is not assignable
 ```
 
 `loose` では、`names` と `initial` の両方が `T` を決める材料になります。TypeScript は全部に合うように `T` を `"home" | "settings" | "setings"` と推論するので、エラーになりません。`NoInfer<…>` で包んだ引数は材料から外れ、決まった型と照らし合わせるだけになります。
@@ -341,7 +343,7 @@ const check = (x: unknown): asserts x => { if (!x) throw new Error("空です");
 const ok: (x: unknown) => asserts x = (x) => { if (!x) throw new Error("空です"); };
 
 const token = new Map([["api", "t0ken"]]).get("api");      // string | undefined
-// check(token);   // エラー: Assertions require every name in the call target to be declared with an explicit type annotation.
+// check(token);   // エラー: Assertions require every name in the call target
 ok(token);
 console.log(token.length);                                 // 5
 ```
@@ -382,7 +384,7 @@ interface PropertyStyle<T> { handle: (value: T) => void }
 
 const dogOnly = { handle: (d: Dog) => console.log(d.bark()) };
 const a: MethodStyle<Animal> = dogOnly;      // 通ってしまう
-// const b: PropertyStyle<Animal> = dogOnly;   // エラー: Property 'bark' is missing in type 'Animal' but required in type 'Dog'.
+// const b: PropertyStyle<Animal> = dogOnly;   // エラー: Property 'bark' is missing
 try {
   a.handle(new Animal());
 } catch (e) {
@@ -434,7 +436,8 @@ type Args<K extends Key> = K extends unknown
 
 function translator(dict: Same<typeof ja>) {
   return <K extends Key>(key: K, ...args: Args<K>): string => {
-    const text = key.split(".").reduce<unknown>((node, k) => (node as Record<string, unknown>)[k], dict);
+    const step = (node: unknown, k: string) => (node as Record<string, unknown>)[k];
+    const text = key.split(".").reduce<unknown>(step, dict);
     const values: Record<string, string | number> = args[0] ?? {};
     return String(text).replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
   };
@@ -445,7 +448,7 @@ console.log(t("nav.home"), "/", t("cart.items", { count: 3 }));
 console.log(translator(en)("cart.total", { name: "Ann", yen: 1200 }));
 // t("cart.item");                      // エラー: '"cart.item"' is not assignable to parameter of type
 // t("cart.items");                     // エラー: Expected 2 arguments, but got 1.
-// t("cart.total", { name: "Ann" });    // エラー: Property 'yen' is missing in type '{ name: string; }'
+// t("cart.total", { name: "Ann" });   // エラー: Property 'yen' is missing
 ```
 
 ```sh
@@ -497,7 +500,7 @@ const live = send(review, "approve");
 console.log(publicUrl(live), live.log);
 
 // send(draft, "approve");   // エラー: '"approve"' is not assignable to parameter of type '"submit"'
-// publicUrl(review);        // エラー: 'Article<"review">' is not assignable to parameter of type 'Article<"live">'
+// publicUrl(review);   // エラー: 'Article<"review">' is not assignable
 
 function restore(json: string): Article<State> {             // 保存した状態は実行時まで分からない
   return JSON.parse(json) as Article<State>;
@@ -551,7 +554,8 @@ function distance(a: string, b: string): number {            // 何文字直せ�
 }
 
 type Remote<T> = {
-  [K in keyof T]: T[K] extends (...args: infer A) => infer R ? (...args: A) => Promise<Awaited<R>> : never;
+  [K in keyof T]: T[K] extends (...args: infer A) => infer R
+    ? (...args: A) => Promise<Awaited<R>> : never;
 };
 type Call = { id: number; name: keyof typeof api; args: unknown[] };
 
@@ -629,7 +633,9 @@ function Table<T extends { id: Key }>({ rows, columns, onPick }: TableProps<T>) 
       <tbody>
         {rows.map((row) => (
           <tr key={row.id} onClick={() => onPick?.(row)}>
-            {columns.map((c) => <td key={c.key}>{c.render ? c.render(row[c.key], row) : String(row[c.key])}</td>)}
+            {columns.map((c) => (
+              <td key={c.key}>{c.render ? c.render(row[c.key], row) : String(row[c.key])}</td>
+            ))}
           </tr>
         ))}
       </tbody>
@@ -649,7 +655,7 @@ export default function App() {
       columns={[
         { key: "name", label: "名前" },
         { key: "released", label: "公開", render: (date) => date.getFullYear() },   // date は Date
-        // { key: "stars", label: "人気" },   // エラー: '"stars"' is not assignable to type '"id" | "name" | "released"'
+        // { key: "stars", label: "人気" },   // エラー: '"stars"' is not assignable
       ]}
       onPick={(tool) => alert(tool.name)}
     />
@@ -657,7 +663,7 @@ export default function App() {
 }
 ```
 
-`rows={tools}` を渡した時点で `T` が決まり、`columns` の `key` に書ける名前も、`render` が受け取る値の型も、そこから決まります。`<Table<Tool> …>` と書く必要はありません。JavaScript の [React](/entries/react/) では、`key: "relesed"` と書き間違えても動き、列に `undefined` と並んだ画面を見て気づくことになります。
+`rows={tools}` を渡した時点で `T` が決まり、`columns` の `key` に書ける名前も、`render` が受け取る値の型も、そこから決まります。`<Table<Tool> …>` と書く必要はありません。JavaScript の [React](/entries/react/) では、`key: "nmae"` と書き間違えても動き、空の列や `undefined` の列が出た画面を見て気づくことになります。
 
 同時に渡せない props は、判別可能なユニオンで表します。すべてを `?` にすると、`href` と `onClick` の両方がないボタンも書けてしまいます。
 
@@ -668,11 +674,13 @@ type ButtonProps = { label: string } & (
 );
 
 export function Button({ label, href, onClick }: ButtonProps) {
-  return href !== undefined ? <a href={href}>{label}</a> : <button onClick={onClick}>{label}</button>;
+  return href !== undefined
+    ? <a href={href}>{label}</a>
+    : <button onClick={onClick}>{label}</button>;
 }
 
 export const ok = <Button label="使い方" href="/help" />;
-// export const ng = <Button label="保存" />;   // エラー: Property 'onClick' is missing in type '{ label: string; }'
+// export const ng = <Button label="保存" />;   // エラー: Property 'onClick' is missing
 ```
 
 `.tsx` の中でアロー関数に型引数を付けるときは、`<T,>(x: T) => x` とカンマを入れます。`<T>` だけだとタグの始まりと読まれます。
@@ -725,7 +733,7 @@ if (res.status === 200) {
 } else {
   console.log((await res.json()).error);         // { error: string }
 }
-// api.tools.$post({ json: { title: "x" } });    // エラー: 'title' does not exist in type '{ name: string; }'
+// api.tools.$post({ json: { title: "x" } });   // エラー: 'title' does not exist in type
 ```
 
 ```sh
@@ -763,8 +771,10 @@ const Search = z.object({
 type SearchInput = z.input<typeof Search>;    // { q: string; limit?: string; since?: string }
 type SearchQuery = z.output<typeof Search>;   // { q: string; limit: number; since?: Date }
 
-const toUrl = (input: SearchInput) => `/search?${new URLSearchParams({ ...input })}`;
-const describe = ({ q, limit, since }: SearchQuery) => `${q} を ${limit} 件, ${since?.getFullYear() ?? "全期間"}`;
+const toUrl = (input: SearchInput) =>
+  `/search?${new URLSearchParams(input as Record<string, string>)}`;
+const describe = ({ q, limit, since }: SearchQuery) =>
+  `${q} を ${limit} 件, ${since?.getFullYear() ?? "全期間"}`;
 
 const url = toUrl({ q: "zod", since: "2026-04-01" });
 console.log(url);                                                // /search?q=zod&since=2026-04-01
@@ -785,8 +795,12 @@ async function getJson<S extends z.ZodType>(url: string, schema: S): Promise<z.o
   return schema.parse(await res.json());
 }
 
-const Repo = z.object({ full_name: z.string(), license: z.object({ spdx_id: z.string() }).nullable() });
-const url = "data:application/json," + JSON.stringify({ full_name: "colinhacks/zod", license: null, forks: 1 });
+const Repo = z.object({
+  full_name: z.string(),
+  license: z.object({ spdx_id: z.string() }).nullable(),
+});
+const sample = { full_name: "colinhacks/zod", license: null, forks: 1 };   // 応答の代わり
+const url = "data:application/json," + JSON.stringify(sample);
 const repo = await getJson(url, Repo);
 console.log(repo, repo.license?.spdx_id ?? "ライセンス不明");
 // { full_name: 'colinhacks/zod', license: null } ライセンス不明
@@ -842,11 +856,12 @@ for (const row of rows) console.log(row.user, row.plan, row.team?.toUpperCase() 
 // Bob free 所属なし
 // rows[0]!.team.toUpperCase();   // エラー: Object is possibly 'null'.
 
-const byPlan = db.select({ plan: users.plan, n: count() }).from(users).groupBy(users.plan).orderBy(desc(count()));
+const byPlan = db.select({ plan: users.plan, n: count() })
+  .from(users).groupBy(users.plan).orderBy(desc(count()));
 console.log(byPlan.toSQL().sql);
 // select "plan", count(*) from "users" group by "users"."plan" order by count(*) desc
 ```
 
 `teams.name` は `notNull()` なのに、結果の `team` は `string | null` です。`leftJoin` では相手のいない行が出るからで、`innerJoin` に変えると `string` になります。素のドライバーで `client.query("SELECT …")` と書いた場合、結果の型は自分で書くことになり、結合を変えても型は変わりません。
 
-表の定義からは `typeof users.$inferSelect`（読むとき）と `typeof users.$inferInsert`（入れるとき）で行の型を取り出せます。後者では、既定値のある `id` と `plan` が省略可能になります。[Drizzle ORM](/entries/drizzle-orm/) が信じるのは TypeScript に書いた定義のほうで、実際のデータベースと合っているかは実行するまで分かりません。上では表を SQL で直接作りましたが、実際の開発では `drizzle-kit` で定義から SQL を作り、両者をそろえます。
+表の定義からは `typeof users.$inferSelect`（読むとき）と `typeof users.$inferInsert`（入れるとき）で行の型を取り出せます。後者では、既定値のある `id` と `plan`、`null` を許す `teamId` が省略可能になります。[Drizzle ORM](/entries/drizzle-orm/) が信じるのは TypeScript に書いた定義のほうで、実際のデータベースと合っているかは実行するまで分かりません。上では表を SQL で直接作りましたが、実際の開発では `drizzle-kit` で定義から SQL を作り、両者をそろえます。

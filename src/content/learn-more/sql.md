@@ -83,7 +83,7 @@ ORDER BY price DESC, id DESC LIMIT 3;
 
 > 「指定した商品を全部買った人」のように、すべてを満たす相手を探せる。
 
-SQL には「ある」を表す `EXISTS` はあっても、「すべて」を表す述語がありません。そこで「買っていない必須商品が、存在しない」と二重に否定します。
+SQL には「ある」を調べる `EXISTS` はあっても、その対になる「すべての行が条件を満たす」を調べる `FOR ALL` のような述語がありません。そこで「買っていない必須商品が、存在しない」と二重に否定します。
 
 ```sql
 WITH need (item) AS (VALUES ('Keyboard'), ('Mouse'))
@@ -545,7 +545,9 @@ SQL の文字列は、条件が増えるたびに `AND` やかっこの位置を
 
 ```python
 from sqlalchemy import ForeignKey, create_engine, event, func, select
-from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload
+from sqlalchemy.orm import (
+    DeclarativeBase, Mapped, Session, mapped_column, relationship, selectinload,
+)
 
 class Base(DeclarativeBase): ...
 
@@ -672,7 +674,8 @@ monthly = duckdb.sql("""
     SELECT strftime(ordered_at, '%Y-%m') AS month, item, sum(price) AS total
     GROUP BY ALL
 """)
-print(duckdb.sql("FROM monthly SELECT month, max_by(item, total) GROUP BY ALL ORDER BY month").fetchall())
+best = "FROM monthly SELECT month, max_by(item, total) GROUP BY ALL ORDER BY month"
+print(duckdb.sql(best).fetchall())
 # [('2026-11', 'Monitor'), ('2026-12', 'Mouse')]
 ```
 

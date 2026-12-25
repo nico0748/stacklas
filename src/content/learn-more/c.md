@@ -284,7 +284,8 @@ int main(void) {
 gcc -std=c23 -O0 main.c -o app && ./app   # 0
 gcc -std=c23 -O2 main.c -o app && ./app   # 1
 gcc -std=c23 -g -fsanitize=undefined main.c -o app && ./app
-# main.c:5:9: runtime error: signed integer overflow: 2147483647 + 1 cannot be represented in type 'int'
+# main.c:5:9: runtime error: signed integer overflow:
+#   2147483647 + 1 cannot be represented in type 'int'
 # 0
 ```
 
@@ -348,7 +349,7 @@ int main(void) {
 
 構造体をそのまま `fwrite` すると、隙間とバイトの順番までファイルに入り、別の環境では読めなくなります。保存や通信には、1 バイトずつ順番を決めて書き出します。
 
-`float` のビットを `*(uint32_t *)&f` と読むのは未定義動作です。違う型のポインタは同じ場所を指さない、とコンパイラが仮定するからです。`memcpy` なら定義どおりに動き、最適化で関数呼び出しも消えます。例外は `unsigned char *` で、どの型の中身でも読めます。
+`float` のビットを `*(uint32_t *)&f` と読むのは未定義動作です。違う型のポインタは同じ場所を指さない、とコンパイラが仮定するからです。`memcpy` なら定義どおりに動き、最適化で関数呼び出しも消えます。例外は `char` や `unsigned char` のポインタで、どの型の中身もバイト列として読めます。
 
 ### X マクロで一覧を 1 つにする
 
@@ -554,6 +555,7 @@ static int run(char *line) {
         if (next && pipe(fd) == -1) { perror("pipe"); break; }
 
         last = fork();                   // ここから 2 つのプロセスが続きを実行する
+        if (last == -1) { perror("fork"); break; }
         if (last == 0) {                 // 子
             if (input != STDIN_FILENO) { dup2(input, STDIN_FILENO); close(input); }
             if (next) { dup2(fd[1], STDOUT_FILENO); close(fd[0]); close(fd[1]); }
@@ -806,8 +808,10 @@ int main(void) {
 
     const char *select = "SELECT title, stars FROM notes ORDER BY stars DESC";
     if (sqlite3_prepare_v2(db, select, -1, &list, nullptr)) goto done;
-    while (sqlite3_step(list) == SQLITE_ROW)
+    int step;
+    while ((step = sqlite3_step(list)) == SQLITE_ROW)
         printf("%d %s\n", sqlite3_column_int(list, 1), (const char *)sqlite3_column_text(list, 0));
+    if (step != SQLITE_DONE) goto done;                           // 途中の失敗を見落とさない
     rc = 0;
 done:
     if (rc) fprintf(stderr, "SQLite: %s\n", sqlite3_errmsg(db));
@@ -902,6 +906,7 @@ pip install numpy
 
 // 指数移動平均。values をその場で書き換え、最大値を返す
 double smooth(double *values, size_t n, double alpha) {
+    if (n == 0) return 0;                        // 空なら values[0] を読まない
     double max = values[0];
     for (size_t i = 1; i < n; i++) {
         values[i] = alpha * values[i] + (1 - alpha) * values[i - 1];
@@ -1018,6 +1023,6 @@ clang --target=wasm32 -std=c23 -O2 -nostdlib -Wl,--no-entry edges.c -o edges.was
 </script>
 ```
 
-`python3 -m http.server` などで配信して開きます。`file://` では `fetch` が失敗します。できた `edges.wasm` は 502 バイトでした です。
+`python3 -m http.server` などで配信して開きます。`file://` では `fetch` が失敗します。できた `edges.wasm` は 502 バイトでした。
 
 C のポインタは、[WebAssembly](/entries/webassembly/) では 1 本の大きな配列の添字になります。`buffer()` が返すのもただの数なので、JavaScript からは `memory.buffer` のその位置を直接読み書きできます。素の C と違って `printf` や `malloc` はなく、使うには標準ライブラリごと移植した Emscripten か WASI SDK でコンパイルします。

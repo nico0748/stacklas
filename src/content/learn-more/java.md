@@ -6,7 +6,7 @@ can:
   - { text: クラスに付けた印を実行時に読み、設定や変換のコードを書かずに済ませる仕組みを作れる, see: アノテーションを作って実行時に読む }
   - { text: アノテーションとインターフェースを並べるだけで、データベースにつながる業務 API を組み立てられる, see: Spring Data JPA で検索と更新 }
 note: 1 ファイルの例は Java 25 以降の書き方。通常のクラスに書くときは java.util などの import が要る
-checked: JDK 25.0.5 で実行（1 ファイルの例は java コマンド、ライブラリの例は Maven 3.9）。Spring Boot 4.2.1、JUnit 6.1.3、AssertJ 3.27.7、Jackson 3.3.1
+checked: JDK 25.0.5 で実行（1 ファイルの例は java コマンド、ライブラリの例は Maven 3.9）。Spring Boot 4.2.1、JUnit 6.1.3、AssertJ 3.27.7、Jackson 3.3.1。Spring Initializr は未確認
 ---
 
 ## この言語ならではの書き方
@@ -195,7 +195,8 @@ void main() {
         int n = stock.get("pen");              // null を int に入れようとする
     } catch (NullPointerException e) {
         IO.println(e.getMessage());
-        // Cannot invoke "java.lang.Integer.intValue()" because the return value of "java.util.Map.get(Object)" is null
+        // Cannot invoke "java.lang.Integer.intValue()" because
+        // the return value of "java.util.Map.get(Object)" is null
     }
 }
 ```
@@ -389,7 +390,7 @@ void main() {
 }
 ```
 
-`Proxy` は、渡したインターフェースを実装するクラスを実行中に作ります。どのメソッドを呼んでも `handler` の 1 か所に届くので、メソッドが何個あっても割り込む処理は 1 回書くだけです。Spring の `@Transactional` や `@Cacheable`、実装を書かない Spring Data のリポジトリは、この種の代理オブジェクトで動きます。
+`Proxy` は、渡したインターフェースを実装するクラスを実行中に作ります。どのメソッドを呼んでも `handler` の 1 か所に届くので、メソッドが何個あっても割り込む処理は 1 回書くだけです。Spring の `@Transactional` や `@Cacheable`、実装を書かない Spring Data のリポジトリも、代理オブジェクトで動きます（Spring Boot の `@Transactional` は、標準ではクラスを継承した代理を使います）。
 
 `total` の中で呼んだ `count` は記録されていません。クラスの中から自分のメソッドを呼ぶと、代理を通らないためです。Spring で「同じクラスの `@Transactional` メソッドを呼んだのに、トランザクションが始まらない」ときの原因もこれで、別のクラスに分けると直ります。
 
@@ -473,7 +474,8 @@ void main() throws Exception {
 
     try (pool; var client = HttpClient.newHttpClient()) {
         var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:8080/dashboard")).build();
-        Callable<String> get = () -> client.send(request, HttpResponse.BodyHandlers.ofString()).body();
+        var text = HttpResponse.BodyHandlers.ofString();
+        Callable<String> get = () -> client.send(request, text).body();
         IO.println(get.call());
 
         long start = System.nanoTime();
@@ -509,7 +511,8 @@ java Dashboard.java
 
 ```java
 String hash(Path file) {
-    try (var in = new DigestInputStream(Files.newInputStream(file), MessageDigest.getInstance("SHA-256"))) {
+    try (var raw = Files.newInputStream(file);
+         var in = new DigestInputStream(raw, MessageDigest.getInstance("SHA-256"))) {
         in.transferTo(OutputStream.nullOutputStream());       // 読み捨てながら計算する
         return HexFormat.of().formatHex(in.getMessageDigest().digest());
     } catch (IOException e) {
@@ -559,7 +562,7 @@ java Dup.java photos
 63 個を照合、24,000,000 バイトが重複
 ```
 
-`stream()` を `parallelStream()` に変えると、要素がコアの数だけのスレッドに分けられます。100 MB のファイル 41 個では、4 コアの環境で 3.9 秒が 1.7 秒になりました。上の例のように合計 0.5 GB ほどだと、ほとんど差が出ません。 集計先も `groupingByConcurrent` にして、スレッドごとの `Map` をあとで合体させる手間を省いています。
+`stream()` を `parallelStream()` に変えると、要素がコアの数だけのスレッドに分けられます。100 MB のファイル 41 個では、4 コアの環境で 3.9 秒が 1.7 秒になりました。上の例のように合計 0.5 GB ほどだと、ほとんど差が出ません。集計先も `groupingByConcurrent` にして、スレッドごとの `Map` をあとで合体させる手間を省いています。
 
 `hash` を `throws IOException` と宣言すると、`this::hash` のところで `incompatible thrown types IOException in functional expression` となりコンパイルできません。`Stream` が受け取る関数型インターフェースは、検査例外を投げる約束になっていないためです。非検査例外の `UncheckedIOException` に包んで投げます。
 
@@ -575,32 +578,25 @@ record And(Expr left, Expr right) implements Expr {}
 record Or(Expr left, Expr right) implements Expr {}
 record Not(Expr inner) implements Expr {}
 record Match(String key, String op, String value) implements Expr {}
-
-class Parser {
-    private final Deque<String> tokens = new ArrayDeque<>();
-    Parser(String text) {
-        Pattern.compile("[()]|-|[^\\s()]+").matcher(text).results().forEach(m -> tokens.add(m.group()));
-    }
-    Expr or() {
-        var left = and();
-        while ("or".equals(tokens.peek())) { tokens.pop(); left = new Or(left, and()); }
-        return left;
-    }
-    private Expr and() {
-        var left = unary();
-        while (!tokens.isEmpty() && !Set.of(")", "or").contains(tokens.peek())) left = new And(left, unary());
-        return left;
-    }
-    private Expr unary() {
-        var token = tokens.pop();
-        if (token.equals("-")) return new Not(unary());
-        if (token.equals("(")) { var inner = or(); tokens.pop(); return inner; }
-        var m = Pattern.compile("(name|lang|stars)([:<>])(.+)").matcher(token);   // 列名はこの 3 つだけ
-        if (!m.matches()) throw new IllegalArgumentException("読めない条件: " + token);
-        return new Match(m.group(1), m.group(2).replace(":", "="), m.group(3));
-    }
+final Deque<String> tokens = new ArrayDeque<>();   // 検索式を区切った単語の列
+Expr or() {
+    var left = and();
+    while ("or".equals(tokens.peek())) { tokens.pop(); left = new Or(left, and()); }
+    return left;
 }
-
+Expr and() {
+    var left = unary();
+    while (!tokens.isEmpty() && !tokens.peek().matches("\\)|or")) left = new And(left, unary());
+    return left;
+}
+Expr unary() {
+    var token = tokens.pop();
+    if (token.equals("-")) return new Not(unary());
+    if (token.equals("(")) { var inner = or(); tokens.pop(); return inner; }
+    var m = Pattern.compile("(name|lang|stars)([:<>])(.+)").matcher(token);   // 列名はこの 3 つだけ
+    if (!m.matches()) throw new IllegalArgumentException("読めない条件: " + token);
+    return new Match(m.group(1), m.group(2).replace(":", "="), m.group(3));
+}
 String sql(Expr expr, List<Object> params) {
     return switch (expr) {
         case Not(Not(var inner)) -> sql(inner, params);                // 二重の否定を消す
@@ -614,7 +610,6 @@ String sql(Expr expr, List<Object> params) {
         }
     };
 }
-
 boolean test(Expr expr, Map<String, String> row) {
     return switch (expr) {
         case Not(var inner) -> !test(inner, row);
@@ -627,13 +622,13 @@ boolean test(Expr expr, Map<String, String> row) {
         }
     };
 }
-
 void main(String[] args) {
-    var expr = new Parser(args[0]).or();
+    Pattern.compile("[()]|-|[^\\s()]+").matcher(args[0]).results()
+        .forEach(m -> tokens.add(m.group()));
+    var expr = or();
     var params = new ArrayList<Object>();
     IO.println("WHERE " + sql(expr, params) + "  " + params);
     var tools = List.of(
-        Map.of("name", "maven", "lang", "java", "stars", "4600"),
         Map.of("name", "spring-boot", "lang", "java", "stars", "76000"),
         Map.of("name", "ktor", "lang", "kotlin", "stars", "14000"));
     for (var tool : tools) if (test(expr, tool)) IO.println(tool.get("name"));
@@ -659,7 +654,7 @@ spring-boot
 
 > クラスに役割の印を付けるだけで、部品の組み立てと入力の検査を任せる。
 
-[Spring Initializr](https://start.spring.io/) で作ったひな形か、`spring-boot-starter-parent` を親にした `pom.xml` に、次の 2 つを入れます。
+[Spring Initializr](https://start.spring.io/) で Maven を選んで作ったひな形か、`spring-boot-starter-parent` を親にした `pom.xml` に、次の 2 つを入れます。
 
 ```xml
 <dependency>
@@ -729,14 +724,16 @@ class NoteController {
 ```
 
 ```sh
-./mvnw spring-boot:run
-curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":"買い物"}'  # {"id":1,"title":"買い物"}
-curl localhost:8080/notes/9    # {"timestamp":"…","status":404,"error":"Not Found","path":"/notes/9"}
+./mvnw spring-boot:run   # 手書きの pom.xml だけなら mvn spring-boot:run
+curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":"買い物"}'
+# {"id":1,"title":"買い物"}
+curl localhost:8080/notes/9
+# {"timestamp":"…","status":404,"error":"Not Found","path":"/notes/9"}
 curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":""}'
 # {"timestamp":"…","status":400,"error":"Bad Request","path":"/notes"}
 ```
 
-「3 つの依存先をまとめる API サーバー」では、`createContext` への登録も、バイト列への変換も、ステータスコードも自分で書きました。[Spring Boot](/entries/spring-boot/) では、起動時に `@Service` や `@RestController` の付いたクラスを探して 1 つずつ作り、`NoteController` のコンストラクタが求める `NoteService` を渡します（依存性の注入）。JSON とレコードの変換、`@NotBlank` の検査、404 への変換も、アノテーションを読んだ Spring が行います。`new NoteController(…)` をどこにも書いていないので、テストでは中身を差し替えた `NoteService` を渡せます。
+「3 つの依存先をまとめる API サーバー」では、`createContext` への登録も、バイト列への変換も、ステータスコードも自分で書きました。[Spring Boot](/entries/spring-boot/) では、起動時に `@Service` や `@RestController` の付いたクラスを探して 1 つずつ作り、`NoteController` のコンストラクタが求める `NoteService` を渡します（依存性の注入）。JSON とレコードの変換、`@NotBlank` の検査、404 への変換も、アノテーションを読んだ Spring が行います。`NoteController` は `NoteService` を自分で作らず受け取るだけなので、テストでは中身を差し替えたものを渡せます。
 
 `@Service` を付け忘れてもコンパイルは通り、起動したときに止まります。
 
@@ -779,7 +776,9 @@ import org.springframework.transaction.annotation.Transactional;
 public class ToolsApplication implements CommandLineRunner {
     private final ToolRepository tools;
     private final StarService stars;
-    ToolsApplication(ToolRepository tools, StarService stars) { this.tools = tools; this.stars = stars; }
+    ToolsApplication(ToolRepository tools, StarService stars) {
+        this.tools = tools; this.stars = stars;
+    }
 
     public static void main(String[] args) { SpringApplication.run(ToolsApplication.class, args); }
 
@@ -787,7 +786,8 @@ public class ToolsApplication implements CommandLineRunner {
     public void run(String... args) {
         tools.saveAll(List.of(new Tool("maven", "java", 4600), new Tool("ktor", "kotlin", 14000),
             new Tool("spring-boot", "java", 76000), new Tool("jooq", "java", 6300)));
-        for (var t : tools.findByLangAndStarsGreaterThanOrderByStarsDesc("java", 5000)) System.out.println(t.name);
+        var popular = tools.findByLangAndStarsGreaterThanOrderByStarsDesc("java", 5000);
+        for (var t : popular) System.out.println(t.name);
         stars.add("maven", 400);
         System.out.println(tools.findById("maven").orElseThrow().stars);
     }
@@ -800,7 +800,9 @@ class Tool {
     int stars;
 
     protected Tool() {}                          // JPA が中身を詰めるときに使う
-    Tool(String name, String lang, int stars) { this.name = name; this.lang = lang; this.stars = stars; }
+    Tool(String name, String lang, int stars) {
+        this.name = name; this.lang = lang; this.stars = stars;
+    }
 }
 
 interface ToolRepository extends JpaRepository<Tool, String> {
@@ -870,7 +872,8 @@ void main() {
     List<Event> events = mapper.readValue(json, new TypeReference<List<Event>>() {});
     for (var event : events) {
         IO.println(switch (event) {
-            case Paid(var id, var yen, var coupon) -> id + " 入金 " + yen + " " + coupon.orElse("クーポンなし");
+            case Paid(var id, var yen, var coupon) ->
+                id + " 入金 " + yen + " " + coupon.orElse("クーポンなし");
             case Shipped(var id, var on) -> id + " 発送 " + on.getDayOfWeek();
         });
     }

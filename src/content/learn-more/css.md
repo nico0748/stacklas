@@ -5,7 +5,7 @@ can:
   - { text: スクロールに合わせて動く画面を、JavaScript なしで作れる, see: 横にめくるカードと進み具合の線 }
   - { text: 中身の量や画面の端に合わせて、置き方が自動で変わる部品を作れる, see: 相手に付いていくアンカー配置 }
   - { text: 横書きと縦書きの両方で崩れないレイアウトを組める, see: 縦書きにも付いてくる論理プロパティ }
-checked: Chrome 159 で実行し、計算後の値と画面を確認。Tailwind CSS 4.3、Sass 2.3、Vite 8.4、Motion 15.0。対応ブラウザは web-features 3.51 で確認
+checked: Chrome 159 で実行し、計算後の値と画面を確認。Tailwind CSS 4.3、Sass 2.3（Sass の例は 1.109 でも確認）、Vite 8.4、Motion 15.0。対応ブラウザは web-features 3.51 で確認
 note: "HTML のコードは `<!doctype html>` を先頭に足して動かします。「→」のコメントは、開発者ツールの「計算済み」に出る値か、画面上の大きさです。"
 ---
 
@@ -324,7 +324,7 @@ Flexbox の子は縮みますが、最初の設定では中身の最小の幅（
 
 `display` には中間の値がありません。`allow-discrete` を付けると、消えるときに切り替えが最後まで遅れ、薄くなっていく間も見えています。`overlay` は、ポップオーバーやダイアログを一番手前に保つための指定で、対応は Chrome と Edge だけです。ほかのブラウザでは、この行の `overlay` の部分だけが効きません。
 
-`@starting-style` は詳細度を持ちません。`.menu:popover-open` の指定より前に書くと、あとから書かれた `opacity: 1` に負け、出るときの動きが消えます。
+`@starting-style` で囲んでも、詳細度は上がりません。`.menu:popover-open` の指定より前に書くと、あとから書かれた `opacity: 1` に負け、出るときの動きが消えます。
 
 ### 相手に付いていくアンカー配置
 
@@ -436,7 +436,8 @@ Flexbox の子は縮みますが、最初の設定では中身の最小の幅（
 
 <script>
   const theme = document.querySelector(".theme");
-  document.querySelector("input").oninput = (e) => theme.style.setProperty("--brand", e.target.value);
+  document.querySelector("input").oninput = (e) =>
+    theme.style.setProperty("--brand", e.target.value);
 </script>
 </html>
 ```
@@ -493,6 +494,8 @@ Flexbox の子は縮みますが、最初の設定では中身の最小の幅（
 </table>
 </html>
 ```
+
+表示を文字で描くと、次のようになります。
 
 ```text
 JavaScript  ████████████████ 66%
@@ -555,16 +558,18 @@ Rust        ████ 15%
 </html>
 ```
 
+幅 640px の画面で測った値です。200px は、指でめくっている途中の値です。
+
 ```text
 スクロール量   線の長さ   カードの opacity
-0px            0          1.0 / 0.2 / 0.2
-200px          4 分の 1   0.58 / 0.58 / 0.2
-400px          半分       0.2 / 1.0 / 0.2     （2 枚目が中央で止まる位置）
+0px            0          1.0 / 0.26 / 0.2
+200px          4 分の 1   0.63 / 0.63 / 0.2
+400px          半分       0.26 / 1.0 / 0.26    （2 枚目が中央で止まる位置）
 ```
 
 `scroll-snap-type` を付けた箱は、手を離すと一番近い `scroll-snap-align` の位置で止まります。`scroll-snap-stop: always` は、勢いよくめくっても 1 枚ずつ止めます。`animation-timeline` は、`@keyframes` を時間ではなくスクロールの位置で進めます（2026 年 10 月から主要ブラウザで対応）。`view()` は「その要素が見えている割合」、名前の付いたタイムラインは「スクロールした割合」です。
 
-カードを `scroll-snap-align: start` でそろえると、止まる位置が 1 枚の幅とずれます。止まる位置は `scale` で縮んだあとの箱から決まるためで、縮んでも動かない `center` を使います。
+カードを `scroll-snap-align: start` でそろえると、左の `padding` の分だけずれ、最初は 0px ではなく 48px の位置で止まります。前後のカードののぞき方が偏り、中央のカードも少し薄くなります。ここでは `center` でそろえます。
 
 線は `.cards` の外にあるので、そのままでは `--deck` という名前が見えません。両方を囲む `.deck` に `timeline-scope` を書いて、名前の届く範囲を広げています。`animation` の一括指定は `animation-timeline` を最初の値に戻すため、必ず `animation` のあとに書きます。逆にすると、0 秒のアニメーションとして終わった状態になります。
 
@@ -688,6 +693,8 @@ npx sass style.scss
 
 [Sass](/entries/sass/) の `$gap` や `@each` は、CSS に変換するときにすべて計算され、出力には残りません。ブラウザの中で変わる値、たとえばテーマの切り替えには CSS の `var()` を使い、クラスの組を作る繰り返しや、設定の書き間違いを止める検査には Sass を使います。`from(xl)` と書くと `Error: "xl は $screens にありません"` と出て、ビルドが止まります。
 
+[Vite](/entries/vite/) 8.4 が対応する Sass は 1.x なので、Vite を使うプロジェクトで入れると 1.x が入ります（2026 年 12 月時点）。上の `style.scss` は、1.x でも同じ出力になります。
+
 `--` で始まる変数の値は、Sass が計算せずそのまま出力します。`--wrong` は `$gap * 2` という文字のままなので、使った先で無効になります。Sass の値を渡すには `#{}` で囲みます。Sass 1 の時代の例にも注意が要ります。`darken(red, 10%)` や `10px/2` は、Sass 2 では計算されず、そのまま CSS に出ます。`color.adjust()` と `math.div()` に直します。
 
 ### CSS Modules でクラス名の衝突を防ぐ
@@ -785,6 +792,6 @@ Motion   124 → 153 → [押す] → 175 → 184 → 183 → 176 → 163 → �
 CSS      143 → 158 → [押す] → 154 → 144 → 131 → 114 → …              → 0
 ```
 
-CSS の `transition` は、今の位置から新しい動きを始めるので、押した瞬間に向きが変わります。[Motion](/entries/motion/) のばねは速度も引き継ぐため、少し行き過ぎてから戻ります。`stagger(0.1)` は、要素ごとに開始を 0.1 秒ずつ遅らせます。素の CSS では `animation-delay` を順番ごとに書くところです。
+位置は実行のたびに少し変わります。CSS の `transition` は、今の位置から新しい動きを始めるので、押した瞬間に向きが変わります。[Motion](/entries/motion/) のばねは速度も引き継ぐため、少し行き過ぎてから戻ります。`stagger(0.1)` は、要素ごとに開始を 0.1 秒ずつ遅らせます。素の CSS では `animation-delay` を順番ごとに書くところです。
 
 `spring()` は、ばねの動きを CSS の `linear()` という形の文字列にも直せます。ホバーで大きくなる程度の、途中で向きを変えない動きなら、この結果を CSS の `transition` に貼れば、JavaScript を読み込まずに済みます。Motion の動きには `prefers-reduced-motion` の指定が自動では効かないので、`matchMedia` で調べて `duration: 0` に切り替えます。

@@ -220,7 +220,7 @@ fn main() {
 }
 ```
 
-値の持ち主がスコープを抜けると `drop` が呼ばれます。`return` でも `?` でも `panic!` でも通るので、`finally` や `with` に当たる構文がありません。`File` は閉じ、`TcpStream` は切断し、`Mutex` の鍵は外れます。自作の型でも、一時ファイルの削除や設定の巻き戻しに同じ形が使えます。
+値の持ち主がスコープを抜けると `drop` が呼ばれます。`return` でも `?` でも、既定の設定なら `panic!` でも通るので、`finally` や `with` に当たる構文がありません。`File` は閉じ、`TcpStream` は切断し、`Mutex` の鍵は外れます。自作の型でも、一時ファイルの削除や設定の巻き戻しに同じ形が使えます。
 
 `let _ = 値` は変数に入れたことにならず、その場で `drop` されます。上の「すぐ終わる」が「次の行」より先に終わっているのはこのためです。最後まで生かしておくには `_step` のように名前を付けます。
 
@@ -323,7 +323,7 @@ fn main() {
 
 クロージャは、中の値を手放すとき以外は外の変数を借りています。`with_header` の `move` を消すと、`prefix` が関数の終わりで消えるため `error[E0373]: closure may outlive the current function` になります。スレッドに渡すときに `move` が要るのも同じ理由です。
 
-`impl Fn` は呼び出しごとに具体的な型が決まり、余分な負担がありません。形の違うクロージャを 1 つの `Vec` に並べるときだけ、`Box<dyn Fn>` で型をそろえます。
+`impl Fn` はコンパイル時に具体的な型が決まるので、呼び出しの余分な負担がありません。形の違うクロージャを 1 つの `Vec` に並べるときだけ、`Box<dyn Fn>` で型をそろえます。
 
 ### macro_rules! で宣言を書き足す
 
@@ -366,9 +366,9 @@ fn main() {
 }
 ```
 
-マクロは、コンパイルの前半でコードの断片をコードに置き換えます。左側が受け付ける形、右側が作るコードです。`$item:ident` は名前、`$text:literal` はリテラルに合い、`$( … ),+` は「カンマ区切りで 1 回以上」の繰り返しを表します。右側で同じ `$( … )` を書くと、その数だけ展開されます。`Patch` を足す場所は 1 行で済み、`as_str` や `from_str` への書き忘れが起きません。
+マクロは、コンパイルの前半でコードの断片をコードに置き換えます。左側が受け付ける形、右側が作るコードです。`$item:ident` は名前、`$text:literal` はリテラルに合い、`$( … ),+` は「カンマ区切りで 1 回以上」の繰り返しを表します。右側で同じ `$( … )` を書くと、その数だけ展開されます。`Patch` を足すときに直すのは呼び出し側の 1 か所だけで、`as_str` や `from_str` への書き忘れが起きません。
 
-文字列の置換とは違い、断片は構文として読まれます。形が合わなければ、使った側の行で `no rules expected` というエラーになります。展開後のコードは `cargo expand`（別に入れるコマンド）で見られます。
+文字列の置換とは違い、断片は構文として読まれます。形が合わなければ、使った側の行で `no rules expected` というエラーになります。展開後のコードは `cargo expand` で見られます。別に入れるコマンドで、nightly（開発版）の Rust も必要です。
 
 普通の関数やジェネリクスで書けるものは、そちらを先に選びます。型の定義や `impl` を作る、引数の数が決まらない、という場面がマクロの出番です。`#[derive(…)]` を自作するときは、手続き型マクロという別の仕組みを使います。
 
@@ -542,6 +542,7 @@ fn count(part: &str) -> Totals<'_> {
     let mut totals = Totals::new();
     for line in part.lines() {
         let mut cols = line.split(' ');
+        // nth は読み進めるので、この 2 つで 3 列目の経路と 5 列目のミリ秒が取れる
         let (Some(path), Some(Ok(ms))) = (cols.nth(2), cols.nth(1).map(str::parse::<u64>)) else {
             continue; // 形の合わない行は飛ばす
         };
@@ -659,7 +660,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let (chunk, next) = next_chunk(rest).ok_or(format!("{at} バイト目で途切れている"))?;
         match chunk {
             Chunk::Header { width, height, depth } => println!("{width}×{height}, {depth} ビット"),
-            Chunk::Text { key, value } => println!("{} = {}", key.escape_ascii(), value.escape_ascii()),
+            Chunk::Text { key, value } => {
+                println!("{} = {}", key.escape_ascii(), value.escape_ascii());
+            }
             Chunk::Data(len) => println!("画像データ {len} バイト"),
             Chunk::Other(kind) => println!("[{}]", kind.escape_ascii()),
         }
@@ -747,7 +750,8 @@ pub unsafe extern "C" fn dither(ptr: *mut u8, width: usize, height: usize) {
   document.getElementById("file").addEventListener("change", async (event) => {
     const image = await createImageBitmap(event.target.files[0]);
     const { width, height } = image;
-    const ctx = Object.assign(document.getElementById("canvas"), { width, height }).getContext("2d");
+    const canvas = document.getElementById("canvas");
+    const ctx = Object.assign(canvas, { width, height }).getContext("2d");
     ctx.drawImage(image, 0, 0);
     const source = ctx.getImageData(0, 0, width, height).data;
 
@@ -762,7 +766,8 @@ pub unsafe extern "C" fn dither(ptr: *mut u8, width: usize, height: usize) {
 
 ```sh
 rustup target add wasm32-unknown-unknown
-rustc --edition 2024 --target wasm32-unknown-unknown --crate-type cdylib -O -C strip=debuginfo dither.rs
+rustc --edition 2024 --target wasm32-unknown-unknown --crate-type cdylib \
+  -O -C strip=debuginfo dither.rs
 python3 -m http.server 8000   # http://localhost:8000 を開く
 ```
 
@@ -855,7 +860,8 @@ use std::path::PathBuf;
 #[command(name = "imgc", version)]
 struct Cli {
     /// 同時に処理する枚数
-    #[arg(short, long, default_value_t = 4, value_parser = clap::value_parser!(u8).range(1..=16), global = true)]
+    #[arg(short, long, global = true, default_value_t = 4,
+          value_parser = clap::value_parser!(u8).range(1..=16))]
     jobs: u8,
     #[command(subcommand)]
     command: Command,
@@ -989,7 +995,8 @@ async fn main() {
 ```
 
 ```sh
-curl localhost:3000/notes -H "Content-Type: application/json" -d '{"title":"掃除"}'   # {"id":0,"title":"掃除"}
+curl localhost:3000/notes -H "Content-Type: application/json" \
+  -d '{"title":"掃除"}'         # {"id":0,"title":"掃除"}
 curl localhost:3000/notes/0     # {"id":0,"title":"掃除"}
 curl localhost:3000/notes/9     # 見つかりません
 curl localhost:3000/notes/abc   # Invalid URL: Cannot parse `abc` to a `u64`
@@ -999,7 +1006,7 @@ curl localhost:3000/notes/abc   # Invalid URL: Cannot parse `abc` to a `u64`
 
 本文は 1 度しか読めないため、`Json` は最後の引数にします。順番を逆にすると `` the trait `Handler<_, _>` is not implemented `` という分かりにくいエラーが出ます。`cargo add axum --features macros` をして関数に `#[axum::debug_handler]` を付けると、`` `Json<_>` consumes the request body and thus must be the last argument `` と原因が出ます。
 
-`db.lock()` の鍵を持ったまま `.await` すると、`` future returned by `create` is not `Send` `` で止まります。待っている間に別のスレッドへ移れないからです。鍵は `.await` の前に手放します。
+`db.lock()` の鍵を持ったまま `.await` すると、これもコンパイルエラーになります。`debug_handler` を付けていれば、`` future returned by `create` is not `Send` `` と出ます。鍵を持った処理は、別のスレッドへ移せないからです。鍵は `.await` の前に手放します。
 
 ### SQLx で SQL をビルド時に調べる
 
@@ -1008,7 +1015,8 @@ curl localhost:3000/notes/abc   # Invalid URL: Cannot parse `abc` to a `u64`
 ```sh
 cargo add sqlx --features runtime-tokio,sqlite
 cargo add tokio --features full
-sqlite3 app.db "CREATE TABLE tools (id INTEGER PRIMARY KEY, name TEXT NOT NULL, stars INTEGER NOT NULL, note TEXT)"
+sqlite3 app.db "CREATE TABLE tools (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL, stars INTEGER NOT NULL, note TEXT)"
 echo "DATABASE_URL=sqlite:app.db" > .env
 ```
 
@@ -1028,9 +1036,11 @@ async fn main() -> Result<(), sqlx::Error> {
     tx.commit().await?; // ここまで来なければ、tx が消えるときに取り消される
 
     let min = 30_000;
-    let rows = sqlx::query!("SELECT name, stars, note FROM tools WHERE stars >= ? ORDER BY name", min)
-        .fetch_all(&pool)
-        .await?;
+    let sql = sqlx::query!(
+        "SELECT name, stars, note FROM tools WHERE stars >= ? ORDER BY name",
+        min
+    );
+    let rows = sql.fetch_all(&pool).await?;
     for row in rows {
         let note: Option<String> = row.note; // NULL になりうる列は Option になる
         println!("{} {} {}", row.name, row.stars, note.unwrap_or_default());
@@ -1047,4 +1057,4 @@ error: error returned from database: (code: 1) no such column: star
 
 `note` は `NOT NULL` ではないので、型が `Option<String>` になり、値がない場合を書かないと使えません。素の `sqlx::query("…")` は文字列を渡すだけの関数で、間違いは実行するまで分かりません。検索条件を実行時に組み立てる SQL は `query!` に書けないので、`sqlx::QueryBuilder` で作ります。
 
-ビルドする場所にもデータベースが要ります。`sqlx-cli` を入れて `cargo sqlx prepare` を実行すると、調べた結果が `.sqlx` フォルダーに残り、CI ではつながずにビルドできます。[PostgreSQL](/entries/postgresql/) でも書き方は同じで、`?` が `$1` に変わります。
+ビルドする場所にもデータベースが要ります。`sqlx-cli` を入れて `cargo sqlx prepare` を実行すると、調べた結果が `.sqlx` フォルダーに残り、CI ではつながずにビルドできます。[PostgreSQL](/entries/postgresql/) でも書き方はほぼ同じで、`SqlitePool` が `PgPool` に、`?` が `$1` に変わります。

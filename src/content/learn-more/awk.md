@@ -48,7 +48,8 @@ awk 'NR == 2 {
 パターンの位置には任意の式を書けて、0 と空文字列以外なら行が選ばれます。式の中で変数を変えると、パターンが前の行のことを覚えていられます。
 
 ```sh
-printf '%s\n' '10:01 INFO start' '10:02 ERROR timeout' '  host=db1' '  retry=3' '10:03 INFO ok' > app.log
+printf '%s\n' '10:01 INFO start' '10:02 ERROR timeout' \
+  '  host=db1' '  retry=3' '10:03 INFO ok' > app.log
 
 awk '/ERROR/ { c = 3 }  c && c--' app.log     # 一致した行から 3 行。c が 0 になると止まる
 # 10:02 ERROR timeout
@@ -225,7 +226,8 @@ timeout 1 awk 'BEGIN { while (getline line < "none.txt") n++ }'; echo $?
 gawk だけの機能です。`FS` が「何で区切るか」なのに対し、`FPAT` は「列とはどんな文字の並びか」を正規表現で決めます。
 
 ```sh
-echo '10.0.0.1 - - [01/Apr/2026:10:00:01 +0900] "GET /api/items HTTP/1.1" 200 512 "-" "Mozilla/5.0 (X11; Linux)"' > nginx.log
+printf '%s %s %s\n' '10.0.0.1 - - [01/Apr/2026:10:00:01 +0900]' \
+  '"GET /api/items HTTP/1.1" 200 512 "-"' '"Mozilla/5.0 (X11; Linux)"' > nginx.log
 
 gawk '{ print NF; print $4, $6 }' nginx.log
 # 14
@@ -382,7 +384,8 @@ seq 200 | awk '{
   k = $1 % 4
   path = k == 0 ? "/search?q=" $1 : k == 1 ? "/login" : "/items/" $1
   sec  = k == 0 ? 0.2 + $1 / 200 : 0.01 + ($1 % 50) / 1000
-  printf "10.0.0.1 - - [01/Apr/2026:10:00:00 +0900] \"GET %s HTTP/1.1\" %d 512 \"-\" \"curl/8.5.0\" %.3f\n",
+  printf "10.0.0.1 - - [01/Apr/2026:10:00:00 +0900] "
+  printf "\"GET %s HTTP/1.1\" %d 512 \"-\" \"curl/8.5.0\" %.3f\n",
     path, ($1 % 40 == 0 ? 502 : 200), sec
 }' > access.log
 
@@ -393,7 +396,7 @@ gawk -f latency.awk access.log
 # /items/:id     100   0.0%    34    57
 ```
 
-`err[path]` は 5xx が 1 件もないパスでは未定義ですが、計算では 0 になるので場合分けが要りません。値をすべて配列に持つので、メモリは行数に比例して増えます。
+`err[path]` は 5xx が 1 件もないパスでは未定義ですが、計算では 0 になるので場合分けが要りません。値をすべて配列に持つので、メモリは行数に比例して増えます。比較関数が同じ順位とみなすパス（上の下 2 行）の前後関係は、決まっていないものとして扱います。
 
 ### スタックトレースを原因ごとに数える
 
@@ -550,7 +553,8 @@ cat > orders.json <<'EOF'
 [{"customer":"Sato Ken","coupon":null,    "items":[{"sku":"A1","qty":2},{"sku":"B2","qty":1}]},
  {"customer":"Mori Yui","coupon":"SPRING","items":[{"sku":"A1","qty":5}]}]
 EOF
-jq -r '.[] | . as $o | .items[] | [$o.customer, $o.coupon, .sku, .qty] | @tsv' orders.json > orders.tsv
+jq -r '.[] | . as $o | .items[]
+  | [$o.customer, $o.coupon, .sku, .qty] | @tsv' orders.json > orders.tsv
 
 awk -F'\t' '{ qty[$3] += $4; if ($2 != "") promo[$3] += $4 }
 END { for (s in qty) printf "%s 計%d うちクーポン%d\n", s, qty[s], promo[s] }' orders.tsv | sort

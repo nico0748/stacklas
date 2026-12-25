@@ -51,7 +51,8 @@ fun main() {
 `@DslMarker` は、内側のラムダから外側の `this` を黙って使うのを禁じる印です。これがないと、`job { job("inner") { … } }` と書き間違えても外側の `Workflow` に足されて、そのまま動きます。印があると次のエラーで止まります。
 
 ```text
-error: 'fun job(id: String, build: Job.() -> Unit): Unit' cannot be called in this context with an implicit receiver. Use an explicit receiver if necessary.
+error: 'fun job(id: String, build: Job.() -> Unit): Unit' cannot be called
+in this context with an implicit receiver. Use an explicit receiver if necessary.
 ```
 
 ### by で中身を別のオブジェクトに任せる
@@ -115,7 +116,8 @@ fun main() {
 
 ```kotlin
 data class Version(val major: Int, val minor: Int) : Comparable<Version> {
-    override fun compareTo(other: Version) = compareValuesBy(this, other, { it.major }, { it.minor })
+    override fun compareTo(other: Version) =
+        compareValuesBy(this, other, { it.major }, { it.minor })
     operator fun inc() = copy(minor = minor + 1)             // ++
     override fun toString() = "$major.$minor"
 }
@@ -233,7 +235,8 @@ import java.util.concurrent.Executors
 
 fun main() {
     val file = File("src/build.gradle.kts")
-    println("${file.name} ${file.parentFile.path}")          // build.gradle.kts src（getName() と getParentFile()）
+    // Java の getName() と getParentFile() が、プロパティに見える
+    println("${file.name} ${file.parentFile.path}")          // build.gradle.kts src
 
     val pool = Executors.newFixedThreadPool(2)
     println(pool.submit<Int> { 40 + 2 }.get())               // 42（ラムダが Callable になる）
@@ -329,7 +332,8 @@ fun main() {
 
 ```text
 interface Box<out T> { fun put(item: T) }
-error: type parameter 'T' is declared as 'out' but occurs in 'in' position in type 'T (of interface Box<out T>)'.
+error: type parameter 'T' is declared as 'out' but occurs in 'in' position
+in type 'T (of interface Box<out T>)'.
 ```
 
 ### value class で ID の取り違えを防ぐ
@@ -349,7 +353,8 @@ fun main() {
     println(UserId(7))                           // UserId(raw=7)
     println(runCatching { OrderId(-1) }.exceptionOrNull()?.message)  // 注文番号は正の数
 
-    val method = object {}.javaClass.enclosingClass.declaredMethods.first { it.name.startsWith("cancel") }
+    val methods = object {}.javaClass.enclosingClass.declaredMethods
+    val method = methods.first { it.name.startsWith("cancel") }
     println(method.parameterTypes.toList())      // [long, long]
 }
 ```
@@ -432,7 +437,8 @@ suspend fun step(name: String, ms: Long, fail: Boolean = false) = try {
 fun main() = runBlocking<Unit> {
     println(withTimeoutOrNull(60) { good() })    // good 0 / null
     println(withTimeoutOrNull(60) { bad() })
-    // bad 0 / bad 1 失敗: TimeoutCancellationException / bad 2 失敗: TimeoutCancellationException / null
+    // bad 0 / bad 1 失敗: TimeoutCancellationException
+    // bad 2 失敗: TimeoutCancellationException / null
 
     try {
         coroutineScope {                         // 中の 1 つが失敗したら、残りも止める
@@ -471,7 +477,9 @@ import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.future.await
 
-val client: HttpClient = HttpClient.newHttpClient()
+val client: HttpClient = HttpClient.newBuilder()
+    .followRedirects(HttpClient.Redirect.NORMAL)           // 転送先まで追う
+    .build()
 
 suspend fun isUp(url: String): Boolean = try {
     val request = HttpRequest.newBuilder(URI(url)).build()
@@ -539,7 +547,8 @@ fun parse(text: String): Hit? {
 fun <T> Iterable<T>.splitWhen(isGap: (T, T) -> Boolean): List<List<T>> = buildList<MutableList<T>> {
     for (item in this@splitWhen) {
         val current = lastOrNull()
-        if (current == null || isGap(current.last(), item)) add(mutableListOf(item)) else current += item
+        if (current == null || isGap(current.last(), item)) add(mutableListOf(item))
+        else current += item
     }
 }
 
@@ -549,11 +558,14 @@ fun main() {
     generateSequence(::readlnOrNull)
         .mapNotNull(::parse)
         .groupBy { it.user }
-        .mapValues { (_, hits) -> hits.sortedBy { it.at }.splitWhen { a, b -> b.at - a.at > 30.minutes } }
+        .mapValues { (_, hits) ->
+            hits.sortedBy { it.at }.splitWhen { a, b -> b.at - a.at > 30.minutes }
+        }
         .forEach { (user, visits) ->
             println("$user: ${visits.size} 回")
             for (visit in visits) {
-                println("  ${visit.duration.toString().padStart(7)}  ${visit.joinToString(" → ") { it.path }}")
+                val paths = visit.joinToString(" → ") { it.path }
+                println("  ${visit.duration.toString().padStart(7)}  $paths")
             }
         }
 }
@@ -692,11 +704,13 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import io.ktor.server.util.*
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.delay
 import kotlinx.serialization.Serializable
 
 @Serializable data class Note(val title: String, val views: Int = 0)
 val notes = ConcurrentHashMap(mapOf(1 to Note("買い物")))
+val nextId = AtomicInteger(2)
 
 suspend fun views(id: Int): Int { delay(100); return id * 10 }          // 別の API を待つ代わり
 
@@ -716,7 +730,7 @@ fun Application.module() {
             }
             post {
                 val note = call.receive<Note>()
-                notes[notes.size + 1] = note
+                notes[nextId.getAndIncrement()] = note
                 call.respond(HttpStatusCode.Created, note)
             }
         }
@@ -730,7 +744,8 @@ fun main() { embeddedServer(Netty, port = 8080, module = Application::module).st
 gradle run
 curl localhost:8080/notes/1    # {"title":"買い物","views":10}
 curl localhost:8080/notes/9    # {"error":"ノートがありません"}
-curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":"掃除"}'  # {"title":"掃除","views":0}
+curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":"掃除"}'
+# {"title":"掃除","views":0}
 ```
 
 [Ktor](/entries/ktor/) には、クラスに付けるアノテーションも、起動時にクラスを探す仕組みもありません。`routing { }` や `get { }` は、`this` を持つラムダを受け取るただの関数です。ルートが増えたら `fun Route.noteRoutes() { … }` という拡張関数に切り出して、`routing { noteRoutes() }` と呼びます。`get { }` の中では `views` のような中断する関数をそのまま呼べ、待っている間はスレッドを塞ぎません。`by call.parameters` は、プロパティの委譲で URL の値を取り出しています。
@@ -760,7 +775,10 @@ sealed interface Event {
     data class Paid(val orderId: String, val yen: Int, val coupon: String? = null) : Event
 
     @Serializable @SerialName("shipped")
-    data class Shipped(val orderId: String, @SerialName("tracking_no") val trackingNo: String) : Event
+    data class Shipped(
+        val orderId: String,
+        @SerialName("tracking_no") val trackingNo: String,
+    ) : Event
 }
 
 fun main() {
@@ -773,12 +791,14 @@ fun main() {
     // Shipped(orderId=A1, trackingNo=JP-9)
 
     println(json.encodeToString(events))
-    // [{"type":"paid","orderId":"A1","yen":1200},{"type":"shipped","orderId":"A1","tracking_no":"JP-9"}]
+    // [{"type":"paid","orderId":"A1","yen":1200},
+    //  {"type":"shipped","orderId":"A1","tracking_no":"JP-9"}]
     println(runCatching { json.decodeFromString<Event>("""{"type":"paid","orderId":"A1"}""") }
         .exceptionOrNull()?.message?.lines()?.first())
     // Field 'yen' is required for type with serial name 'paid', but it was missing at path: $
 
-    val yen = json.parseToJsonElement("""{"a":{"yen":5}}""").jsonObject["a"]!!.jsonObject["yen"]!!.jsonPrimitive.int
+    val root = json.parseToJsonElement("""{"a":{"yen":5}}""").jsonObject
+    val yen = root["a"]!!.jsonObject["yen"]!!.jsonPrimitive.int
     println(yen)                                     // 5（型を決めずに読むとき）
 }
 ```
@@ -834,7 +854,7 @@ fun main() = runBlocking<Unit> {
 // [1, 2, 1, 2]
 ```
 
-`Flow` は、あとから少しずつ届く値の列です。`map` や `filter` は コレクションの関数と同じ名前ですが、ラムダの中で `delay` のような中断ができます。標準の `Sequence` も 1 件ずつ流れますが、待つ間はスレッドを塞ぎます。`"ko"` の検索は始まっていましたが、`"kot"` が来たので結果は表示されません。コールバックで書くなら、タイマーの管理と「この応答は古いか」の判定を自分で持つところです。
+`Flow` は、あとから少しずつ届く値の列です。`map` や `filter` はコレクションの関数と同じ名前ですが、ラムダの中で `delay` のような中断ができます。標準の `Sequence` も 1 件ずつ流れますが、待つ間はスレッドを塞ぎます。`"ko"` の検索は始まっていましたが、`"kot"` が来たので結果は表示されません。コールバックで書くなら、タイマーの管理と「この応答は古いか」の判定を自分で持つところです。
 
 `flow { }` は、`collect` や `toList` のたびに最初から動きます。通信を `flow` に入れて 2 か所で読むと、2 回走ります。結果を分け合うときは `stateIn` や `shareIn` で共有します。`StateFlow` は同じ値を続けて入れても流さず、途中の値を飛ばすこともあるので、「ボタンが押された」のような 1 回ずつ数えたい出来事には `Channel` を使います。
 

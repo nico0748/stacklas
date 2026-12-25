@@ -200,7 +200,8 @@ HTML に書いた `value="Ann"` は「最初の値」で、入力しても変わ
 
 <script>
   console.log(document.querySelector("p").textContent);                  // 檸檬（れもん）を買う。
-  console.log(document.querySelector("wbr").parentElement.textContent);  // ApplicationConfigurationProperties
+  console.log(document.querySelector("wbr").parentElement.textContent);
+  // ApplicationConfigurationProperties
 </script>
 ```
 
@@ -269,7 +270,8 @@ HTML に書いた `value="Ann"` は「最初の値」で、入力しても変わ
 <script type="module">
   const card = document.querySelector("user-card");
   const inner = card.shadowRoot.querySelector("p");
-  console.log(getComputedStyle(inner).color, getComputedStyle(inner).fontWeight); // rgb(0, 0, 128) 400
+  const style = getComputedStyle(inner);
+  console.log(style.color, style.fontWeight);                // rgb(0, 0, 128) 400
   console.log(document.querySelectorAll("p").length);        // 2
   console.log(card.querySelector("template"));               // null
 
@@ -323,7 +325,10 @@ HTML に書いた `value="Ann"` は「最初の値」で、入力しても変わ
   });
 
   const form = document.querySelector("form");
-  form.onsubmit = (e) => { e.preventDefault(); console.log(JSON.stringify([...new FormData(form)])); };
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    console.log(JSON.stringify([...new FormData(form)]));
+  };
 </script>
 ```
 
@@ -426,7 +431,8 @@ console.log(json);  // {"user":"Ann","bio":"\u003c/script>\u003cb>太字\u003c/b
 </style>
 
 <form action="/book">
-  <label>会議室 <input name="room" list="rooms" required pattern="[A-C]-\d{3}" title="A-101 の形"></label>
+  <label>会議室
+    <input name="room" list="rooms" required pattern="[A-C]-\d{3}" title="A-101 の形"></label>
   <datalist id="rooms">
     <option value="A-101">6 人まで</option>
     <option value="B-203">12 人まで</option>
@@ -457,7 +463,7 @@ console.log(json);  // {"user":"Ann","bio":"\u003c/script>\u003cb>太字\u003c/b
 順に入力したときの動きです。
 
 ```text
-会議室に「D-1」      「指定されている形式で入力してください。A-101 の形」と出て止まる
+会議室に「D-1」      「指定されている形式で入力してください。」に「A-101 の形」が添えて出る
 開始に 09:10         「有効な値を入力してください」と出て止まる（30 分きざみのため）
 開始 14:00・終了 13:00   「終了は開始より後にしてください」と出て止まる
 終了を 15:30 に直す   /book?room=B-203&day=2026-12-28&start=14%3A00&end=15%3A30&people=4 へ移動
@@ -613,7 +619,9 @@ const page = () => `<!doctype html><html lang="ja"><meta charset="utf-8"><title>
 </form></html>`;
 
 createServer(async (req, res) => {
-  if (req.url === "/htmx.js") return res.end(await readFile("node_modules/htmx.org/dist/htmx.min.js"));
+  if (req.url === "/htmx.js") {
+    return res.end(await readFile("node_modules/htmx.org/dist/htmx.min.js"));
+  }
   res.setHeader("Content-Type", "text/html; charset=utf-8");
   if (req.method === "DELETE") {
     tasks.delete(req.url.split("/").at(-1));
@@ -622,7 +630,8 @@ createServer(async (req, res) => {
   if (req.method === "POST") {
     let body = "";
     for await (const chunk of req) body += chunk;
-    const title = new URLSearchParams(body).get("title").replaceAll("<", "&lt;");
+    const title = new URLSearchParams(body).get("title")
+      .replaceAll("&", "&amp;").replaceAll("<", "&lt;");   // 入力をタグにしない
     const id = String(Date.now());
     tasks.set(id, title);
     return res.end(item([id, title]));            // 増えた 1 行だけを返す
@@ -631,9 +640,9 @@ createServer(async (req, res) => {
 }).listen(3000, "127.0.0.1");
 ```
 
-素の HTML では、サーバーと通信できるのはリンクとフォームだけで、メソッドは GET と POST に限られ、返ってきた HTML はページ全体を置き換えます。[htmx](/entries/htmx/) は `hx-` で始まる属性を読み、返ってきた断片を `hx-target` の場所へ `hx-swap` の方法で入れます。「完了」を押すと `DELETE /tasks/1` が送られ、`closest li` でたどった自分の行だけが消えます。一覧の組み立てはサーバーの `item` 1 つで済み、ブラウザ側に同じ表示の処理を書きません。
+素の HTML で、ユーザーの操作をサーバーへ送る部品は主にリンクとフォームで、メソッドは GET と POST に限られ、返ってきた HTML はページ全体を置き換えます。[htmx](/entries/htmx/) は `hx-` で始まる属性を読み、返ってきた断片を `hx-target` の場所へ `hx-swap` の方法で入れます。「完了」を押すと `DELETE /tasks/1` が送られ、`closest li` でたどった自分の行だけが消えます。一覧の組み立てはサーバーの `item` 1 つで済み、ブラウザ側に同じ表示の処理を書きません。返した文字はそのまま HTML として読まれるので、ユーザーの入力は必ずエスケープします。
 
-応答のステータスが 400 や 500 だと、htmx 2 は本文を画面に入れません。入力エラーの文を返しても何も変わらないように見えるので、`hx-on::response-error` で扱うか、エラーの文も 200 で返します。
+応答のステータスが 400 や 500 だと、htmx 2 は本文を画面に入れません。入力エラーの文を返しても何も変わらないように見えるので、`hx-on::response-error` で扱うか、エラーの文も 200 で返します。次の版の htmx 4 は `next` タグで公開されていて、エラー応答も画面に入れ、イベント名も変わります（2026 年 12 月時点）。
 
 ### Alpine.js 3 で HTML に状態を持たせる
 
@@ -675,7 +684,7 @@ npm install alpinejs
 
 `x-data` に書いたオブジェクトが、その要素の中で使える状態になります。`:` で始まる属性は値を式で決め、`@` で始まる属性はイベントを受け取ります。`:disabled` は式が `false` なら属性ごと消すので、素の HTML で `disabled="false"` と書いたときの問題は起きません。素の書き方では `input` イベントのたびに合計を計算し、書き込む要素を自分で探しますが、[Alpine.js](/entries/alpinejs/) では使っている値が変わった場所だけが書き直されます。
 
-`x-for` は `<template>` に付け、中の要素は 1 つだけにします。上の `<p>` を外して `<span>` と `<input>` を並べると、2 つ目の `<input>` は表示されません。状態がいくつもの画面で共有されるようになったら、[Vue](/entries/vue/) などへ移します。
+`x-for` は `<template>` に付け、中の要素は 1 つだけにします。上の `<p>` を外して `<span>` と `<input>` を並べると、2 つ目の要素である `<input>` は表示されません。状態がいくつもの画面で共有されるようになったら、[Vue](/entries/vue/) などへ移します。
 
 ### Lit 3 でカスタム要素を短く書く
 
@@ -721,11 +730,14 @@ npm install lit
     render() {
       return html`
         ${this.tags.map((tag) => html`
-          <button @click=${() => this.#change(this.tags.filter((t) => t !== tag))}>${tag} ×</button>`)}
-        <input ?disabled=${this.tags.length >= this.max} @keydown=${this.#add} aria-label="タグを追加">`;
+          <button @click=${() => this.#change(this.tags.filter((t) => t !== tag))}>
+            ${tag} ×</button>`)}
+        <input ?disabled=${this.tags.length >= this.max}
+          @keydown=${this.#add} aria-label="タグを追加">`;
     }
   });
-  document.querySelector("tag-input").addEventListener("change", (e) => console.log(e.detail.join()));
+  document.querySelector("tag-input")
+    .addEventListener("change", (e) => console.log(e.detail.join()));
 </script>
 
 <tag-input tags='["html"]' max="3"></tag-input>

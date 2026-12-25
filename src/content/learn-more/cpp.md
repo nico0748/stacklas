@@ -1,6 +1,6 @@
 ---
 can:
-  - { text: ファイルの走査と計算を、CPU の数だけスレッドに分けて進められる, see: 中身が同じファイルを並列に探す }
+  - { text: ファイルの読み込みと計算を、CPU の数だけスレッドに分けて進められる, see: 中身が同じファイルを並列に探す }
   - { text: 列の型を書くだけで、その型専用の読み取りコードをコンパイラに作らせられる, see: 列の型を指定して CSV を読む }
   - { text: 計算をコンパイル時に終わらせ、間違いを実行前にエラーにできる, see: コンパイル時に計算して検査する }
   - { text: 数式どおりに書いた行列計算を、途中の配列を作らないループに変えられる, see: Eigen で行列計算を数式どおりに書く }
@@ -37,7 +37,8 @@ int main() {
     Timer t1();                        // 変数ではなく、Timer を返す関数の宣言
     Timer t2{};
     std::println("{}", t2.seconds);    // 60
-    // t1.seconds;  // error: request for member 'seconds' in 't1', which is of non-class type 'Timer()'
+    // t1.seconds;  // error: request for member 'seconds' in 't1',
+    //              //        which is of non-class type 'Timer()'
 }
 ```
 
@@ -127,7 +128,7 @@ int main() {
 
 例外が飛ぶと、`catch` に着くまでに、作り終えた変数が逆の順に片付けられます。`finally` という構文が C++ にないのは、後始末を変数のデストラクタに書くからです。`unique_ptr` の 2 番目の型引数に「消し方」を渡すと、`delete` の代わりにそれが使われます。空のクラスなので、大きさは生のポインタと同じ 8 バイトのままです。
 
-`sqlite3_close` や `curl_easy_cleanup` など、C のライブラリはこの形で包めます。ポインタではなく番号（ファイル記述子など）を扱う資源には使えないので、デストラクタを持つ小さなクラスを書きます。
+`sqlite3_close` や `curl_easy_cleanup` など、C のライブラリはこの形で包めます。ポインタではなく番号（ファイル記述子など）を扱う資源には向かないので、デストラクタを持つ小さなクラスを書きます。
 
 ### 演算子とリテラルを自分の型に付ける
 
@@ -172,6 +173,7 @@ int main() {
 > 継承を使わずに「どれか 1 つの型」を表し、処理の書き忘れをエラーにする。
 
 ```cpp
+#include <format>
 #include <print>
 #include <string>
 #include <variant>
@@ -289,7 +291,7 @@ constexpr std::uint32_t crc32(std::string_view text) {
     for (unsigned char ch : text) crc = table[(crc ^ ch) & 0xFF] ^ (crc >> 8);
     return ~crc;
 }
-static_assert(crc32("123456789") == 0xCBF43926); // 規格の検査値。合わなければビルドが止まる
+static_assert(crc32("123456789") == 0xCBF43926); // CRC-32 の検査値。違えばビルドが止まる
 
 int main(int argc, char* argv[]) {
     std::println("{:08x}", crc32(argc > 1 ? argv[1] : "abc")); // 352441c2（実行時の値にも使える）
@@ -798,14 +800,18 @@ struct Tool {
 NLOHMANN_DEFINE_TYPE_NON_INTRUSIVE_WITH_DEFAULT(Tool, name, stars, tags)
 
 int main() {
-    const char* text = R"([{"name": "fmt", "stars": 20000, "tags": ["format"]}, {"name": "zlib"}])";
+    const char* text = R"([
+        {"name": "fmt", "stars": 20000, "tags": ["format"]},
+        {"name": "zlib"}
+    ])";
     auto tools = json::parse(text).get<std::vector<Tool>>();   // 構造体の配列になる
     tools[1].tags.push_back("compress");
     std::println("{}", json(tools[1]).dump());  // {"name":"zlib","stars":0,"tags":["compress"]}
 
     json config = {{"port", 8080}, {"hosts", {"a.example", "b.example"}}};
     config["debug"] = true;
-    std::println("{}", config.dump());  // {"debug":true,"hosts":["a.example","b.example"],"port":8080}
+    std::println("{}", config.dump());
+    // {"debug":true,"hosts":["a.example","b.example"],"port":8080}
 
     try {
         json::parse(R"({"stars": "many"})").get<Tool>();

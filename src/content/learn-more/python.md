@@ -167,7 +167,8 @@ def names(node):
     for child in node.get("children", []):
         yield from names(child)
 
-tree = {"name": "src", "children": [{"name": "app", "children": [{"name": "main.py"}]}, {"name": "tests"}]}
+app = {"name": "app", "children": [{"name": "main.py"}]}
+tree = {"name": "src", "children": [app, {"name": "tests"}]}
 found = names(tree)
 print("main.py" in found, list(found))   # True ['tests']
 print(list(names(tree)))                 # ['src', 'app', 'main.py', 'tests']
@@ -248,7 +249,8 @@ from http import HTTPStatus
 
 def summarize(event):
     match event:
-        case {"type": "push", "branch": "main" | "release" as branch, "commits": [_, *_] as commits}:
+        case {"type": "push", "branch": "main" | "release" as branch,
+              "commits": [_, *_] as commits}:
             return f"{branch} に {len(commits)} 件"
         case {"type": "issue", "user": {"name": str(name)}, "labels": labels} if "bug" in labels:
             return f"{name} が不具合を報告"
@@ -259,10 +261,13 @@ def summarize(event):
         case _:
             raise ValueError(event)
 
-print(summarize({"type": "push", "branch": "main", "commits": ["a1", "b2"], "id": 7}))   # main に 2 件
-print(summarize({"type": "issue", "user": {"name": "Ann"}, "labels": ["bug", "ui"]}))    # Ann が不具合を報告
-print(summarize({"type": "deploy", "status": 200}))                                      # 公開しました
-print(summarize({"type": "push", "branch": "main", "commits": []}))   # 未対応: push ['branch', 'commits']
+push = {"type": "push", "branch": "main", "commits": ["a1", "b2"], "id": 7}
+print(summarize(push))                               # main に 2 件
+issue = {"type": "issue", "user": {"name": "Ann"}, "labels": ["bug", "ui"]}
+print(summarize(issue))                              # Ann が不具合を報告
+print(summarize({"type": "deploy", "status": 200}))  # 公開しました
+empty = {"type": "push", "branch": "main", "commits": []}
+print(summarize(empty))                              # 未対応: push ['branch', 'commits']
 ```
 
 `case` に書くのは値ではなく形です。辞書は書いたキーだけを調べ、余分な `id` があっても一致します。`str(name)` は「文字列なら `name` に入れる」、`as` は一致した部分に名前を付ける、`if` は形が合ったあとの条件です。`@dataclass` のクラスも `case Point(x=0, y=y):` と書いてほどけます。
@@ -456,6 +461,8 @@ except TypeError as e:
 ```
 
 `f"..."` はその場で 1 本の文字列になりますが、`t"..."` は `Template` というオブジェクトになります。自分が書いた部分（`strings`）と、`{}` に入れた値（`values`）が分かれたまま残るので、受け取った関数が値の扱いを決められます。`Interpolation` には、値のほかに元の式の文字列（`expression`）や書式の指定（`format_spec`）も入っています。
+
+この `html` のエスケープが効くのは、タグの中身と、引用符で囲んだ属性の値です。`href` の URL や `<script>` の中身は、別の検査が要ります。
 
 `f` と `t` は 1 文字違いで、`f` を付けると値は混ざったあとです。上の `html` のように、`Template` 以外を断っておくと打ち間違いに気づけます。表示するだけの文字列には f 文字列を使います。
 
@@ -707,7 +714,8 @@ def create_tool(tool: Tool) -> dict[str, int]:
 ```sh
 fastapi dev main.py
 curl "localhost:8000/tools?tag=lint"   # [{"name":"ruff","stars":30000,"tags":["lint"]}]
-curl localhost:8000/tools -H "Content-Type: application/json" -d '{"name":"uv","stars":"900"}'   # {"id":2}
+curl localhost:8000/tools -H "Content-Type: application/json" \
+  -d '{"name":"uv","stars":"900"}'     # {"id":2}
 curl -s localhost:8000/tools/abc | python3 -m json.tool
 ```
 
@@ -878,7 +886,7 @@ for fn in (with_list, with_numpy):
 # with_numpy 2.2 ms
 ```
 
-時間は実行のたびに変わりますが、この環境で何度か測ると、差は 10 倍から 90 倍ほどでした。[NumPy](/entries/numpy/) の配列は同じ型の数値を隙間なく並べて持ち、計算は C で書かれたループが受け持ちます。配列を Python の `for` で 1 つずつ回すと、この速さは出ません。
+時間は機械の性能や混み具合で大きく変わります。この環境で何度か測った差は、どの回も 10 倍以上でした。[NumPy](/entries/numpy/) の配列は同じ型の数値を隙間なく並べて持ち、計算は C で書かれたループが受け持ちます。配列を Python の `for` で 1 つずつ回すと、この速さは出ません。
 
 リストのスライスはコピーですが、NumPy のスライスは元の配列の一部をそのまま見ています。
 

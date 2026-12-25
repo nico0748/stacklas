@@ -89,7 +89,7 @@ console.log(sql`SELECT * FROM users WHERE name = ${"' OR 1=1 --"} AND age > ${20
 // }
 ```
 
-バッククォートの直前に関数を置くと、固定の部分の配列と `${}` の値が、つながる前に別々に渡されます。自分で書いた部分と外から来た値を区別できるので、値だけをエスケープしたり、SQL の `$1` に置き換えたりできます。[Lit](/entries/lit/) の `html` もこの形です。
+バッククォートの直前に関数を置くと、固定の部分の配列と `${}` の値が、つながる前に別々に渡されます。自分で書いた部分と外から来た値を区別できるので、値だけをエスケープしたり、SQL の `$1` に置き換えたりできます。[Lit](/entries/lit/) の `html` もこの形です。この `escape` で守れるのは、タグの間の文字と、引用符で囲んだ属性値です。`href` に入れる URL は、`javascript:` で始まらないかを別に調べます。
 
 ``sql(`… ${id}`)`` と丸かっこを付けると、値がつながったあとの 1 本の文字列が渡されます。上の `sql` なら `strings.reduce is not a function` で止まりますが、文字列も受け付ける関数だと気づけません。
 
@@ -176,7 +176,7 @@ console.log("2 最後の行");
 // 5 タイマー
 ```
 
-JavaScript のコードは 1 本のスレッドで動き、今のコードが最後まで終わってから次の順番待ちに移ります。Promise の続き（マイクロタスク）はすべて片付けてから、タイマーやクリックの処理を 1 つ取り出します。`await` の外では割り込まれないので、変数を守るロックは要りません。
+JavaScript のコードは 1 本のスレッドで動き、今のコードが最後まで終わってから次の順番待ちに移ります。Promise の続き（マイクロタスク）はすべて片付けてから、タイマーやクリックの処理を 1 つ取り出します。処理が切り替わるのは `await` などの区切りだけなので、変数を守るロックは要りません。
 
 代わりに、長い計算はほかの処理をすべて止めます。
 
@@ -366,7 +366,10 @@ CSV の列を 2 つ選ぶと、項目ごとの合計を棒グラフで表示す�
 ```html
 <!doctype html>
 <meta charset="utf-8">
-<style>.bar { box-sizing: border-box; background: #2563eb; color: #fff; margin: 4px 0; padding: 4px; }</style>
+<style>
+  .bar { box-sizing: border-box; margin: 4px 0; padding: 4px; }
+  .bar { background: #2563eb; color: #fff; }
+</style>
 <input type="file" id="file" accept=".csv">
 <select id="group"></select> ごとの <select id="value"></select> の合計
 <div id="chart"></div>
@@ -494,7 +497,9 @@ import { createServer } from "node:http";
 import { extname, join } from "node:path";
 
 const root = process.argv[2] ?? ".";
-const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css" };
+const types = {
+  ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css",
+};
 const clients = new Set();
 
 function client() {                       // Node.js では呼ばず、ブラウザへ送る
@@ -582,7 +587,7 @@ export default function App() {
 
 タグのような部分は JSX という記法で、ビルド時に `jsx("p", { children: … })` という関数呼び出しに変わります。`{}` の中は JavaScript の式なので、専用の構文はなく、繰り返しは `map`、条件は `&&` や三項演算子で書きます。CSV の例では要素を作って入れ替える手順を自分で書きましたが、[React](/entries/react/) では `setPicked` のあとに `App` がもう一度呼ばれ、変わった部分だけが画面に反映されます。
 
-`picked.push(name)` してから `setPicked(picked)` と書いても、同じ配列なので変化なしとみなされ、画面は変わりません。次の `count` も、その回の呼び出しで決まった定数です。続けて足しても増えないので、前の値を受け取る関数を渡します。
+`picked.push(name)` してから `setPicked(picked)` と書いても、同じ配列なので変化なしとみなされ、画面は変わりません。次の例の `count` も、その回の呼び出しで決まった定数です。続けて足しても増えないので、前の値を受け取る関数を渡します。
 
 ```jsx
 const [count, setCount] = useState(0);

@@ -558,7 +558,7 @@ func main() {
 }
 ```
 
-goroutine を外から強制的に止める方法はありません。止まってほしいという合図を `context.Context` に載せ、第 1 引数で下の関数へ渡していき、受け取った側が `ctx.Done()` を見て自分で終わります。`net/http`、`database/sql`、`os/exec` は `ctx` を扱うので、リクエストの `r.Context()` を渡しておけば、利用者がページを閉じたときに実行中の SQL まで止まります。
+goroutine を外から強制的に止める方法はありません。止まってほしいという合図を `context.Context` に載せ、第 1 引数で下の関数へ渡していき、受け取った側が `ctx.Done()` を見て自分で終わります。`net/http`、`database/sql`、`os/exec` は `ctx` を扱うので、リクエストの `r.Context()` を渡しておけば、利用者がページを閉じたときに、実行中の SQL にまで取り消しが届きます（SQL を途中で止められるかは、ドライバーによります）。
 
 `ctx` は中身を書き換えられず、親から子を作って条件を重ねます。上の例の `ctx` は、1 秒の期限か `abort` のどちらか早いほうで終わります。`ctx.Err()` は `context.Canceled` か `context.DeadlineExceeded` のどちらかで、詳しい理由は `context.Cause` で取り出します。
 
@@ -646,7 +646,6 @@ func main() {
 		Timeout:   10 * time.Second,
 		Transport: &http.Transport{MaxIdleConnsPerHost: *workers}, // 接続を使い回す
 	}
-
 	jobs, results := make(chan struct{}), make(chan result)
 	var wg sync.WaitGroup
 	for range *workers {
@@ -762,7 +761,6 @@ func main() {
 	addClientIP := func(r *httputil.ProxyRequest) { r.SetXForwarded() }
 	proxy := &httputil.ReverseProxy{Rewrite: addClientIP, Transport: b}
 	srv := &http.Server{Addr: "127.0.0.1:8000", Handler: proxy}
-
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	go func() {
@@ -966,7 +964,6 @@ go mod init example.com/tools
 
 ```sql
 -- schema.sql
--- schema.sql
 CREATE TABLE tools (
   id    bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   name  text NOT NULL UNIQUE,
@@ -976,7 +973,6 @@ CREATE TABLE tools (
 ```
 
 ```sql
--- query.sql
 -- query.sql
 -- name: AddTool :one
 INSERT INTO tools (name, stars) VALUES ($1, $2) RETURNING *;
@@ -1044,7 +1040,7 @@ psql "$DATABASE_URL" -f schema.sql
 go run .
 ```
 
-sqlc は、実行時に働くライブラリではなく、Go のコードを書き出すコマンドです。標準の `database/sql` では、`rows.Next()` で回しながら `rows.Scan(&t.Name, &t.Stars)` と列の順に変数を並べます。数や順番を間違えても、動かすまで分かりません。sqlc はその部分を `schema.sql` と照らし合わせて作るので、`stars` を `star` と書くと `query.sql:6:14: column "star" does not exist` と、生成の段階で止まります。
+sqlc は、実行時に働くライブラリではなく、Go のコードを書き出すコマンドです。標準の `database/sql` では、`rows.Next()` で回しながら `rows.Scan(&t.Name, &t.Stars)` と列の順に変数を並べます。数や順番を間違えても、動かすまで分かりません。sqlc はその部分を `schema.sql` と照らし合わせて作るので、`SELECT` の `stars` を `star` と書くと `query.sql:6:14: column "star" does not exist` と、生成の段階で止まります。
 
 `note` のように `NULL` になりうる列は `pgtype.Text` 型になり、`Valid` で有無を確かめます。検索条件の数が実行時に変わる SQL は生成に向かないので、そこだけ [PostgreSQL](/entries/postgresql/) 用ドライバーの pgx を直接使います。
 
