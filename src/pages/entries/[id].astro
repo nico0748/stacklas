@@ -10,14 +10,14 @@ import KindSprite from '../../components/KindSprite.astro';
 import Icon from '../../components/Icon.astro';
 import LearnPart from '../../components/LearnPart.astro';
 import LearnCan from '../../components/LearnCan.astro';
+import { getLearnBasics, getLearnMore } from '../../lib/learn-guide';
+import { compactCode } from '../../lib/learn-html.mjs';
 import {
   getEntries, type Entry, displayName, categoryOf, subOf, label, tagLabel, platformLabel,
   languageLabel, getMeta, relationsOf, relationLabels, type RelationKind, formatDate,
   formatDateTime, href, iconOf, type MetaField,
 } from '../../lib/data';
 import { examplesFor } from '../../lib/arch';
-import { getLearnBasics, getLearnMore } from '../../lib/learn-guide';
-import { compactCode } from '../../lib/learn-html.mjs';
 
 export async function getStaticPaths() {
   const entries = await getEntries();
