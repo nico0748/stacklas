@@ -480,7 +480,7 @@ $Server | ForEach-Object -ThrottleLimit 20 -Parallel {
             $true                              # 期限切れでも証明書は読めるように通す
         }
         $tls = [System.Net.Security.SslStream]::new($client.GetStream(), $false, $check)
-        $tls.ReadTimeout = $using:TimeoutSec * 1000    # 返事をしない相手は、握手の途中で打ち切る
+        $tls.ReadTimeout = $using:TimeoutSec * 1000    # 握手の途中で黙った相手を打ち切る
         $tls.AuthenticateAsClient($name)
         $result.Expires = $tls.RemoteCertificate.NotAfter.Date
         $result.Days = ($result.Expires - (Get-Date).Date).Days
@@ -508,6 +508,8 @@ $Server | ForEach-Object -ThrottleLimit 20 -Parallel {
 ```
 
 通信は .NET の `TcpClient` と `SslStream` を直接使っています。`SslStream` は検証用の関数を引数に取りますが、PowerShell は `{ }` をその形に変換して渡します。検証を素通りさせるのは、証明書を読むだけでデータを送らないからです。値を送るスクリプトに、この `$check` を流用してはいけません。
+
+`ReadTimeout` は、1 回の読み取りで待つ時間の上限です。少しずつ返してくる相手だと、握手全体は `-TimeoutSec` より長くかかることがあります。
 
 結果はオブジェクトなので、`Where-Object Days -lt 30` で絞り込み、`Export-Csv` や `ConvertTo-Json` につなげます。
 
