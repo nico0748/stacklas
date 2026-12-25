@@ -1,0 +1,17 @@
+---
+// トップの一覧の、最初に見せない分のカード。/parts/home/<カテゴリ>/
+import EntryCard from '../../../components/EntryCard.astro';
+import { taxonomy } from '../../../lib/data';
+import { homeList, HOME_PREVIEW } from '../../../lib/parts';
+
+export const partial = true;
+export async function getStaticPaths() {
+  const all = await Promise.all(taxonomy.categories.map(async (c) => ({ params: { cat: c.id }, props: { rest: (await homeList(c.id)).slice(HOME_PREVIEW) } })));
+  return all.filter((p) => p.props.rest.length);
+}
+const { rest } = Astro.props;
+---
+<meta charset="utf-8" /><meta name="robots" content="noindex" />
+<ul>
+  {rest.map((e) => <li data-id={e.id} hidden><EntryCard entry={e} showCategory={false} /></li>)}
+</ul>

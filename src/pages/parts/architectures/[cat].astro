@@ -1,0 +1,18 @@
+---
+// 構成例の一覧の、最初に見せない分。/parts/architectures/<カテゴリ>/
+import ArchCard from '../../../components/ArchCard.astro';
+import { getEntries, taxonomy } from '../../../lib/data';
+import { archList, ARCH_PREVIEW } from '../../../lib/parts';
+
+export const partial = true;
+export async function getStaticPaths() {
+  const all = await Promise.all(taxonomy.categories.map(async (c) => ({ params: { cat: c.id }, props: { rest: (await archList(c.id)).slice(ARCH_PREVIEW) } })));
+  return all.filter((p) => p.props.rest.length);
+}
+const { rest } = Astro.props;
+const byId = new Map((await getEntries()).map((e) => [e.id, e]));
+---
+<meta charset="utf-8" /><meta name="robots" content="noindex" />
+<ul>
+  {rest.map((ex) => <li><ArchCard example={ex} owner={byId.get(ex.owner)!} byId={byId} /></li>)}
+</ul>

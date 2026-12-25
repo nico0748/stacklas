@@ -3,10 +3,11 @@ import Base from '../layouts/Base.astro';
 import EntryCard from '../components/EntryCard.astro';
 import Icon from '../components/Icon.astro';
 import {
-  getEntries, taxonomy, label, displayName, getMeta,
+  getEntries, taxonomy, label,
   metaGeneratedAt, formatDateTime, href, categoryColors,
 } from '../lib/data';
 import { buildFilterIndex } from '../lib/filter-index';
+import { homeList, HOME_PREVIEW, partUrl, sizeHint } from '../lib/parts';
 
 const entries = await getEntries();
 
@@ -23,11 +24,11 @@ const osCounts = count(index.flatMap((i) => i.os));
 const langCounts = count(index.flatMap((i) => i.lang));
 const catCounts = count(index.map((i) => i.cat));
 const subCounts = count(index.map((i) => i.sub));
-const PREVIEW = 6; // 条件なしのときに各カテゴリで最初に見せる件数
 // スター数が取れていない環境（メタ情報未取得）では名前順を既定にする
 const hasStars = index.some((i) => i.stars >= 0);
 const defaultSort = hasStars ? 'stars' : 'name';
 const cats = taxonomy.categories.filter((c) => catCounts.has(c.id));
+const lists = new Map(await Promise.all(cats.map(async (c) => [c.id, await homeList(c.id)] as const)));
 const langs = taxonomy.languages.filter((l) => langCounts.has(l.id)).sort((a, b) => langCounts.get(b.id)! - langCounts.get(a.id)!);
 
 type Facet = { name: string; title: string; options: { value: string; label: string; n: number }[]; open?: boolean };
@@ -52,7 +53,7 @@ const facets: Facet[] = [
         {cats.map((c) => (
           <li class="cat-opt" data-cat={c.id}>
             <label><input form="controls" type="radio" name="cat" value={c.id} /> <span class="sw" aria-hidden="true"></span><span class="opt-l">{label(c.name)}</span><span class="num">{catCounts.get(c.id)}</span></label>
-            <ul class="subs" data-subs-of={c.id}>
+            <ul class="subs" data-subs-of={c.id} hidden>
               {c.subs.filter((s) => subCounts.has(`${c.id}/${s.id}`)).map((s) => (
                 <li><label><input form="controls" type="radio" name="sub" value={`${c.id}/${s.id}`} /> <span class="opt-l">{label(s.name)}</span><span class="num">{subCounts.get(`${c.id}/${s.id}`)}</span></label></li>
               ))}
@@ -108,7 +109,7 @@ const facets: Facet[] = [
     </nav>
   </section>
 
-  <form class="explorer container" id="controls" data-default-sort={defaultSort} role="search" onsubmit="return false" data-index={href('/filter-index.json')}>
+  <form class="explorer container" id="controls" data-default-sort={defaultSort} data-preview={HOME_PREVIEW} role="search" onsubmit="return false" data-index={href('/filter-index.json')}>
     <div class="results">
       <div class="toolbar">
         <div class="q-wrap">
@@ -128,14 +129,14 @@ const facets: Facet[] = [
         <p class="count" aria-live="polite"><span class="num" data-count>{entries.length}</span> 件{metaGeneratedAt && <span class="fetched">（バージョンなどは {formatDateTime(metaGeneratedAt)} 時点）</span>}</p>
         <ul class="active" id="active" aria-label="適用中の条件"></ul>
       </div>
+      <p class="part-status" id="index-status" role="status"></p>
 
       <div class="groups" id="grid">
         {cats.map((c) => {
-          const stars = (id: string) => (hasStars ? getMeta(id).stars?.value ?? -1 : 0);
-          const list = entries.filter((e) => e.data.category.main === c.id)
-            .sort((a, b) => stars(b.id) - stars(a.id) || displayName(a).localeCompare(displayName(b), 'ja'));
+          const list = lists.get(c.id)!;
+          const rest = list.length > HOME_PREVIEW;
           return (
-            <section class="cgroup" data-group={c.id} data-cat={c.id} aria-labelledby={`g-${c.id}`}>
+            <section class="cgroup" data-group={c.id} data-cat={c.id} data-total={list.length} data-part={rest ? partUrl('home', c.id) : undefined} style={sizeHint(list.length, HOME_PREVIEW)} aria-labelledby={`g-${c.id}`}>
               <header class="cg-head">
                 <h2 id={`g-${c.id}`}><span class="sw" aria-hidden="true"></span>{label(c.name)}</h2>
                 <span class="cg-count num"><span data-group-count>{list.length}</span> 件</span>
@@ -147,12 +148,14 @@ const facets: Facet[] = [
                 <a class="cg-link" href={href(`/c/${c.id}/`)}>カテゴリページ</a>
               </header>
               <ul class="grid">
-                {list.map((e, k) => <li data-id={e.id} hidden={k >= PREVIEW}><EntryCard entry={e} showCategory={false} /></li>)}
+                {list.slice(0, HOME_PREVIEW).map((e) => <li data-id={e.id}><EntryCard entry={e} showCategory={false} /></li>)}
               </ul>
-              {list.length > PREVIEW && (
+              <p class="part-status" data-part-status role="status"></p>
+              {rest && (
                 <button type="button" class="cg-more" data-more aria-expanded="false">
                   <span data-more-label>{label(c.name)}をすべて表示（{list.length} 件）</span>
                 </button>
+                <noscript><a class="cg-more" href={href(`/c/${c.id}/`)}>{label(c.name)}をすべて表示（{list.length} 件）</a></noscript>
               )}
             </section>
           );
@@ -169,6 +172,8 @@ const facets: Facet[] = [
 </Base>
 
 <script>
+  import { fetchPart, loadPart, onIntent, partsAdded, partStatus } from '../scripts/parts';
+
   type Item = {
     id: string; name: string; text: string; cat: string; sub: string; tags: string[];
     license: string; os: string[]; lang: string[]; caution: boolean; stars: number; updated: string;
@@ -181,12 +186,16 @@ const facets: Facet[] = [
 
   const form = document.getElementById('controls') as HTMLFormElement;
   const facetsEl = document.getElementById('facets')!; // 絞り込みの選択肢はサイドバーにあり、form 属性でつながっている
-  let items: (Item & { hay: string; el: HTMLElement })[] = [];
+  // 一覧の HTML には各カテゴリの先頭だけが入っている。絞り込み用の索引と残りのカードは、使うときに読み込む
+  let items: (Item & { hay: string })[] | null = null;
+  const cards = new Map([...document.querySelectorAll<HTMLElement>('#grid li[data-id]')].map((el) => [el.dataset.id!, el]));
+  const partState = new Map<string, 'loading' | 'failed' | 'done'>();
+  const indexStatus = document.getElementById('index-status')!;
   const grid = document.getElementById('grid')!;
   const emptyEl = document.getElementById('empty')!;
   const activeEl = document.getElementById('active')!;
   const collator = new Intl.Collator('ja');
-  const PREVIEW = 6;
+  const PREVIEW = Number(form.dataset.preview);
   const radios = ['cat', 'sub', 'tag', 'license', 'os', 'lang'] as const;
   const checks = ['caution'] as const;
   const labelOf = (name: string, value: string) => {
@@ -201,18 +210,86 @@ const facets: Facet[] = [
     else facetsEl.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`).forEach((r) => (r.checked = false));
   }
 
-  function apply(updateUrl = true) {
-    const f = new FormData(form);
-    const get = (k: string) => String(f.get(k) ?? '');
-    const terms = norm(get('q')).split(' ').filter(Boolean);
-    const cat = get('cat');
-    let sub = get('sub');
-    // カテゴリを変えたら、別カテゴリの中カテゴリ選択は外す
-    if (sub && (!cat || !sub.startsWith(cat + '/'))) { setRadio('sub', ''); sub = ''; }
-    const tag = get('tag'), lic = get('license'), os = get('os'), lang = get('lang');
-    const caution = f.get('caution') === 'on', sort = get('sort');
+  let indexLoad: Promise<void> | null = null;
+  function loadIndex() {
+    return (indexLoad ??= fetchPart(form.dataset.index!).then(
+      (text) => { items = (JSON.parse(text) as Item[]).map((i) => ({ ...i, hay: norm(i.text) })); },
+    ).catch((e) => { indexLoad = null; throw e; }));
+  }
+  const prefetchIndex = () => { loadIndex().catch(() => { /* 実際に使うときに取り直して、だめならそこで知らせる */ }); };
 
-    facetsEl.querySelectorAll<HTMLElement>('[data-subs-of]').forEach((u) => (u.hidden = u.dataset.subsOf !== cat));
+  /** カテゴリの残りのカードを読み込んで、一覧に並べ直す */
+  function loadCards(g: HTMLElement) {
+    const cat = g.dataset.group!;
+    partState.set(cat, 'loading');
+    loadPart(g.dataset.part!).then((lis) => {
+      for (const li of lis) if (!cards.has(li.dataset.id!)) { cards.set(li.dataset.id!, li); g.querySelector('.grid')!.append(li); }
+      partState.set(cat, 'done');
+      partsAdded();
+    }, () => { partState.set(cat, 'failed'); }).then(renderSoon);
+  }
+  function retryCards() {
+    partState.forEach((v, k) => { if (v === 'failed') partState.delete(k); });
+    render();
+  }
+  /** 出すべきカードのうち、まだ読み込んでいないものがあれば読み込む */
+  function needCards(g: HTMLElement, missing: boolean) {
+    const cat = g.dataset.group!;
+    if (missing && g.dataset.part && !partState.has(cat)) loadCards(g);
+    const st = missing ? partState.get(cat) : undefined;
+    partStatus(g.querySelector('[data-part-status]')!, st === 'loading' || st === 'failed' ? st : null, retryCards);
+  }
+  /** 並び順どおりに置く。もう正しい位置にあるカードは動かさない（フォーカスが外れるため） */
+  function place(ul: Element, els: HTMLElement[]) {
+    let at = ul.firstElementChild;
+    for (const el of els) {
+      if (el === at) at = at.nextElementSibling;
+      else ul.insertBefore(el, at);
+    }
+  }
+  function setMore(g: HTMLElement, open: boolean, n: number, hidden: boolean) {
+    const more = g.querySelector<HTMLButtonElement>('[data-more]');
+    if (!more) return;
+    more.hidden = hidden;
+    more.setAttribute('aria-expanded', String(open));
+    more.querySelector('[data-more-label]')!.textContent = open ? '折りたたむ' : `${g.querySelector('h2')!.textContent}をすべて表示（${n} 件）`;
+  }
+
+  const read = () => {
+    const f = new FormData(form);
+    return (k: string) => String(f.get(k) ?? '');
+  };
+  /** 絞り込みも並べ替えもしていない（サーバーが書き出した並びのまま） */
+  const isDefault = () => {
+    const get = read();
+    return !norm(get('q')).trim() && get('sort') === form.dataset.defaultSort && ![...radios, ...checks].some((k) => get(k));
+  };
+
+  let soon = 0;
+  function renderSoon() { soon ||= window.setTimeout(() => { soon = 0; render(); }); }
+
+  function render() {
+    if (items) return renderFiltered(items);
+    if (!isDefault()) {
+      partStatus(indexStatus, 'loading');
+      loadIndex().then(renderSoon, () => partStatus(indexStatus, 'failed', render, '絞り込みに使うデータを読み込めませんでした。通信状況を確認してください。'));
+      return;
+    }
+    partStatus(indexStatus, null);
+    grid.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
+      const open = g.dataset.open === '1';
+      [...g.querySelector('.grid')!.children].forEach((li, k) => { (li as HTMLElement).hidden = !open && k >= PREVIEW; });
+      setMore(g, open, Number(g.dataset.total), false);
+      needCards(g, open && partState.get(g.dataset.group!) !== 'done');
+    });
+  }
+
+  function renderFiltered(items: (Item & { hay: string })[]) {
+    partStatus(indexStatus, null);
+    const get = read();
+    const terms = norm(get('q')).split(' ').filter(Boolean);
+    const cat = get('cat'), sub = get('sub'), tag = get('tag'), lic = get('license'), os = get('os'), lang = get('lang');
+    const caution = get('caution') === 'on', sort = get('sort');
 
     const tests: Record<string, (i: Item) => boolean> = {
       q: (i) => terms.every((t) => (i as Item & { hay: string }).hay.includes(t)),
@@ -258,29 +335,33 @@ const facets: Facet[] = [
       collator.compare(a.name, b.name),
     );
     const filtering = visible.length !== items.length;
-    const show = new Set(visible);
-    items.forEach((i) => { i.el.hidden = !show.has(i); });
+    const show = new Set(visible.map((i) => i.id));
+    cards.forEach((el, id) => { el.hidden = !show.has(id); });
     // カテゴリごとのまとまりの中で並べ替え、空になったまとまりは隠す
-    sorted.forEach((i) => i.el.parentElement!.appendChild(i.el));
     grid.querySelectorAll<HTMLElement>('[data-group]').forEach((g) => {
       const inGroup = sorted.filter((i) => i.cat === g.dataset.group);
       const n = inGroup.length;
       // 条件なしのときは各カテゴリの先頭だけ見せ、残りは「すべて表示」で開く
       const open = filtering || g.dataset.open === '1';
-      inGroup.forEach((i, k) => { if (!open && k >= PREVIEW) i.el.hidden = true; });
-      const more = g.querySelector<HTMLButtonElement>('[data-more]');
-      if (more) {
-        more.hidden = filtering || n <= PREVIEW;
-        more.setAttribute('aria-expanded', String(open));
-        const name = g.querySelector('h2')!.textContent;
-        more.querySelector('[data-more-label]')!.textContent = open ? '折りたたむ' : `${name}をすべて表示（${n} 件）`;
-      }
+      place(g.querySelector('.grid')!, inGroup.flatMap((i) => cards.get(i.id) ?? []));
+      if (!open) inGroup.slice(PREVIEW).forEach((i) => { const el = cards.get(i.id); if (el) el.hidden = true; });
+      setMore(g, open, n, filtering || n <= PREVIEW);
+      needCards(g, partState.get(g.dataset.group!) !== 'done' && (open ? inGroup : inGroup.slice(0, PREVIEW)).some((i) => !cards.has(i.id)));
       g.hidden = n === 0;
       g.querySelector('[data-group-count]')!.textContent = String(n);
-      g.querySelectorAll<HTMLButtonElement>('[data-pick-sub]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickSub === sub)));
     });
     document.querySelectorAll('[data-count]').forEach((c) => (c.textContent = String(visible.length)));
     emptyEl.hidden = visible.length > 0;
+  }
+
+  /** 条件が変わったとき: 選択中の条件の表示と URL を更新して、一覧を作り直す */
+  function apply(updateUrl = true) {
+    let get = read();
+    // カテゴリを変えたら、別カテゴリの中カテゴリ選択は外す
+    if (get('sub') && (!get('cat') || !get('sub').startsWith(get('cat') + '/'))) { setRadio('sub', ''); get = read(); }
+    const cat = get('cat'), sub = get('sub'), sort = get('sort');
+    facetsEl.querySelectorAll<HTMLElement>('[data-subs-of]').forEach((u) => (u.hidden = u.dataset.subsOf !== cat));
+    grid.querySelectorAll<HTMLButtonElement>('[data-pick-sub]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pickSub === sub)));
     const es = document.getElementById('empty-search') as HTMLAnchorElement | null;
     if (es) es.search = get('q') ? `?q=${encodeURIComponent(get('q'))}` : '';
 
@@ -294,7 +375,7 @@ const facets: Facet[] = [
       const val = facetsEl.querySelector<HTMLElement>(`[data-facet-val="${k}"]`);
       if (val) val.textContent = v ? labelOf(k, v) : '';
     }
-    for (const k of checks) if (f.get(k) === 'on') act.push({ key: k, text: checkLabels[k] });
+    for (const k of checks) if (get(k) === 'on') act.push({ key: k, text: checkLabels[k] });
     activeEl.innerHTML = '';
     for (const a of act) {
       const li = document.createElement('li');
@@ -323,9 +404,15 @@ const facets: Facet[] = [
       if (get('q')) p.set('q', get('q'));
       if (sort && sort !== form.dataset.defaultSort) p.set('sort', sort);
       radios.forEach((k) => { const v = get(k); if (v) p.set(k, v); });
-      checks.forEach((k) => { if (f.get(k) === 'on') p.set(k, '1'); });
+      checks.forEach((k) => { if (get(k) === 'on') p.set(k, '1'); });
       history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
     }
+    render();
+  }
+  /** 絞り込みの結果が画面に出てから実行する */
+  function afterRender(run: () => void) {
+    if (items || isDefault()) run();
+    else loadIndex().then(() => { render(); run(); }, () => { /* 失敗は render が知らせる */ });
   }
 
   // URL のクエリから状態を復元（共有・ブックマーク用）
@@ -352,7 +439,8 @@ const facets: Facet[] = [
       const g = more.closest<HTMLElement>('[data-group]')!;
       const wasOpen = g.dataset.open === '1';
       g.dataset.open = wasOpen ? '' : '1';
-      apply(false);
+      if (partState.get(g.dataset.group!) === 'failed') partState.delete(g.dataset.group!);
+      render();
       if (wasOpen) g.scrollIntoView({ block: 'start' });
       return;
     }
@@ -363,7 +451,7 @@ const facets: Facet[] = [
     setRadio('cat', on ? '' : v.split('/')[0]);
     setRadio('sub', on ? '' : v);
     apply();
-    b.closest('section')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    afterRender(() => b.closest('section')?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
   });
 
   // ヒーローの凡例からカテゴリを選ぶ（ページ遷移なしで絞り込み）
@@ -378,17 +466,21 @@ const facets: Facet[] = [
     }),
   );
 
+  // 押しそうな動きがあったら先に取っておく。何もしない人には読み込ませない
+  for (const el of [document.querySelector('.toolbar')!, facetsEl, document.querySelector('.stackbar')!, ...grid.querySelectorAll('.cg-subs')]) onIntent(el, prefetchIndex);
+  grid.querySelectorAll<HTMLElement>('[data-part]').forEach((g) => onIntent(g.querySelector('[data-more]')!, () => {
+    if (!partState.has(g.dataset.group!)) fetchPart(g.dataset.part!).catch(() => { /* 押したときに取り直す */ });
+  }));
+  // 通信が戻ったとき・別のページから戻ったときは、失敗していた分を取り直す
+  const recover = () => { if (indexStatus.querySelector('button') || [...partState.values()].includes('failed')) retryCards(); };
+  window.addEventListener('online', recover);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) recover(); });
+
   restore();
-  // 一覧の HTML は最初から全件あるので、索引は後から読み込んで絞り込みに使う
-  fetch(form.dataset.index!)
-    .then((r) => r.json())
-    .then((raw: Item[]) => {
-      items = raw
-        .map((i) => ({ ...i, hay: norm(i.text), el: document.querySelector<HTMLElement>(`#grid li[data-id="${i.id}"]`)! }))
-        .filter((i) => i.el);
-      apply(false);
-      if (location.search && matchMedia('(max-width: 1099.98px)').matches) document.querySelector('.status')?.scrollIntoView({ block: 'start' });
-    });
+  apply(false);
+  if (location.search) afterRender(() => {
+    if (matchMedia('(max-width: 1099.98px)').matches) document.querySelector('.status')?.scrollIntoView({ block: 'start' });
+  });
 </script>
 
 <style>
@@ -467,7 +559,14 @@ const facets: Facet[] = [
 
   .groups { display: flex; flex-direction: column; gap: 44px; }
   .cgroup[hidden] { display: none; }
-  .cgroup { scroll-margin-top: calc(var(--header-h) + 16px); }
+  .cgroup {
+    scroll-margin-top: calc(var(--header-h) + 16px);
+    /* 画面の外のまとまりは、近づくまで描かない。余白は、端のカードのフォーカス枠が切れないようにするため */
+    content-visibility: auto; contain-intrinsic-height: auto calc(69px + var(--more) + var(--r1) * 134px);
+    padding: 4px; margin: -4px;
+  }
+  @container main (min-width: 620px) { .cgroup { contain-intrinsic-height: auto calc(47px + var(--more) + var(--r2) * 170px); } }
+  @container main (min-width: 912px) { .cgroup { contain-intrinsic-height: auto calc(47px + var(--more) + var(--r3) * 170px); } }
   .cg-head {
     display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px 14px;
     padding: 0 0 12px; margin-bottom: 14px; border-bottom: 2px solid var(--cat);
@@ -496,6 +595,7 @@ const facets: Facet[] = [
   }
   .cg-more:hover { background: var(--surface); border-style: solid; }
   .cg-more[hidden] { display: none; }
+  noscript .cg-more { display: block; text-align: center; text-decoration: none; }
   @media (max-width: 640px) {
     .cg-link { display: none; }
     .cg-subs { flex-basis: 100%; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }

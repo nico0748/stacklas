@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import fontsCss from '../styles/fonts.css?url';
+import fontsFallbackCss from '../styles/fonts-fallback.css?url';
 import Icon from '../components/Icon.astro';
 import Sidebar from '../components/Sidebar.astro';
 import CommandPalette from '../components/CommandPalette.astro';
@@ -20,6 +21,14 @@ const nav = [
   { href: '/my-stack/', label: 'My Stack', match: (p: string) => p.startsWith('/my-stack') },
   { href: '/compare/', label: 'Compare', match: (p: string) => p.startsWith('/compare') },
 ];
+// リンクにポインターを載せたとき（タッチでは触れたときなど）に、移動先の HTML だけをブラウザに先読みさせる。
+// 対応していないブラウザは無視し、データ節約モードではブラウザが止める。?cat= などの同じページ内の絞り込みは対象外
+const speculation = JSON.stringify({
+  prefetch: [{
+    where: { and: [{ href_matches: href('/*') }, { not: { selector_matches: '[href*="?"], [href*="/parts/"]' } }] },
+    eagerness: 'moderate',
+  }],
+});
 ---
 <!doctype html>
 <html lang="ja">
@@ -34,7 +43,9 @@ const nav = [
     <meta name="apple-mobile-web-app-title" content="Stacklas" />
     <link rel="manifest" href={href('/site.webmanifest')} />
     <link rel="stylesheet" href={fontsCss} media="print" onload="this.media='all'" />
-    <noscript><link rel="stylesheet" href={fontsCss} /></noscript>
+    <link rel="stylesheet" href={fontsFallbackCss} media="print" onload="this.media='all'" fetchpriority="low" />
+    <noscript><link rel="stylesheet" href={fontsCss} /><link rel="stylesheet" href={fontsFallbackCss} /><style is:inline>button[data-more], button.more-btn { display: none !important; }</style></noscript>
+    <script is:inline type="speculationrules" set:html={speculation} />
     <meta name="theme-color" content="#f2f5f8" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0b1424" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={fullTitle} />
