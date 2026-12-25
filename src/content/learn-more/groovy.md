@@ -5,7 +5,7 @@ can:
   - { text: 手元のリストを、データベースに入れずに SQL の形で結合して集計できる, see: SQL の形でコレクションを集計する }
   - { text: Java のコードに、条件の表と呼び出し回数の確認が入ったテストを書ける, see: Spock 2.5 で表とモックのテスト }
   - { text: Java プロジェクトのビルドに、変更がなければ飛ばされる手順を足せる, see: Gradle 9 に自作のタスクを足す }
-checked: Groovy 6.0.2（JDK 27）で実行。Spock 2.5（Groovy 6 用）、Gradle 9.9.4（内蔵の Groovy は 4.0.33）、H2 2.6。@Grab は、Maven Central の写しを手元に置いて確かめた
+checked: Groovy 6.0.2（JDK 27 と 25）で実行。Spock 2.5（Groovy 6 用）、Gradle 9.9.4（内蔵の Groovy は 4.0.33）、H2 2.6。@Grab は、Maven Central の写しを手元に置いて確かめた
 ---
 
 ## この言語ならではの書き方
@@ -34,7 +34,7 @@ println result                                     // web を prod に 3 台
 
 かっこを省いた呼び出しを続けて書くと、`メソッド 引数 メソッド 引数 …` の並びとして読まれます。`a b c d` は `a(b).c(d)` です。語が 1 つ余ったら、最後はプロパティの参照になるので、`now` は `getNow()` を呼びます。各メソッドが次に続けられるオブジェクトを返していれば、この形で書けます。
 
-`build.gradle` の `id 'java-library' version '1.0' apply false` も専用の構文ではなく、`id('java-library').version('1.0').apply(false)` です。
+`build.gradle` の `id 'com.example.lint' version '1.0' apply false`（ID は架空）も、中身は `id('com.example.lint').version('1.0').apply(false)` という呼び出しです。
 
 省ける場所を間違えると、違う意味で解釈されます。
 
@@ -485,7 +485,7 @@ com.fasterxml.jackson.core:jackson-databind
 
 `'*'` はすぐ下の要素すべて、`'**'` は深さを問わず下にある要素すべてを表します。演算子に見える名前でも、引用符で囲めばプロパティとして書けます。`dependencies` と `dependencyManagement` のどちらにあるかを気にせず集められるのは `'**'` のおかげです。食い違いがあると終了コードが 1 になるので、CI でそのまま検査に使えます。
 
-親の `pom.xml` から受け継いだ版は、`${…}` のまま表示されます。推移的な依存（部品が使っている部品）まで調べるときは、`mvn dependency:tree` を使います。
+1 つの `pom.xml` しか読まないので、版を親に任せた（`<version>` がない）依存は数に入りません。親で定義した `${…}` は、置き換えずにそのまま比べます。推移的な依存（部品が使っている部品）まで調べるときは、`mvn dependency:tree` を使います。
 
 ## ライブラリと組み合わせる
 
@@ -584,7 +584,7 @@ Notifier.retryable(status, attempt) == expected
 class Notifier                      false
 ```
 
-JUnit でも `@ParameterizedTest` で同じ表を作れますが、値は注釈の中か、別のメソッドに書きます。
+JUnit でも `@ParameterizedTest` と `@CsvSource` で表に近い形にできますが、値は注釈の中の文字列です。Spock の表は、各マスに式をそのまま書けるコードです。
 
 ### Gradle 9 に自作のタスクを足す
 
@@ -652,4 +652,4 @@ tasks.named('processResources') {
 
 2 回目にも `設定: buildInfo` が出ています。`register` の `{ }` は、タスクを実行する処理ではなく、設定する処理だからです。ここにファイルの削除や通信を書くと、`UP-TO-DATE` で飛ばされるはずのときにも動きます。クラスを作らずに済ませるなら、実行する処理は `doLast { }` の中に書きます。
 
-`build.gradle` を動かすのは Gradle に入っている Groovy 4 です。手元の `groovy` コマンドが 6 でも、5 以降の書き方は使えません。
+`build.gradle` を動かすのは Gradle に入っている Groovy 4 です。手元の `groovy` コマンドが 6 でも、Groovy 5 以降で増えた書き方は使えません。

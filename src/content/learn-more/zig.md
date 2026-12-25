@@ -590,7 +590,7 @@ zig run -O ReleaseFast simd.zig
 
 `@Vector(32, u8)` は `u8` が 32 個並んだ型で、`+` や `>=` がすべての要素に一度に働きます。比較の結果も `bool` のベクトルになり、`@reduce(.Or, …)` で「どれか 1 つでも真か」にまとめます。CPU ごとの専用の関数を呼び分ける必要はなく、対応する命令がない CPU では、コンパイラが小さい単位に分けます。
 
-最適化なしの Debug ビルドでは逆に遅くなり、この例では 321 ms と 604 ms でした。速さは `-O ReleaseFast` か `ReleaseSafe` で測ります。
+最適化なしの Debug ビルドでは逆に遅くなり、この例では 2 倍ほどの時間がかかりました。速さは `-O ReleaseFast` か `ReleaseSafe` で測ります。
 
 `suggestVectorLength` の答えは、ビルドの対象の CPU で決まります。何も指定しないと、いま使っている CPU に合わせた実行ファイルになります。ほかの人に配るときは `-mcpu=x86_64` のように古い CPU に合わせます（このとき幅は 32 から 16 になりました）。改行を数えるだけの処理なら、`std.mem.countScalar` が中で同じことをしています。
 
@@ -690,7 +690,6 @@ zig build-exe head.zig
 ```zig
 const std = @import("std");
 const Io = std.Io;
-
 const Pixel = packed struct(u32) { r: u8, g: u8, b: u8, a: u8 = 255 };
 const Diff = packed struct(u8) { b: u2, g: u2, r: u2, tag: u2 = 0b01 }; // 下の桁から並ぶ
 
@@ -705,7 +704,6 @@ fn encode(out: *Io.Writer, pixels: []const Pixel) !void {
             run = 0;
         }
         if (px == prev) continue;
-
         const slot: u6 = @truncate(px.r *% 3 +% px.g *% 5 +% px.b *% 7 +% px.a *% 11);
         const r: i8 = @bitCast(px.r -% prev.r); // 255 → 0 は「+1」になる
         const g: i8 = @bitCast(px.g -% prev.g);
@@ -771,13 +769,11 @@ QOI は、前の画素と同じ、最近使った 64 色のどれか、前の画
 ```zig
 const std = @import("std");
 const Io = std.Io;
-
 const File = struct {
     path: []const u8,
     size: u64 = 0,
     hash: [32]u8 = undefined,
     failed: ?anyerror = null,
-
     fn byHash(_: void, a: File, b: File) bool { // 同じ中身のファイルが隣に並ぶ順
         const order = std.mem.order(u8, &a.hash, &b.hash);
         return order == .lt or (order == .eq and std.mem.lessThan(u8, a.path, b.path));
@@ -810,7 +806,6 @@ pub fn main(init: std.process.Init) !void {
     const args = try init.minimal.args.toSlice(arena);
     if (args.len != 2) return error.PassOneDirectory;
     const dir = try Io.Dir.cwd().openDir(io, args[1], .{ .iterate = true });
-
     var files: std.ArrayList(File) = .empty;
     var walker = try dir.walk(arena);
     while (try walker.next(io)) |entry|
@@ -819,15 +814,11 @@ pub fn main(init: std.process.Init) !void {
     var group: Io.Group = .init;
     for (files.items) |*file| group.async(io, work, .{ io, dir, file });
     try group.await(io);
-
     var good: std.ArrayList(File) = .empty;
-    for (files.items) |file| {
-        if (file.failed) |err| {
-            std.debug.print("{s}: {t}\n", .{ file.path, err });
-        } else try good.append(arena, file);
-    }
+    for (files.items) |file| if (file.failed) |err| {
+        std.debug.print("{s}: {t}\n", .{ file.path, err });
+    } else try good.append(arena, file);
     std.mem.sort(File, good.items, {}, File.byHash);
-
     var waste: u64 = 0;
     for (good.items, 0..) |file, i| {
         if (i == 0 or !std.mem.eql(u8, &file.hash, &good.items[i - 1].hash)) continue;
@@ -1007,7 +998,6 @@ pub fn build(b: *std.Build) void {
 ```zig
 const std = @import("std");
 const c = @import("c");
-
 const Book = struct { id: i64, title: []const u8, price: i64 };
 
 fn Rows(comptime Row: type) type {
@@ -1031,7 +1021,8 @@ fn Rows(comptime Row: type) type {
             inline for (info.field_names, info.field_types, 0..) |name, T, i| {
                 @field(row, name) = switch (T) {
                     i64 => c.sqlite3_column_int64(self.stmt, i),
-                    []const u8 => std.mem.span(c.sqlite3_column_text(self.stmt, i) orelse return error.Null),
+                    []const u8 => std.mem.span(c.sqlite3_column_text(self.stmt, i) orelse
+                        return error.Null),
                     else => @compileError("対応していない型: " ++ @typeName(T)),
                 };
             }
@@ -1075,7 +1066,7 @@ zig build run
 
 `Rows(Book)` は、`Book` を読むための型をその場で作ります。`columns` は `++` でつないだビルド時の文字列なので、SQL は実行時に組み立てられず、実行ファイルには完成した `SELECT id, title, price FROM …` が入っています。列の番号と変数の対応を手で数える、C の書き方での間違いが起きません。
 
-列名が表に合っているかは、実行するまで分かりません。`price` を `cost` に変えると、次のように出ます。
+列名が表に合っているかは、実行するまで分かりません。`Book` の `price` と表示の `book.price` を `cost` に変えると、ビルドは通り、実行時に次のように出ます。
 
 ```text
 no such column: cost

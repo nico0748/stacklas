@@ -803,4 +803,4 @@ yowasp-icepack fade.asc fade.bin     # この fade.bin を iceprog などで書�
 | `natural range 0 to STEP - 1` | 16 ビット | 57 | 86 MHz |
 | `natural` | 31 ビット | 78 | 63 MHz |
 
-`STEP` は時間どうしの割り算で決まるので、`CLK_PERIOD` を `20 ns` に変えると、幅も自動で 18 ビットになります。Yosys に GHDL のプラグインを入れて VHDL を直接読ませる方法もありますが、2 つの版をそろえる必要があります。ファイルを挟むこの手順なら、別々に入れた版でも動きます。
+`STEP` は時間どうしの割り算で決まるので、`CLK_PERIOD` を `20 ns` に変えると、幅も自動で 18 ビットになります。Yosys に GHDL のプラグインを入れて VHDL を直接読ませる方法もありますが、手元の GHDL と Yosys に合わせたプラグインが必要です。ファイルを挟むこの手順なら、別々に入れたものをそのまま使えます。

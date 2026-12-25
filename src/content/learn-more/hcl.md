@@ -52,7 +52,7 @@ resource "terraform_data" "bad" {
 
 > 動いているものを壊さずに、設定の中の名前を変えたり、管理から外したりする。
 
-`count = 2` で作った 2 つの `terraform_data.web` を、番号ではなく地域名で区別する形に直します。
+`count = 2` と `input = ["tokyo", "osaka"][count.index]` で作った 2 つの `terraform_data.web` があります。これを、番号ではなく地域名で区別する形に直します。
 
 ```hcl
 resource "terraform_data" "web" {
@@ -72,8 +72,8 @@ moved {
 
 ```text
 moved なし  Plan: 2 to add, 0 to change, 2 to destroy.
-moved あり  # terraform_data.web[0] has moved to terraform_data.web["tokyo"]
-            # terraform_data.web[1] has moved to terraform_data.web["osaka"]
+moved あり  # terraform_data.web[1] has moved to terraform_data.web["osaka"]
+            # terraform_data.web[0] has moved to terraform_data.web["tokyo"]
             Plan: 0 to add, 0 to change, 0 to destroy.
 ```
 
@@ -258,7 +258,7 @@ output "cache_urls" {
 
 ### ephemeral で秘密を記録に残さない
 
-> パスワードやトークンを、使うときだけ渡して、ファイルには書き込ませない。
+> パスワードやトークンを、使うときだけ渡して、state のファイルに残さない。
 
 Terraform 1.10 以降と OpenTofu 1.11 以降の機能です。
 
@@ -302,7 +302,7 @@ resource "terraform_data" "bad" {
 # attribute and must be persisted to state.
 ```
 
-渡せるのは、プロバイダーの設定、`provisioner`、書き込み専用の属性です。AWS なら、`aws_db_instance` の `password` の代わりに `password_wo` を使います。値を覚えていないので、パスワードを変えても差分には出ません。変えたことは、`password_wo_version` の数字を増やして伝えます。
+渡せるのは、プロバイダーの設定、`provisioner`、書き込み専用の属性です。書き込み専用の属性は、Terraform では 1.11 以降です。AWS なら、`aws_db_instance` の `password` の代わりに `password_wo` を使います。値を覚えていないので、パスワードを変えても差分には出ません。変えたことは、`password_wo_version` の数字を増やして伝えます。
 
 ## 小さな実装例
 
@@ -627,6 +627,6 @@ worker-py312  ghcr.io/example/worker-py3.12:1.4.0  PYTHON_VERSION=3.12
 worker-py313  ghcr.io/example/worker-py3.13:1.4.0  PYTHON_VERSION=3.13
 ```
 
-上は `--print` の結果から、名前、タグ、引数を抜き出したものです。ブロック、`${ }`、条件式、`replace` などの関数は Terraform の設定と同じですが、ブロックの種類と参照の仕方は Bake のものです。変数は `var.TAG` ではなく `TAG` と書き、同じ名前の環境変数がそのまま上書きします。Terraform では定義できない関数も、`function` ブロックで作れます。
+上は `--print` の結果から、名前、タグ、引数を抜き出したものです。2 つの `platforms` をまとめてビルドするには、containerd のイメージストアか `docker-container` ドライバーが要ります。ブロック、`${ }`、条件式、`replace` などの関数は Terraform の設定と同じですが、ブロックの種類と参照の仕方は Bake のものです。変数は `var.TAG` ではなく `TAG` と書き、同じ名前の環境変数がそのまま上書きします。Terraform では定義できない関数も、`function` ブロックで作れます。
 
 コマンドで書くなら、`docker build --platform … --build-arg PYTHON_VERSION=3.12 -t … ./worker` を 3 回並べ、共通の部分を毎回写します。`matrix` を使うときは、`name` で target ごとの名前を付けます。使えるのは英数字と `_` と `-` だけなので、`"worker-py${py}"` のままだと `3.12` の `.` のために `Invalid name; only "[a-zA-Z0-9_-]+" are allowed` で止まります。

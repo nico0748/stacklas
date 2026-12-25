@@ -5,7 +5,7 @@ can:
   - { text: 秘密の項目に目印を付け忘れたら止まる、自分用のコンパイルエラーを作れる, see: 項目の目印を読むマクロ }
   - { text: C のコードを 1 行も書かずに、C のライブラリの関数を呼べる, see: C のライブラリを直接呼ぶ }
   - { text: テンプレートの項目名の間違いまで実行前に見つかる Web アプリを作れる, see: Kemal でページと API を作る }
-checked: Crystal 1.21.0（Linux）で実行。1.22 では動かしていない。Kemal 1.15.0、crystal-db 0.15.0、crystal-sqlite3 0.24.0、crystal-pg 0.32.0（PostgreSQL 16）
+checked: Crystal 1.22.3 と 1.21.0（Linux）で実行。PostgreSQL への接続（crystal-pg 0.32.0、PostgreSQL 16）は 1.21.0 だけ。Kemal 1.15.0、crystal-db 0.15.0、crystal-sqlite3 0.24.0
 ---
 
 ## この言語ならではの書き方

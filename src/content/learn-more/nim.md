@@ -456,7 +456,7 @@ curl localhost:8080/notes/1                         # {"id":"1","title":"買い�
 curl localhost:8080/notes/9                         # {"error":"見つかりません"}
 ```
 
-標準の `asynchttpserver` は 1 本のスレッドで動き、待つ処理をすべて `await` で書きます。普通の `sleep 300` を中で呼び、同時に 4 件送ると、全部返るまで 1.2 秒かかりました。Mummy はリクエストごとにワーカーのスレッドで動かすので、同じ `sleep 300` でも 0.3 秒です。`async` に対応していないデータベースのライブラリも、そのまま呼べます。
+標準の `asynchttpserver` は 1 本のスレッドで動き、待つ処理をすべて `await` で書きます。普通の `sleep 300` を中で呼び、同時に 4 件送ると、全部返るまで 1.2 秒かかりました。Mummy はリクエストごとにワーカーのスレッドで動かすので、同じ `sleep 300` でも 0.3 秒です。終わるまで戻らないデータベースのライブラリも、そのまま呼べます。ただし接続はスレッドの間で共有せず、接続プールなどで 1 本ずつ借ります。
 
 代わりに、グローバル変数はスレッドの間で取り合いになります。Nim はこれをコンパイル時に見張ります。ロックを取らずに `notes` に触ると `unguarded access: notes`、`{.cast(gcsafe).}` を外すと `not GC-safe as it accesses 'notes'` というエラーです。後者を黙らせる `cast` は、必ずロックと組にして 1 か所に置きます。
 
@@ -493,7 +493,7 @@ proc closest(word: string, names: seq[string], limit: int = 2): seq[string] {.ex
 ```
 
 ```sh
-nim c --app:lib -d:release --out:closest.so closest.nim   # Windows では closest.pyd
+nim c --app:lib -d:release --out:closest.so closest.nim   # Windows では --out:closest.pyd
 ```
 
 ```python
@@ -508,6 +508,6 @@ closest.closest("raect", [1, 2])
 
 `{.exportpy.}` を付けたプロシージャが、[Python](/entries/python/) の関数になります。`list` と `seq` の変換、キーワード引数、型が違うときの `TypeError` は、マクロが引数の型から作ります。C で拡張を書くときの `PyArg_ParseTuple` や参照カウントの操作は出てきません。引数の型は省けず、`limit = 2` と書くと `Typeless arguments are not supported` で止まります。
 
-2 万個の名前から探すと、同じ手順を Python で書いた関数は 0.3 秒前後、こちらは 0.03 秒以下でした。`list` は呼ぶたびに `seq` へコピーされるので、一度の呼び出しで多く計算させるほど差が出ます。
+2 万個の名前から探すと、手元では同じ手順を Python で書いた関数より 10 倍以上速く終わりました。`list` は呼ぶたびに `seq` へコピーされるので、一度の呼び出しで多く計算させるほど差が出ます。
 
 Nim の `a[i]` は文字ではなくバイトを指します。日本語の 1 文字は 3 バイトなので、`あ` と `亜` の違いは 1 回ではなく 3 回と数えられます。日本語を扱うなら、`std/unicode` の `toRunes` で文字の並びに直してから比べます。

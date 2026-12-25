@@ -356,13 +356,17 @@ printf '%s\0' "a b" "c'd" | xargs -0 -n 1 bash -c 'size "$1"' _
 deploy() { echo "deploy $*"; }
 
 _deploy() {
-  local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD - 1]} words
+  local cur=${COMP_WORDS[COMP_CWORD]} prev=${COMP_WORDS[COMP_CWORD - 1]} words w
   case $prev in
-    deploy) words="--env" ;;
-    --env)  words="staging production" ;;
-    *)      words=$(cd releases && printf '%s\n' *.tgz) ;;    # その場にあるファイルから作る
+    deploy) words=(--env) ;;
+    --env)  words=(staging production) ;;
+    *)      words=(releases/*.tgz)                  # その場にあるファイルから作る
+            words=("${words[@]#releases/}") ;;
   esac
-  mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur")     # cur で始まるものだけ残す
+  COMPREPLY=()
+  for w in "${words[@]}"; do
+    [[ $w == "$cur"* ]] && COMPREPLY+=("$w")        # cur で始まるものだけ残す
+  done
 }
 complete -F _deploy deploy
 ```
@@ -376,7 +380,9 @@ $ deploy --env production 2026-0[Tab][Tab]
 
 Tab を押すと、Bash は登録された関数を今のシェルの中で呼びます。入力中の単語は配列 `COMP_WORDS`、カーソルのある単語の番号は `COMP_CWORD` に入っています。関数が配列 `COMPREPLY` に候補を入れると、1 つなら確定し、2 つ以上なら一覧になります。
 
-候補は普通のコマンドで作れるので、`git branch` や `docker ps` の結果も出せます。押すたびに動くため、時間のかかる通信は入れません。空白を含む候補は `compgen -W` が分けてしまうので、`COMPREPLY` へ直接入れます。
+候補は普通のコマンドで作れるので、`git branch` や `docker ps` の結果も出せます。押すたびに動くため、時間のかかる通信は入れません。
+
+よく見かける `compgen -W "$words" -- "$cur"` は、渡した文字列をもう一度展開します。ファイル名やブランチ名に `$(…)` が入っていると、Tab を押しただけで実行されます。自分で決めていない候補は、上のようにループで選びます。
 
 ## 小さな実装例
 
@@ -453,7 +459,7 @@ archive=$1 root=$2 keep=3
 exec {lock}> "$root/.lock"                 # 空いている番号で開き、番号を変数 lock に入れる
 flock --nonblock "$lock" || { echo "別のデプロイが動いています" >&2; exit 1; }
 
-release=$root/releases/$(date +%Y%m%d-%H%M%S)
+release=$root/releases/$(date +%Y%m%d-%H%M%S-%N)    # %N はナノ秒
 previous=$(readlink "$root/current" || true)
 
 switch_to() {                              # 新しいリンクを作ってから、名前の変更 1 回で置き換える
@@ -466,9 +472,9 @@ rollback() {
   if [[ -n $previous ]]; then switch_to "$previous"; else rm -f "$root/current"; fi
   rm -rf "$release"
 }
-trap rollback ERR                          # どこかの行が失敗したら、元に戻してから止まる
-
-mkdir -p "$release"
+mkdir -p "$root/releases"
+mkdir "$release"                           # 同じ名前があればここで止まり、何も消さない
+trap rollback ERR                          # これより後で失敗したら、元に戻してから止まる
 tar -xzf "$archive" -C "$release"
 switch_to "releases/${release##*/}"
 bash "$root/current/check.sh"
@@ -480,20 +486,35 @@ fi
 echo "公開中: ${release##*/}"
 ```
 
-`check.sh` が失敗するアーカイブ `v2.tgz` を、`v1.tgz` のあとに公開しようとした結果です。
+試すためのアーカイブを 2 つ作ります。`v2.tgz` は、`check.sh` が失敗する中身にします。
 
 ```sh
-mkdir -p www
+mkdir -p v1 v2 www
+cat > v1/check.sh <<'END'
+grep -q '</h1>' "$(dirname "$0")/index.html" && exit 0
+echo "check: index.html がおかしい" >&2
+exit 1
+END
+cp v1/check.sh v2/
+echo '<h1>v1</h1>' > v1/index.html
+echo '<h1>v2' > v2/index.html                 # 閉じタグがない
+tar -czf v1.tgz -C v1 .
+tar -czf v2.tgz -C v2 .
+```
+
+`v1.tgz` のあとに `v2.tgz` を公開すると、次のようになります。
+
+```sh
 bash deploy.sh v1.tgz www
 bash deploy.sh v2.tgz www
 readlink www/current
 ```
 
 ```text
-公開中: 20261225-030331
+公開中: 20261225-030331-418205377
 check: index.html がおかしい
 失敗したコマンド: bash "$root/current/check.sh"
-releases/20261225-030331
+releases/20261225-030331-418205377
 ```
 
 展開は `tar`、リンクは `ln`、排他は `flock` と、作業はどれも既存のコマンドです。Bash が受け持つのは、順番と失敗したときの行き先です。`trap … ERR` を 1 行置くと、`tar` が壊れたファイルで失敗したときも同じ `rollback` に入ります。

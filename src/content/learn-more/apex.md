@@ -6,7 +6,7 @@ can:
   - { text: Salesforce の画面に、自社の業務に合わせたボタンや一覧を足せる, see: LWC の画面から Apex を呼ぶ }
   - { text: コードを書かない担当者がフローやエージェントで使える部品を作れる, see: Flow から呼べる部品を作る }
 checked: Apex は Salesforce の組織でしか動かないため、実行していない。apex-ls 6.4 と API 68.0 の標準クラスの定義で名前と型を、prettier-plugin-apex 3.0（Salesforce 製の構文解析器）で構文を検査し、動きの説明は Apex 開発者ガイドで確かめた。Lightning Web Components の画面側だけは、sfdx-lwc-jest 8.0 で Apex を偽物に替えて実行した
-note: API 68.0（Winter '27）の Salesforce が前提です。「匿名実行」と書いた例以外は、クラスやトリガーとしてデプロイします。
+note: API 68.0（Winter '27）が前提で、指定のない SOQL と DML は実行者の権限を確かめます。「匿名実行」と書いた例以外は、クラスやトリガーとしてデプロイします。
 ---
 
 ## この言語ならではの書き方
@@ -222,7 +222,9 @@ public with sharing class SendInvoiceJob
         req.setMethod('POST');
         HttpResponse res = new Http().send(req);
         if (res.getStatusCode() >= 500) {
-            throw new CalloutException('請求 API: ' + res.getStatus());
+            throw new CalloutException('請求 API: ' + res.getStatus());     // 再実行する
+        } else if (res.getStatusCode() >= 300) {
+            System.debug(LoggingLevel.ERROR, '請求不可: ' + res.getStatus()); // 記録だけ
         }
     }
 
@@ -240,7 +242,7 @@ public with sharing class SendInvoiceJob
 
 ガバナ制限を超えると、`try` の中にいてもジョブ全体が打ち切られます。Finalizer は本体とは別のトランザクションで動くため、そのあとでも後始末ができます。本体の変更は取り消されていますが、Finalizer の中の保存は残るので、失敗の記録もここで行います。
 
-1 つのジョブに付けられる Finalizer は 1 つ、そこから登録できるジョブも 1 つです。失敗が続く間の再登録は、連続 5 回で止められます。相手の都合で起きる通信の失敗に使い、データの誤りのように何度やっても同じ結果になるものは、再実行せずに記録します。
+1 つのジョブに付けられる Finalizer は 1 つ、そこから登録できるジョブも 1 つです。失敗が続く間の再登録は、連続 5 回で止められます。相手の都合で起きる通信の失敗に使い、データの誤りのように何度やっても同じ結果になるものは、再実行せずに記録します。応答がないだけで相手は処理を終えていることもあるので、同じ請求を 2 度受け取っても二重にならない API を呼びます。
 
 ### Batch で大量のレコードを分けて処理する
 

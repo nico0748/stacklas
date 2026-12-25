@@ -130,7 +130,7 @@ fn main() {
 // [0.34340646862983704, 0.24266760051250458, 0.0856291651725769, 3072, 0]
 ```
 
-型を書かない `const` の数は、64 ビットの精度を持つ「抽象的な数値」のまま計算され、使うときに初めて `f32` や `u32` になります。途中で `f32` に丸められないので、手で計算した表を貼るより誤差が小さくなります。
+型を書かない `const` の数は、64 ビットの精度を持つ「抽象的な数値」のまま計算され、使うときに初めて `f32` や `u32` になります。途中で `f32` に丸められず、`SIGMA` を直せば表の値も一緒に変わります。
 
 型が決まる場所に入らない値を渡すと、桁あふれではなくエラーになります。定数の範囲外の添字やゼロ除算も同じです。
 
@@ -247,9 +247,12 @@ const dark = make({ TILE: 8, 7: true });   // 区画は 1 つだけになり [0]
 値の確認もパイプラインを作るときに行われます。`@id(7)` を付けた定数は、名前では渡せません。
 
 ```text
-make({})                      There are uninitialized pipeline overridable constants, their identifiers:[TILE]
-make({ TILE: 32 })            The total number of workgroup invocations (1024) exceeds the maximum allowed (256).
-make({ TILE: 4, DARKEST: 1 }) Pipeline overridable constant ""DARKEST"" not found in [ShaderModule (unlabeled)].
+make({})
+  → There are uninitialized pipeline overridable constants, their identifiers:[TILE]
+make({ TILE: 32 })
+  → The total number of workgroup invocations (1024) exceeds the maximum allowed (256).
+make({ TILE: 4, DARKEST: 1 })
+  → Pipeline overridable constant ""DARKEST"" not found in [ShaderModule (unlabeled)].
 ```
 
 ### 小数をアトミックに足し込む
@@ -286,7 +289,7 @@ const input = new Float32Array(4 + 1000).map((_, i) => (i < 4 ? 0 : (i % 4 + 1) 
 console.log((await runCompute(SOURCE, input, 16)).slice(0, 4));  // [62.5, 125, 187.5, 250]
 ```
 
-`totals` を `array<f32, 4>` にして `+=` で足すと、エラーは出ず、`[56.25, 112.5, 168, 222]` のように足りない結果になりました。正しい値になる回もあり、実行のたびに変わります。読んでから書くまでの間に、ほかのスレッドの足し算が消えるからです。
+`totals` を `array<f32, 4>` にして `+=` で足しても、エラーは出ません。ある実行では `[56.25, 112.5, 168, 222]` と足りない結果になりました。読んでから書くまでの間に、ほかのスレッドの足し算が消えるからです。正しい値になる回もあるので、テストでは気づきにくい間違いです。
 
 `Weak` は、値が同じでも失敗することがあるという意味です。`old_value` が `old` と等しいかではなく、`exchanged` で判定します。同じ場所に集中するほどやり直しが増えるので、件数が多ければ、ワークグループの中で先に合計してから足します。範囲が決まっている値なら、1000 倍して整数にし、`atomicAdd` で足せば、やり直しそのものが要りません。
 
@@ -585,11 +588,12 @@ renderer.setAnimationLoop(() => {
 });
 ```
 
-`move` から作られた WGSL の本体は次の 2 行でした。`@group` と `@binding` の番号、`Float32Array` の用意、はみ出しの確認は Three.js が書いています。
+`move` から作られた WGSL の本体は次の 2 文でした。`@group` と `@binding` の番号、`Float32Array` の用意、はみ出しの確認は Three.js が書いています。
 
 ```wgsl
 if ( instanceIndex >= object.nodeUniform2 ) { return; }
-nodeUniform0.value[ instanceIndex ] = swirl( nodeUniform0.value[ instanceIndex ], render.nodeUniform1 );
+nodeUniform0.value[ instanceIndex ] =
+  swirl( nodeUniform0.value[ instanceIndex ], render.nodeUniform1 );
 ```
 
 `wgslFn` で書いた部分は、WebGPU がない環境へ自動で切り替わる WebGL 2 では動きません。広い環境に届けるなら、`swirl` も `p.xz.length()` のような TSL の式で書くと、GLSL にも変換されます。

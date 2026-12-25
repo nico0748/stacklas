@@ -6,7 +6,7 @@ can:
   - { text: 記録した出来事を順に当てはめ、過去の好きな日の状態を求められる, see: 出来事から過去の在庫を計算し直す }
   - { text: API の形を 1 つの値に書き、入力の検査と説明ページまで作れる, see: tapir で API の型から文書まで作る }
 note: 例は 1 つずつ別のファイルに保存し、scala run ファイル名 で実行できます。Spark の例だけは Scala 2.13 の波かっこの書き方です。
-checked: Scala 3.9.0（JDK 21）で実行。Cats Effect 3.7.1、tapir 1.14.5、munit 1.3.7、munit-scalacheck 1.3.1。Spark の例は Scala 2.13.18 と、PySpark 4.3.0 に入っている Spark の jar で実行し、using dep での取得は試していない
+checked: Scala 3.9.0（JDK 21 と 25）で実行。Cats Effect 3.7.1、tapir 1.14.5、munit 1.3.7、munit-scalacheck 1.3.1。Spark の例は Scala 2.13.18 と、PySpark 4.3.0 に入っている Spark の jar で実行し、using dep での取得は試していない
 ---
 
 ## この言語ならではの書き方
@@ -417,7 +417,8 @@ trait Cell[A]:
   def show(a: A): String
 given Cell[Int] = _.toString
 given Cell[Boolean] = if _ then "yes" else "no"
-given Cell[String] = s => if s.contains(",") then s"\"$s\"" else s
+given Cell[String] = s =>                              // , " 改行があれば " で囲む
+  if s.exists(",\"\n".contains(_)) then "\"" + s.replace("\"", "\"\"") + "\"" else s
 given [A: Cell as cell] => Cell[Option[A]] = _.fold("")(cell.show)
 
 class Csv[A](val header: String, val row: A => String)
@@ -442,7 +443,7 @@ case class Book(title: String, yen: Int, stock: Option[Int], sold: Boolean) deri
   // 地図,900,,yes
 ```
 
-`derives Csv` と書くと、コンパイラが `Csv.derived` を呼び、結果をその型の `given` にします。`Mirror` には、項目の名前と型がコンパイル時の情報として入っています。Java では、実行時にリフレクションでクラスの中身を調べる方法がよく使われます。こちらはコンパイル時に決まるので、変換の方法がない型を混ぜるとコンパイルが止まります。
+`given [A: Cell as cell] => …` は Scala 3.6 以降の書き方です。`derives Csv` と書くと、コンパイラが `Csv.derived` を呼び、結果をその型の `given` にします。`Mirror` には、項目の名前と型がコンパイル時の情報として入っています。Java では、実行時にリフレクションでクラスの中身を調べる方法がよく使われます。こちらはコンパイル時に決まるので、変換の方法がない型を混ぜるとコンパイルが止まります。
 
 ```scala
 case class Visit(name: String, at: java.time.Instant) derives Csv
@@ -627,7 +628,7 @@ It would fail on pattern case: Event.Returned(_, _)
 
 > 前の処理が終わったものから外部コマンドを同時に動かし、失敗したら後ろだけを止める。
 
-タスクの一覧から、並べられるものを並べて実行するビルド係です。`build.scala` として保存します。
+タスクの一覧から、並べられるものを並べて実行するビルド係です。仮想スレッドを使うので JDK 21 以降で動かします。`build.scala` として保存します。
 
 ```scala
 import java.util.concurrent.Executors
@@ -853,7 +854,7 @@ object Lost extends IOApp.Simple:
 
 > URL、引数、戻り値の形を 1 つの値に書き、サーバーと OpenAPI の説明ページの両方に使う。
 
-`api.scala` として保存し、`scala run api.scala` で起動します。
+このサーバーは JDK 21 以降で動きます。`api.scala` として保存し、`scala run api.scala` で起動します。
 
 ```scala
 //> using dep com.softwaremill.sttp.tapir::tapir-netty-server-sync:1.14.5

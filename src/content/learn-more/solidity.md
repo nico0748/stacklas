@@ -103,6 +103,8 @@ contract Caller {
 
 型の別名 `uint` は、セレクターを計算する前に `uint256` と書く決まりです。文字列で書くとコンパイラは間違いに気づけず、相手に `fallback` があると呼び出しも成功します。相手の型が分かっているなら、引数を `Counter counter` で受けて `counter.add(5)` と書きます。バイト列が必要なときは、引数の型まで調べる `abi.encodeCall(Counter.add, (5))` を使います。
 
+`addRaw` のように呼び先と中身を外から指定できる関数を、資産や権限を持つコントラクトに置いてはいけません。誰でもその立場を借りて呼び出せます。また、この `Counter` には ether を送り出す関数がないので、送金した分は二度と取り出せません。
+
 ### 変数の並び順で変わる手数料
 
 > 宣言の順番を入れ替えるだけで、書き込みにかかるガスを減らす。
@@ -255,6 +257,8 @@ interface IToken {
 }
 
 contract Encoding {
+    address private immutable owner = msg.sender;
+
     function collide() external pure returns (bool packed, bool padded) {
         packed = keccak256(abi.encodePacked("ab", "c"))
             == keccak256(abi.encodePacked("a", "bc"));
@@ -263,6 +267,7 @@ contract Encoding {
     }
 
     function pay(address token, address to, uint256 amount) external returns (bool) {
+        require(msg.sender == owner, "owner only");    // ないと誰でも持ち出せる
         bytes memory data = abi.encodeCall(IToken.transfer, (to, amount));
         (bool ok, bytes memory result) = token.call(data);
         require(ok, "call failed");
@@ -273,7 +278,7 @@ contract Encoding {
 
 `mapping` のキーや署名の対象には、複数の値を 1 つのハッシュにまとめて使います。`abi.encode` は値を 32 バイト単位にそろえ、文字列には長さも付けます。`abi.encodePacked` は詰めてつなぐだけなので、`"ab", "c"` と `"a", "bc"` が同じバイト列になります。可変長の値を 2 つ以上並べてハッシュを取ると、別の内容で同じハッシュを作られるので、`abi.encode` を使います。
 
-`abi.encodeCall` は、関数の宣言と引数を照らし合わせます。`(amount, to)` と順番を間違えると `Cannot implicitly convert component at position 0 …` で止まります。型を文字列で書く `encodeWithSignature` では、同じ間違いがそのまま送られます。
+`abi.encodeCall` は、関数の宣言と引数を照らし合わせます。`(amount, to)` と順番を間違えると `Cannot implicitly convert component at position 0 …` で止まります。型を文字列で書く `encodeWithSignature` では、同じ間違いがそのまま送られます。`pay` はこのコントラクトが持つトークンを動かすので、呼べる人を限っています。実際の送金には、`bool` を返さないトークンにも対応する OpenZeppelin の `SafeERC20` を使います。
 
 ### delegatecall で処理を入れ替える
 
@@ -500,7 +505,7 @@ contract SealedAuction {
 
     function bid(bytes32 seal) external payable {     // 1. 封をした値だけを出す
         require(block.timestamp < bidEnd, "bidding closed");
-        require(bids[msg.sender].seal == 0, "already bid");
+        require(seal != 0 && bids[msg.sender].seal == 0, "cannot bid");
         bids[msg.sender] = Bid(seal, msg.value);
     }
     function reveal(uint256 amount, bytes32 salt) external {      // 2. 中身を見せる
@@ -568,7 +573,7 @@ forge test -vv --match-path test/SealedAuction.t.sol
 ```
 
 ```text
-[PASS] test_auction() (gas: 207369)
+[PASS] test_auction() (gas: 207430)
 Logs:
   落札: bob 3e18
   alice の残高: 5e18
@@ -576,7 +581,9 @@ Logs:
 
 ハッシュを先に出しているので、ほかの人の額を見てから自分の額を変えられません。`salt` がないと、ありそうな金額を片端からハッシュにして照らし合わせれば、中身が分かってしまいます。`msg.sender` も混ぜるのは、他人の封をそのまま写して出すのを防ぐためです。
 
-預けた額は公開されるので、alice のように多めに預けて、入札額を推測されにくくします。中身を見せなかった人の預け金はこのコントラクトに残り、負けそうだからと黙っていることへの罰になります。
+テストの `"apple"` は読みやすくするための値です。実際の `salt` には、推測できない乱数の 32 バイトを使います。
+
+預けた額は公開されるので、alice のように多めに預けて、入札額を推測されにくくします。中身を見せなかった人の預け金は、このコントラクトに残って誰も取り出せません。黙っていることへの罰ですが、`salt` をなくしたり期限を過ぎたりしても同じです。
 
 ### 3 人のうち 2 人の承認で動く金庫
 
@@ -670,7 +677,9 @@ Logs:
   dave は所有者: true
 ```
 
-提案が持つのは「宛先、金額、呼び出しのバイト列」だけです。関数の呼び出しもバイト列なので、送金、トークンの操作、別のコントラクトの設定変更を、同じ仕組みで承認できます。`setOwner` は `msg.sender == address(this)` のときだけ通ります。金庫が自分を呼ぶには 2 人の承認が要るので、所有者を 1 人で書き換える方法はありません。実際の資産には、監査を受けて広く使われている Safe を選びます。
+提案が持つのは「宛先、金額、呼び出しのバイト列」だけです。関数の呼び出しもバイト列なので、送金、トークンの操作、別のコントラクトの設定変更を、同じ仕組みで承認できます。`setOwner` は `msg.sender == address(this)` のときだけ通ります。金庫が自分を呼ぶには 2 人の承認が要るので、所有者を 1 人で書き換える方法はありません。
+
+この例は仕組みを短く見せるもので、所有者を外しても過去の承認が数に残ります。所有者を `required` より少なくすると、資金を二度と動かせません。実際の資産には、監査を受けて広く使われている Safe を選びます。
 
 ## ライブラリと組み合わせる
 
@@ -711,7 +720,7 @@ contract Point is ERC20Capped, Ownable {
 // 凍結した人からの transfer と transferFrom は Frozen で取り消される
 ```
 
-自分で書くと、残高の `mapping` と `transfer` に加えて、代理の引き出しを許す `approve` と `transferFrom`、イベント、桁数まで、ERC-20 の規格どおりにそろえる必要があります。1 つでも違うと、ウォレットや取引所のコントラクトから呼べません。継承すれば、書くのは独自の規則だけです。残高の変わる処理は 5 系ではすべて `_update` に集まっているので、差し込む場所も 1 か所で済みます。4 系の記事に出てくる `_beforeTokenTransfer` は、5 系にはありません。
+自分で書くと、残高の `mapping` と `transfer` に加えて、代理の引き出しを許す `approve` と `transferFrom`、イベント、桁数まで、ERC-20 の規格どおりにそろえる必要があります。関数の形が違えば、ウォレットや取引所のコントラクトから呼べません。動きが違えば、残高の表示や計算が狂います。継承すれば、書くのは独自の規則だけです。残高の変わる処理は 5 系ではすべて `_update` に集まっているので、差し込む場所も 1 か所で済みます。4 系の記事に出てくる `_beforeTokenTransfer` は、5 系にはありません。
 
 `mint(to, 100)` で発行されるのは 100 SP ではなく、0.0000000000000001 SP です。残高は小数点以下 18 桁の最小単位で数えるので、`100e18` と書きます。
 
@@ -778,12 +787,19 @@ npx hardhat --init    # 「Node Test Runner と viem」のひな形を選ぶ
 
 ```solidity
 contract TipJar {
+    address public immutable owner = msg.sender;
     event Tipped(address indexed from, uint256 amount, string message);
     error TooSmall(uint256 sent, uint256 minimum);
 
     function tip(string calldata message) external payable {
         require(msg.value >= 0.01 ether, TooSmall(msg.value, 0.01 ether));
         emit Tipped(msg.sender, msg.value, message);
+    }
+
+    function withdraw() external {          // これがないと、受け取ったチップは出せない
+        require(msg.sender == owner, "owner only");
+        (bool ok, ) = owner.call{value: address(this).balance}("");
+        require(ok, "transfer failed");
     }
 }
 ```
@@ -898,6 +914,6 @@ not a member
 1n
 ```
 
-`ECDSA.recover` は、署名と内容から「署名した人のアドレス」を計算し直します。送った人が誰でも、誰の意思かが分かるので、手数料は運営が払えます。EIP-712 は、署名の対象に項目名と型を付ける規格です。ウォレットの確認画面に「option: 2」と表示され、コントラクトのアドレスとチェーンの番号も混ざるので、別の場所で使い回せません。
+`ECDSA.recover` は、署名と内容から「署名した人のアドレス」を計算し直します。送った人が誰でも、誰の意思かが分かるので、手数料は運営が払えます。EIP-712 は、署名の対象に項目名と型を付ける規格です。対応するウォレットは、署名の前に `option` と `2` のような項目を読める形で見せます。コントラクトのアドレスとチェーンの番号も署名に混ざるので、別の場所では使えません。
 
 内容を書き換えても、`recover` は「署名が違う」とは言わず、無関係なアドレスを返します。出てきたアドレスに権限があるかを必ず調べます。組み込みの `ecrecover` は、壊れた署名に対して失敗せず `address(0)` を返すので、その確認まで含む OpenZeppelin の `ECDSA` を使います。

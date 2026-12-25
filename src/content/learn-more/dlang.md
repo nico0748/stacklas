@@ -37,7 +37,8 @@ Fare toFare(string line)
 static immutable Fare[] fares = import("fares.csv").lineSplitter.map!toFare.array;
 
 static foreach (i, f; fares)
-    static assert(f.yen > 0, text("fares.csv の ", i + 1, " 行目の送料が読めません: ", f.area));
+    static assert(f.yen > 0,
+        text("fares.csv の ", i + 1, " 行目の送料が読めません: ", f.area));
 
 void main()
 {
@@ -187,11 +188,11 @@ void main()
 everyone++;
 // Error: read-modify-write operations are not allowed for `shared` variables
 
-spawn(&count, words);   // words が string[]（書き換えられる配列）のとき
+// count が string[]（書き換えられる配列）を受け取る形で、それを spawn に渡すと
 // Error: static assert:  "Aliases to mutable thread-local data not allowed."
 ```
 
-2 つ目は、渡したあとに元のスレッドが書き換えられる値を断るものです。`.idup` で `immutable` のコピーを作れば渡せます。同じ計算を配列の要素に配るだけなら、`std.parallelism` の `parallel` のほうが短く書けます。
+2 つ目は、渡したあとに元のスレッドが書き換えられる値を断るものです。受け取る側を `immutable(string)[]` にして、`.idup` で作った変わらないコピーを渡します。同じ計算を配列の要素に配るだけなら、`std.parallelism` の `parallel` のほうが短く書けます。
 
 ## 一歩進んだ記法
 
@@ -429,7 +430,7 @@ ldc2 -O3 slow.d
 /api/items        2 件  平均   10 ms  最大   12 ms
 ```
 
-配列は「先頭の位置と長さ」の組なので、`text[a .. b]` も `cols.front` も文字を写しません。連想配列のキーになったパスまで、`MmFile` が見せているファイルの中を指したままです。300 万行、90 MB のログは 4 コアで約 0.12 秒、1 コアに絞ると約 0.35 秒でした（時間は環境によって変わります）。
+配列は「先頭の位置と長さ」の組なので、`text[a .. b]` も `cols.front` も文字を写しません。連想配列のキーになったパスまで、`MmFile` が見せているファイルの中を指したままです。試しに 300 万行、約 100 MB のログを作ると、4 コアで 0.2 秒前後、1 コアに絞ると 0.3 秒台でした（時間は環境によって変わります）。
 
 `taskPool.amap` は、部分ごとの `count` をコアの数だけ並べて動かし、結果を元の順に配列で返します。表は部分ごとに別なのでロックは要らず、最後に 1 本のスレッドでまとめます。
 
@@ -475,7 +476,8 @@ string toCode(string tpl)                  // テンプレート → D のコー
 }
 
 string escape(string s)
-    => s.replace("&", "&amp;").replace("<", "&lt;").replace(`"`, "&quot;");
+    => s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        .replace(`"`, "&quot;").replace("'", "&#39;");
 ```
 
 ```d
@@ -507,7 +509,7 @@ ldc2 -J=views -run page.d
 <h1>A &amp; B 商店 様</h1>
 <ul>
   <li>ペン × 3</li>
-  <li>&lt;b>ノート&lt;/b> × 1</li>
+  <li>&lt;b&gt;ノート&lt;/b&gt; × 1</li>
 </ul>
 <p>まとめて送ります</p>
 ```
@@ -607,7 +609,7 @@ sudo apt install libsqlite3-dev
 echo '#include <sqlite3.h>' > sqlite.c
 ```
 
-D のコンパイラは C のソースも読めるので（ImportC）、ヘッダーを 1 行取り込んだ `sqlite.c` が、そのまま `import sqlite;` の相手になります。下の 2 つを `search.d` として保存し、[SQLite](/entries/sqlite/) に「打ち間違いの数」を数える関数を足します。
+DMD と LDC は C のソースも読めるので（ImportC）、ヘッダーを 1 行取り込んだ `sqlite.c` が、そのまま `import sqlite;` の相手になります。下の 2 つを `search.d` として保存し、[SQLite](/entries/sqlite/) に「打ち間違いの数」を数える関数を足します。
 
 ```d
 import sqlite;                                  // sqlite.c を読み込む

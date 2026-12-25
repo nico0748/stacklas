@@ -182,7 +182,7 @@ main :: proc() {
 
 `using` を付けたフィールドの中身は、外側の構造体のフィールドのように読み書きできます。`^Player` は `^Entity` を求める場所にそのまま渡せます。隠れた情報は加わらず、メモリの上では `Entity` のうしろに `gold` が並ぶだけです。
 
-`^Entity` から元の型へ戻る方法は、言語が用意しません。この例では、`union` の `kind` に自分自身へのポインタを入れています。`union` に種類を足して `switch` に書き忘れると、`Unhandled switch case` というコンパイルエラーになります。
+`^Entity` だけを見ても、元が `Player` か `Door` かは分かりません。組み込みの `container_of(e, Player, "entity")` は外側の構造体のポインタを計算しますが、本当に `Player` かは確かめません。そこでこの例では、`union` の `kind` に自分自身へのポインタを入れています。`union` に種類を足して `switch` に書き忘れると、`Unhandled switch case` というコンパイルエラーになります。
 
 最後の `twin` のように、値を写すと `kind` は元の相手を指し続けます。この形の構造体は `new` で 1 つずつ作り、ポインタで持ち回ります。種類ごとの処理が 1〜2 か所で済むなら、`using` を使わず、基礎編のように `union` の値を直接配列へ入れるほうが短くなります。
 
@@ -583,7 +583,7 @@ RECTS := [Sprite][4]f32{
 
 ゲームの側では `RECTS[.Player]` と引きます。`RECTS[.Playr]` は、実行する前にコンパイルエラーになります。
 
-PNG の読み書きは `core:image/png` に入っています。コードに `delete` が 1 つもないのは、`make` や `append` だけでなく `png.load` の中の確保も、`context.allocator` を通ってアリーナに集まるからです。書式の中の `{{` は `{` そのものを出します。
+このコードは、幅 128 以下で 8 ビットの RGB か RGBA の PNG を想定していて、合わない画像の検査はしていません。PNG の読み書きは `core:image/png` に入っています。コードに `delete` が 1 つもないのは、`make` や `append` だけでなく `png.load` の中の確保も、`context.allocator` を通ってアリーナに集まるからです。書式の中の `{{` は `{` そのものを出します。
 
 ## ライブラリと組み合わせる
 
@@ -715,6 +715,6 @@ Enemy{x = 120, hp = 4}
 
 `script_log` は C で書かれた Lua から呼ばれるので、`proc "c"` と書いて C の呼び出し方に合わせます。C は `context` を渡してこないため、`fmt.println` を使う前に自分で用意します。その 1 行を消すと、`'context' has not been defined within this scope, but is required for this procedure call` というエラーになります。
 
-Lua の側の間違いは `pcall` が受け止めます。`e.hp` を `e.hp.max` と書き間違えても、`enemy.lua:5: attempt to index a number value (field 'hp')` と表示して戻るだけで、本体は落ちません。
+Lua の側の間違いは `pcall` が受け止めます。`if` の行の `e.hp` を `e.hp.max` と書き間違えても、`enemy.lua:4: attempt to index a number value (field 'hp')` と表示して戻るだけで、本体は落ちません。
 
 `lua.Number` は `distinct f64` です。`f64` の変数はそのままでは渡せず、`lua.Number(x)` と変換します。`Enemy` のフィールドを `lua.Number` にしてあるのは、この変換を省くためです。

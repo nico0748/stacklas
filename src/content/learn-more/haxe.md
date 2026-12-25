@@ -5,7 +5,7 @@ can:
   - { text: JSON のデータをコンパイル時に読み込み、項目名の間違いをその場で見つけられる, see: JSON を型付きで埋め込むマクロ }
   - { text: npm のライブラリに型を付け、使い方の間違いをコンパイルエラーにできる, see: Express に extern で型を付ける }
   - { text: 敵キャラクターの動きのような状態の移り変わりを、1 つの対応表として書ける, see: 見張りの動きを状態ごとに書く }
-checked: Haxe 4.3.7 で実行。JS は Node.js 22.24 と Chromium、Python は 3.13、デスクトップは HashLink 1.15（ソースからビルド）で確認。Express 5.3、Heaps 2.1.1 と format 3.8.0（haxelib のサーバーにつながらず、GitHub のソースを haxelib dev で登録）
+checked: Haxe 4.3.7 で実行。JS は Node.js 22.24 と Chromium、Python は 3.13、デスクトップは HashLink 1.15（ソースからビルド）で確認。Express 5.3、Heaps 2.1.1 と format 3.8.0（haxelib のサーバーにつながらず、GitHub のソースを haxelib dev で登録。Heaps 2.1 でもコンパイルを確認）
 ---
 
 ## この言語ならではの書き方
@@ -313,7 +313,7 @@ class Main {
 
 コンストラクターごとに `Key<Int>` や `Key<String>` と型を書いた enum は、GADT（一般化された代数的データ型）と呼ばれます。`case Port:` の中では `T` が `Int` だと分かるので、分岐ごとに違う型を返せて、キャストも `Dynamic` も要りません。文字列のキーと違い、キーの打ち間違いもコンパイルエラーです。キーが実行中に増える設定には `Map` を使います。
 
-`Map` にないキーを引くと `null` です。Haxe は、何もしなければこれを `String` に代入できてしまい、使ったところで落ちます。`@:nullSafety(Strict)` を付けたクラスでは `Null safety: Cannot assign nullable value here.` となり、`??`（`null` のときの代わりの値）を書くまで通りません。
+`Map` にないキーを引くと `null` です。Haxe は、何もしなければこれを `String` に代入できてしまい、使ったところで落ちます。`@:nullSafety(Strict)` を付けたクラスでは、`final host:String = env["HOST"];` が `Null safety: Cannot assign nullable value here.` で止まります。ただし、この例の分岐のように型引数 `T` の値として返す所は、Haxe 4.3.7 では検査されませんでした。`??`（`null` のときの代わりの値）は自分で忘れずに書きます。
 
 ## 小さな実装例
 
@@ -439,7 +439,7 @@ class Main {
 ......G.........  Patrol(1)
 ```
 
-状態が enum なので、追っている間だけ必要な `goal` は `Chase` の中にだけあります。見回り中に古い目標を読む間違いは、書けません。`switch [state, seen]` は 2 つの値を組にして上から照合する書き方で、「どの状態でも、見えたら追う」を先頭の 1 行で言えます。変換後の JavaScript に配列はなく、`switch` と `if` の分岐になります。
+状態が enum なので、追っている間だけ必要な `goal` は `Chase` の中にだけあります。見回り中に古い目標を読む間違いは、書けません。`switch [state, seen]` は 2 つの値を組にして上から照合する書き方で、「どの状態でも、見えたら追う」を先頭の 1 行で言えます。この組は変換後の JavaScript では配列にならず、`switch` と `if` の分岐になります。
 
 ## ライブラリと組み合わせる
 

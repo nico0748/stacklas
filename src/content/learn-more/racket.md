@@ -5,7 +5,7 @@ can:
   - { text: 画面をまたぐ Web の入力を、1 本の手続きとして書ける, see: 画面をまたぐ入力を続けて書く }
   - { text: 図を部品から組み立てて、SVG や PNG に書き出せる, see: pict で構成図を組み立てる }
   - { text: 書き間違いを、使う人の言葉で指摘する構文を足せる, see: syntax-parse でエラー文を作る }
-checked: Racket 8.18 で実行（8.10 でも同じ結果）。9 系では動かしていない。例のライブラリはすべて標準の配布物に入っているもの
+checked: Racket 8.18 と 8.10 で実行（採点の例は直したあと 8.10 で実行）。9 系では動かしていない。例のライブラリはすべて標準の配布物に入っているもの
 ---
 
 ## この言語ならではの書き方
@@ -174,7 +174,7 @@ custodian（管理人）は、スレッド、ソケット、ファイルなど�
 
 `prop:` で始まる「構造体の性質」を付けると、言語の側がその値を特別に扱います。`prop:procedure` を持つ値は関数そのものとして通るので、`map` にも渡せます。設定を中に持った関数を、中身を取り出せるまま配りたいときに向いています。
 
-継承と違い、性質は `struct` の宣言で決まり、あとから足せません。すでにある型を `for` で回したいだけなら、並びを返す関数を 1 つ書きます。
+性質は `struct` の宣言で決まり、あとから足せません。すでにある型を `for` で回したいだけなら、並びを返す関数を 1 つ書きます。
 
 ## 一歩進んだ記法
 
@@ -388,6 +388,8 @@ racket orders.rkt orders.csv
 #lang racket
 (require racket/sandbox)
 
+(define (first-line e) (first (string-split (exn-message e) "\n")))
+
 (define cases                                     ; (呼び出す式  期待する答え)
   '([(top 2 (list 3 1 2)) (3 2)]
     [(top 9 (list 3 1 2)) (3 2 1)]))
@@ -400,14 +402,15 @@ racket orders.rkt orders.csv
   (for ([c cases])
     (match-define (list expr expected) c)
     (define result
-      (with-handlers ([exn:fail? (λ (e) (first (string-split (exn-message e) "\n")))])
+      (with-handlers ([exn:fail? first-line])
         (run expr)))
     (printf "  ~a ~a\n" (if (equal? result expected) "合格  " "不合格") result))
   (kill-evaluator run))
 
 (for ([path (current-command-line-arguments)])
   (printf "~a\n" path)
-  (grade path))
+  (with-handlers ([exn:fail? (λ (e) (printf "  読み込めません ~a\n" (first-line e)))])
+    (grade path)))
 ```
 
 4 人分の提出を用意して、まとめて採点します。
@@ -436,7 +439,7 @@ sub/dan.rkt
   不合格 delete-file: `delete' access denied for grade.rkt
 ```
 
-`make-evaluator` は、別の custodian、読み書きの許可、使える言語を持つ小さな Racket を、同じプロセスの中に作ります。時間を超えた式だけが止まり、採点は次へ進みます。使える構文は、第 1 引数の言語（ここでは `racket/base`）と `#:requires` で決まります。同じプロセスなので、Racket 自体の不具合までは防げません。知らない人のコードを公開サーバーで受け付けるなら、コンテナなどの隔離も重ねます。
+`make-evaluator` は、別の custodian、読み書きの許可、使える言語を持つ小さな Racket を、同じプロセスの中に作ります。時間を超えた式だけが止まり、採点は次へ進みます。文法の間違いや、ファイルの最上位に書かれた無限ループは `make-evaluator` の時点でエラーになるので、外側の `with-handlers` で受けて次の人へ進みます。使える構文は、第 1 引数の言語（ここでは `racket/base`）と `#:requires` で決まります。同じプロセスなので、Racket 自体の不具合までは防げません。知らない人のコードを公開サーバーで受け付けるなら、コンテナなどの隔離も重ねます。
 
 ## ライブラリと組み合わせる
 

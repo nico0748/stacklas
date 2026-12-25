@@ -3,7 +3,7 @@ can:
   - { text: エラーが起きた場所を離れずに、続け方だけを外側から選べる, see: 再起動でエラーの続きを選ぶ }
   - { text: 動いているプロセスへ接続して、止めずに関数を直せる, see: 動いているプログラムに外からつなぐ }
   - { text: 実行中に受け取った式を加工して、その場で機械語の関数にできる, see: 式を微分して機械語にする }
-  - { text: クラスの動きや文字の読み方まで、標準の範囲で差し替えられる, see: MOP でクラスの仕組みを変える }
+  - { text: クラスの動きや文字の読み方まで、自分で差し替えられる, see: MOP でクラスの仕組みを変える }
   - { text: Lisp の中に静的型付けの言語を持ち込める, see: Coalton で型検査のある関数を足す }
 checked: SBCL 2.6.11 で実行（ライブラリを使わない例は 2.2.9 でも実行）。Hunchentoot は 1.2.38、Coalton は 2026 年 12 月の main。Quicklisp は使えない環境だったので、ライブラリは ASDF で読み込んで確かめた
 ---
@@ -106,7 +106,7 @@ REPL につないだまま何日も動かすプログラムを想定した仕組
 
 `defvar` で作った変数は「スペシャル変数」になり、`let` の意味が変わります。ふつうの `let` は書いた範囲の中だけで有効ですが、スペシャル変数の `let` は、終わるまでの間に呼ばれる関数すべてから見えます。抜けると元の値に戻り、エラーで抜けても同じです。名前を `*` で囲む習慣は、この違いに気づくためのものです。
 
-新しいスレッドには引き継がれません。
+SBCL では、この束縛は新しいスレッドに引き継がれません。
 
 ```lisp
 (let ((*user* "ann"))
@@ -302,7 +302,10 @@ O/R マッパーの Mito は、この仕組みで `defclass` をテーブルの�
   (if (atom e)
       (if (eq e 'x) 1 0)
       (destructuring-bind (op a &optional b) e
-        (ecase op
+        (unless (= (length (rest e))          ; 知らない演算子と引数の数違いを止める
+                   (ecase op ((+ - *) 2) ((sin exp) 1)))
+          (error "引数の数が違います: ~a" e))
+        (case op
           ((+ -) (simplify op (d a) (d b)))
           (*     (simplify '+ (simplify '* (d a) b) (simplify '* a (d b))))
           (sin   (simplify '* `(cos ,a) (d a)))
@@ -338,7 +341,7 @@ sbcl --script solve.lisp "(- (* x (exp x)) 5)" 1
 解:   1.3267246652422002d0
 ```
 
-式の文字列は `read-from-string` でリストになり、構文解析のコードは要りません。`d` が返すのもリストなので、`lambda` の形に埋め込んで `compile` に渡せます。`compile` は規格にある関数で、SBCL では実行時に機械語を作ります。`ecase` に並べた演算子以外は `fell through ECASE expression` のエラーになるため、`(delete-file x)` のような式がコンパイルされることはありません。
+式の文字列は `read-from-string` でリストになり、構文解析のコードは要りません。`d` が返すのもリストなので、`lambda` の形に埋め込んで `compile` に渡せます。`compile` は規格にある関数で、SBCL では実行時に機械語を作ります。`d` はコンパイルより先に式の全体をたどります。`ecase` に並べていない演算子は `fell through ECASE expression` のエラーになり、`(delete-file x)` のような式はコンパイルされません。引数の数も調べます。調べないと `(sin x (delete-file "data.db"))` の 3 つ目が素通りし、実行時にファイルが消えます。
 
 ### 動いているプログラムに外からつなぐ
 
@@ -446,7 +449,7 @@ curl '127.0.0.1:8080/notes?id=abc'
 
 > お金の計算など間違えたくない部分だけを、型を調べてから動かす言語で書く。
 
-Coalton は、Common Lisp のマクロとして実装された静的型付けの関数型言語です。まだ 1.0 に届いておらず、書き方が変わることがあります。[公式リポジトリ](https://github.com/coalton-lang/coalton)を `~/common-lisp/` に置き、README の手順で依存ライブラリを取ってから `(asdf:load-system "coalton")` で読み込みます。
+Coalton は、Common Lisp のマクロとして実装された静的型付けの関数型言語です。まだ 1.0 に届いておらず、書き方が変わることがあります。準備には Quicklisp を使います。[公式リポジトリ](https://github.com/coalton-lang/coalton)を `~/common-lisp/` に置き、README の手順で依存ライブラリを取ってから `(asdf:load-system "coalton")` で読み込みます。
 
 ```lisp
 (defpackage :shop
@@ -484,4 +487,4 @@ error: Type mismatch
    |                               ^^^^^ Expected type 'Coupon' but got 'String'
 ```
 
-検査を通った関数は Common Lisp の関数になるので、`mapcar` からそのまま呼べます。型が守られるのは Coalton の中だけです。Common Lisp の側から `"1980"` を渡す間違いは、これまでどおり実行時まで分かりません。
+検査を通った関数は Common Lisp の関数になるので、`mapcar` からそのまま呼べます。型が守られるのは Coalton の中だけです。Common Lisp の側で書いた呼び出しは、Coalton の型検査を受けません。

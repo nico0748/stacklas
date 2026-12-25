@@ -115,7 +115,10 @@ newest : (a -> comparable) -> List a -> Maybe a
 newest toKey items =
     items |> List.sortBy toKey |> List.reverse |> List.head
 
-tasks = [ { title = "掃除", priority = Low, day = ( 5, 2 ) }, { title = "税金", priority = High, day = ( 3, 15 ) } ]
+tasks =
+    [ { title = "掃除", priority = Low, day = ( 5, 2 ) }
+    , { title = "税金", priority = High, day = ( 3, 15 ) }
+    ]
 
 tasks |> List.sortBy (.priority >> rank >> negate) |> List.map .title  -- ["税金","掃除"]
 newest .day tasks |> Maybe.map .title      -- Just "掃除"
@@ -237,7 +240,8 @@ Problem with the value at json[1]:
 ```elm
 optional name decoder default =
     D.maybe (D.field name D.value)
-        |> D.andThen (\found -> if found == Nothing then D.succeed default else D.field name decoder)
+        |> D.andThen
+            (\found -> if found == Nothing then D.succeed default else D.field name decoder)
 
 D.decodeString (optional "width" D.int 640) "{}"                -- Ok 640
 D.decodeString (optional "width" D.int 640) """{"width":80}"""  -- Ok 80
@@ -245,7 +249,7 @@ D.decodeString (optional "width" D.int 640) """{"width":80}"""  -- Ok 80
 
 `{"width":"80"}` を渡すと、こちらは `Err` になります。
 
-`block` は自分自身を使っていますが、`andThen` に渡す関数の中なので、呼ばれるまで評価されません。`D.map2 Comment … (D.list comment)` のように直接使うときは、`D.lazy (\_ -> comment)` で包みます。忘れると 0.19.1 では `CYCLIC DEFINITION` というエラーになり、0.19.3（Linux）ではエラー文を出さずにコンパイラが異常終了しました。
+`block` は自分自身を使っていますが、`andThen` に渡す関数の中なので、呼ばれるまで評価されません。`D.map2 Comment … (D.list comment)` のように直接使うときは、`D.lazy (\_ -> comment)` で包みます。忘れるとコンパイルできません。Linux の 0.19.3 では、エラー文も出ずにコンパイラが終了しました。
 
 ### 通貨の取り違えを止めるファントム型
 
@@ -372,20 +376,16 @@ import Html.Attributes as A exposing (style)
 import Html.Events exposing (onClick, onInput)
 import Set exposing (Set)
 
-
 type alias Model =
     { steps : Array (Set ( Int, Int )), at : Int }
-
 
 type Msg
     = Toggle ( Int, Int )
     | JumpTo Int
 
-
 picture : Model -> Set ( Int, Int )
 picture model =
     Array.get model.at model.steps |> Maybe.withDefault Set.empty
-
 
 update : Msg -> Model -> Model
 update msg model =
@@ -400,12 +400,12 @@ update msg model =
         JumpTo step ->
             { model | at = clamp 0 (Array.length model.steps - 1) step }
 
-
 view : Model -> Html Msg
 view model =
     let
         color cell = if Set.member cell (picture model) then "#1293d8" else "#eee"
-        square cell = div [ style "height" "32px", style "background" (color cell), onClick (Toggle cell) ] []
+        square cell =
+            div [ style "height" "32px", style "background" (color cell), onClick (Toggle cell) ] []
         cells = List.range 0 63 |> List.map (\i -> square ( modBy 8 i, i // 8 ))
         jump = String.toInt >> Maybe.withDefault model.at >> JumpTo
         last = String.fromInt (Array.length model.steps - 1)
@@ -417,7 +417,6 @@ view model =
         , input [ A.type_ "range", A.max last, A.value (String.fromInt model.at), onInput jump ] []
         , text (String.fromInt model.at ++ " / " ++ last)
         ]
-
 
 main : Program () Model Msg
 main =
@@ -451,18 +450,14 @@ import Svg exposing (Svg, circle, rect, svg, text, text_)
 import Svg.Attributes exposing (..)
 import Svg.Events exposing (on, onClick)
 
-
 type alias Model =
     { x : Float, y : Float, vx : Float, vy : Float, paddle : Float, score : Int, playing : Bool }
 
-
 type Msg = Tick Float | Move Float | Start
-
 
 start : Model
 start =
     { x = 150, y = 40, vx = 0.11, vy = 0.17, paddle = 150, score = 0, playing = True }
-
 
 update : Msg -> Model -> Model
 update msg m =
@@ -470,7 +465,6 @@ update msg m =
         Tick ms -> bounce { m | x = m.x + m.vx * ms, y = m.y + m.vy * ms }
         Move to -> { m | paddle = to }
         Start -> { start | paddle = m.paddle }
-
 
 bounce : Model -> Model
 bounce m =
@@ -483,16 +477,15 @@ bounce m =
     else
         { m | playing = m.y < 300 }
 
-
 view : Model -> Svg Msg
 view m =
     svg [ width "300", height "300", style "background: #222", onClick Start
         , on "mousemove" (D.map Move (D.field "offsetX" D.float)) ]
         [ circle [ cx (fromFloat m.x), cy (fromFloat m.y), r "8", fill "#f0ad00" ] []
         , rect [ x (fromFloat (m.paddle - 35)), y "288", width "70", height "8", fill "#1293d8" ] []
-        , text_ [ x "12", y "28", fill "white" ] [ text (fromInt m.score ++ (if m.playing then "" else " クリックで再開")) ]
+        , text_ [ x "12", y "28", fill "white" ]
+            [ text (fromInt m.score ++ (if m.playing then "" else " クリックで再開")) ]
         ]
-
 
 main : Program () Model Msg
 main =
@@ -543,7 +536,7 @@ update msg cart =
         Clear -> Dict.empty
 ```
 
-テストは `tests/CartTest.elm` に書きます。1 行目は `module` にします。上にコメントを置くと、elm-test 0.19.3 はテストを見つけられませんでした。
+テストは `tests/CartTest.elm` に書きます。1 行目は `module` にします。上に `--` のコメントを置くと、elm-test 0.19.3 はテストを見つけられません。
 
 ```elm
 module CartTest exposing (suite)
@@ -628,7 +621,8 @@ customElements.define("bar-chart", class extends HTMLElement {
     if (this.chart) { this.chart.data = this.data; this.chart.update(); }
   }
   connectedCallback() {
-    const pick = (event, [bar]) => bar && this.dispatchEvent(new CustomEvent("pick", { detail: bar.index }));
+    const pick = (event, [bar]) =>
+      bar && this.dispatchEvent(new CustomEvent("pick", { detail: bar.index }));
     const canvas = this.appendChild(document.createElement("canvas"));
     this.chart = new Chart(canvas, { type: "bar", data: this.data, options: { onClick: pick } });
   }
@@ -660,13 +654,19 @@ barChart counts toMsg =
         []
 
 
+update : Int -> List Int -> List Int
+update picked =
+    List.indexedMap (\i n -> if i == picked then n + 1 else n)
+
+
+view : List Int -> Html Int
+view counts =
+    div [] [ barChart counts identity, text ("合計 " ++ String.fromInt (List.sum counts)) ]
+
+
 main : Program () (List Int) Int
 main =
-    Browser.sandbox
-        { init = [ 3, 5, 2 ]
-        , update = \picked counts -> List.indexedMap (\i n -> if i == picked then n + 1 else n) counts
-        , view = \counts -> div [] [ barChart counts identity, text ("合計 " ++ String.fromInt (List.sum counts)) ]
-        }
+    Browser.sandbox { init = [ 3, 5, 2 ], update = update, view = view }
 ```
 
 `npx vite` で開くと「合計 10」と出て、大阪の棒を押すと棒が伸びて「合計 11」になります。

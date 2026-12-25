@@ -83,7 +83,7 @@ globals.hlsl:2:15: warning: initializer for a variable in a cbuffer will be igno
 
 関数の外で `static` を付けずに書いた変数は、`$Globals` という名前の定数バッファーに自動で入ります。値を決めるのは CPU 側なので、初期値は警告だけで捨てられます。`speed += 1` のような代入は `cannot assign to variable 'speed' with const-qualified type` というエラーです。C の感覚で `const float speed = 2.0;` と書いても同じ扱いで、定数にするには `static const` が要ります。
 
-Unity の古いシェーダーに `float4 _Color;` とだけ書いてあるのは、この仕組みでマテリアルの値を受け取っているからです。`static` だけを付けた変数は書き換えられますが、スレッドごとに別で、ほかのスレッドや次の起動には残りません。
+Unity の組み込みレンダーパイプライン向けのシェーダーに `float4 _Color;` とだけ書いてあるのは、この仕組みでマテリアルの値を受け取っているからです。`static` だけを付けた変数は書き換えられますが、スレッドごとに別で、ほかのスレッドや次の起動には残りません。
 
 ### 同じ構造体でも並びが変わる
 
@@ -229,7 +229,7 @@ void main(uint id : SV_DispatchThreadID)
 
 1 周ごとに 1 つの素材だけが処理され、済んだレーンは抜けます。素材が 1 種類なら 1 周で終わり、全部違えばレーンの数だけ回ります。中では `first` が全員同じ値なので、テクスチャの配列や重い分岐を、番号がそろっているものとして扱えます。配列の番号がばらばらなだけなら、`textures[NonUniformResourceIndex(mine)]` で足ります。
 
-`done` を使わずに `break` で抜けるように書き、DXC で SPIR-V にして動かすと、`together` が全部 8 になりました。最適化で、数える命令がループの外へ移されたためです。`-fspv-enable-maximal-reconvergence` を付けるか、上のように抜ける判断をループの条件へ移すと、正しい数に戻ります。
+`done` を使わずに `break` で抜けるように書き、DXC で SPIR-V にして lavapipe（CPU の Vulkan）で動かすと、`together` が全部 8 になりました。出力された SPIR-V では、数える命令がループの外へ移されています。`-fspv-enable-maximal-reconvergence` を付けるか、上のように抜ける判断をループの条件へ移すと、正しい数に戻ります。
 
 ### RayQuery で影の光線を飛ばす
 

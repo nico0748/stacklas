@@ -243,13 +243,14 @@ main = do
 `_join` は候補の `sequence` に置き換えれば完成です。`_step` は「キー、値、ここまでの結果」の順に受け取ると分かるので、その形で書きます。
 
 ```haskell
-slowPaths limit times = Map.foldrWithKey (\path ms slow -> if ms > limit then path : slow else slow) [] times
+slowPaths limit times = Map.foldrWithKey step [] times
+  where step path ms slow = if ms > limit then path : slow else slow
 -- 実行結果: (Just [1,2],Nothing) と ["/b"]
 ```
 
 先に型だけを決め、残りを穴にして少しずつ埋めていけます。引数の順番を覚えていない関数でも、文書を開かずに書けます。
 
-候補は型が合うだけで、正しいとは限りません。`_join` の候補には `head` も並びますが、選ぶと最初の 1 件の結果しか見ない関数になります。型が最初から分かっていて関数を探すだけなら、型で検索できる [Hoogle](https://hoogle.haskell.org/) で足ります。
+候補は型が合うだけで、正しいとは限りません。`_join` の候補には `mempty`（型ごとの空の値）も並びますが、選ぶと何を渡しても `Nothing` を返す関数になります。型が最初から分かっていて関数を探すだけなら、型で検索できる [Hoogle](https://hoogle.haskell.org/) で足ります。
 
 ## 一歩進んだ記法
 
@@ -539,7 +540,7 @@ runghc LogGrep.hs 'status >= 500 or (path ~ "/api" and ms > 300)' < app.log
 # time=09:03 method=GET path=/api/orders status=200 ms=620
 ```
 
-文法を読む部品は `StateT String Maybe` という既製の組み合わせだけで、`<|>` は「左が失敗したら、元の位置から右を試す」、`many` は「0 回以上」を表します。`query`、`conj`、`term` の 3 行は、文法の説明書きとほぼ同じ形です。優先順位の `or` < `and` < `not` は、呼び出しの段で表しています。
+文法を読む部品は `StateT String Maybe` という既製の組み合わせだけで、`<|>` は「左が失敗したら、元の位置から右を試す」、`many` は「0 回以上」を表します。`query`、`conj`、`term` の 3 つの定義は、文法の説明書きとほぼ同じ形です。優先順位の `or` < `and` < `not` は、呼び出しの段で表しています。
 
 `interact` に渡しているのは、入力全体の文字列から出力全体の文字列への純粋な関数です。遅延評価のおかげで、行は読まれた分から順に流れます。約 13 MB のログを流しても、使用中のメモリの最大は約 0.1 MB でした。
 
@@ -648,8 +649,8 @@ main = do
     table : _ -> mapM_ (putStrLn . line table) [1 .. 7]
   print (length (solutions 7))
   where
-    line table d = concat (show d : [mark s ++ n | (s, n) <- reverse table, day s == d])
-    mark s = if late s then "  遅 " else "日  早 "
+    line table d = concat (show d : "日" : [mark s ++ n | (s, n) <- reverse table, day s == d])
+    mark s = if late s then "  遅 " else "  早 "
 ```
 
 ```sh
@@ -706,8 +707,11 @@ load = eitherDecodeStrictText
 
 main :: IO ()
 main = do
-  let good = "{\"mode\":\"Prod\",\"servers\":[{\"host\":\"web\",\"port\":80,\"tag\":[\"a\"]}]}"
-      bad = "{\"mode\":\"Prod\",\"servers\":[{\"host\":\"web\",\"port\":80},{\"host\":\"db\",\"port\":\"x\"}]}"
+  -- 行末の \ と次の行頭の \ の間は、文字列に含まれない
+  let good = "{\"mode\":\"Prod\",\"servers\":\
+             \[{\"host\":\"web\",\"port\":80,\"tag\":[\"a\"]}]}"
+      bad = "{\"mode\":\"Prod\",\"servers\":\
+            \[{\"host\":\"web\",\"port\":80},{\"host\":\"db\",\"port\":\"x\"}]}"
   case load good of
     Left message -> putStrLn message
     Right config -> do
@@ -774,14 +778,17 @@ query = makeExprParser term             -- 上の行ほど強く結び付く
   ]
 
 term :: Parser Query
-term = between (lexeme (single '(')) (lexeme (single ')')) query <|> Cmp <$> name <*> sign <*> number
+term = between (lexeme (single '(')) (lexeme (single ')')) query
+  <|> Cmp <$> name <*> sign <*> number
   where
     name = lexeme (some letterChar) <?> "項目名"
     sign = lexeme (choice (map string [">=", "<=", ">", "<", "="])) <?> "比較の記号"
     number = lexeme L.decimal
 
 main :: IO ()
-main = getArgs >>= either (putStr . errorBundlePretty) print . parse (space *> query <* eof) "条件" . unwords
+main = do
+  input <- unwords <$> getArgs
+  either (putStr . errorBundlePretty) print (parse (space *> query <* eof) "条件" input)
 ```
 
 ```sh
@@ -799,7 +806,7 @@ unexpected "~ "
 expecting white space or 比較の記号
 ```
 
-`StateT String Maybe` で自作したパーサーは、失敗すると `Nothing` になるだけで、場所も理由も残りません。megaparsec は同じ `<|>` や `<$>` で組み立てながら、いちばん先まで読めた位置と、そこで試したものを覚えています。`<?>` を付けると、エラーに出る名前を自分の言葉にできます。演算子の優先順位は、`makeExprParser` に渡す表の行の順で決まります。
+失敗を `Maybe` で返すだけの手作りのパーサーには、場所も理由も残りません。megaparsec は同じ `<|>` や `<$>` で組み立てながら、いちばん先まで読めた位置と、そこで試したものを覚えています。`<?>` を付けると、エラーに出る名前を自分の言葉にできます。演算子の優先順位は、`makeExprParser` に渡す表の行の順で決まります。
 
 megaparsec の `<|>` は、左が 1 文字でも読み進めてから失敗すると、右を試しません。エラーの位置を正しく保つための決まりです。`try` で包むと、失敗したときに元の位置へ戻ります。`keyword` では、`note` を `not` まで読んで失敗したときに戻すために使っています。
 
@@ -920,7 +927,8 @@ main = do
 curl 'localhost:8080/notes?min=3'     # [{"stars":5,"title":"cleaning"}]
 curl 'localhost:8080/notes?min=abc'
 # Error parsing query parameter min failed: could not parse: `abc' (input does not start with a digit)
-curl localhost:8080/notes -H 'Content-Type: application/json' -d '{"title":"x"}'
+curl localhost:8080/notes -H 'Content-Type: application/json' \
+  -d '{"title":"x"}'
 # Error in $: parsing Main.Note(Note) failed, key "stars" not found
 ```
 

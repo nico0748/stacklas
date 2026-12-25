@@ -460,7 +460,7 @@ puts [db eval {SELECT count(*) FROM tool WHERE name = $name}]      ;# 0
 
 > 1 件ずつ聞いてくる対話コマンドに、表示された内容を読んで返事をする。
 
-Expect は、対話するコマンドを端末の代わりに操作する Tcl の拡張です。`sudo apt install expect` で入ります。下は、[Git](/entries/git/) の `git add -p` に答え、`console.log` を含まない変更だけをコミットの候補に入れるスクリプトです。`stage.exp` として保存します。
+Expect は、対話するコマンドを端末の代わりに操作する Tcl の拡張です。`sudo apt install expect` で入ります。下は、[Git](/entries/git/) の `git add -p` に答え、`console.log` を追加していない変更だけをコミットの候補に入れるスクリプトです。`stage.exp` として保存します。
 
 ```tcl
 log_user 0                               ;# 相手の出力を画面に流さない
@@ -471,7 +471,8 @@ spawn git -c color.ui=false add -p
 expect {
     -re {\(\d+/\d+\) Stage this hunk \[[^]]+\]\? $} {
         set hunk $expect_out(buffer)     ;# 前に一致したあとから、ここまでの出力
-        set answer [expr {[string match "*console.log*" $hunk] ? "n" : "y"}]
+        set added [regexp {\n\+[^\n]*console\.log} $hunk]   ;# + の行にあるか
+        set answer [expr {$added ? "n" : "y"}]
         incr count($answer)
         send "$answer\r"
         exp_continue                     ;# もう一度、この expect で待つ

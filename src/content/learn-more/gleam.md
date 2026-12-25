@@ -521,18 +521,23 @@ gleam run -m search -- ログイン state:open -label:design
 <input id="q" value="ログイン -label:design" size="40">
 <pre id="list"></pre>
 <script type="module">
-  import { toList } from "./build/dev/javascript/app/gleam.mjs";
-  import { Issue$Issue, matches, parse } from "./build/dev/javascript/app/query.mjs";
+  import { List$Empty, List$NonEmpty } from "./build/dev/javascript/app/gleam.mjs";
+  import { Issue$Issue, Issue$Issue$title, matches, parse }
+    from "./build/dev/javascript/app/query.mjs";
+
+  // JavaScript の配列を Gleam のリストにする
+  const list = (items) =>
+    items.reduceRight((rest, item) => List$NonEmpty(item, rest), List$Empty());
 
   const issues = [
-    Issue$Issue("ログインできない", "open", toList(["bug", "auth"])),
-    Issue$Issue("CSV が文字化けする", "closed", toList(["bug"])),
+    Issue$Issue("ログインできない", "open", list(["bug", "auth"])),
+    Issue$Issue("CSV が文字化けする", "closed", list(["bug"])),
   ];
   const input = document.querySelector("#q");
   function render() {
     const terms = parse(input.value);
     const hits = issues.filter((issue) => matches(issue, terms));
-    document.querySelector("#list").textContent = hits.map((i) => i.title).join("\n");
+    document.querySelector("#list").textContent = hits.map((i) => Issue$Issue$title(i)).join("\n");
   }
   input.addEventListener("input", render);
   render();
@@ -541,12 +546,12 @@ gleam run -m search -- ログイン state:open -label:design
 
 ```sh
 gleam build --target javascript
-python3 -m http.server 4100    # http://localhost:4100/search.html を開く
+python3 -m http.server 4100 --bind 127.0.0.1    # http://localhost:4100/search.html
 ```
 
 開くと「ログインできない」だけが表示され、欄を `label:bug` に書き換えると 2 件になります。同じ `query.gleam` から、BEAM で動くコードとブラウザで動くコードが出ています。`Term` に新しい種類を足すと、`matches` に分岐を書くまで、どちらの側もコンパイルが通りません。
 
-Gleam のリストは JavaScript の配列ではないので、渡すときに `toList` を通します。フィールドは `issue.title` のように、そのまま読めます。
+Gleam のリストは JavaScript の配列ではないので、`List$NonEmpty` で後ろから組み立てて渡します。`Issue$Issue` は値を作る関数、`Issue$Issue$title` はフィールドを読む関数で、どちらもコンパイラが JavaScript 向けに用意します（Gleam 1.13 以降）。
 
 ### 落ちた見張りだけを作り直す
 
@@ -608,7 +613,20 @@ pub fn main() {
 }
 ```
 
-`/pdf` が 2 回目だけ数字の代わりに `maintenance` と返すサーバーを相手に、`gleam run -m watch` で動かした出力です（異常終了の報告は省略）。
+試すには、`/pdf` が 2 回目だけ数字の代わりに `maintenance` と返すサーバーを `server.mjs` に保存し、`node server.mjs` で起動しておきます。
+
+```javascript
+import { createServer } from "node:http";
+
+const count = {};
+createServer((req, res) => {
+  const n = (count[req.url] = (count[req.url] ?? 0) + 1);
+  const waiting = req.url === "/pdf" ? n * 3 : n;
+  res.end(req.url === "/pdf" && n === 2 ? "maintenance" : String(waiting));
+}).listen(4000, "127.0.0.1");
+```
+
+別の端末で `gleam run -m watch` を動かした出力です（異常終了の報告は省略。行の順は変わることがあります）。
 
 ```text
 http://localhost:4000/mail: 1 件（前回との差 1）
@@ -769,7 +787,7 @@ fn reply(status: Int, fields: List(#(String, Json))) -> Response {
 pub fn main() {
   wisp.configure_logger()
   let assert Ok(_) =
-    wisp_mist.handler(handle, wisp.random_string(64))
+    wisp_mist.handler(handle, wisp.random_string(64))   // 本番では固定の秘密鍵を渡す
     |> mist.new
     |> mist.port(8000)
     |> mist.start

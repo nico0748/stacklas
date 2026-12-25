@@ -325,7 +325,7 @@ def main():
     print((v * v).reduce_add())              # 30.0（二乗和）
 ```
 
-GPU 向けのカーネルも同じ Mojo で書けます（`std.gpu` パッケージ）。対応する GPU がある環境では、Modular の MAX フレームワークと組み合わせて推論処理の高速化に使われています。
+GPU 向けのカーネルも同じ Mojo で書けます（`max` パッケージの `max.gpu`）。対応する GPU がある環境では、Modular の MAX フレームワークと組み合わせて推論処理の高速化に使われています。
 
 ### Python との連携
 

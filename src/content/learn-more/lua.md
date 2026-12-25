@@ -343,7 +343,7 @@ run()
 -- 6 秒: 音楽
 ```
 
-`coroutine.yield` は、呼び出しの深さに関係なく、コルーチン全体を止めます。`download` の中の `sleep` で止まっても、外側の `for` に特別な印は要りません。`async` を付けた関数しか `await` できない言語と違い、同期の関数を後から待つ関数に変えても、呼ぶ側はそのままです。`run` の中身をソケットの監視に替えたものが、OpenResty や Neovim のライブラリの土台になっています。
+`coroutine.yield` は、呼び出しの深さに関係なく、コルーチン全体を止めます。`download` の中の `sleep` で止まっても、外側の `for` に特別な印は要りません。`async` を付けた関数しか `await` できない言語と違い、同期の関数を後から待つ関数に変えても、呼ぶ側はそのままです。`run` の中身をソケットの監視に替えると、実際の通信を並べて待つ仕組みになります。OpenResty も、この考え方でコルーチンを動かしています。
 
 同時に動くのは常に 1 つで、切り替わるのは `yield` のところだけです。計算を速くする目的には使えません。コルーチンの外で `sleep` を呼ぶと、`attempt to yield from outside a coroutine` になります。
 
@@ -413,7 +413,7 @@ image[0].r = 300
 print(image[0].r)                                          -- 44
 ```
 
-`ffi.cdef` には、C のヘッダーの宣言をそのまま書きます。`pixel[?]` は C と同じ並びのメモリで、1 画素 4 バイトです。全体で約 8 MB です。画素ごとに `{ r, g, b, a }` のテーブルを作ると、LuaJIT でも約 220 MB になりました。`image` は変換せずに C の関数へ渡せます。圧縮後の大きさは zlib の版で変わります。値を書き戻す引数には、`unsigned long[1]` のように長さ 1 の配列を渡します。
+`ffi.cdef` には、C のヘッダーの宣言をそのまま書きます。`pixel[?]` は C と同じ並びのメモリで、1 画素 4 バイトです。全体で約 8 MB です。画素ごとに `{ r, g, b, a }` のテーブルを作ると、LuaJIT でも 300 MB を超えました。`image` は変換せずに C の関数へ渡せます。圧縮後の大きさは zlib の版で変わります。値を書き戻す引数には、`unsigned long[1]` のように長さ 1 の配列を渡します。
 
 C と同じ危険も付いてきます。範囲の外の添字は調べられず、300 は 8 ビットに収まらないので 44 になります。OpenResty と LÖVE、多くの環境の Neovim は LuaJIT で動くので、そこでもこの書き方が使えます。
 
@@ -426,7 +426,7 @@ C と同じ危険も付いてきます。範囲の外の添字は調べられず
 `<% %>` に Lua の文、`<%= %>` に値を書けるテンプレートエンジンです。`tmpl.lua` として保存します。
 
 ```lua
-local ESCAPE = { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;", ['"'] = "&quot;" }
+local ESCAPE = { ["<"] = "&lt;", [">"] = "&gt;", ["&"] = "&amp;", ['"'] = "&quot;", ["'"] = "&#39;" }
 
 local function compile(src, name)
   local code, pos, after_code = { "local _ENV = ...; local out = {}; " }, 1, false
@@ -447,7 +447,7 @@ local function compile(src, name)
 
   local render = assert(load(table.concat(code), "=" .. name, "t"))
   return function(vars)
-    vars.escape = function(v) return (tostring(v):gsub('[<>&"]', ESCAPE)) end
+    vars.escape = function(v) return (tostring(v):gsub("[<>&\"']", ESCAPE)) end
     return render(setmetatable(vars, { __index = _G }))   -- vars にない名前は _G から探す
   end
 end
@@ -668,7 +668,7 @@ LÖVE は、`main.lua` に決まった名前の関数を書いて 2D ゲーム�
 sudo apt install love
 ```
 
-フォルダーに `main.lua` と、日本語の文字が入ったフォントを `font.ttf` という名前で置きます。
+フォルダーに `main.lua` と、日本語の文字が入ったフォントを `font.ttf` という名前で置きます。LÖVE の標準フォントには日本語がありません。たとえば、無料の Noto Sans JP の `.ttf` をコピーします。
 
 ```lua
 local player = { x = 60, y = 200 }
@@ -735,7 +735,7 @@ love .    # 右キーで進むと番人が話しかけ、近づき、元の場�
 
 > nginx の中で複数の API を同時に呼び、1 つの JSON にして返す。
 
-OpenResty は、nginx に LuaJIT と通信用のライブラリを組み込んだ Web サーバーです。設定ファイルの中に Lua を書きます。GitHub で配られているソースからは、次のように入れます（OpenSSL、PCRE2、zlib の開発用パッケージが要ります）。
+OpenResty は、nginx に LuaJIT と通信用のライブラリを組み込んだ Web サーバーです。設定ファイルの中に Lua を書きます。公式サイト openresty.org のソースからは、次のように入れます（OpenSSL、PCRE2、zlib の開発用パッケージが要ります）。
 
 ```sh
 tar xzf openresty-1.31.9.1.tar.gz && cd openresty-1.31.9.1
@@ -784,11 +784,12 @@ openresty -p . -c nginx.conf
 curl -w '%{time_total} 秒\n' localhost:8080/page
 # {"cart":[{"qty":2,"sku":"A1"}],"user":{"name":"Ann"}}   ← キーの順は実行によって変わる
 # 0.205604 秒
+openresty -p . -c nginx.conf -s stop        # 終わったら止める
 ```
 
 0.2 秒かかる API を 2 つ呼んでも、合計は約 0.2 秒です。リクエストは 1 つずつ別のコルーチンで動き、`ngx.sleep` や `ngx.location.capture` で待つ間、nginx はほかのリクエストへ移ります。コールバックを書かずに、上から読める形のまま並行に動きます。`cjson.null` は JSON の `null` を表す値です。テーブルに `nil` を入れると、項目そのものが消えます。
 
-nginx を通さずに待つと、この仕組みが効きません。2 か所の `ngx.sleep(0.2)` を `os.execute("sleep 0.2")` に替えて `/page` に 50 件を同時に送ると、`worker_processes 1` では 1 件ずつの処理になり、20.7 秒かかりました。替える前は 0.23 秒です。
+nginx を通さずに待つと、この仕組みが効きません。2 か所の `ngx.sleep(0.2)` を `os.execute("sleep 0.2")` に替えて `/page` に 50 件を同時に送ると、`worker_processes 1` では 1 件ずつの処理になり、約 20 秒かかります（0.4 秒 × 50 件）。替える前は 1 秒もかかりません。
 
 ### Redis の中で在庫をまとめて減らす
 

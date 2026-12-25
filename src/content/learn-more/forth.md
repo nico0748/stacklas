@@ -48,7 +48,7 @@ enums: low high  // 2 段階
 ```text
 : day-ms ( -- n )  [ 24 60 * 60 * 1000 * ] literal ;
 see day-ms
-\ 出力:
+\ 出力（Gforth 1.0）:
 \ : day-ms
 \   #86400000 ;
 
@@ -368,6 +368,8 @@ gforth pnginfo.fs broken.png
 
 `create crcs fill-crcs` は、名前を作った直後に、その後ろへ 256 個の計算結果を並べます。読み込みの途中でも、定義したばかりのワードをすぐ実行できるからです。別のプログラムで表を作って貼り付ける必要も、起動のたびに計算する必要もありません。
 
+途中で切れたファイルを渡すと `途中で切れています` と表示し、Gforth は対話モードに残るので `bye` で抜けます。
+
 アドレスの範囲は誰も調べてくれません。`chunks` の 2 つの `abort"` がないと、長さの欄が壊れたファイルで、読み込んだ範囲の外まで読みに行きます。
 
 ## ライブラリと組み合わせる
@@ -394,6 +396,7 @@ c-library sqlite
   c-function db-int     sqlite3_column_int64 a n -- n
   c-function db-text    sqlite3_column_text  a n -- a
   c-function db-error   sqlite3_errmsg       a -- a
+  c-function db-done    sqlite3_finalize     a -- n
 end-c-library
 
 variable db   variable stmt
@@ -406,7 +409,8 @@ variable db   variable stmt
   stmt @ 1 rot db-bind check
   begin  stmt @ db-step 100 =  while            \ 100 は「次の行がある」
     stmt @ 1 db-int 5 .r  2 spaces  stmt @ 0 db-text .z cr
-  repeat ;
+  repeat
+  stmt @ db-done drop ;                         \ 使い終えた文を解放する
 
 s\" log.db\0" drop  db db-open check
 200 slow
@@ -422,7 +426,7 @@ gforth logs.fs -e bye
 
 `a` はアドレス、`n` は整数で、`--` の右が戻り値です。Forth の文字列はアドレスと長さの 2 つ組なので、C に渡すときは `s\"` で末尾に `\0` を書き、長さを `drop` します。素の Forth にはデータベースも HTTP もありませんが、[C](/entries/c/) から呼べるものはこの方法で使えます。[SQLite](/entries/sqlite/) への問い合わせは、対話モードで `500 slow` と打てば条件を変えてすぐ試せます。
 
-型の宣言は、C のヘッダーと照らし合わせて自分で書きます。引数の数を間違えると `too many arguments to function` のように C のコンパイラが止めますが、スタックに積む順番の間違いは誰も止めません。`?` に値を入れる `db-bind` を使わずに文字列をつないで SQL を作ると、値の中身が SQL として実行されるおそれがあります。
+型の宣言は、C のヘッダーと照らし合わせて自分で書きます。引数の数を間違えると `too many arguments to function` のように C のコンパイラが止めますが、スタックに積む順番の間違いは誰も止めません。Gforth 0.7.3 は作った C のコードを名前で覚えるので、`c-library` の中を直して `undefined symbol` が出たら、`~/.gforth/libcc-named` を消してやり直します。`?` に値を入れる `db-bind` を使わずに文字列をつないで SQL を作ると、値の中身が SQL として実行されるおそれがあります。
 
 ### 点滅を止めずに Pico を書き換える
 

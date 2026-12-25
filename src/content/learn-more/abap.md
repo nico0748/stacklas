@@ -402,7 +402,8 @@ CLASS zcl_check_address IMPLEMENTATION.
   METHOD lookup.
     DATA(client) = cl_web_http_client_manager=>create_by_http_destination(
       cl_http_destination_provider=>create_by_url(
-        |https://zipcloud.ibsnet.co.jp/api/search?zipcode={ zip }| ) ).
+        |https://zipcloud.ibsnet.co.jp/api/search?zipcode={
+           escape( val = zip format = cl_abap_format=>e_uri_full ) }| ) ).
     DATA(json) = client->execute( if_web_http_client=>get )->get_text( ).
     client->close( ).
     /ui2/cl_json=>deserialize( EXPORTING json = json CHANGING data = result ).
@@ -441,7 +442,7 @@ CLASS zcl_check_address IMPLEMENTATION.
 ENDCLASS.
 ```
 
-同じ形の応答を返す手元のサーバーを API の代わりにして実行すると、次のようになります。
+同じ形の応答を返す手元のサーバーを API の代わりにして実行すると、次のようになります。3 行目は API の `message` をそのまま出したもので、実際の文言は違うことがあります。
 
 ```text
 山田商店: 一致
@@ -451,7 +452,7 @@ ENDCLASS.
 
 `deserialize` は、JSON の名前と構造の項目名を突き合わせて値を入れます。構造にない `status` や読み仮名の `kana1` は捨てられ、`null` は初期値になります。`postalCode` のような名前の JSON を `postal_code` で受けるときは、`pretty_name = /ui2/cl_json=>pretty_mode-camel_case` を渡します。
 
-`create_by_url` は、認証の要らない公開 API や試し書きのためのものです。本番では、接続先と認証情報をシステム側に登録し、それを指す宛先を `cl_http_destination_provider` から取ります。
+URL に入れる値は `escape` で変換します。そのまま連結すると、`&` を含む値で別のパラメータを足されます。`create_by_url` は、認証の要らない公開 API や試し書きのためのものです。本番では、接続先と認証情報をシステム側に登録し、それを指す宛先を `cl_http_destination_provider` から取ります。
 
 ## ライブラリと組み合わせる
 
@@ -459,7 +460,7 @@ ENDCLASS.
 
 > 金額の検査を 1 つ書いておき、画面、API、ほかのプログラムのどれから来た登録にも通す。
 
-RAP は ABAP Cloud に含まれる業務アプリの枠組みです。請求書の表 `zinvoice` と、その上の CDS ビュー `ZI_Invoice` があるとします。まず、できる操作と守るルールを振る舞い定義に並べます。
+RAP は ABAP Cloud に含まれる業務アプリの枠組みです。請求書の表 `zinvoice`（キーの `invoice_id` は 16 バイトの UUID）と、その上のルート CDS ビュー `ZI_Invoice` があるとします。まず、できる操作と守るルールを振る舞い定義に並べます。
 
 ```text
 managed implementation in class zbp_i_invoice unique;

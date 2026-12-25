@@ -90,7 +90,7 @@ x * x        0  1  4  9 16 25
 dFdx(x * x)  1  1  5  5  9  9
 ```
 
-`texture()` も同じ差を使い、変化が大きいほど縮小版の画像（ミップマップ）を読みます。そのため `fract` で繰り返した座標を渡すと、0.99 から 0 へ飛ぶところで「急に縮小された」とみなされ、タイルの境目に 2 画素幅の線が出ます。
+`texture()` も同じ差を使い、変化が大きいほど縮小版の画像（ミップマップ）を読みます。そのため `fract` で繰り返した座標を渡すと、0.99 から 0 へ飛ぶところで「急に縮小された」とみなされ、タイルの境目に 2 画素幅の線が出ることがあります。
 
 ```glsl
 outColor = texture(uTile, fract(vUv));                          // 境目に線が出る
@@ -329,7 +329,7 @@ console.log(pick(50, 50), pick(250, 150), pick(100, 100));         // 4 3 0（0 
 
 当たり判定の計算を書かなくても、手前にある物の番号が画素単位で取れます。`flat` を忘れると `must use 'flat' interpolation here` というコンパイルエラーになります。
 
-できた絵は `gl.blitFramebuffer` で画面へ写します。画面側にアンチエイリアスが付いていると `Invalid operation on multisampled framebuffer` で失敗するので、`getContext("webgl2", { antialias: false })` で作ります。
+できた絵は `gl.blitFramebuffer` で画面へ写します。先に `gl.readBuffer(gl.COLOR_ATTACHMENT0)` で読み出し元を戻し、`gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null)` で行き先を画面にします。画面側にアンチエイリアスが付いていると `Invalid operation on multisampled framebuffer` で失敗するので、`getContext("webgl2", { antialias: false })` で作ります。
 
 ## 小さな実装例
 
@@ -442,7 +442,8 @@ float dots(int ink, float degrees) {          // このインクが乗る画素�
   vec2 center = floor(grid) + 0.5;            // いちばん近い網点の中心
 
   vec2 size = vec2(textureSize(uPhoto, 0));
-  vec3 cmy = 1.0 - texture(uPhoto, center * turn * uCell / size).rgb;   // 右から掛けて逆回転
+  vec2 uv = center * turn * uCell / size;     // 右から掛けて逆回転
+  vec3 cmy = 1.0 - textureLod(uPhoto, uv, log2(uCell)).rgb;   // 点 1 つ分の平均の色
   float k = pow(min(cmy.r, min(cmy.g, cmy.b)), 2.0);   // 3 色に共通する分の一部は黒で刷る
   vec4 cmyk = vec4(cmy - k, k);
 
@@ -503,7 +504,7 @@ void main() {
 </script>
 ```
 
-`ベクトル * 行列` は、行列を転置して左から掛けるのと同じです。回転行列では転置が逆回転になるので、逆行列を作らずに網点の中心を写真の座標へ戻せます。`cmyk[ink]` のように、ベクトルは配列と同じ添字でも読めます。
+`ベクトル * 行列` は、行列を転置して左から掛けるのと同じです。回転行列では転置が逆回転になるので、逆行列を作らずに網点の中心を写真の座標へ戻せます。`cmyk[ink]` のように、ベクトルは配列と同じ添字でも読めます。`textureLod` は縮小版の段を番号で指定するので、`floor` で座標が飛んでも選ばれる段が変わりません。
 
 点を画素に置いていくのではなく、画素のほうから「自分はどの点に入るか」を調べています。角度を色ごとに変えるのは印刷と同じ工夫で、点が重なって縞に見えるのを防ぎます。
 
@@ -627,6 +628,7 @@ image.transpose(Image.Transpose.FLIP_TOP_BOTTOM).save("map.png")   # 下の行�
 
 ```glsl
 #version 330
+// hillshade.frag
 uniform sampler2D uElevation;    // 1 画素に標高（m）が 1 つ
 uniform float uMeters;           // 1 画素の幅（m）
 out vec4 outColor;
