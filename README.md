@@ -16,6 +16,7 @@ Web・モバイル・DB・機械学習・画像処理・AIエージェント・�
 | F-04 | 詳細ページ | 基本情報、メタ情報（取得元・取得日時つき）、双方向の関係、チートシート（コピーボタンつき）、セキュリティ注意書き |
 | F-05 | My Stack | `/my-stack/` 使っているツールを登録し、前回の確認後に出た新しいバージョンを一覧。登録は端末の localStorage のみ。ホーム画面に置いてオフラインでも使える（PWA）。要件は [docs/requirements/my-stack.md](docs/requirements/my-stack.md) |
 | F-06 | Compare | `/compare/?ids=a,b` 2〜4 個のツールを並べて、用途・対応環境・ライセンス・更新状況・使われ方の違いを確認し、選定メモを書き出す。要件は [docs/requirements/compare.md](docs/requirements/compare.md) |
+| F-07 | 学習ガイド | 言語のページに、基礎文法と、その言語でできること・ならではの書き方・一歩進んだ記法・小さな実装例・ライブラリとの組み合わせを、節ごとのトグルで表示。基礎文法以外の本文は、トグルを開いたときに `/learn/<id>/` から読み込む。書き方は [docs/learn.md](docs/learn.md) |
 | F-09 | メタ情報の自動更新 | `.github/workflows/update-meta.yml`（毎日 03:00 JST）。失敗した項目は前回値を保持 |
 | F-10 | データの自動検証 | `.github/workflows/validate.yml`（PR ごと）。スキーマ・分類 ID・関係先 ID・重複・リンク切れ |
 
@@ -26,7 +27,7 @@ npm install
 npm run dev            # 開発サーバー（全文検索は build 後のみ動作）
 npm run build          # 静的ビルド + Pagefind インデックス生成 → dist/
 npm run preview        # ビルド結果を確認
-npm test               # 単体テスト（バージョン比較・My Stack の保存処理・Compare の判定）
+npm test               # 単体テスト（バージョン比較・My Stack の保存処理・Compare の判定・学習ガイドの変換）
 npm run validate       # データ検証
 npm run validate:links # データ検証 + リンク切れチェック
 GITHUB_TOKEN=xxx npm run update-meta   # メタ情報を取得（ID を渡すとその分だけ）

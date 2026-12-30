@@ -6,7 +6,8 @@ import { entrySchema } from '../src/lib/schema.mjs';
 import { loadEntries, loadTaxonomy, root } from './lib/load.mjs';
 import { checkIconRef, resolveIcon } from '../src/lib/icons.mjs';
 import { architectureSchema, checkArchitecture } from '../src/lib/architecture.mjs';
-import { learnSchema } from '../src/lib/learn.mjs';
+import { learnSchema, learnMoreSchema, checkLearnMore } from '../src/lib/learn.mjs';
+import { bundledLanguages } from 'shiki';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { load as yamlLoad } from 'js-yaml';
@@ -198,6 +199,28 @@ for (const f of readdirSync(learnDir).filter((x) => x.endsWith('.md')).sort()) {
 }
 const noLearn = parsed.filter((e) => e.d.category.main === 'languages' && e.d.category.sub === 'language' && !learnIds.has(e.id)).map((e) => e.id);
 if (noLearn.length) warnings.push(`学習ガイドがない言語 ${noLearn.length} 件: ${noLearn.join(', ')}`);
+
+// 学習ガイドの続き（その言語ならではの書き方・実装例・ライブラリ）。書き方は docs/learn.md
+const moreDir = join(root, 'src/content/learn-more');
+const moreIds = new Set();
+const knownLang = (l) => l === 'text' || Object.hasOwn(bundledLanguages, l);
+for (const f of readdirSync(moreDir).filter((x) => x.endsWith('.md')).sort()) {
+  const file = `learn-more/${f}`;
+  const id = f.replace(/\.md$/, '');
+  moreIds.add(id);
+  if (!learnIds.has(id)) err(file, `対応する学習ガイドがありません（src/content/learn/${id}.md）`);
+  const m = readFileSync(join(moreDir, f), 'utf8').match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
+  if (!m) { err(file, 'フロントマター（--- で囲んだ YAML）が見つかりません'); continue; }
+  let fm;
+  try { fm = yamlLoad(m[1]) ?? {}; } catch (x) { err(file, `YAML の構文エラー: ${x.message}`); continue; }
+  const r = learnMoreSchema.safeParse(fm);
+  if (!r.success) for (const issue of r.error.issues) err(file, `スキーマ違反 ${issue.path.join('.') || '(root)'}: ${issue.message}`);
+  const base = learnIds.has(id) ? headingTexts(readFileSync(join(learnDir, f), 'utf8')) : [];
+  const otherHeadings = new Set([...base, ...headingTexts(parsed.find((e) => e.id === id)?.body ?? '')]);
+  for (const msg of checkLearnMore(m[2], { can: r.data?.can, entryIds: ids, knownLang, otherHeadings })) err(file, msg);
+}
+const noMore = [...learnIds].filter((id) => !moreIds.has(id));
+if (noMore.length) warnings.push(`学習ガイドの続き（learn-more）がない言語 ${noMore.length} 件: ${noMore.join(', ')}`);
 
 // リンク切れ
 if (checkLinks) {

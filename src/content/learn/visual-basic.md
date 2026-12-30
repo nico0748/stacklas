@@ -581,7 +581,7 @@ dotnet new winforms -lang VB -o MyForms    # Windows フォームアプリ（Win
 
 ### よく使う標準ライブラリ
 
-ファイルは `System.IO`、日時は `Date`（`DateTime`）や `DateOnly`、JSON は `System.Text.Json` を使います。`My.Computer` など VB 独自の便利機能もあります。
+ファイルは `System.IO`、日時は `Date`（`DateTime`）や `DateOnly`、JSON は `System.Text.Json` を使います。`Strings.StrReverse` のような VB 独自の関数（`Microsoft.VisualBasic`）も呼べます。
 
 ```vb
 Option Strict On

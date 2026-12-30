@@ -80,12 +80,12 @@ lang := 'pharo'.
 lang asUppercase.                         "'PHARO'"
 lang size.                                "5"
 lang , '!'.                               "'pharo!'"
-lang reversed.                            "'oahrp'"
+lang reversed.                            "'orahp'"
 lang first.                               "$p"
 lang includesSubstring: 'har'.            "true"
 lang beginsWith: 'ph'.                    "true"
 lang copyReplaceAll: 'ph' with: 'F'.      "'Faro'"
-'a,b,c' substrings: ','.                  "an OrderedCollection('a' 'b' 'c')"
+'a,b,c' substrings: ','.                  "#('a' 'b' 'c')"
 ', ' join: #('x' 'y' 'z').                "'x, y, z'"
 '  hi  ' trimBoth.                        "'hi'"
 '{1} は {2} 歳' format: {'Alice'. 31}.     "'Alice は 31 歳'"
@@ -302,7 +302,7 @@ Rect >> area [
 ```
 
 ```smalltalk
-(Rect width: 2 height: 3) describe.     "'Rect の面積: 6'"
+(Rect width: 2 height: 3) describe.     "#'Rect の面積: 6'（クラス名がシンボルなので、結果もシンボル）"
 (Circle radius: 1) area.                "3.141592653589793"
 (Rect width: 2 height: 3) isKindOf: Shape.   "true"
 3 respondsTo: #printString.             "true"
